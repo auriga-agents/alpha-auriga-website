@@ -21,6 +21,9 @@ PREFIX = '/labs/market-intelligence-pulse/'
 SITE = 'e2967374-4cb0-4ef7-beff-349d6878804c'
 FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
 RUNTIME = 'provided.al2'
+REGION = 'us-east-2'  # site default
+DEFAULT_MEMORY = 1024  # MB, Netlify default
+KNOWN_FUNCTION_FIELDS = set('n d dn g bd id a c m obl oblv oid r rg s'.split())
 PAGE_SIZE = 100  # Netlify file-list page size
 TIMEOUT = int(os.getenv('DEPLOY_TIMEOUT_SECONDS', '30'))
 
@@ -50,6 +53,7 @@ def file_digest(data):
 class Netlify:
     def __init__(self, mode):
         self.mode = mode
+        self.draft = None  # the only deploy that may receive uploads
         try:
             self.token = json.loads((Path.home() / '.openclaw/secrets.json').read_text())['netlify']['pat']
             require(isinstance(self.token, str) and self.token.strip(), 'Missing Netlify PAT')
@@ -61,7 +65,8 @@ class Netlify:
         if method == 'POST':
             require(path == f'/sites/{SITE}/deploys' and body.get('draft') is True, 'Draft only')
         elif method == 'PUT':
-            require(re.fullmatch(r'/deploys/[a-f0-9]+/(files|functions)/.+', path), 'Invalid upload')
+            require(self.draft and re.fullmatch(rf'/deploys/{self.draft}/(files|functions)/.+', path),
+                    'Invalid upload')
         else:
             require(method == 'GET', 'Unsupported operation')
         headers = {'Authorization': 'Bearer ' + self.token, 'User-Agent': 'alpha-auriga-deployer'}
@@ -86,7 +91,7 @@ def published(api):
     site = api.request(f'/sites/{SITE}')
     require(site['id'] == SITE and site['name'] == 'alpha-auriga' and
             site['custom_domain'] == 'alpha-auriga.com', 'Unexpected site')
-    require(site['functions_region'] == 'us-east-2' and site['use_functions'] and
+    require(site['functions_region'] == REGION and site['use_functions'] and
             site['processing_settings']['html']['pretty_urls'] is False,
             'Site settings changed; review required')
     deploy = site['published_deploy']['id']
@@ -106,7 +111,7 @@ def inventory(api, deploy):
                     path == item['path'] and path.startswith('/') and path not in files and
                     re.fullmatch('[a-f0-9]{40}', item['sha']), 'Invalid or duplicate live file')
             files[path] = item['sha']
-        if len(batch) < PAGE_SIZE:
+        if not batch:  # a short page is not proof of the end
             break
         page += 1
     require({'/index.html', '/de/index.html', '/results.html', '/de/results.html',
@@ -125,9 +130,14 @@ def function_inventory(info):
         require(name not in digests and fn['r'] == RUNTIME and
                 re.fullmatch('[a-f0-9]{64}', fn['d']), 'Function metadata mismatch')
         digests[name] = fn['d']
+        require(fn.keys() <= KNOWN_FUNCTION_FIELDS, f'Unknown setting of function {name}; review required')
+        # The deploy lists effective values. Region and memory were never set for this site:
+        # Netlify refuses an explicit region on this plan. Send neither, refuse any other value.
+        require(fn.get('rg') in (None, REGION) and fn.get('m') in (None, DEFAULT_MEMORY),
+                f'Function {name} has its own region or memory; review required')
         config[name] = {key: fn[field] for key, field in (
-            ('memory', 'm'), ('region', 'rg'), ('display_name', 'dn'),
-            ('generator', 'g'), ('build_data', 'bd')) if fn.get(field) is not None}
+            ('display_name', 'dn'), ('generator', 'g'), ('build_data', 'bd'))
+            if fn.get(field) is not None}
     require(digests.keys() == FUNCTIONS, 'Live function set changed; review required')
     return digests, config
 
@@ -256,9 +266,11 @@ def draft(api, review, assets, zips, approval):
     payload = review['manifest']
     response = api.request(f'/sites/{SITE}/deploys', 'POST', payload)
     deploy = response['id']
+    print(f'Draft created: {deploy!r}', file=sys.stderr)  # needed for the check after a failure
     require(response['draft'] is True and response['site_id'] == SITE and
             re.fullmatch('[a-f0-9]{24}', deploy) and deploy != review['previous'] and
             not response.get('published_at'), 'Server did not confirm an unpublished draft')
+    api.draft = deploy
     files = uploads(response['required'], payload['files'], assets)
     functions = uploads(response['required_functions'], payload['functions'], zips)
     for path in files:

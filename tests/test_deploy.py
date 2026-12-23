@@ -49,7 +49,7 @@ class PlanTest(unittest.TestCase):
         self.assertIs(manifest['draft'], True)
         self.assertEqual(set(manifest['files']), set(LEGACY) | set(MIP))
         self.assertEqual(set(manifest['functions']), d.FUNCTIONS)
-        self.assertEqual(manifest['functions_config']['chat'], {'memory': 1024, 'region': 'us-east-2'})
+        self.assertEqual(manifest['functions_config']['chat'], {})
         self.assertEqual(assets, MIP)
         self.assertFalse(zips)
         self.assertEqual(d.plan(self.api, 'live')[0]['planSha256'], report['planSha256'])
@@ -76,6 +76,34 @@ class PlanTest(unittest.TestCase):
         self.api.info['function_schedules'] = [{'name': 'chat'}]
         with self.assertRaises(d.Refusal):
             d.plan(self.api, 'live')
+        self.api.info['function_schedules'] = []
+        for key, value in [('rg', 'eu-central-1'), ('m', 2048), ('vcpu', 1)]:
+            with self.subTest(key=key), patch.dict(self.api.info['available_functions'][0], {key: value}):
+                with self.assertRaises(d.Refusal):
+                    d.plan(self.api, 'live')
+
+    @patch.object(d, 'PAGE_SIZE', 100)
+    def test_short_page_does_not_end_the_inventory(self):
+        pages = {1: LEGACY[:5], 2: LEGACY[5:]}
+
+        class Short(ReadOnlyAPI):
+            def request(self, path):
+                if '/files?page=' not in path:
+                    return super().request(path)
+                page = int(path.split('page=')[1].split('&')[0])
+                return [dict(id=p, path=p, site_id=d.SITE, deploy_id=DEPLOY, sha='f' * 40)
+                        for p in pages.get(page, [])]
+
+        self.assertEqual(set(d.inventory(Short(), DEPLOY)), set(LEGACY))
+
+    def test_uploads_only_to_the_new_draft(self):
+        api = object.__new__(d.Netlify)
+        api.mode, api.draft = 'draft', None
+        with self.assertRaisesRegex(d.Refusal, 'Invalid upload'):
+            api.request(f'/deploys/{DEPLOY}/files/index.html', 'PUT', b'x')
+        api.draft = 'b' * 24
+        with self.assertRaisesRegex(d.Refusal, 'Invalid upload'):
+            api.request(f'/deploys/{DEPLOY}/files/index.html', 'PUT', b'x')
 
     def test_no_unavailable_bytes_or_duplicate_upload(self):
         self.assertEqual(len(d.uploads(['x', 'x'], {'a': 'x', 'b': 'x'}, ['a', 'b'])), 1)
