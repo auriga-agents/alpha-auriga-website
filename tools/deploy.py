@@ -195,6 +195,12 @@ def rendered():
 
 
 def build_functions():
+    def git(*args):
+        return subprocess.run(['git', '-C', ROOT, *args], check=True, capture_output=True).stdout.decode()
+
+    require(not git('status', '--porcelain', '--', 'netlify', 'go.mod', 'go.sum'),
+            'Uncommitted function source')
+    commit = git('rev-parse', 'HEAD').strip()
     result = {}
     env = dict(os.environ, GOOS='linux', GOARCH='amd64', CGO_ENABLED='0',
                GOTOOLCHAIN='local', GOPROXY='off', GOMAXPROCS='2')
@@ -213,7 +219,7 @@ def build_functions():
                 entry.external_attr = 0o100755 << 16
                 bundle.writestr(entry, binary, compress_type=zipfile.ZIP_DEFLATED)
             result[name] = output.getvalue()
-    return result
+    return commit, result
 
 
 def preserve(live, files, functions):
@@ -231,20 +237,23 @@ def plan(api, source):
     head, assets = pages()
     # Never carry forward a removed MIP report by accident. Test coverage below.
     files = {path: digest for path, digest in live.items() if not path.startswith(PREFIX)}
-    zips = {}
+    # Netlify asks for the bytes of every function again (seen on 2026-12-23), so the digests
+    # of the published packages cannot be reused. Build all four from one clean commit.
+    commit, zips = build_functions()
     if source == 'build':
         local = rendered()
         # Keep older asset URLs alive, but every HTML page must really be present.
         files = {p: d for p, d in files.items() if not p.lower().endswith(('.htm', '.html'))}
         assets.update(local)
-        zips = build_functions()
-        functions = {name: sha256(data) for name, data in zips.items()}
+    published_functions = functions
+    functions = {name: sha256(data) for name, data in zips.items()}
     files.update({path: file_digest(data) for path, data in assets.items()})
     preserve(live, files, functions)
     payload = {'draft': True, 'async': False, 'files': files, 'functions': functions,
                'functions_config': config, 'function_schedules': []}
     review = {'site': SITE, 'source': source, 'previous': previous, 'pages': head,
-              'runtime': RUNTIME, 'manifest': payload}
+              'runtime': RUNTIME, 'functionsCommit': commit,
+              'publishedFunctions': published_functions, 'manifest': payload}
     review['planSha256'] = sha256(encoded(review))
     review['counts'] = {'liveFiles': len(live), 'files': len(files),
                         'mipFiles': sum(p.startswith(PREFIX) for p in files),
@@ -267,12 +276,15 @@ def draft(api, review, assets, zips, approval):
     response = api.request(f'/sites/{SITE}/deploys', 'POST', payload)
     deploy = response['id']
     print(f'Draft created: {deploy!r}', file=sys.stderr)  # needed for the check after a failure
-    require(response['draft'] is True and response['site_id'] == SITE and
+    # The API returns no `draft` field; an unpublished draft has the context deploy-preview.
+    require(response.get('draft') in (None, True) and response['context'] == 'deploy-preview' and
+            response['site_id'] == SITE and
             re.fullmatch('[a-f0-9]{24}', deploy) and deploy != review['previous'] and
             not response.get('published_at'), 'Server did not confirm an unpublished draft')
     api.draft = deploy
     files = uploads(response['required'], payload['files'], assets)
     functions = uploads(response['required_functions'], payload['functions'], zips)
+    print(f'Uploads: {len(files)} files, {len(functions)} functions', file=sys.stderr)
     for path in files:
         api.request(f'/deploys/{deploy}/files{path}', 'PUT', assets[path])
     for name in functions:

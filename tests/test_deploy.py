@@ -10,6 +10,7 @@ DEPLOY = 'a' * 24
 LEGACY = ['/index.html', '/de/index.html', '/results.html', '/de/results.html',
           '/results_fixed.html', '/timeline.html', '/styles.css']
 MIP = {d.PREFIX + 'index.html': b'landing', d.PREFIX + 'reports/day/index.html': b'report'}
+ZIPS = {name: b'zip ' + name.encode() for name in d.FUNCTIONS}
 
 
 class ReadOnlyAPI:
@@ -41,6 +42,9 @@ class PlanTest(unittest.TestCase):
         mock = patch.object(d, 'pages', return_value=(d.BASE, MIP.copy()))
         mock.start()
         self.addCleanup(mock.stop)
+        build = patch.object(d, 'build_functions', return_value=('c' * 40, ZIPS.copy()))
+        build.start()
+        self.addCleanup(build.stop)
 
     @patch.object(d, 'PAGE_SIZE', 2)
     def test_complete_plan_and_deterministic_approval(self):
@@ -51,7 +55,9 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(set(manifest['functions']), d.FUNCTIONS)
         self.assertEqual(manifest['functions_config']['chat'], {})
         self.assertEqual(assets, MIP)
-        self.assertFalse(zips)
+        self.assertEqual(zips, ZIPS)
+        self.assertEqual(manifest['functions'], {n: d.sha256(b) for n, b in ZIPS.items()})
+        self.assertEqual(report['publishedFunctions'], {n: '1' * 64 for n in d.FUNCTIONS})
         self.assertEqual(d.plan(self.api, 'live')[0]['planSha256'], report['planSha256'])
 
     def test_missing_current_or_future_function(self):
@@ -67,7 +73,6 @@ class PlanTest(unittest.TestCase):
             d.plan(self.api, 'live')
 
     @patch.object(d, 'rendered', return_value={'/index.html': b'en'})
-    @patch.object(d, 'build_functions', return_value={n: b'bytes' for n in d.FUNCTIONS})
     def test_incomplete_render(self, *_):
         with self.assertRaisesRegex(d.Refusal, '/results_fixed.html'):
             d.plan(self.api, 'build')
@@ -95,6 +100,36 @@ class PlanTest(unittest.TestCase):
                         for p in pages.get(page, [])]
 
         self.assertEqual(set(d.inventory(Short(), DEPLOY)), set(LEGACY))
+
+    def test_draft_is_confirmed_by_its_context(self):
+        review, assets, zips = d.plan(self.api, 'live')
+        new = 'b' * 24
+        calls = []
+
+        class Writer(ReadOnlyAPI):
+            draft = None
+
+            def __init__(self, **changes):
+                super().__init__()
+                self.reply = {'id': new, 'site_id': d.SITE, 'context': 'deploy-preview',
+                              'required': [d.file_digest(b'landing')],
+                              'required_functions': [d.sha256(ZIPS['chat'])], **changes}
+
+            def request(self, path, method='GET', body=None):
+                if method == 'GET':
+                    return super().request(path)
+                calls.append((method, path))
+                return self.reply if method == 'POST' else None
+
+        result = d.draft(Writer(), review, assets, zips, review['planSha256'])
+        self.assertEqual(result['draft'], new)
+        self.assertEqual([m for m, _ in calls], ['POST', 'PUT', 'PUT'])
+        for changes in ({'context': 'production'}, {'published_at': 'now'}, {'draft': False},
+                        {'id': DEPLOY}):
+            calls.clear()
+            with self.subTest(changes=changes), self.assertRaises(d.Refusal):
+                d.draft(Writer(**changes), review, assets, zips, review['planSha256'])
+            self.assertEqual([m for m, _ in calls], ['POST'])
 
     def test_uploads_only_to_the_new_draft(self):
         api = object.__new__(d.Netlify)
