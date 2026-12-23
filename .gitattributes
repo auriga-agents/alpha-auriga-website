@@ -1,0 +1,2 @@
+# Release overlays are served byte for byte.
+/releases/*/** -text

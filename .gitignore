@@ -60,6 +60,7 @@ _site/
 !/tests/*.py
 !/tools/*.py
 !/releases/**
+!/.gitattributes
 
 ###############################################################################
 # 6. IGNORE language-local copies created by build scripts
