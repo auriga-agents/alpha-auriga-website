@@ -26,6 +26,10 @@ website:
   description: "Project Alpha Auriga explores a speculative timeline for the emergence of Artificial Superintelligence (ASI), its potential forms, and societal implications."
   favicon: images/logo.webp
   site-url: https://alpha-auriga.netlify.app/
+  repo-url: https://github.com/auriga-agents/alpha-auriga-website
+  repo-subdir: en
+  repo-branch: main
+  repo-actions: [ source, edit, issue ]
   page-navigation: true
   open-graph: true
   reader-mode: false

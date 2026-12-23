@@ -18,6 +18,16 @@ Preview starts with `npm ci`, compiles TypeScript, and renders both languages **
 
 For an authorized full render use `bash build-all.sh` (or `build-all.ps1` on Windows with PowerShell 7). It needs the `python-alpha-auriga` Jupyter kernel with `python-environment.yml` dependencies and `FIREBASE_SERVICE_ACCOUNT_JSON` supplied securely for Firestore reads. Never commit credentials. Run `bash tools/make-site-dump.sh` and review the chat context before packaging functions.
 
+## Central functions
+
+Ingo Giebel decides every change to a central function of the site **before** it is built, also when it is part of a small or a security release (2026-12-24). Central functions are the language selection, the chat and its stored history, the cookie notice and its settings, the links to the source repository, the survey, the results, the discussion and the navigation. Name each visible change separately in the request for approval.
+
+- The first visit opens the language of the browser if the site has it; later visits open the language chosen last.
+- The chat history stays in the browser across pages, after consent to functional storage. The chat tells visitors about it and has a button that deletes it.
+- The cookie notice stays. It names each stored item, and visitors can delete each item separately.
+- The pages link to the source repository.
+- Altair is not used for new charts. No public file contains single survey answers or browser IDs.
+
 ## Deploy
 
 `python3 -I tools/deploy.py plan` reads the published inventory and combines it with the MIP `pages` archive. It makes no remote changes. Use `--source build` to check a complete website replacement. Never publish `_site` alone or deploy a preview. See [the one-site release procedure](DEPLOYER-DESIGN.md) for prerequisites, draft approval, read-back and rollback.
