@@ -25,7 +25,7 @@ REGION = 'us-east-2'  # site default
 DEFAULT_MEMORY = 1024  # MB, Netlify default
 KNOWN_FUNCTION_FIELDS = set('n d dn g bd id a c m obl oblv oid r rg s'.split())
 PAGE_SIZE = 100  # Netlify file-list page size
-TIMEOUT = int(os.getenv('DEPLOY_TIMEOUT_SECONDS', '30'))
+TIMEOUT = int(os.getenv('DEPLOY_TIMEOUT_SECONDS', '300'))
 
 
 class Refusal(Exception):
