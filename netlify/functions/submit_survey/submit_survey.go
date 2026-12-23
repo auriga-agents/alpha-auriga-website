@@ -12,7 +12,7 @@ import (
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-lambda-go/lambda"
 
-	"github.com/IngoGiebel/project-genesis-asi/netlify/functions/shared"
+	"alpha-auriga.com/website/netlify/functions/shared"
 )
 
 /*────────────────── Data model ─────────────────────────────────────*/

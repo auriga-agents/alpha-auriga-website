@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/IngoGiebel/project-genesis-asi/netlify/functions/shared"
+	"alpha-auriga.com/website/netlify/functions/shared"
 	"github.com/aws/aws-lambda-go/events"
 )
 

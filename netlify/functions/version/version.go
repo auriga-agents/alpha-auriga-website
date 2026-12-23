@@ -3,7 +3,7 @@ package main
 import (
 	"net/http"
 
-	"github.com/IngoGiebel/project-genesis-asi/netlify/functions/shared"
+	"alpha-auriga.com/website/netlify/functions/shared"
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-lambda-go/lambda"
 )

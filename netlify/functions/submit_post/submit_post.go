@@ -16,7 +16,7 @@ import (
 	"github.com/aws/aws-lambda-go/lambda"
 	"google.golang.org/api/iterator"
 
-	"github.com/IngoGiebel/project-genesis-asi/netlify/functions/shared"
+	"alpha-auriga.com/website/netlify/functions/shared"
 )
 
 /*────────────────── Data model ─────────────────────────────────────*/

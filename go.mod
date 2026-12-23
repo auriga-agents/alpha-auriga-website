@@ -1,4 +1,4 @@
-module github.com/IngoGiebel/project-genesis-asi
+module alpha-auriga.com/website
 
 go 1.24.6
 

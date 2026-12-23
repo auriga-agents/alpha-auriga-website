@@ -25,10 +25,6 @@ website:
   description: "Projekt Alpha Auriga untersucht eine spekulative Zeitlinie für die Entstehung von künstlicher Superintelligenz (KSI), ihre potenziellen Formen und gesellschaftlichen Auswirkungen."
   favicon: images/logo.webp
   site-url: https://alpha-auriga.netlify.app/de/
-  repo-url: https://github.com/IngoGiebel/project-genesis-asi
-  repo-subdir: de
-  repo-branch: trunk
-  repo-actions: [ source, edit, issue ]
   page-navigation: true
   open-graph: true
   reader-mode: false
