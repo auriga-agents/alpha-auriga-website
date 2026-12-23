@@ -1,0 +1,35 @@
+{
+  "baseDeploy": "6b2c3663dc57e89e77762e3d",
+  "delete": {
+    "/results_fixed.html": "76ffae0c1ccab867d9b667534fc141abd8c0ba35"
+  },
+  "replace": {
+    "/404.html": "c15e4eeb329f976fa6e8451791724d39379c41c6",
+    "/about.html": "583f08990c6b684e622fa5ba5b204aa0bbfc51ed",
+    "/bibliography.html": "0451826d7d60c352746a4b68d3201936f36e98f7",
+    "/chatbot.js": "265a356d5fc33f7126c97f9432abb2ef42f57755",
+    "/de/about.html": "db709c4b02289e5d2536fb4257cefad9e2b7e309",
+    "/de/bibliography.html": "523aa97ed3b72e71a58f18386f44b4e7495298ad",
+    "/de/chatbot.js": "265a356d5fc33f7126c97f9432abb2ef42f57755",
+    "/de/discussion.html": "2f368bd6d8deaafe914f250f9ee6036243d41b16",
+    "/de/discussion.js": "a9acfb8dfc6433cbabe99873c0395d41822bb787",
+    "/de/index.html": "b1fc225d3f230a3da54a24651a3e446cde95c9ca",
+    "/de/meta.js": "5cd4f199f6ce04a7dbd548817bfc6d0cbf8127ac",
+    "/de/results.html": "6c3099018c3cbdd05c07d061b5f0d9bb74008ccc",
+    "/de/search.json": "cd4b1eb487e984dabe8f461c887b2dc26300580d",
+    "/de/site_libs/bootstrap/bootstrap-1e46ea985c008c63ec6bf0078df540da.min.css": "19d1a18aa7808e514c248190afb0401325327495",
+    "/de/survey.html": "208d701cb5f7515cbe50fb83ea0619372e685f68",
+    "/de/survey.js": "f430c6946aa1b4a3b41200feed80936954920261",
+    "/de/timeline.html": "0258f074a3fe0c3ae5c3085b9dd81b4ba3eb17be",
+    "/discussion.html": "5245b2b85caa263b7e2b9dabe150f157afa4d32a",
+    "/discussion.js": "a9acfb8dfc6433cbabe99873c0395d41822bb787",
+    "/index.html": "7e786b3ed0c8e539c19e66fdd101b799fb04c963",
+    "/meta.js": "5cd4f199f6ce04a7dbd548817bfc6d0cbf8127ac",
+    "/results.html": "711626527e1458813c3450155bff08bf87f64e71",
+    "/search.json": "5472b203e5a08f827a05d4b566f00c27d9e8484d",
+    "/site_libs/bootstrap/bootstrap-1e46ea985c008c63ec6bf0078df540da.min.css": "19d1a18aa7808e514c248190afb0401325327495",
+    "/survey.html": "7c6cce77bed35ebe05a4f5282e54970523479530",
+    "/survey.js": "f430c6946aa1b4a3b41200feed80936954920261",
+    "/timeline.html": "9bcc48fcddcd7e35e347053f29d859c2d4d2c783"
+  }
+}

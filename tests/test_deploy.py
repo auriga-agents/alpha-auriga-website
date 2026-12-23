@@ -1,6 +1,9 @@
 """Offline controls: no credentials, deployment or function invocations."""
 
+import io
+import json
 import tempfile
+from contextlib import redirect_stderr
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -171,24 +174,162 @@ class PlanTest(unittest.TestCase):
         with self.assertRaisesRegex(d.Refusal, 'File digests differ'):
             d.send(server, review, assets, zips, review['planSha256'])
 
+    def overlay_dir(self, replace=None, delete=None):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        spec = dict(baseDeploy=DEPLOY, replace=replace or {}, delete=delete or {})
+        (root / d.OVERLAY_METADATA).write_bytes(d.encoded(spec))
+        return root
+
     def test_overlay_changes_only_existing_live_files(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            (Path(tmp) / 'timeline.html').write_bytes(b'new')
-            review, assets, _ = self.plan(patch=tmp, mip=False)
-            files = review['manifest']['files']
-            self.assertEqual(set(files), set(LEGACY))
-            self.assertEqual([p for p in LEGACY if files[p] != 'f' * 40], ['/timeline.html'])
-            self.assertEqual(assets, {'/timeline.html': b'new'})
-            (Path(tmp) / 'unknown.html').write_bytes(b'x')
-            with self.assertRaisesRegex(d.Refusal, 'existing live file'):
-                self.plan(patch=tmp, mip=False)
-        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(d.Refusal, 'Empty'):
-            self.plan(patch=tmp, mip=False)
+        root = self.overlay_dir({'/timeline.html': 'f' * 40})
+        with self.assertRaisesRegex(d.Refusal, 'Missing overlay replacement'):
+            self.plan(patch=root, mip=False)
+        (root / 'timeline.html').write_bytes(b'new')
+        review, assets, _ = self.plan(patch=root, mip=False)
+        files = review['manifest']['files']
+        self.assertEqual(set(files), set(LEGACY))
+        self.assertEqual([p for p in LEGACY if files[p] != 'f' * 40], ['/timeline.html'])
+        self.assertEqual(assets, {'/timeline.html': b'new'})
+        self.assertEqual(review['replacements'], {'/timeline.html': 'f' * 40})
+        (root / 'unknown.html').write_bytes(b'x')
+        with self.assertRaisesRegex(d.Refusal, 'Unlisted'):
+            self.plan(patch=root, mip=False)
+        with self.assertRaisesRegex(d.Refusal, 'Empty'):
+            self.plan(patch=self.overlay_dir(), mip=False)
+
+    def test_stale_overlay_or_bad_metadata_is_rejected(self):
+        root = self.overlay_dir({'/timeline.html': 'f' * 40})
+        (root / 'timeline.html').write_bytes(b'new')
+        meta = root / d.OVERLAY_METADATA
+        valid = json.loads(meta.read_bytes())
+        meta.unlink()
+        with self.assertRaises(d.Refusal):
+            self.plan(patch=root)
+        for bad in [dict(valid, baseDeploy=NEW), dict(valid, replace={'/timeline.html':'0'*40}),
+                    dict(valid, replace={'/new.html':'f'*40}), dict(valid, delete=valid['replace']),
+                    dict(valid, extra={}), dict(valid, delete=[]), dict(valid, delete={'/../x':'f'*40})]:
+            meta.write_bytes(d.encoded(bad))
+            with self.subTest(bad=bad), self.assertRaises(d.Refusal):
+                self.plan(patch=root)
+        for raw in ['{', '{"delete":{},"delete":{}}']:
+            meta.write_text(raw)
+            with self.assertRaises(d.Refusal):
+                self.plan(patch=root)
+        meta.write_bytes(d.encoded(valid))
+        (root / 'link').symlink_to(meta)
+        with self.assertRaisesRegex(d.Refusal, 'Symlink'):
+            self.plan(patch=root)
+
+    def test_approved_deletion_is_fingerprinted_not_uploaded(self):
+        deletion = {'/results_fixed.html': 'f' * 40}
+        root = self.overlay_dir(delete=deletion)
+        review, assets, zips = self.plan(patch=root, mip=False)
+        self.assertEqual(review['deletions'], deletion)
+        self.assertEqual(set(review['manifest']['files']), set(LEGACY) - deletion.keys())
+        self.assertNotIn('deletions', review['manifest'])
+        self.assertEqual(assets, {})
+        signed = {k:v for k,v in review.items() if k not in ('planSha256', 'counts')}
+        self.assertEqual(review['planSha256'], d.sha256(d.encoded(signed)))
+        signed['deletions'] = {}
+        self.assertNotEqual(review['planSha256'], d.sha256(d.encoded(signed)))
+        server = Server(review, context='deploy-preview', required=[])
+        d.send(server, review, assets, zips, review['planSha256'])
+        self.api.paths.remove('/results_fixed.html')
+        self.assertNotIn('/results_fixed.html', self.plan()[0]['manifest']['files'])
+        with self.assertRaises(d.Refusal):
+            self.plan(patch=root)
+
+    def test_deletion_must_exactly_match_missing_paths_and_digests(self):
+        live = {p:'f'*40 for p in LEGACY}
+        deletion = {'/results_fixed.html':'f'*40}
+        for missing,allowed in [([], deletion), (list(deletion), {}),
+                                (list(deletion), {'/results_fixed.html':'a'*40}),
+                                (list(deletion)+['/timeline.html'], deletion)]:
+            files = {p:v for p,v in live.items() if p not in missing}
+            with self.subTest(missing=missing,allowed=allowed), self.assertRaises(d.Refusal):
+                d.preserve(live, files, ZIPS, allowed)
+        for p in ('/index.html', '/unknown.html', d.PREFIX+'index.html', '/netlify.toml'):
+            with self.subTest(path=p), self.assertRaises(d.Refusal):
+                self.plan(patch=self.overlay_dir(delete={p:'f'*40}), mip=False)
+        with self.assertRaises(d.Refusal):
+            self.plan(patch=self.overlay_dir(delete={'/results_fixed.html':'a'*40}))
+
+    @patch.object(d.time, 'sleep')
+    def test_production_publication_waits_for_control_plane(self, sleep):
+        review, assets, zips = self.plan(publish=True)
+        server = Server(review, context='production')
+        with patch.object(d, 'published', side_effect=[DEPLOY, DEPLOY, NEW]):
+            self.assertTrue(d.send(server, review, assets, zips, review['planSha256'])['published'])
+        sleep.assert_called_once_with(d.POLL_SECONDS)
+        with patch.object(d, 'POLLS', 1), patch.object(d, 'published', return_value=DEPLOY):
+            with self.assertRaisesRegex(d.Refusal, 'not confirmed'):
+                d.wait_for_publication(server, NEW, DEPLOY)
+        with patch.object(d, 'published', return_value='c'*24), self.assertRaisesRegex(d.Refusal, 'Unexpected'):
+            d.wait_for_publication(server, NEW, DEPLOY)
+
+    def test_lost_reply_reports_live_deploy_and_never_retries(self):
+        review, assets, zips = self.plan(publish=True)
+        for stage in ('POST', 'last PUT', 'inventory', 'unreadable'):
+            server = Server(review, context='production')
+            original = server.request
+
+            def fail(path, method='GET', body=None):
+                if stage == 'unreadable' and server.live == NEW:
+                    raise OSError('private')
+                reply = original(path, method, body)
+                if ((stage == 'POST' and method == 'POST') or
+                        (stage == 'last PUT' and method == 'PUT' and len(server.writes) == 7)):
+                    raise OSError('private')
+                return reply
+
+            server.request = fail
+            if stage == 'inventory':
+                server.lost = '/timeline.html'
+            out = io.StringIO()
+            with self.subTest(stage=stage), redirect_stderr(out), self.assertRaises((OSError,d.Refusal)):
+                d.send(server, review, assets, zips, review['planSha256'])
+            expected = 'unknown' if stage == 'unreadable' else server.live
+            self.assertIn('Published deploy now: '+expected, out.getvalue())
+            self.assertNotIn('private', out.getvalue())
+            self.assertEqual(sum(m == 'POST' for m,_ in server.writes), 1)
+
+    def test_rollback_error_reports_live_deploy(self):
+        server = Server(self.plan()[0])
+        server.live = NEW
+        out = io.StringIO()
+        with patch.object(d, 'wait_for_publication', side_effect=OSError()), redirect_stderr(out), self.assertRaises(OSError):
+            d.rollback(server, DEPLOY, NEW)
+        self.assertIn('Published deploy now: '+DEPLOY, out.getvalue())
+
+    def test_only_mode_specific_options_are_accepted(self):
+        confirm = ['--confirm-plan', '0'*64]
+        rollback = ['rollback','--to',DEPLOY,'--expect',NEW]
+        valid = [['plan','--overlay','dir','--without-mip','--for-publish'],
+                 ['draft',*confirm],['publish',*confirm],rollback]
+        for args in valid:
+            self.assertEqual(d.parse_args(args).mode,args[0])
+        bad = [['plan',*confirm],['draft'],['publish'],['rollback'],['rollback','--to',DEPLOY],
+               ['plan','--source','build','--without-mip'],['plan','--for-pub']]
+        for opt in (['--overlay','dir'],['--source','live'],['--without-mip'],['--for-publish'],confirm):
+            bad.append(rollback+opt)
+        for args in valid[:3]:
+            bad.extend([args+['--expect',NEW],args+['--to',DEPLOY]])
+        bad.extend([args+['--for-publish'] for args in valid[1:3]])
+        for args in bad:
+            with self.subTest(args=args), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                d.parse_args(args)
 
     def test_published_mip_pages_cannot_be_left_out(self):
         self.api.paths.append(d.PREFIX + 'index.html')
         with self.assertRaisesRegex(d.Refusal, 'Missing live paths'):
             self.plan(mip=False)
+
+    def test_never_restore_production_deploys_with_exposed_answers(self):
+        for target in ('6877b611cf3e9333a431d8c4', '6b2c3663dc57e89e77762e3d'):
+            with self.subTest(target=target), self.assertRaisesRegex(d.Refusal, 'Unsafe rollback'):
+                d.rollback(None, target, NEW)  # refuses before even reading the live ID
 
     def test_rollback_only_from_the_expected_deploy(self):
         server = Server(self.plan()[0], context='production')

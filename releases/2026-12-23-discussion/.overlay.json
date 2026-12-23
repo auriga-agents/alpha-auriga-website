@@ -1,0 +1,8 @@
+{
+  "baseDeploy": "6877b611cf3e9333a431d8c4",
+  "delete": {},
+  "replace": {
+    "/de/discussion.js": "1b2c14ee924ba9258fc6d2248a4f14d6fe53f3f4",
+    "/discussion.js": "1b2c14ee924ba9258fc6d2248a4f14d6fe53f3f4"
+  }
+}

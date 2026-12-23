@@ -1,6 +1,7 @@
 """One site, one complete Netlify digest manifest: plan, draft, publish, roll back."""
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import http.client
 import io
@@ -20,6 +21,10 @@ BASE = 'b006ed55921684d06b0bb31716b050be63fcad58c9ca2c95f74b950989aff39c'
 REF = 'refs/remotes/origin/pages'
 PREFIX = '/labs/market-intelligence-pulse/'
 SITE = 'e2967374-4cb0-4ef7-beff-349d6878804c'
+CORE = {'/index.html', '/de/index.html', '/results.html', '/de/results.html'}
+OVERLAY_METADATA = '.overlay.json'
+# Restoring either production deploy would republish individual survey answers.
+UNSAFE_ROLLBACKS = {'6877b611cf3e9333a431d8c4', '6b2c3663dc57e89e77762e3d'}
 FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
 RUNTIME = 'provided.al2'
 REGION = 'us-east-2'  # site default
@@ -120,8 +125,7 @@ def inventory(api, deploy):
         if not batch:  # a short page is not proof of the end
             break
         page += 1
-    require({'/index.html', '/de/index.html', '/results.html', '/de/results.html',
-             '/results_fixed.html'} <= files.keys(), 'Incomplete live inventory')
+    require(CORE <= files.keys(), 'Incomplete live inventory')
     return files
 
 
@@ -228,28 +232,54 @@ def build_functions():
     return commit, result
 
 
-def preserve(live, files, functions):
+def preserve(live, files, functions, deletions=None):
+    deletions = {} if deletions is None else deletions
     missing = live.keys() - files.keys()
-    require(not missing, 'Missing live paths: ' + ', '.join(sorted(missing)))
+    require(missing == deletions.keys(), 'Missing live paths or unused deletions: ' +
+            ', '.join(sorted(missing ^ deletions.keys())))
+    for path, digest in deletions.items():
+        require(path not in CORE and not path.startswith(PREFIX) and live[path] == digest,
+                f'Protected path or incorrect deletion digest: {path}')
     require(functions.keys() == FUNCTIONS, 'Missing or unexpected function')
 
 
-def overlay(directory, live):
-    """Replacement bytes for existing live files; nothing else may be in the directory."""
-    root = Path(directory).resolve()
+def unique_fields(pairs):
+    require(len(dict(pairs)) == len(pairs), 'Duplicate overlay metadata key')
+    return dict(pairs)
+
+
+def overlay(directory, previous, live):
+    """Bind every replacement and deletion to the reviewed production inventory."""
+    root = Path(directory)
+    metadata = root / OVERLAY_METADATA
+    require(root.is_dir() and not root.is_symlink() and metadata.is_file() and
+            not metadata.is_symlink(), 'Missing or unsafe overlay metadata')
+    try:
+        spec = json.loads(metadata.read_text(encoding='utf-8'), object_pairs_hook=unique_fields)
+    except ValueError:
+        raise Refusal('Invalid overlay JSON') from None
+    require(isinstance(spec, dict) and spec.keys() == {'baseDeploy', 'replace', 'delete'} and
+            spec['baseDeploy'] == previous, 'Invalid overlay metadata or wrong base deploy')
+    changes, deletions = spec['replace'], spec['delete']
+    require(isinstance(changes, dict) and isinstance(deletions, dict) and
+            not changes.keys() & deletions.keys(), 'Invalid or overlapping overlay lists')
+    require(changes or deletions, 'Empty overlay')
+    for path, digest in (changes | deletions).items():
+        require(path.startswith('/') and not path.startswith(PREFIX), 'Invalid overlay path')
+        check_path(path[1:])
+        require(path in live and digest == live[path], f'Overlay base digest mismatch: {path}')
     result = {}
     for file in sorted(root.rglob('*')):
         require(not file.is_symlink(), 'Symlink in overlay')
-        if file.is_dir():
+        if file.is_dir() or file == metadata:
             continue
-        path = file.relative_to(root).as_posix()
-        check_path(path)
+        path = '/' + file.relative_to(root).as_posix()
+        require(file.is_file() and path in changes, f'Unlisted overlay file: {path}')
         data = file.read_bytes()
-        require('/' + path in live and file_digest(data) != live['/' + path],
-                f'Overlay must change an existing live file: {path}')
-        result['/' + path] = data
-    require(result, 'Empty overlay')
-    return result
+        require(file_digest(data) != changes[path], f'Overlay must change the file: {path}')
+        result[path] = data
+    require(result.keys() == changes.keys(), 'Missing overlay replacement')
+    return result, spec
 
 
 def plan(api, source, patch=None, mip=True, publish=False):
@@ -260,8 +290,10 @@ def plan(api, source, patch=None, mip=True, publish=False):
     live = inventory(api, previous)
     require(source == 'live' or (patch is None and mip), 'Overlay and --without-mip need --source live')
     head, assets = pages() if mip else (None, {})
+    spec = {'replace': {}, 'delete': {}}
     if patch is not None:
-        assets.update(overlay(patch, live))
+        replacements, spec = overlay(patch, previous, live)
+        assets.update(replacements)
     # Never carry forward a removed MIP report by accident. Test coverage below.
     files = {path: digest for path, digest in live.items() if not path.startswith(PREFIX)}
     # Netlify asks for the bytes of every function again (seen on 2026-12-23), so the digests
@@ -275,10 +307,13 @@ def plan(api, source, patch=None, mip=True, publish=False):
     published_functions = functions
     functions = {name: sha256(data) for name, data in zips.items()}
     files.update({path: file_digest(data) for path, data in assets.items()})
-    preserve(live, files, functions)
+    for path in spec['delete']:
+        del files[path]
+    preserve(live, files, functions, spec['delete'])
     payload = {'draft': not publish, 'async': False, 'files': files, 'functions': functions,
                'functions_config': config, 'function_schedules': []}
     review = {'site': SITE, 'source': source, 'publish': publish, 'overlay': patch is not None, 'previous': previous, 'pages': head,
+              'replacements': spec['replace'], 'deletions': spec['delete'],
               'runtime': RUNTIME, 'functionsCommit': commit,
               'publishedFunctions': published_functions, 'manifest': payload}
     review['planSha256'] = sha256(encoded(review))
@@ -296,6 +331,31 @@ def uploads(required, digests, data):
     return [by_digest[digest] for digest in sorted(set(required))]
 
 
+@contextmanager
+def report_live_on_failure(api):
+    # Even a lost POST reply may mean a zero-upload production release is live.
+    try:
+        yield
+    except BaseException:
+        try:
+            current = published(api)
+        except Exception:
+            current = 'unknown (read-back failed)'
+        print(f'Published deploy now: {current}; verify before any further write. Do not retry.',
+              file=sys.stderr)
+        raise
+
+
+def wait_for_publication(api, target, previous):
+    for _ in range(POLLS):
+        current = published(api)
+        if current == target:
+            return
+        require(current == previous, f'Unexpected production deploy {current}')
+        time.sleep(POLL_SECONDS)
+    raise Refusal('Publication not confirmed')
+
+
 def send(api, review, assets, zips, approval):
     """Create the deploy of a confirmed plan. A production deploy goes live when all uploads are done."""
     payload = review['manifest']
@@ -303,27 +363,29 @@ def send(api, review, assets, zips, approval):
     require(payload['draft'] is not publish and approval == review['planSha256'],
             'Plan changed or not confirmed')
     require(published(api) == review['previous'], 'Production moved; re-plan')
-    response = api.request(f'/sites/{SITE}/deploys', 'POST', payload)
-    deploy = response['id']
-    print(f'Deploy created: {deploy!r}, before: {review["previous"]}', file=sys.stderr)  # needed for the check after a failure
-    # The API returns no `draft` field; the context tells a draft from a production deploy.
-    require(response.get('draft') in (None, not publish) and
-            response['context'] == ('production' if publish else 'deploy-preview') and
-            response['site_id'] == SITE and
-            re.fullmatch('[a-f0-9]{24}', deploy) and deploy != review['previous'] and
-            not response.get('published_at'), 'Server did not confirm the requested kind of deploy')
-    api.draft = deploy
-    files = uploads(response['required'], payload['files'], assets)
-    functions = uploads(response['required_functions'], payload['functions'], zips)
-    print(f'Uploads: {len(files)} files, {len(functions)} functions', file=sys.stderr)
-    for path in files:
-        api.request(f'/deploys/{deploy}/files{path}', 'PUT', assets[path])
-    for name in functions:
-        api.request(f'/deploys/{deploy}/functions/{name}?runtime={RUNTIME}', 'PUT', zips[name])
-    check(api, review, deploy)
-    current = published(api)
-    require(current == (deploy if publish else review['previous']),
-            f'Unexpected production deploy {current}; previous was {review["previous"]}')
+    with report_live_on_failure(api):
+        response = api.request(f'/sites/{SITE}/deploys', 'POST', payload)
+        deploy = response['id']
+        print(f'Deploy created: {deploy!r}, before: {review["previous"]}', file=sys.stderr)  # needed for the check after a failure
+        # The API returns no `draft` field; the context tells a draft from a production deploy.
+        require(response.get('draft') in (None, not publish) and
+                response['context'] == ('production' if publish else 'deploy-preview') and
+                response['site_id'] == SITE and
+                re.fullmatch('[a-f0-9]{24}', deploy) and deploy != review['previous'] and
+                not response.get('published_at'), 'Server did not confirm the requested kind of deploy')
+        api.draft = deploy
+        files = uploads(response['required'], payload['files'], assets)
+        functions = uploads(response['required_functions'], payload['functions'], zips)
+        print(f'Uploads: {len(files)} files, {len(functions)} functions', file=sys.stderr)
+        for path in files:
+            api.request(f'/deploys/{deploy}/files{path}', 'PUT', assets[path])
+        for name in functions:
+            api.request(f'/deploys/{deploy}/functions/{name}?runtime={RUNTIME}', 'PUT', zips[name])
+        check(api, review, deploy)
+        if publish:
+            wait_for_publication(api, deploy, review['previous'])
+        else:
+            require(published(api) == review['previous'], 'Production moved during draft')
     return {'deploy': deploy, 'previous': review['previous'], 'published': publish,
             'status': 'awaiting read-back'}
 
@@ -344,41 +406,47 @@ def check(api, review, deploy):
 def rollback(api, target, expected):
     """Restore an earlier production deploy, only if the expected deploy is live now."""
     require(re.fullmatch('[a-f0-9]{24}', target) and target != expected, 'Invalid rollback target')
+    require(target not in UNSAFE_ROLLBACKS,
+            'Unsafe rollback: would expose survey answers. Redeploy the sanitized interim files instead.')
     require(published(api) == expected, 'Another deploy is live; stop')
     info = api.request('/deploys/' + target)
     require(info['site_id'] == SITE and info['state'] == 'ready' and info['context'] == 'production',
             'Target is not a finished production deploy')
-    api.request(f'/sites/{SITE}/deploys/{target}/restore', 'POST')
-    for _ in range(POLLS):
-        if published(api) == target:
-            return {'deploy': target, 'replaced': expected, 'status': 'rolled back'}
-        time.sleep(POLL_SECONDS)
-    raise Refusal('Rollback not confirmed')
+    with report_live_on_failure(api):
+        api.request(f'/sites/{SITE}/deploys/{target}/restore', 'POST')
+        wait_for_publication(api, target, expected)
+    return {'deploy': target, 'replaced': expected, 'status': 'rolled back'}
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    modes = parser.add_subparsers(dest='mode', required=True)
+    for name in ('plan', 'draft', 'publish'):
+        cmd = modes.add_parser(name, allow_abbrev=False)
+        cmd.add_argument('--source', choices=['live', 'build'], default='live')
+        cmd.add_argument('--overlay', metavar='DIR', help='reviewed live replacements and deletions')
+        cmd.add_argument('--without-mip', action='store_true', help='website release without MIP')
+        if name == 'plan':
+            cmd.add_argument('--for-publish', action='store_true', help='plan a production deploy')
+        else:
+            cmd.add_argument('--confirm-plan', required=True, metavar='SHA256')
+    restore = modes.add_parser('rollback', allow_abbrev=False)
+    restore.add_argument('--to', required=True, metavar='DEPLOY', help='rollback target')
+    restore.add_argument('--expect', required=True, metavar='DEPLOY', help='expected live deploy')
+    args = parser.parse_args(argv)
+    if args.mode != 'rollback' and args.source == 'build' and (args.overlay is not None or args.without_mip):
+        parser.error('Overlay and --without-mip need --source live')
+    return args
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['plan', 'draft', 'publish', 'rollback'])
-    parser.add_argument('--source', choices=['live', 'build'], default='live')
-    parser.add_argument('--overlay', metavar='DIR', help='replace existing live files with these bytes')
-    parser.add_argument('--without-mip', action='store_true', help='website release without the MIP pages')
-    parser.add_argument('--for-publish', action='store_true', help='plan a production deploy')
-    parser.add_argument('--confirm-plan', metavar='SHA256', help='reviewed plan; required for draft and publish')
-    parser.add_argument('--to', metavar='DEPLOY', help='rollback target')
-    parser.add_argument('--expect', metavar='DEPLOY', help='deploy that must be live before the rollback')
-    args = parser.parse_args()
-    if (args.mode in ('draft', 'publish')) != bool(args.confirm_plan):
-        parser.error('Exactly draft and publish require --confirm-plan SHA256')
-    if (args.mode == 'rollback') != bool(args.to and args.expect):
-        parser.error('Exactly rollback requires --to and --expect')
-    if args.for_publish and args.mode != 'plan':
-        parser.error('--for-publish belongs to plan')
+    args = parse_args()
     api = Netlify(args.mode)
     if args.mode == 'rollback':
         result = rollback(api, args.to, args.expect)
     else:
         review, assets, zips = plan(api, args.source, args.overlay, not args.without_mip,
-                                    args.for_publish or args.mode == 'publish')
+                                    args.mode == 'publish' or (args.mode == 'plan' and args.for_publish))
         result = review if args.mode == 'plan' else send(api, review, assets, zips, args.confirm_plan)
     print(json.dumps(result, indent=2, sort_keys=True))
 
