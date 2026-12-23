@@ -26,7 +26,11 @@ else {
 
 Write-Host "→ Compile TypeScript"
 Push-Location $RepoRoot
+npm ci
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+if (Test-Path $SrcJs) { Remove-Item -Recurse -Force $SrcJs }
 npm run build
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
 Pop-Location
 Write-Host "✓ TypeScript compiled"
 
@@ -60,7 +64,8 @@ foreach ($Lang in $Langs) {
   # Touch index.qmd so Quarto updates the Modified date
   (Get-Item (Join-Path $LangDir 'index.qmd')).LastWriteTime = Get-Date
   Push-Location $LangDir
-  quarto.exe render
+  quarto render
+  if ($LASTEXITCODE) { exit $LASTEXITCODE }
   Pop-Location
 }
 

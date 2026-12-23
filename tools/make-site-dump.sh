@@ -58,6 +58,13 @@ while IFS= read -r -d '' f; do
 done < <(git -C "$repo_root" ls-files -z 'data/**')
 
 # ---------- 5.  Normalize line endings -----------------------------
-dos2unix -q "$out"
+python3 - "$out" <<'PYTHON'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")  # universal newlines
+path.write_bytes(text.encode("utf-8"))
+PYTHON
 
 echo "Site dump written → $out  ($(wc -c <"$out") bytes)"
