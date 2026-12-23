@@ -1,0 +1,23 @@
+# Alpha Auriga
+
+The bilingual website explores artificial superintelligence and machine consciousness. Quarto renders English (`en/`) at `/` and German (`de/`) at `/de/`. Edit browser modules in `ts/`, not generated `js/`. `ts-types/` declares CDN imports; `data/`, `images/`, and `styles.css` are shared. Python helpers in `py/` prepare survey results. `netlify/functions/` contains four Go handlers and their shared code.
+
+## Build and test
+
+With Git, Node.js 22+ and npm, Quarto, Python 3 and Go (see `go.mod`), run from the checkout root:
+
+```sh
+bash build-all.sh --preview
+npm test
+go test ./netlify/functions/...
+python3 -m unittest discover -s tests
+python3 -m http.server --bind 127.0.0.1 --directory _site
+```
+
+Preview starts with `npm ci`, compiles TypeScript, and renders both languages **without** the results notebooks. The results links will not work. The static server does not run functions: stub `/.netlify/functions/*` locally when testing chat, discussion, and survey submissions. Check both locales in a browser; third-party browser libraries load from CDNs.
+
+For an authorized full render use `bash build-all.sh` (or `build-all.ps1` on Windows with PowerShell 7). It needs the `python-alpha-auriga` Jupyter kernel with `python-environment.yml` dependencies and `FIREBASE_SERVICE_ACCOUNT_JSON` supplied securely for Firestore reads. Never commit credentials. Run `bash tools/make-site-dump.sh` and review the chat context before packaging functions.
+
+## Deploy
+
+`python3 -I tools/deploy.py plan` reads the published inventory and combines it with the MIP `pages` archive. It makes no remote changes. Use `--source build` to check a complete website replacement. Never publish `_site` alone or deploy a preview. See [the one-site release procedure](DEPLOYER-DESIGN.md) for prerequisites, draft approval, read-back and rollback.
