@@ -1,14 +1,18 @@
-package version
-
-// Located at: netlify/functions/version/version.go
+package main
 
 import (
-	_ "embed"
-	"strings"
+	"net/http"
+
+	"github.com/IngoGiebel/project-genesis-asi/netlify/functions/shared"
+	"github.com/aws/aws-lambda-go/events"
+	"github.com/aws/aws-lambda-go/lambda"
 )
 
-//go:embed VERSION
-var rawVersion string
+func HandleRequest(req events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
+	if req.HTTPMethod != http.MethodGet {
+		return shared.JSONError(http.StatusMethodNotAllowed, "GET only"), nil
+	}
+	return shared.JSONSuccess(map[string]string{"version": shared.Version})
+}
 
-// Version is the build’s semantic version string (e.g. "v1.3.0").
-var Version = strings.TrimSpace(rawVersion)
+func main() { lambda.Start(HandleRequest) }

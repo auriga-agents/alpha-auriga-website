@@ -5,8 +5,6 @@ package shared
 import (
 	"os"
 	"time"
-
-	"github.com/IngoGiebel/project-genesis-asi/netlify/functions/version"
 )
 
 // BuildServerMeta returns the map that winds up in Firestore‐docs["server"].
@@ -17,7 +15,7 @@ func BuildServerMeta() map[string]any {
 		// "prod" | "dev" | "test"
 		"mode": os.Getenv(EnvServerMode),
 		// Build/version string
-		"version": version.Version,
+		"version": Version,
 	}
 }
 
