@@ -59,6 +59,7 @@ _site/
 !/tests/*.mjs
 !/tests/*.py
 !/tools/*.py
+!/releases/**
 
 ###############################################################################
 # 6. IGNORE language-local copies created by build scripts

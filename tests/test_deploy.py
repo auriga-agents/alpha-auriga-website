@@ -1,12 +1,15 @@
 """Offline controls: no credentials, deployment or function invocations."""
 
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from tools import deploy as d
 
 
 DEPLOY = 'a' * 24
+NEW = 'b' * 24
 LEGACY = ['/index.html', '/de/index.html', '/results.html', '/de/results.html',
           '/results_fixed.html', '/timeline.html', '/styles.css']
 MIP = {d.PREFIX + 'index.html': b'landing', d.PREFIX + 'reports/day/index.html': b'report'}
@@ -34,6 +37,38 @@ class ReadOnlyAPI:
             return [dict(id=p, path=p, site_id=d.SITE, deploy_id=DEPLOY, sha='f' * 40)
                     for p in self.paths[(page-1)*d.PAGE_SIZE:page*d.PAGE_SIZE]]
         raise AssertionError(path)
+
+
+class Server(ReadOnlyAPI):
+    """A site that finishes a deploy after the uploads and then publishes a production deploy."""
+
+    def __init__(self, review, **changes):
+        super().__init__()
+        self.manifest, self.live, self.writes, self.lost = review['manifest'], DEPLOY, [], None
+        self.reply = {'id': NEW, 'site_id': d.SITE, 'context': None,
+                      'required': [d.file_digest(b) for b in MIP.values()],
+                      'required_functions': [d.sha256(b) for b in ZIPS.values()], **changes}
+
+    def request(self, path, method='GET', body=None):
+        if method != 'GET':
+            self.writes.append((method, path))
+            if path.endswith('/restore'):
+                self.live = path.split('/')[-2]
+            elif method == 'PUT' and self.reply['context'] == 'production':
+                self.live = NEW
+            return self.reply if method == 'POST' else None
+        if path == '/sites/' + d.SITE:
+            return dict(super().request(path), published_deploy={'id': self.live})
+        if path == '/deploys/' + NEW:
+            return dict(self.info, available_functions=[
+                dict(n=n, r=d.RUNTIME, d=v) for n, v in self.manifest['functions'].items()])
+        if path == '/deploys/' + DEPLOY:
+            return dict(self.info, context='production')
+        if path.startswith(f'/deploys/{NEW}/files?page='):
+            return [] if not path.split('page=')[1].startswith('1&') else [
+                dict(id=p, path=p, site_id=d.SITE, deploy_id=NEW, sha=v)
+                for p, v in self.manifest['files'].items() if p != self.lost]
+        return super().request(path)
 
 
 class PlanTest(unittest.TestCase):
@@ -101,35 +136,80 @@ class PlanTest(unittest.TestCase):
 
         self.assertEqual(set(d.inventory(Short(), DEPLOY)), set(LEGACY))
 
-    def test_draft_is_confirmed_by_its_context(self):
-        review, assets, zips = d.plan(self.api, 'live')
-        new = 'b' * 24
-        calls = []
+    def plan(self, **kwargs):
+        return d.plan(self.api, 'live', **kwargs)
 
-        class Writer(ReadOnlyAPI):
-            draft = None
+    def test_draft_and_publish_are_confirmed_by_their_context(self):
+        for publish in (False, True):
+            review, assets, zips = self.plan(publish=publish)
+            context = 'production' if publish else 'deploy-preview'
+            server = Server(review, context=context)
+            result = d.send(server, review, assets, zips, review['planSha256'])
+            self.assertEqual((result['deploy'], result['published']), (NEW, publish))
+            self.assertEqual(server.live, NEW if publish else DEPLOY)
+            self.assertEqual([m for m, _ in server.writes], ['POST'] + ['PUT'] * 6)
+            other = 'deploy-preview' if publish else 'production'
+            for changes in ({'context': other}, {'published_at': 'now'}, {'draft': publish}, {'id': DEPLOY}):
+                server = Server(review, **{'context': context, **changes})
+                with self.subTest(publish=publish, changes=changes), self.assertRaises(d.Refusal):
+                    d.send(server, review, assets, zips, review['planSha256'])
+                self.assertEqual([m for m, _ in server.writes], ['POST'])
 
-            def __init__(self, **changes):
-                super().__init__()
-                self.reply = {'id': new, 'site_id': d.SITE, 'context': 'deploy-preview',
-                              'required': [d.file_digest(b'landing')],
-                              'required_functions': [d.sha256(ZIPS['chat'])], **changes}
+    def test_a_draft_approval_never_publishes(self):
+        draft, assets, zips = self.plan()
+        release = self.plan(publish=True)[0]
+        self.assertNotEqual(draft['planSha256'], release['planSha256'])
+        server = Server(release, context='production')
+        with self.assertRaises(d.Refusal):
+            d.send(server, release, assets, zips, draft['planSha256'])
+        self.assertEqual(server.writes, [])
 
-            def request(self, path, method='GET', body=None):
-                if method == 'GET':
-                    return super().request(path)
-                calls.append((method, path))
-                return self.reply if method == 'POST' else None
+    def test_wrong_inventory_is_reported_after_the_upload(self):
+        review, assets, zips = self.plan()
+        server = Server(review, context='deploy-preview')
+        server.lost = '/timeline.html'
+        with self.assertRaisesRegex(d.Refusal, 'File digests differ'):
+            d.send(server, review, assets, zips, review['planSha256'])
 
-        result = d.draft(Writer(), review, assets, zips, review['planSha256'])
-        self.assertEqual(result['draft'], new)
-        self.assertEqual([m for m, _ in calls], ['POST', 'PUT', 'PUT'])
-        for changes in ({'context': 'production'}, {'published_at': 'now'}, {'draft': False},
-                        {'id': DEPLOY}):
-            calls.clear()
-            with self.subTest(changes=changes), self.assertRaises(d.Refusal):
-                d.draft(Writer(**changes), review, assets, zips, review['planSha256'])
-            self.assertEqual([m for m, _ in calls], ['POST'])
+    def test_overlay_changes_only_existing_live_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'timeline.html').write_bytes(b'new')
+            review, assets, _ = self.plan(patch=tmp, mip=False)
+            files = review['manifest']['files']
+            self.assertEqual(set(files), set(LEGACY))
+            self.assertEqual([p for p in LEGACY if files[p] != 'f' * 40], ['/timeline.html'])
+            self.assertEqual(assets, {'/timeline.html': b'new'})
+            (Path(tmp) / 'unknown.html').write_bytes(b'x')
+            with self.assertRaisesRegex(d.Refusal, 'existing live file'):
+                self.plan(patch=tmp, mip=False)
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(d.Refusal, 'Empty'):
+            self.plan(patch=tmp, mip=False)
+
+    def test_published_mip_pages_cannot_be_left_out(self):
+        self.api.paths.append(d.PREFIX + 'index.html')
+        with self.assertRaisesRegex(d.Refusal, 'Missing live paths'):
+            self.plan(mip=False)
+
+    def test_rollback_only_from_the_expected_deploy(self):
+        server = Server(self.plan()[0], context='production')
+        server.live = NEW
+        with self.assertRaisesRegex(d.Refusal, 'Another deploy'):
+            d.rollback(server, DEPLOY, 'c' * 24)
+        self.assertEqual(server.writes, [])
+        self.assertEqual(d.rollback(server, DEPLOY, NEW)['status'], 'rolled back')
+        self.assertEqual(server.live, DEPLOY)
+
+    def test_each_mode_sends_only_its_own_request(self):
+        api = object.__new__(d.Netlify)
+        api.draft = None
+        create, restore = f'/sites/{d.SITE}/deploys', f'/sites/{d.SITE}/deploys/{DEPLOY}/restore'
+        for mode, path, body in (('draft', create, {'draft': False}), ('draft', restore, None),
+                                 ('publish', create, {'draft': True}), ('publish', restore, None),
+                                 ('rollback', create, {'draft': False}), ('rollback', restore, {}),
+                                 ('plan', restore, None)):
+            api.mode = mode
+            with self.subTest(mode=mode, path=path), self.assertRaises((d.Refusal, AttributeError)):
+                api.request(path, 'POST', body)
 
     def test_uploads_only_to_the_new_draft(self):
         api = object.__new__(d.Netlify)
