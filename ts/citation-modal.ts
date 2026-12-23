@@ -2,7 +2,7 @@
  * Citation modal – “Copy BibTeX” button
  ************************************************************************/
 
-import {t} from "./i18n"
+import {t} from "./i18n.js"
 
 /* ── Global bootstrap ─────────────────────────────────────────────────*/
 

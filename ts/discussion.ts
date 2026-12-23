@@ -10,9 +10,9 @@ import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3/+esm"
 import EasyMDE from "https://cdn.jsdelivr.net/npm/easymde@2/dist/easymde.min.js/+esm"
 import {marked} from "https://cdn.jsdelivr.net/npm/marked@15/+esm"
 
-import {buildClientMeta} from "./meta"
-import {$, errMsgShort, msgFactory} from "./helpers"
-import {t} from "./i18n"
+import {buildClientMeta} from "./meta.js"
+import {$, errMsgShort, msgFactory} from "./helpers.js"
+import {t} from "./i18n.js"
 
 /*───── Small helpers ──────────────────────────────────────────────────*/
 
@@ -66,14 +66,15 @@ interface Post {
 const renderPost = ({author, content = "", server = {}}: Post): string => {
   const ts = server.date ? new Date(server.date).toLocaleString() : ""
 
-  const rawHtml = marked.parse(content) as string
+  const byline = document.createElement("span")
+  byline.textContent = author || "Anonymous"
   const html = content.trim()
-    ? DOMPurify.sanitize(rawHtml)
+    ? DOMPurify.sanitize(marked.parse(content, {async: false}))
     : ""
 
   return `
     <article class="post-card">
-      <header>${author || "Anonymous"}</header>
+      <header>${byline.innerHTML}</header>
       <footer class="timestamp">${ts}</footer>
       <div class="body markdown-body">${html}</div>
     </article>`
@@ -165,7 +166,7 @@ const fetchAndDisplayPosts = async () => {
   if (!container) return
 
   try {
-    const posts = await json<Post[]>(API.LIST)
+    const posts = (await json<Post[] | null>(API.LIST)) ?? []
     container.innerHTML = posts.length
       ? posts.map(renderPost).join("")
       : `<p class="fst-italic">${STR.noPosts}</p>`

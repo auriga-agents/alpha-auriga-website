@@ -2,7 +2,7 @@
  * Language switcher — delegated click
  ************************************************************************/
 
-import {DETECTED_LANG} from "./i18n"
+import {DETECTED_LANG} from "./i18n.js"
 
 /* ── Helpers ──────────────────────────────────────────────────────────*/
 

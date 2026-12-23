@@ -8,10 +8,10 @@
 
 import Choices from "https://cdn.jsdelivr.net/npm/choices.js@11/+esm"
 
-import {keepHighlightVisible, selectInputValue} from "./choices-utils"
-import {$, errMsgShort, msgFactory} from "./helpers"
-import {DETECTED_LANG, t} from "./i18n"
-import {buildClientMeta} from "./meta"
+import {keepHighlightVisible, selectInputValue} from "./choices-utils.js"
+import {$, errMsgShort, msgFactory} from "./helpers.js"
+import {DETECTED_LANG, t} from "./i18n.js"
+import {buildClientMeta} from "./meta.js"
 
 type ChoicesJS = typeof Choices.prototype
 
@@ -99,31 +99,24 @@ const buildSelect = async (
 
 /* ── initialization ───────────────────────────────────────────────────*/
 
+const initSelect = async (selector: string, url: string, hint: string, error: string) => {
+  const select = $<HTMLSelectElement>(selector)
+  if (!select) return
+  try {
+    return await buildSelect(url, select, hint)
+  } catch (err) {
+    console.error(url, err)
+    select.replaceChildren(new Option(error, ""))
+    msg(error, true)
+  }
+}
+
 const initSelects = async () => {
-  const natSel = $(Q.nationality) as HTMLSelectElement | null
-  const eduSel = $(Q.education) as HTMLSelectElement | null
-  const proSel = $(Q.profession) as HTMLSelectElement | null
-
-  try {
-    if (natSel) choicesNationality = await buildSelect(API.COUNTRIES, natSel, STR.searchCountry)
-  } catch (err) {
-    console.error("[Countries]", err)
-    msg(STR.errorLoadCountry, true)
-  }
-
-  try {
-    if (eduSel) choicesEducation = await buildSelect(API.EDUCATION, eduSel, STR.searchEducation)
-  } catch (err) {
-    console.error("[Education]", err)
-    msg(STR.errorLoadEducation, true)
-  }
-
-  try {
-    if (proSel) choicesProfession = await buildSelect(API.PROFESSION, proSel, STR.searchProfession)
-  } catch (err) {
-    console.error("[Profession]", err)
-    msg(STR.errorLoadProfession, true)
-  }
+  ;[choicesNationality, choicesEducation, choicesProfession] = await Promise.all([
+    initSelect(Q.nationality, API.COUNTRIES, STR.searchCountry, STR.errorLoadCountry),
+    initSelect(Q.education, API.EDUCATION, STR.searchEducation, STR.errorLoadEducation),
+    initSelect(Q.profession, API.PROFESSION, STR.searchProfession, STR.errorLoadProfession)
+  ])
 }
 
 /*───── Submit handler ─────────────────────────────────────────────────*/
@@ -140,8 +133,8 @@ const handleSubmit = async (evt: SubmitEvent) => {
   ].filter(({el}) => !el?.value)
 
   if (missing.length) {
-    missing[0].el.closest(".choices")?.classList.add("is-open")
-    missing[0].el.closest(".choices")?.querySelector("input")?.focus()
+    missing[0].el?.closest(".choices")?.classList.add("is-open")
+    missing[0].el?.closest(".choices")?.querySelector("input")?.focus()
 
     const human = missing.map(m => m.label).join(", ").replace(/, ([^,]*)$/, " and $1")
     msg(`${STR.noOptionChosen}${human}.`, true)

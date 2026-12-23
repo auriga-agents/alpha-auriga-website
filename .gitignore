@@ -19,7 +19,7 @@
 !**/_environment
 !/data/**
 !/images/**
-!/js/**
+/js/
 !/netlify/**
 !/package.json
 !/package-lock.json
@@ -52,11 +52,13 @@ _site/
 /node_modules/
 
 ###############################################################################
-# 5. TODO (after having deleted the JavaScript files): IGNORE generated JavaScript (compiled from ts/)
+# 5. Documentation and test/deploy tools
 ###############################################################################
-# Just remove !/js/**
-# /js/
-!/js/README.md
+!/README.md
+!/DEPLOYER-DESIGN.md
+!/tests/*.mjs
+!/tests/*.py
+!/tools/*.py
 
 ###############################################################################
 # 6. IGNORE language-local copies created by build scripts

@@ -27,7 +27,7 @@ async function loadDict(lang: string): Promise<Dict> {
 
   // data/i18n.json    (English – canonical)
   // data/i18n.de.json (German)
-  const url = lang === "en" ? "/data/i18n.json" : `/data/i18n.${lang}.json`
+  const url = lang === "en" ? "/data/i18n.json" : `/de/data/i18n.${lang}.json`
 
   try {
     const resp = await fetch(url)

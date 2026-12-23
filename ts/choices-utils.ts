@@ -51,7 +51,7 @@ export function selectInputValue(choices: Choices): void {
       const input = choices.input.element
       const choice = choices.getValue() as { label: string; value: string } | undefined
 
-      if (choice) {
+      if (choice && typeof choice === "object") {
         input.value = choice.label
 
         const list = choices.choiceList.element

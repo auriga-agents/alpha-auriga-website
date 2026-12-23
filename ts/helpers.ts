@@ -2,7 +2,7 @@
  * Small utilities shared across survey / discussion pages
  ************************************************************************/
 
-import {t} from "./i18n"
+import {t} from "./i18n.js"
 
 /* ── Status-code dictionary (lazy-loaded) ─────────────────────────────*/
 

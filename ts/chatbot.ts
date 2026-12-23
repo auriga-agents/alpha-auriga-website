@@ -9,8 +9,8 @@
 
 import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3/+esm"
 import {marked} from "https://cdn.jsdelivr.net/npm/marked@15/+esm"
-import {CONSENT, hasCookieConsent} from "./cookie-consent"
-import {t} from "./i18n"
+import {CONSENT, hasCookieConsent} from "./cookie-consent.js"
+import {t} from "./i18n.js"
 
 /*───── Constants ──────────────────────────────────────────────────────*/
 
@@ -112,7 +112,7 @@ async function handleChatSubmit(evt: SubmitEvent) {
   // Clear input and show "thinking" indicator
   input.value = ""
   input.style.height = "auto"
-  addMessage("…", "thinking")
+  addMessage("...", "thinking")
 
   try {
     // Send the entire chat history to the Netlify function
@@ -124,7 +124,7 @@ async function handleChatSubmit(evt: SubmitEvent) {
 
     if (!res.ok) {
       const {error} = (await res.json()) as { error?: string }
-      throw new Error(error ?? "Server responded with an error")
+      throw new Error(error || "The server responded with an error.")
     }
 
     const {response: aiText = ""} = (await res.json()) as { response?: string }
