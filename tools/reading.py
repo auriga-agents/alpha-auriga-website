@@ -33,8 +33,9 @@ MONTHS = ('January February March April May June July August September October N
 
 
 def plain(value):
-    if not value.strip() or any(c in '<>`{}' or unicodedata.category(c) in ('Cc', 'Cf') for c in value):
-        raise ValueError('Expected plain event text')
+    bad = [f'U+{ord(c):04X}' for c in value if c in '<>`{}' or unicodedata.category(c) in ('Cc', 'Cf')]
+    if bad or not value.strip():
+        raise ValueError(f'Expected plain event text, found {bad or "none"} in: {value[:60]!r}')
     return re.sub(r'([\\*_\[\]$~^#@])', r'\\\1', value)
 
 

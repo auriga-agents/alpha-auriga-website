@@ -233,23 +233,42 @@ class PlanTest(unittest.TestCase):
 
     def test_reading_files_carry_only_text_and_links(self):
         for path, good in [('/events.html', '<!doctype html><a href="timeline.html">x</a><a href="https://a.org/?q=1">y</a>'),
-                           ('/events.html', '<script type="application/ld+json">{}</script><link rel="stylesheet" href="styles.css">'),
+                           ('/events.html', '<script type="application/ld+json">{"name": "x", "citation": ["https://a.org/"]}</script>'
+                            '<link rel="stylesheet" href="styles.css">'),
                            ('/meet.md', '[x](https://a.org/) <https://a.org/> <a@b.org> [m](mailto:a@b.org)')]:
             d.check_reading(path, good.encode())
+        uuid = '1b4e28ba-2fa1-41d2-883f-0016d3cca427'  # invented
+        private = [uuid, uuid.upper(), uuid.replace('-', '%2D'), 'fid', 'client_fid', 'aaFid', 'visitor-id', '| fid | x |']
         html = ['<script>x</script>', '<script type="application/ld+json" src="x.js"></script>', '<form></form>', '<img src="x">',
                 '<svg></svg>', '<p onclick="x">', '<p style="x">', '<meta http-equiv="refresh" content="0;url=https://a.org">',
                 '<link rel="stylesheet" href="https://a.org/x.css">', '<link rel="stylesheet" href="//a.org/x.css">',
                 '<a href="javascript:x">', '<a href="java&#10;script:x">', '<a href="data:text/html,x">', '<a href="vbscript:x">',
                 '<a href="file:///etc/hosts">', '<a href="http://a.org/">', '<a href="//a.org/">',
                 '<a href="/.netlify/functions/chat">', '<a href="/&#46;netlify/functions/chat">',
-                '<a href="/%2Enetlify/functions/chat">', '<a href="/x" href="/y">', '<!-- x -->', 'client_id', 'a\u200bb', '']
+                '<a href="/%2Enetlify/functions/chat">', '<a href="/x" href="/y">', '<!-- x -->', 'client_id', 'a\u200bb', 'a&#8203;b', '',
+                # Each of these is held by one rule only.
+                '<link rel="stylesheet" href="///a.org/x.css">', '/.netlify/functions/chat', '/&#46;netlify/functions/chat',
+                '<script src="x.js" type="application/ld+json">{}</script>', '<p src="x">', '<img>', '<p href="/x">',
+                '<a href="">', '<a href>', '<a href="/.net&#10;lify/functions/chat">', '<a href="/.net&Tab;lify/functions/chat">', '<link href="styles.css">', '<link rel="alternate">', '<link rel="modulepreload" href="/x.js">',
+                '<link rel="import" href="/x.html">', '<script type="application/ld+json">{"name": "x"}',
+                *(f'<script type="application/ld+json">{data}</script>' for data in (
+                    'x', '[]', '{"dataset": "x"}', '{"name": {"x": "y"}}', '{"citation": [1]}', '{"name": "x", "name": "y"}',
+                    r'{"name": "\u0066id"}')), *private]
         markdown = ['<script>', '</p>', '[x](javascript:x)', '[x](/.netlify/functions/chat)', '[x](file:///etc/hosts)',
-                    '[x]: https://a.org/', 'browser_id', 'a\u202eb', ' ']
+                    '[x]: https://a.org/', 'browser_id', 'a\u202eb', 'a&#x202e;b', ' ',
+                    *(mark + '[x]: https://a.org/' for mark in ('- ', '* ', '+ ', '> ', '1. ', '> - ')), '[a\\]b]: https://a.org/',
+                    '[x](&#106;avascript:x)', '[x](java&#115;cript&#58;x)', '[x](&#47;.netlify&#47;functions&#47;chat)',
+                    '[x](&#46;netlify/functions/chat)', '[x](&#37;2Enetlify/functions/chat)',
+                    '<https://alpha-auriga.com/%2Enetlify/functions/chat>', '<https://>', '<https:///a.org>', '<https://a.org',
+                    '[x](/.net&#9;lify/functions/chat)', '[x](/\\a.org/)', '[x]([](data:x)', '<a@b.org x=y>',
+                    '![x](https://a.org/p.png)', '![x](/p.png)', '![x][y]', *private]
         for path, bad in [('/events.html', text) for text in html] + [('/llms.txt', text) for text in markdown]:
             with self.subTest(path=path, bad=bad), self.assertRaises(d.Refusal):
                 d.check_reading(path, bad.encode())
         with self.assertRaises(d.Refusal):
             d.check_reading('/meet.md', b'\xff')
+        with self.assertRaisesRegex(d.Refusal, r'U\+00AD .*/meet\.md, line 2'):
+            d.check_reading('/meet.md', 'a\nb\u00adc'.encode())
 
     def test_overlay_checks_the_bytes_of_reading_files(self):
         root = self.overlay_dir()

@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import hashlib
+from html import unescape
 from html.parser import HTMLParser
 import http.client
 import io
@@ -31,7 +32,12 @@ READING_PATH = re.compile(r'/(?:llms\.txt|(?:de/)?(?:events|development|meet)\.(
                           r'(?:de/)?(?:index|about|bibliography|discussion|results|survey|timeline)\.md|'
                           r'(?:404|survey-concept|survey-presentation)\.md)')
 READING_TAGS = set('html head meta title link script body div main header section h1 h2 p strong em a span br'.split())
+READING_RELS = {'stylesheet', 'canonical', 'alternate'}
+READING_DATA = {'@context', '@type', 'url', 'name', 'inLanguage', 'genre', 'citation', 'temporalCoverage'}
 READING_ATTRIBUTES = set('lang data-bs-theme charset name content rel href hreflang type class id tabindex data-anchor-id'.split())
+# Function addresses, and the names and the form (UUID) of the visitor ID in ts/meta.ts.
+READING_PRIVATE = re.compile(r'\.netlify/|client_id|browser_id|client\.fid|aaFid|visitor-id|(?<![a-z0-9])fid(?![a-z0-9])|'
+                             r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', re.I)
 # Restoring either production deploy would republish individual survey answers.
 UNSAFE_ROLLBACKS = {'6877b611cf3e9333a431d8c4', '6b2c3663dc57e89e77762e3d'}
 FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
@@ -260,6 +266,8 @@ def unique_fields(pairs):
 class ReadingPage(HTMLParser):
     """Accept only text, links, structured data and the styles of this site."""
 
+    script = None  # text of the open structured data block
+
     def handle_starttag(self, tag, attrs):
         names = [name for name, _ in attrs]
         attrs = dict(attrs)
@@ -267,9 +275,25 @@ class ReadingPage(HTMLParser):
                 f'Unexpected markup in a reading page: <{tag}>')
         if tag == 'script':
             require(attrs == {'type': 'application/ld+json'}, 'Script in a reading page')
+            self.script = ''
+        if tag == 'link':
+            require(attrs.get('rel') in READING_RELS and 'href' in attrs, 'Unexpected link element in a reading page')
         if 'href' in attrs:
             require(tag in ('a', 'link'), 'Unexpected address in a reading page')
-            check_link(attrs['href'] or '', load=tag == 'link' and attrs.get('rel') not in ('canonical', 'alternate'))
+            check_link(attrs['href'] or '', load=attrs.get('rel') == 'stylesheet')
+
+    def handle_data(self, data):
+        if self.script is not None:
+            self.script += data
+
+    def handle_endtag(self, tag):
+        if tag == 'script' and self.script is not None:
+            check_data(self.script)
+            self.script = None
+
+    def close(self):
+        super().close()
+        require(self.script is None, 'Script in a reading page')
 
     def refuse(self, data):
         raise Refusal('Comment or instruction in a reading page')
@@ -277,13 +301,31 @@ class ReadingPage(HTMLParser):
     handle_comment = handle_pi = unknown_decl = refuse
 
 
+def decoded(text):
+    # Entities and percent codes hide a character from a pattern, not from a browser.
+    return unquote(unescape(text))
+
+
+def check_data(text):
+    try:
+        info = json.loads(text, object_pairs_hook=unique_fields)
+    except ValueError:
+        raise Refusal('Invalid structured data in a reading page') from None
+    require(isinstance(info, dict) and info.keys() <= READING_DATA and
+            all(isinstance(v, str) or isinstance(v, list) and all(isinstance(x, str) for x in v) for v in info.values()),
+            'Unexpected structured data in a reading page')
+    require(not READING_PRIVATE.search(decoded(json.dumps(info, ensure_ascii=False))),
+            'Function or visitor ID in structured data')
+
+
 def check_link(url, load=False):
+    url = unescape(url)
     try:
         parts = urlsplit(url)
     except ValueError:
         raise Refusal('Invalid link in a reading file') from None
     local = not parts.scheme and not parts.netloc and not url.startswith('//')
-    require(url and '\\' not in url and '.netlify/' not in unquote(url).lower() and (local or not load and (parts.scheme == 'mailto' or
+    require(url and '\\' not in url and (local or not load and (parts.scheme == 'mailto' or
             parts.scheme == 'https' and parts.netloc)), f'Unexpected link in a reading file: {url[:80]}')
 
 
@@ -294,20 +336,25 @@ def check_reading(path, data):
     except UnicodeDecodeError:
         raise Refusal(f'Reading file is not UTF-8: {path}') from None
     require(text.strip(), f'Empty reading file: {path}')
-    # Reading programs see invisible characters, a reviewer does not.
-    require(not any(unicodedata.category(c) in ('Cc', 'Cf') and c != '\n' for c in text),
-            f'Invisible character in a reading file: {path}')
-    require(not re.search(r'/\.netlify/|client_id|browser_id|client\.fid', text, re.I),
+    # Reading programs see invisible characters, a reviewer does not. A browser drops an
+    # encoded line break or tab from an address, which would hide a function address.
+    for number, line in enumerate(text.split('\n'), 1):
+        for c in unescape(line):
+            require(unicodedata.category(c) not in ('Cc', 'Cf'),
+                    f'Invisible character U+{ord(c):04X} in a reading file: {path}, line {number}')
+    require(not READING_PRIVATE.search(decoded(text)),
             f'Function or visitor ID in a reading file: {path}')
     if path.endswith('.html'):
         page = ReadingPage()
         page.feed(text)
         page.close()
     else:
-        # Autolinks are the only use of "<". Reference links would hide their address.
-        require(not re.search(r'<(?!https://|[\w.+-]+@)|^\s*\[[^\]]+\]:', text, re.M),
+        # Complete autolinks are the only use of "<". An image loads its address, and a
+        # reference definition ("]:", also in a list or a quote) hides it.
+        require(not re.search(r'<(?!https://[^\s<>]+>|[\w.+-]+@[\w.-]+>)|!\[|\]:', text),
                 f'Markup in a reading file: {path}')
-        for url in re.findall(r'\]\(\s*<?([^\s)>]*)', text):
+        # The lookahead also finds a link inside the address of another one.
+        for url in re.findall(r'(?=\]\(\s*<?([^\s)>]*))', text) + re.findall(r'<(https://[^>]+)>', text):
             check_link(url)
 
 
