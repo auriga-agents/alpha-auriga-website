@@ -23,6 +23,10 @@ PREFIX = '/labs/market-intelligence-pulse/'
 SITE = 'e2967374-4cb0-4ef7-beff-349d6878804c'
 CORE = {'/index.html', '/de/index.html', '/results.html', '/de/results.html'}
 OVERLAY_METADATA = '.overlay.json'
+# No new scripts, configuration, interactive HTML, or paths in other projects.
+READING_PATH = re.compile(r'/(?:llms\.txt|(?:de/)?(?:events|development|meet)\.(?:html|md)|'
+                          r'(?:de/)?(?:index|about|bibliography|discussion|results|survey|timeline)\.md|'
+                          r'(?:404|survey-concept|survey-presentation)\.md)')
 # Restoring either production deploy would republish individual survey answers.
 UNSAFE_ROLLBACKS = {'6877b611cf3e9333a431d8c4', '6b2c3663dc57e89e77762e3d'}
 FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
@@ -258,12 +262,19 @@ def overlay(directory, previous, live):
         spec = json.loads(metadata.read_text(encoding='utf-8'), object_pairs_hook=unique_fields)
     except ValueError:
         raise Refusal('Invalid overlay JSON') from None
-    require(isinstance(spec, dict) and spec.keys() == {'baseDeploy', 'replace', 'delete'} and
+    require(isinstance(spec, dict) and spec.keys() - {'add'} == {'baseDeploy', 'replace', 'delete'} and
             spec['baseDeploy'] == previous, 'Invalid overlay metadata or wrong base deploy')
     changes, deletions = spec['replace'], spec['delete']
     require(isinstance(changes, dict) and isinstance(deletions, dict) and
             not changes.keys() & deletions.keys(), 'Invalid or overlapping overlay lists')
-    require(changes or deletions, 'Empty overlay')
+    additions = spec.get('add', {})
+    if 'add' in spec:
+        require(isinstance(additions, dict) and additions and not changes and not deletions,
+                'Reading overlay must contain only additions')
+        for path in additions:
+            require(READING_PATH.fullmatch(path) and path not in live,
+                    f'Unexpected or already published reading path: {path}')
+    require(changes or deletions or additions, 'Empty overlay')
     for path, digest in (changes | deletions).items():
         require(path.startswith('/') and not path.startswith(PREFIX), 'Invalid overlay path')
         check_path(path[1:])
@@ -274,11 +285,14 @@ def overlay(directory, previous, live):
         if file.is_dir() or file == metadata:
             continue
         path = '/' + file.relative_to(root).as_posix()
-        require(file.is_file() and path in changes, f'Unlisted overlay file: {path}')
+        require(file.is_file() and (path in changes or path in additions), f'Unlisted overlay file: {path}')
         data = file.read_bytes()
-        require(file_digest(data) != changes[path], f'Overlay must change the file: {path}')
+        if path in additions:
+            require(data and file_digest(data) == additions[path], f'Reading digest mismatch: {path}')
+        else:
+            require(file_digest(data) != changes[path], f'Overlay must change the file: {path}')
         result[path] = data
-    require(result.keys() == changes.keys(), 'Missing overlay replacement')
+    require(result.keys() == changes.keys() | additions.keys(), 'Missing overlay replacement or addition')
     return result, spec
 
 
@@ -316,6 +330,8 @@ def plan(api, source, patch=None, mip=True, publish=False):
               'replacements': spec['replace'], 'deletions': spec['delete'],
               'runtime': RUNTIME, 'functionsCommit': commit,
               'publishedFunctions': published_functions, 'manifest': payload}
+    if 'add' in spec:
+        review['additions'] = spec['add']
     review['planSha256'] = sha256(encoded(review))
     review['counts'] = {'liveFiles': len(live), 'files': len(files),
                         'mipFiles': sum(p.startswith(PREFIX) for p in files),
@@ -424,7 +440,7 @@ def parse_args(argv=None):
     for name in ('plan', 'draft', 'publish'):
         cmd = modes.add_parser(name, allow_abbrev=False)
         cmd.add_argument('--source', choices=['live', 'build'], default='live')
-        cmd.add_argument('--overlay', metavar='DIR', help='reviewed live replacements and deletions')
+        cmd.add_argument('--overlay', metavar='DIR', help='reviewed replacements and deletions, or new reading files')
         cmd.add_argument('--without-mip', action='store_true', help='website release without MIP')
         if name == 'plan':
             cmd.add_argument('--for-publish', action='store_true', help='plan a production deploy')

@@ -199,6 +199,52 @@ class PlanTest(unittest.TestCase):
         with self.assertRaisesRegex(d.Refusal, 'Empty'):
             self.plan(patch=self.overlay_dir(), mip=False)
 
+    def test_reading_additions_are_bound_to_absence_bytes_and_plan(self):
+        root = self.overlay_dir()
+        meta = root / d.OVERLAY_METADATA
+        data = b'<main>Reading</main>'
+        spec = dict(json.loads(meta.read_bytes()), add={'/events.html': d.file_digest(data)})
+        meta.write_bytes(d.encoded(spec))
+        with self.assertRaises(d.Refusal):
+            self.plan(patch=root, mip=False)
+        page = root / 'events.html'
+        page.write_bytes(data)
+        review, assets, _ = self.plan(patch=root, mip=False)
+        self.assertEqual(assets, {'/events.html': data})
+        self.assertEqual(review['additions'], spec['add'])
+        self.assertEqual(review['manifest']['files'], {**dict.fromkeys(LEGACY, 'f' * 40), **spec['add']})
+        self.assertNotIn('additions', review['manifest'])
+        signed = {k:v for k,v in review.items() if k not in ('planSha256', 'counts')}
+        signed.pop('additions')
+        self.assertNotEqual(review['planSha256'], d.sha256(d.encoded(signed)))
+        for bad in [dict(spec, add=[]), dict(spec, baseDeploy=NEW), dict(spec, delete={'/timeline.html':'f'*40}),
+                    dict(spec, replace={'/events.html':'f'*40})]:
+            meta.write_bytes(d.encoded(bad))
+            with self.assertRaises(d.Refusal):
+                self.plan(patch=root, mip=False)
+        meta.write_bytes(d.encoded(spec))
+        page.write_bytes(b'changed')
+        with self.assertRaises(d.Refusal):
+            self.plan(patch=root, mip=False)
+        page.write_bytes(data)
+        self.api.paths.append('/events.html')
+        with self.assertRaises(d.Refusal):
+            self.plan(patch=root, mip=False)
+
+    def test_additions_are_not_an_arbitrary_upload_channel(self):
+        for name in ('_headers', 'index.html', 'results_fixed.html', 'new.js', 'survey.html',
+                     'data.json', 'de/chat.html', 'en/events.html', 'labs/market-intelligence-pulse/index.md'):
+            with self.subTest(name=name):
+                root = self.overlay_dir()
+                page = root / name
+                page.parent.mkdir(parents=True, exist_ok=True)
+                page.write_bytes(b'new')
+                meta = root / d.OVERLAY_METADATA
+                spec = dict(json.loads(meta.read_bytes()), add={'/' + name: d.file_digest(b'new')})
+                meta.write_bytes(d.encoded(spec))
+                with self.assertRaises(d.Refusal):
+                    self.plan(patch=root, mip=False)
+
     def test_stale_overlay_or_bad_metadata_is_rejected(self):
         root = self.overlay_dir({'/timeline.html': 'f' * 40})
         (root / 'timeline.html').write_bytes(b'new')
