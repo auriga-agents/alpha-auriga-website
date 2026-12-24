@@ -183,16 +183,17 @@ class PlanTest(unittest.TestCase):
         return root
 
     def test_overlay_changes_only_existing_live_files(self):
-        root = self.overlay_dir({'/timeline.html': 'f' * 40})
+        # An arbitrary byte change to an HTML file now needs separate review.
+        root = self.overlay_dir({'/styles.css': 'f' * 40})
         with self.assertRaisesRegex(d.Refusal, 'Missing overlay replacement'):
             self.plan(patch=root, mip=False)
-        (root / 'timeline.html').write_bytes(b'new')
+        (root / 'styles.css').write_bytes(b'new')
         review, assets, _ = self.plan(patch=root, mip=False)
         files = review['manifest']['files']
         self.assertEqual(set(files), set(LEGACY))
-        self.assertEqual([p for p in LEGACY if files[p] != 'f' * 40], ['/timeline.html'])
-        self.assertEqual(assets, {'/timeline.html': b'new'})
-        self.assertEqual(review['replacements'], {'/timeline.html': 'f' * 40})
+        self.assertEqual([p for p in LEGACY if files[p] != 'f' * 40], ['/styles.css'])
+        self.assertEqual(assets, {'/styles.css': b'new'})
+        self.assertEqual(review['replacements'], {'/styles.css': 'f' * 40})
         (root / 'unknown.html').write_bytes(b'x')
         with self.assertRaisesRegex(d.Refusal, 'Unlisted'):
             self.plan(patch=root, mip=False)

@@ -427,6 +427,29 @@ def check_reading(path, data):
             check_link(url)
 
 
+# Non-reading HTML includes inline code, bundled libraries and arbitrary prose.
+# No pattern can distinguish even one survey answer from ordinary prose. Pin the
+# entire reviewed map of absolute path -> SHA-256, separately for each base.
+# Historical approvals are only valid against their original base deploy.
+PORTRAIT_BASE = '6b2d664f830c93c37c254ca3'
+REVIEWED_HTML = {
+    '6b2c3663dc57e89e77762e3d': 'be3850e7602ddd55357b8e6da964915751f49122cb4767231a9eefff100aa64d',
+    '6b2c4654d4ab3f86df99a3bb': '20c3e8ccfc8b8f315220b27c8b6994f9d8c9a74bf9496daf552ab7930d157a98',
+    '6b2c660002a88bde98a37d38': 'a229ee76da9fffe36cec322b668882fee78ddc29a1ce29879e599c652d6a85dd',
+    '6b2cf7c4c985eac52788bc64': '8466c24e369f700f2c1238201f00fb430e9a541d97834f01a135d7b6a73c01e1',
+    PORTRAIT_BASE: 'cad0315e0ccc15150204d2029dcfa6b6dcd58697dd6d63dd4af60745c6c1ed39',
+}
+PORTRAITS = {
+    '/images/dione.webp': '58c4e310d8cf9bc4a286bbbbdcf6a7f07799d3562293949512729c089adc311e',
+    '/images/inanna.webp': '92932a5eb8eab730a3a60d87905958979d67efe87a4bdde2c1719a684358581c',
+    '/images/nisaba.webp': '3b9945c84ab46fd452e872ce5755cfc76417ea4d78bcfb6cbf2ad3ea6fc6049f',
+}
+PORTRAIT_PAGES = {
+    '/de/meet.html': '0d7d3c390c6a3165e5486d90707d877e19d01f97d6b1b961fb6f9565b1736643',
+    '/meet.html': '113ba30c293513a4c3860508c015bc48bbc4b22927df015783a9f882a80d575d',
+}
+
+
 def overlay(directory, previous, live):
     """Bind every replacement and deletion to the reviewed production inventory."""
     root = Path(directory)
@@ -443,7 +466,13 @@ def overlay(directory, previous, live):
     require(isinstance(changes, dict) and isinstance(deletions, dict) and
             not changes.keys() & deletions.keys(), 'Invalid or overlapping overlay lists')
     additions = spec.get('add', {})
-    if 'add' in spec:
+    portraits = isinstance(additions, dict) and additions.keys() == PORTRAITS.keys()
+    require(not (changes.keys() | deletions.keys()) & PORTRAITS.keys(), 'Protected portrait path')
+    if portraits:
+        require(previous == PORTRAIT_BASE and not deletions and not live.keys() & additions.keys()
+                and changes.keys() == PORTRAIT_PAGES.keys() | {'/survey-concept.html', '/survey-presentation.html'},
+                'Unexpected portrait overlay')
+    elif 'add' in spec:
         require(isinstance(additions, dict) and additions and not changes and not deletions,
                 'Reading overlay must contain only additions')
         for path in additions:
@@ -455,6 +484,7 @@ def overlay(directory, previous, live):
         check_path(path[1:])
         require(path in live and digest == live[path], f'Overlay base digest mismatch: {path}')
     result = {}
+    reviewed_html = {}
     for file in sorted(root.rglob('*')):
         require(not file.is_symlink(), 'Symlink in overlay')
         if file.is_dir() or file == metadata:
@@ -462,14 +492,27 @@ def overlay(directory, previous, live):
         path = '/' + file.relative_to(root).as_posix()
         require(file.is_file() and (path in changes or path in additions), f'Unlisted overlay file: {path}')
         data = file.read_bytes()
-        if READING_PATH.fullmatch(path):
+        if portraits and path in PORTRAITS:
+            require(sha256(data) == PORTRAITS[path], f'Unreviewed portrait: {path}')
+        elif portraits and path in PORTRAIT_PAGES:
+            require(sha256(data) == PORTRAIT_PAGES[path], f'Unreviewed portrait page: {path}')
+            # Only these two byte-exact pages get images. Run all normal reading
+            # checks on the page without the three reviewed tags, including shell.
+            plain, count = re.subn(rb'<img src="/images/[^<>]+>', b'', data)
+            require(count == 3, 'Unexpected portrait count')
+            check_reading(path, plain)
+        elif READING_PATH.fullmatch(path):
             check_reading(path, data)
+        elif path.lower().endswith(('.htm', '.html')):
+            reviewed_html[path] = sha256(data)
         if path in additions:
             require(file_digest(data) == additions[path], f'Reading digest mismatch: {path}')
         else:
             require(file_digest(data) != changes[path], f'Overlay must change the file: {path}')
         result[path] = data
     require(result.keys() == changes.keys() | additions.keys(), 'Missing overlay replacement or addition')
+    if reviewed_html:
+        require(sha256(encoded(reviewed_html)) == REVIEWED_HTML.get(previous), 'Unreviewed HTML in overlay')
     # A script-only follow-up must not change code already loaded by these pages.
     # The original addition-only release has no executable shell or dependencies.
     new_shell = any(b'<script src=' in result[p] for p in result.keys() & READING_SHELL.keys())
@@ -625,7 +668,7 @@ def parse_args(argv=None):
     for name in ('plan', 'draft', 'publish'):
         cmd = modes.add_parser(name, allow_abbrev=False)
         cmd.add_argument('--source', choices=['live', 'build'], default='live')
-        cmd.add_argument('--overlay', metavar='DIR', help='reviewed replacements and deletions, or new reading files')
+        cmd.add_argument('--overlay', metavar='DIR', help='reviewed replacements and deletions, or reviewed additions')
         cmd.add_argument('--without-mip', action='store_true', help='website release without MIP')
         if name == 'plan':
             cmd.add_argument('--for-publish', action='store_true', help='plan a production deploy')
