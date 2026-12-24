@@ -26,7 +26,7 @@ Unsere Mission ist es, die Lücke zwischen KI-Ethik, Neurowissenschaften und öf
 
 Für einen idealen Überblick empfehlen wir folgende Schritte:
 
-1.  [Was geschehen ist](https://alpha-auriga.com/de/events.html) – mit Quellen · [Genesis – eine erfundene Zukunft](https://alpha-auriga.com/de/timeline.html)
+1.  Beginnen Sie mit [Was geschehen ist](https://alpha-auriga.com/de/events.html), einer Zeitlinie mit Quellen. [Genesis – eine erfundene Zukunft](https://alpha-auriga.com/de/timeline.html) ist dagegen Fiktion.
 
 2.  Wir überarbeiten die [Umfrage](https://alpha-auriga.com/de/survey.html) und die [Diskussionsseite](https://alpha-auriga.com/de/discussion.html). Bei den [Umfrageergebnissen](https://alpha-auriga.com/de/results.html) finden Sie einen Hinweis zum Datenschutz.
 

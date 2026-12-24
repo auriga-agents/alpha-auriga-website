@@ -26,7 +26,7 @@ Our mission is to bridge the gap between AI ethics, neuroscience, and public per
 
 We suggest a path through the site to get the full context:
 
-1.  [What has happened](https://alpha-auriga.com/events.html) – with sources · [Genesis – an imagined future](https://alpha-auriga.com/timeline.html)
+1.  Start with [What has happened](https://alpha-auriga.com/events.html), a timeline with sources. [Genesis – an imagined future](https://alpha-auriga.com/timeline.html), in contrast, is fiction.
 
 2.  We’re rebuilding the [survey](https://alpha-auriga.com/survey.html) and the [discussion page](https://alpha-auriga.com/discussion.html). See [survey results](https://alpha-auriga.com/results.html) for a note on privacy.
 

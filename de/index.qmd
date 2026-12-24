@@ -24,7 +24,7 @@ Unsere Mission ist es, die Lücke zwischen KI-Ethik, Neurowissenschaften und öf
 
 Für einen idealen Überblick empfehlen wir folgende Schritte:
 
-1. [Was geschehen ist](events.html) – mit Quellen · [Genesis – eine erfundene Zukunft](timeline.qmd)
+1. Beginnen Sie mit [Was geschehen ist](events.html), einer Zeitlinie mit Quellen. [Genesis – eine erfundene Zukunft](timeline.qmd) ist dagegen Fiktion.
 
 2. Anschließend laden wir Sie ein, Ihre Perspektive in unserer [Umfrage zum KI-Bewusstsein](survey.qmd#question-consciousness) zu teilen.
 
