@@ -24,7 +24,7 @@ Unsere Mission ist es, die Lücke zwischen KI-Ethik, Neurowissenschaften und öf
 
 Für einen idealen Überblick empfehlen wir folgende Schritte:
 
-1. Beginnen Sie mit der [Zeitlinie KSI-Genesis](timeline.qmd#sec-converging-paths), um plausible Zukunftsszenarien zu erkunden, die den Kontext für unsere Umfrage schaffen.
+1. [Was geschehen ist](events.html) – mit Quellen · [Genesis – eine erfundene Zukunft](timeline.qmd)
 
 2. Anschließend laden wir Sie ein, Ihre Perspektive in unserer [Umfrage zum KI-Bewusstsein](survey.qmd#question-consciousness) zu teilen.
 

@@ -15,18 +15,22 @@
   const offered = (tag: string | null): string | undefined =>
     LANGUAGES.find(lang => lang === tag?.toLowerCase().split("-")[0])
 
-  const stored = offered(localStorage.getItem("aaLangPref"))
-  const browser = offered(navigator.language ?? null)
-
-  if (!stored) {
-    // Do not store English as a stand-in: the visitor gets their language once it exists
-    if (browser) localStorage.setItem("aaLangPref", browser)
-    // A first visit is only redirected from the home page
-    if (location.pathname !== "/") return
-  }
-
-  const lang = stored ?? browser ?? "en"
   const barePath = location.pathname.replace(/^\/[a-z]{2}(?=\/|$)/i, "") || "/"
+  const here = barePath === location.pathname ? "en" : location.pathname.split("/")[1]
+  // The receiving page saves this deliberate choice in language-switch.js.
+  if (new URLSearchParams(location.search).get("aaLang") === here) return
+
+  let stored: string | undefined
+  try { stored = offered(localStorage.getItem("aaLangPref")) } catch { /* storage disabled */ }
+  const browser = offered(navigator.language ?? null)
+  if (!stored) {
+    // Do not store English as a stand-in for a future language.
+    if (browser) {
+      try { localStorage.setItem("aaLangPref", browser) } catch { /* storage disabled */ }
+    }
+    if (location.pathname !== "/" && !/^\/(events|development|meet)(?:\.html)?$/.test(barePath)) return
+  }
+  const lang = stored ?? browser ?? "en"
   const target = lang === "en" ? barePath : `/${lang}${barePath}`
-  if (target !== location.pathname) location.replace(target)
+  if (target !== location.pathname) location.replace(target + location.search + location.hash)
 })()

@@ -49,9 +49,13 @@ website:
       - text: "Home"
         icon: house-door
         href: index.qmd
-      - text: "Zeitlinie"
+      - text: "Zeitlinien"
         icon: clock
-        href: timeline.qmd
+        menu:
+          - text: "Was geschehen ist"
+            href: events.html
+          - text: "Genesis – Fiktion"
+            href: timeline.qmd
       - text: "Umfrage"
         icon: patch-question
         href: survey.qmd
@@ -61,9 +65,15 @@ website:
       - text: "Diskussion"
         icon: chat-text
         href: discussion.qmd
-      - text: "Über"
+      - text: "Über uns"
         icon: info-circle
-        href: about.qmd
+        menu:
+          - text: "Über"
+            href: about.qmd
+          - text: "Die bisherige Entwicklung"
+            href: development.html
+          - text: "Wer wir sind"
+            href: meet.html
       - text: "Bibliographie"
         icon: book
         href: bibliography.qmd

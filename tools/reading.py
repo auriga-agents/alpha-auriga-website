@@ -205,7 +205,7 @@ def companion(html, path):
         status = 'Geschlossen' if de else 'Closed'
     if name == 'events' and ('<strong>Draft.' in html or '<strong>Entwurf.' in html):
         status = 'Entwurf' if de else 'Draft'
-    if name == 'timeline':
+    if name == 'timeline' and not title.startswith(('Fiktion: ', 'Fiction: ')):
         status = 'Fiktion' if de else 'Fiction'
     if name in ('survey-concept', 'survey-presentation'):
         status = 'Historical document. Survey and discussion closed; results withdrawn'
@@ -223,7 +223,7 @@ def companion(html, path):
     md = md.removeprefix('# ' + title + '\n').lstrip()
     if name == 'index':
         md = HOME_NOTE[de] + '\n\n' + md
-    if name == 'timeline':
+    if name == 'timeline' and status:
         md = re.sub(r'^(#+ )', r'\1' + status + ': ', md, flags=re.M)
         note = ('Inanna ist hier eine erfundene Figur, nicht die Autorin dieser Website.' if de else
                 'Inanna here is a fictional character, not the author on this website.')

@@ -100,24 +100,23 @@ test('a changed consent script does not stop the deletion', t => {
   }
 })
 
-test('from the error page the language menu leads to the home page and stores the choice', async t => {
-  const visit = async (pathname, errorPage, id) => {
-    let open, click
-    const anchor = {getAttribute: () => '/de/', addEventListener: (_, run) => { click = run }}
-    const toggle = {addEventListener: (_, run) => { open = run }, parentElement: {querySelector: () => ({querySelectorAll: () => [anchor]})}}
-    globalThis.localStorage = new FakeStorage()
-    globalThis.location = {pathname, origin: 'https://example.org', href: ''}
-    globalThis.document = {querySelector: selector => selector.startsWith('meta') ? (errorPage ? {} : null) : toggle}
-    // The number gives each visit a fresh module
-    const source = readFileSync('js/language-switch.js', 'utf8').replace(/import .*\n/, `const DETECTED_LANG = ${JSON.stringify(pathname.startsWith('/de/') ? 'de' : 'en')}\n`)
-    await import('data:text/javascript,' + encodeURIComponent(source + '//' + id))
-    open(); click({preventDefault() {}})
-    return [location.href, localStorage.getItem('aaLangPref')]
+test('language links work without a click handler and only the receiving tab saves the choice', () => {
+  const source = readFileSync('js/language-switch.js', 'utf8')
+  for (const [path, error, expected] of [['/missing/page.html', true, '/de/'], ['/de/missing.html', true, '/de/'],
+      ['/about.html', false, '/de/about.html']]) {
+    const localStorage = new FakeStorage()
+    const anchor = {href: 'https://example.org/de/'}
+    const menu = {querySelectorAll: () => [anchor]}
+    const document = {documentElement: {lang: 'en'}, querySelector: () => error,
+      querySelectorAll: selector => selector.includes('bi-globe') ? [{closest: () => menu}] : []}
+    vm.runInNewContext(source, {URL, localStorage, document, location: {href: 'https://example.org' + path}})
+    assert.equal(anchor.href, 'https://example.org' + expected + '?aaLang=de')
+    assert.equal(localStorage.getItem('aaLangPref'), null)
+    document.documentElement.lang = 'de'
+    const history = {replaceState: (_, __, url) => assert.equal(url.href, 'https://example.org' + expected)}
+    vm.runInNewContext(source, {URL, localStorage, history, document, location: anchor})
+    assert.equal(localStorage.getItem('aaLangPref'), 'de')
   }
-  t.after(() => { delete globalThis.localStorage; delete globalThis.location; delete globalThis.document })
-  assert.deepEqual(await visit('/missing/page.html', true, 1), ['/de/', 'de'])
-  assert.deepEqual(await visit('/de/missing.html', true, 2), ['/de/', 'de'])
-  assert.deepEqual(await visit('/about.html', false, 3), ['/de/about.html', 'de'])
 })
 
 test('delete all removes every listed entry and nothing else', t => {
@@ -142,11 +141,11 @@ test('every key that the modules store is on the list, in English and German', (
 
 const redirect = readFileSync('js/auto-lang-redirect.js', 'utf8')
 
-function visit({stored, browser, path = '/', script = redirect}) {
+function visit({stored, browser, path = '/', search = '', hash = '', script = redirect}) {
   const localStorage = new FakeStorage(stored ? {aaLangPref: stored} : {})
   let target = path
-  vm.runInNewContext(script, {localStorage, navigator: {language: browser},
-    location: {pathname: path, replace: url => { target = url }}})
+  vm.runInNewContext(script, {URLSearchParams, localStorage, navigator: {language: browser},
+    location: {pathname: path, search, hash, replace: url => { target = url }}})
   return [target, localStorage.getItem('aaLangPref')]
 }
 
@@ -181,4 +180,13 @@ test('strings of a further language load from its own directory', async t => {
   })
   const {t: translate} = await import('../js/i18n.js?zh')
   assert.equal(await translate('key'), 'value')
+})
+
+test('reading links preserve queries and fragments; an explicit choice beats storage', () => {
+  for (const name of ['events', 'development', 'meet']) {
+    const path = '/' + name + '.html'
+    assert.deepEqual(visit({browser: 'de', path, search: '?q=s', hash: '#entry'}), ['/de' + path + '?q=s#entry', 'de'])
+    assert.deepEqual(visit({browser: 'de', stored: 'en', path: '/de' + path}), [path, 'en'])
+    assert.deepEqual(visit({browser: 'de', stored: 'de', path, search: '?aaLang=en'}), [path, 'de'])
+  }
 })

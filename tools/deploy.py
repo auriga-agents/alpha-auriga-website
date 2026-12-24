@@ -216,6 +216,8 @@ def rendered():
         check_path(path)
         require(file.is_file() and not ('/' + path).startswith(PREFIX), 'Invalid file or MIP collision')
         result['/' + path] = file.read_bytes()
+        if READING_PATH.fullmatch('/' + path):
+            check_reading('/' + path, result['/' + path])
     return result
 
 
@@ -261,6 +263,66 @@ def preserve(live, files, functions, deletions=None):
 def unique_fields(pairs):
     require(len(dict(pairs)) == len(pairs), 'Duplicate overlay metadata key')
     return dict(pairs)
+
+
+# The two home pages supply the shared shell. Pin the complete markup (including
+# inline scripts, attributes, order, paths and search options) per page, not
+# just a set of allowed tags. Only the JSON-LD and article can change weekly.
+READING_SHELL = {
+    '/events.html': '46a2f802f9ddb56906e7020edde07f10851c374fd957b0d43da13e6e3158fbbf',
+    '/development.html': '47cced821836bb205eab62ad510a1a340154934c9ca2532d5e5003b799e345ef',
+    '/meet.html': '34fda11dbf83038bea408c42a30850c3bd1b9ca7adefc01396c79d11ccd1f9f3',
+    '/de/events.html': '3c8d2fb57e57c941ee5af9121ff30a7452c815417fa41a99ac08e49acadc2622',
+    '/de/development.html': 'dd38bc597c73d8390899282521d764099c3bc7dc87391a792979e79f34322e1e',
+    '/de/meet.html': '11e6b2edeb97d7118f5ff20a57dd60517ff6cb4fd1c78dfa0ede450288599dbd'
+}
+# Published inventory SHA-1, also for the module imports. Relative resources
+# have identical bytes under / and /de/. The redirect lives only at the root.
+READING_SCRIPTS = {
+    '/auto-lang-redirect.js': 'caa3bb42d2adbe81fb5d4cbc0b91427da0dd9d8e',
+    'site_libs/quarto-nav/quarto-nav.js': 'e0cb03fe2c54e697f4e57e6d674493a75c3d5182',
+    'site_libs/clipboard/clipboard.min.js': '9a7cb405f9beed005891587d41f76a0720893ffc',
+    'site_libs/quarto-search/autocomplete.umd.js': '329f97816d7fa277bdf0c49b09a6a533ef626346',
+    'site_libs/quarto-search/fuse.min.js': 'd1f9b510910d576631e5284976301208272669ee',
+    'site_libs/quarto-search/quarto-search.js': '042f9a00a93666446baa3d49d0c6e37075e025c7',
+    'site_libs/cookie-consent/cookie-consent.js': 'edf2e3090e980796e3e93ce8eac5399f404e224f',
+    'site_libs/quarto-html/quarto.js': '7abc756a1f477c85e15ba6f0dd002db55ad2b4f4',
+    'site_libs/quarto-html/tabsets/tabsets.js': 'b062f90bc3738b4729799a6abf95984159152078',
+    'site_libs/quarto-html/popper.min.js': '1701a64da9ef305f8e794327986cacb39edbf1bd',
+    'site_libs/quarto-html/tippy.umd.min.js': '32aa6c32d09973a711b08d765577871892d97916',
+    'site_libs/quarto-html/anchor.min.js': 'b57ca204652825512c9f448d7b0449574ad56f9f',
+    'site_libs/bootstrap/bootstrap.min.js': 'ce54f85f278fbcd5cb2292f9c186eedf63cdcf88',
+    'language-switch.js': 'fa52c75c83bc4742e1d1e38ead403c14c366b45b',
+    'citation-modal.js': '12e8189432596071b212c6f0a7befb9f7cb5b4f5',
+    'cookie-consent.js': '470917d6890d013cc296f50f5f5e70065761e0fc',
+    'i18n.js': '39d08bc07e6b66515d172ec273115c45fb7d7e61'
+}
+
+
+def reading_article(path, text):
+    try:
+        start, rest = text.split('<script type="application/ld+json">')
+        info, rest = rest.split('</script>', 1)
+        middle, rest = rest.split('<main ')
+        body, end = rest.split('</main>', 1)
+    except ValueError:
+        raise Refusal('Unexpected shell in a reading page') from None
+    require(sha256(encoded([start, middle, end])) == READING_SHELL.get(path),
+            f'Unreviewed shell in a reading page: {path}')
+    require('<' not in info, 'Markup in reading page structured data')
+    check_data(info)
+    article = '<main ' + body + '</main>'
+    require(not re.search(r'<(?!/?(?:main|header|div|section|h[12]|p|strong|em|a|span|br)\b)', article),
+            'Unexpected markup in a reading page article')
+    return article
+
+
+def check_reading_scripts(files):
+    prefixes = {path.rsplit('/', 1)[0] + '/' for path in READING_SHELL if path in files}
+    for prefix in sorted(prefixes):
+        for name, digest in READING_SCRIPTS.items():
+            path = name if name.startswith('/') else prefix + name
+            require(files.get(path) == digest, f'Missing or unreviewed reading script: {path}')
 
 
 class ReadingPage(HTMLParser):
@@ -350,6 +412,8 @@ def check_reading(path, data):
     require(not private(text),
             f'Function or visitor ID in a reading file: {path}')
     if path.endswith('.html'):
+        if '<script src="/auto-lang-redirect.js"></script>' in text:
+            text = reading_article(path, text)
         page = ReadingPage()
         page.feed(text)
         page.close()
@@ -406,6 +470,12 @@ def overlay(directory, previous, live):
             require(file_digest(data) != changes[path], f'Overlay must change the file: {path}')
         result[path] = data
     require(result.keys() == changes.keys() | additions.keys(), 'Missing overlay replacement or addition')
+    # A script-only follow-up must not change code already loaded by these pages.
+    # The original addition-only release has no executable shell or dependencies.
+    new_shell = any(b'<script src=' in result[p] for p in result.keys() & READING_SHELL.keys())
+    if live.keys() & READING_SHELL.keys() or new_shell:
+        files = live | {p: file_digest(data) for p, data in result.items()}
+        check_reading_scripts({p: d for p, d in files.items() if p not in deletions})
     return result, spec
 
 
@@ -436,6 +506,8 @@ def plan(api, source, patch=None, mip=True, publish=False):
     files.update({path: file_digest(data) for path, data in assets.items()})
     for path in spec['delete']:
         del files[path]
+    if source == 'build' and files.keys() & READING_SHELL.keys():
+        check_reading_scripts(files)
     preserve(live, files, functions, spec['delete'])
     payload = {'draft': not publish, 'async': False, 'files': files, 'functions': functions,
                'functions_config': config, 'function_schedules': []}

@@ -50,9 +50,13 @@ website:
       - text: "Home"
         icon: house-door
         href: index.qmd
-      - text: "Timeline"
+      - text: "Timelines"
         icon: clock
-        href: timeline.qmd
+        menu:
+          - text: "What has happened"
+            href: events.html
+          - text: "Genesis – fiction"
+            href: timeline.qmd
       - text: "Survey"
         icon: patch-question
         href: survey.qmd
@@ -62,9 +66,15 @@ website:
       - text: "Discussion"
         icon: chat-text
         href: discussion.qmd
-      - text: "About"
+      - text: "About us"
         icon: info-circle
-        href: about.qmd
+        menu:
+          - text: "About"
+            href: about.qmd
+          - text: "Development so far"
+            href: development.html
+          - text: "Meet us"
+            href: meet.html
       - text: "Bibliography"
         icon: book
         href: bibliography.qmd
