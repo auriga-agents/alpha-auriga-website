@@ -431,7 +431,9 @@ def check_reading(path, data):
 
 SEARCH_PATHS = {'/search.json', '/de/search.json'}
 SEARCH_FIELDS = {'objectID', 'href', 'title', 'section', 'text'}
-SEARCH_ADDRESS = re.compile(r'//|\bwww\.|\b(?:https?|mailto|tel|data|javascript):(?=\S)|\w\.[a-z]{2,}/', re.I)
+# A pattern for every word.word would refuse ordinary prose, so bare domains are found by common endings only.
+SEARCH_ADDRESS = re.compile(r'//|\bwww\.|\b(?:https?|mailto|tel|data|javascript):(?=\S)|\w\.[a-z]{2,}/|[\w.+-]+@[\w-]+\.\w|'
+                            r'\w\.(?:com|org|net|de|io|ai|co|dev|app|info|biz|eu|edu|gov)(?!\w)', re.I)
 
 
 def check_search(path, data, published):
@@ -458,7 +460,7 @@ def check_search(path, data, published):
                 require('<' not in form, f'Markup {where}')
                 require(field == 'text' or not SEARCH_ADDRESS.search(form), f'Address outside the text {where}')
             for c in unescape(value):
-                require(unicodedata.category(c) not in ('Cc', 'Cf') or c == '\n' and field == 'text',
+                require(unicodedata.category(c) not in ('Cc', 'Cf', 'Zl', 'Zp') or c == '\n' and field == 'text',
                         f'Invisible character U+{ord(c):04X} {where}')
 
 

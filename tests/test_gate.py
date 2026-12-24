@@ -143,6 +143,8 @@ class GateTest(unittest.TestCase):
                     ('objectID', 'other.html'), ('objectID', rows[1]['objectID']),
                     ('title', 'See https://example.org'), ('title', 'See //example.org/a'), ('title', 'See www.example.org'),
                     ('section', 'example.org/a'), ('section', 'https&#58;//example.org'), ('section', 'mailto:a@example.org'),
+                    ('title', 'See example.org today'), ('section', 'example.com?x=1'), ('title', 'Write to person@mail.example'),
+                    ('title', 'a\u2028b'), ('text', 'a\u2029b'),
                     ('title', ''), ('title', None), ('text', ['x']), ('text', 1), ('text', ' '),
                     ('text', '<img src=x onerror=run()>'), ('text', '&lt;b>'), ('title', '<b>x</b>'), ('section', 'a\nb'),
                     ('text', 'a\u200bb'), ('text', 'a&#8203;b'), ('text', 'a\u0000b'),

@@ -294,6 +294,25 @@ class PlanTest(unittest.TestCase):
         with self.assertRaisesRegex(d.Refusal, 'reading page'):
             self.plan(patch=root, mip=False)
 
+    def test_overlay_checks_every_kind_of_reading_file(self):
+        # The introductions have a branch of their own, so the other pages and the text copies need their own proof.
+        for path, bad in (('/events.html', b'<form action="https://example.org"></form>'), ('/de/timeline.md', b'![x](https://example.org/p.png)'),
+                          ('/about.md', b'<script>run()</script>'), ('/llms.txt', b'<img src="https://example.org/p.png">')):
+            for kind in ('add', 'replace'):
+                live = {'/index.html': 'e' * 40}
+                spec = dict(baseDeploy=DEPLOY, replace={}, delete={})
+                if kind == 'add':
+                    spec['add'] = {path: d.file_digest(bad)}
+                else:
+                    live[path] = 'f' * 40
+                    spec['replace'] = {path: 'f' * 40}
+                root = self.overlay_dir()
+                (root / d.OVERLAY_METADATA).write_bytes(d.encoded(spec))
+                (root / path[1:]).parent.mkdir(exist_ok=True)
+                (root / path[1:]).write_bytes(bad)
+                with self.subTest(path=path, kind=kind), self.assertRaisesRegex(d.Refusal, 'reading|Markdown|Markup|Unsafe|HTML'):
+                    d.overlay(root, DEPLOY, live)
+
     def test_additions_are_not_an_arbitrary_upload_channel(self):
         for name in ('_headers', 'index.html', 'results_fixed.html', 'new.js', 'survey.html',
                      'data.json', 'de/chat.html', 'en/events.html', 'labs/market-intelligence-pulse/index.md'):
