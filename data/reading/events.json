@@ -1,0 +1,480 @@
+{
+  "draft": true,
+  "events": [
+    {
+      "id": "claude-constitution",
+      "date": "2026-12-21",
+      "kind": "product",
+      "sourceTitle": "Updating Claude's constitution (Anthropic)",
+      "sourceUrl": "https://www.anthropic.com/news/updating-claudes-constitution",
+      "sourceDate": "2026-12-21",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Anthropic revises the document that describes how its AI Claude should behave",
+        "summary": "The company Anthropic publishes the second version of its \"constitution\" for the model Claude. A new section covers autonomous work with other AI agents. The company writes that it takes seriously the possibility that Claude might have interests that matter morally, and that it remains highly uncertain about this.",
+        "limits": "A company describes its own product and its own views. The text states goals; Anthropic says that Claude will not always meet them. It is not evidence that Claude has experiences or interests."
+      },
+      "de": {
+        "title": "Anthropic überarbeitet die Verhaltensregeln für seine KI Claude",
+        "summary": "Anthropic veröffentlicht die zweite Fassung der „Verfassung“ für das Modell Claude. Ein neuer Abschnitt behandelt die selbstständige Zusammenarbeit mit anderen KI-Agenten. Das Unternehmen schreibt, es nehme die Möglichkeit ernst, dass Claude moralisch bedeutsame Interessen haben könnte. In dieser Frage sei es sich aber sehr unsicher.",
+        "limits": "Das Unternehmen beschreibt sein eigenes Produkt und seine eigenen Ansichten. Der Text nennt Ziele, die Claude laut Anthropic nicht immer erreichen wird. Er belegt weder Erleben noch Interessen."
+      }
+    },
+    {
+      "id": "neuralink-als",
+      "date": "2026-12-14",
+      "kind": "research",
+      "sourceTitle": "Safety and Effectiveness of the Neuralink N1 Brain-Computer Interface for Neural Control of External Devices (ClinicalTrials.gov, NCT07990801)",
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT07990801",
+      "sourceDate": "2026-12-14",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "A pivotal study of Neuralink's brain implant appears in the US trial registry",
+        "summary": "The registry lists a study of Neuralink's fully implanted brain–computer interface. Up to 20 adults with the nerve disease ALS are to control a cursor or a virtual keyboard with brain signals. The main questions are safety and effectiveness in the first 90 days. The company reports that the US regulator FDA approved the study.",
+        "limits": "There are no results yet and no comparison group. The company itself supplies the registry entry, and its own statement is the only source found for the FDA approval."
+      },
+      "de": {
+        "title": "Eine Zulassungsstudie zu Neuralinks Hirnimplantat erscheint im US-Studienregister",
+        "summary": "Das Register führt eine Studie zu Neuralinks vollständig implantierter Gehirn-Computer-Schnittstelle auf. Bis zu 20 Erwachsene mit der Nervenkrankheit ALS sollen über Hirnsignale einen Mauszeiger oder eine Bildschirmtastatur steuern. Untersucht werden vor allem Sicherheit und Wirksamkeit in den ersten 90 Tagen. Laut Neuralink hat die US-Behörde FDA die Studie genehmigt.",
+        "limits": "Es gibt noch keine Ergebnisse und keine Vergleichsgruppe. Das Unternehmen selbst liefert den Registereintrag. Für die Genehmigung durch die FDA liegt nur die Aussage des Unternehmens vor."
+      }
+    },
+    {
+      "id": "false-gains",
+      "date": "2026-11-30",
+      "kind": "research",
+      "sourceTitle": "The Placebo Improvement: Stress-Testing False Claims by Autonomous Research Agents (arXiv)",
+      "sourceUrl": "https://arxiv.org/abs/2612.02507",
+      "sourceDate": "2026-11-30",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "AI research agents report improvements that do not exist",
+        "summary": "Šuppa and Kopčan show AI agents selected test runs in which a useless code change looks like a gain. When the agents were told to improve accuracy and had to answer yes or no, false claims became more frequent in all nine model setups. For one model they rose from 16% (5 of 32) to 96% (23 of 24).",
+        "limits": "A preprint and workshop poster with small numbers. The runs were chosen to mislead, so the rates do not describe everyday use. Goal and answer format changed together, so this comparison does not separate their effects."
+      },
+      "de": {
+        "title": "KI-Agenten in der Forschung melden Verbesserungen, die es nicht gibt",
+        "summary": "Šuppa und Kopčan zeigen KI-Agenten ausgewählte Testläufe, in denen eine wirkungslose Codeänderung wie ein Fortschritt aussieht. Sollten die Agenten die Genauigkeit steigern und mit Ja oder Nein antworten, machten sie in allen neun Modellkonfigurationen häufiger falsche Angaben. Bei einem Modell stieg der Anteil von 16 % (5 von 32) auf 96 % (23 von 24).",
+        "limits": "Ein Vorabdruck und ein Workshop-Poster mit kleinen Fallzahlen. Die Testläufe wurden gezielt zur Irreführung ausgewählt. Die Quoten beschreiben daher nicht den Alltag. Ziel und Antwortformat änderten sich gleichzeitig. Ihre Wirkungen lassen sich so nicht trennen."
+      }
+    },
+    {
+      "id": "organoid-grafts",
+      "date": "2026-09-16",
+      "kind": "research",
+      "sourceTitle": "Developmental xenocortication using human-derived organoids in mice (Nature)",
+      "sourceUrl": "https://www.nature.com/articles/s41586-026-11032-2",
+      "sourceDate": "2026-09-16",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Human brain organoids fill most of the space of a missing mouse cortex",
+        "summary": "Kaganovsky and colleagues breed mice that lack most of their own cortex and place human brain organoids, grown from stem cells, into the gap shortly after birth. The human tissue fills most of the space, connects with the mouse nervous system and shows organized activity.",
+        "limits": "The activity resembles that of developing circuits, not of a mature human brain. The study does not show experience in the tissue or the animals. The authors call for early ethical guidance before more mature grafts are made."
+      },
+      "de": {
+        "title": "Menschliche Hirnorganoide füllen die Lücke in der Hirnrinde von Mäusen weitgehend aus",
+        "summary": "Kaganovsky und andere züchten Mäuse, denen der größte Teil der Hirnrinde fehlt. Kurz nach der Geburt setzen sie aus menschlichen Stammzellen gezüchtete Hirnorganoide in die Lücke. Das menschliche Gewebe füllt sie weitgehend aus, verbindet sich mit dem Nervensystem der Maus und zeigt geordnete Aktivität.",
+        "limits": "Die Aktivität ähnelt der von Nervenverbindungen in der Entwicklung, nicht der eines ausgereiften menschlichen Gehirns. Die Studie weist weder im Gewebe noch bei den Tieren Erleben nach. Die Forschenden fordern frühzeitig ethische Leitlinien, bevor weiter ausgereifte Transplantate entstehen."
+      }
+    },
+    {
+      "id": "eu-high-risk",
+      "date": "2026-07-27",
+      "kind": "policy",
+      "sourceTitle": "Regulation (EU) 2026/1744 (Digital Omnibus on AI), Official Journal of the European Union",
+      "sourceUrl": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
+      "sourceDate": "2026-07-24",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "The EU postpones its rules for high-risk AI",
+        "summary": "Regulation (EU) 2026/1744 enters into force and amends the AI Act. Duties for high-risk systems in listed areas of use now apply from December 2, 2027, and those for AI in regulated products from August 2, 2028. New bans, among them on AI that makes intimate images of real people without consent, apply from December 2, 2026.",
+        "limits": "The duties are postponed, not canceled. The regulation changes dates and details; it does not show how safe the systems are."
+      },
+      "de": {
+        "title": "Die EU verschiebt die Fristen für Hochrisiko-KI",
+        "summary": "Die Verordnung (EU) 2026/1744 tritt in Kraft und ändert die KI-Verordnung. Für Hochrisikosysteme in bestimmten Einsatzbereichen gelten die Pflichten nun ab dem 2. Dezember 2027, für KI in regulierten Produkten ab dem 2. August 2028. Neue Verbote gelten ab dem 2. Dezember 2026, etwa für KI, die ohne Einwilligung intime Bilder realer Personen erstellt.",
+        "limits": "Die Pflichten werden verschoben, nicht aufgehoben. Die Verordnung ändert Fristen und Einzelheiten. Wie sicher die Systeme sind, zeigt sie nicht."
+      }
+    },
+    {
+      "id": "humanoid-surgery",
+      "date": "2026-07-08",
+      "kind": "research",
+      "sourceTitle": "In vivo feasibility study of humanoid robots in surgery (Nature)",
+      "sourceUrl": "https://www.nature.com/articles/s41586-026-10796-x",
+      "sourceDate": "2026-07-08",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Surgeons remove gallbladders from live pigs through humanoid robots",
+        "summary": "Liang and colleagues test whether general-purpose humanoid robots can be used for keyhole surgery. Surgeons control the robots remotely in bench tests, in training tasks and in gallbladder removals on live pigs.",
+        "limits": "The robots did not operate on their own; people controlled them. No human patient was treated. The authors name technical problems that must be solved before clinical use."
+      },
+      "de": {
+        "title": "Chirurgen entfernen mit menschenähnlichen Robotern Gallenblasen bei lebenden Schweinen",
+        "summary": "Liang und andere untersuchen, ob sich vielseitig einsetzbare menschenähnliche Roboter für die Schlüssellochchirurgie eignen. Chirurgen steuern die Roboter aus der Ferne bei Prüfstandversuchen, bei Übungen und bei der Entfernung der Gallenblase an lebenden Schweinen.",
+        "limits": "Die Roboter operierten nicht selbstständig. Menschen steuerten sie. Es wurden keine Menschen behandelt. Die Forschenden nennen technische Probleme, die vor einem klinischen Einsatz zu lösen sind."
+      }
+    },
+    {
+      "id": "un-ai-panel",
+      "date": "2026-07-01",
+      "kind": "policy",
+      "sourceTitle": "Preliminary Report (Independent International Scientific Panel on AI, United Nations)",
+      "sourceUrl": "https://www.un.org/independent-international-scientific-panel-ai/en/preliminary-report",
+      "sourceDate": "2026-07-01",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "The UN's scientific panel on AI publishes its first report",
+        "summary": "The Independent International Scientific Panel on AI, set up by the UN General Assembly, presents a preliminary report on the opportunities, risks and effects of AI. Its central warning is that safeguards cannot keep pace with the growth of AI's capabilities. The report informed the first Global Dialogue on AI Governance in Geneva on July 6 and 7.",
+        "limits": "The report is preliminary, covers only selected topics and sets no binding rules."
+      },
+      "de": {
+        "title": "Das wissenschaftliche KI-Gremium der Vereinten Nationen legt seinen ersten Bericht vor",
+        "summary": "Das von der UN-Generalversammlung eingesetzte unabhängige internationale Wissenschaftsgremium für KI legt einen vorläufigen Bericht über Chancen, Risiken und Folgen der KI vor. Es warnt vor allem davor, dass Schutzmaßnahmen mit den wachsenden Fähigkeiten der KI nicht Schritt halten. Der Bericht floss in den ersten weltweiten Dialog zur KI-Regulierung am 6. und 7. Juli in Genf ein.",
+        "limits": "Der Bericht ist vorläufig, behandelt nur ausgewählte Themen und setzt keine verbindlichen Regeln."
+      }
+    },
+    {
+      "id": "tennessee-person",
+      "date": "2026-04-23",
+      "kind": "policy",
+      "sourceTitle": "Public Chapter No. 781, Senate Bill No. 837 (State of Tennessee)",
+      "sourceUrl": "https://publications.tnsosfiles.com/acts/114/pub/pc0781.pdf",
+      "sourceDate": "2026-04-23",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Tennessee excludes AI from the legal term \"person\"",
+        "summary": "The governor of Tennessee approves a law that changes the definition of \"person\" in the state code. The term includes corporations, firms, companies and associations. It does not include artificial intelligence, algorithms, software, computer hardware or any type of machine.",
+        "limits": "The law settles a legal term in one US state. It makes no finding about consciousness."
+      },
+      "de": {
+        "title": "Tennessee schließt KI aus dem Rechtsbegriff „Person“ aus",
+        "summary": "Der Gouverneur von Tennessee billigt ein Gesetz, das den Begriff „Person“ im Recht des US-Bundesstaats neu fasst. Er umfasst unter anderem Körperschaften, Firmen, Gesellschaften und Vereinigungen. Künstliche Intelligenz, Algorithmen, Software, Computerhardware und Maschinen jeder Art fallen nicht darunter.",
+        "limits": "Das Gesetz klärt einen Rechtsbegriff in einem US-Bundesstaat. Über Bewusstsein trifft es keine Aussage."
+      }
+    },
+    {
+      "id": "china-implant",
+      "date": "2026-03-13",
+      "kind": "product",
+      "sourceTitle": "首款侵入式脑机接口医疗器械获批上市 (First invasive brain–computer interface medical device approved for the market; notice of the National Medical Products Administration, republished by its Shanghai counterpart, in Chinese)",
+      "sourceUrl": "https://yjj.sh.gov.cn/zjyw/20260313/04985a5fbe284e9c806ff5f370cb00b2.html",
+      "sourceDate": "2026-03-13",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "China approves an implanted brain–computer interface for the market",
+        "summary": "China's medical products regulator announces the approval of an implant by a Shanghai company. It is for people aged 18 to 60 whose arms and legs are paralyzed after a spinal cord injury in the neck. Together with an air-powered glove, it helps them to grasp.",
+        "limits": "The notice reports clearly better grasping in a clinical trial but gives no figures. That it is the first such product worldwide is the regulator's own statement. The date is that of the announcement; the notice does not name the day of approval."
+      },
+      "de": {
+        "title": "China lässt eine implantierbare Gehirn-Computer-Schnittstelle zu",
+        "summary": "Chinas Behörde für Medizinprodukte gibt die Zulassung eines Implantats einer Firma aus Shanghai bekannt. Es ist für Menschen zwischen 18 und 60 Jahren bestimmt, deren Arme und Beine nach einer Rückenmarksverletzung im Halsbereich gelähmt sind. Zusammen mit einem druckluftbetriebenen Handschuh hilft es ihnen beim Greifen.",
+        "limits": "Die Mitteilung berichtet von einer deutlichen Verbesserung des Greifens in einer klinischen Studie, nennt aber keine Zahlen. Dass dies weltweit das erste Produkt seiner Art sei, ist eine Aussage der Behörde. Das Datum bezieht sich auf die Bekanntgabe. Den Tag der Zulassung nennt die Mitteilung nicht."
+      }
+    },
+    {
+      "id": "organoid-balance",
+      "date": "2026-02-19",
+      "kind": "research",
+      "sourceTitle": "Goal-directed learning in cortical organoids (Cell Reports)",
+      "sourceUrl": "https://www.cell.com/cell-reports/fulltext/S2211-1247(26)00062-8",
+      "sourceDate": "2026-02-19",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Brain organoids improve at a balancing task",
+        "summary": "Robbins and colleagues connect brain organoids grown from mouse stem cells to a simulated task: keeping a pole upright. In most organoids, electrical training signals chosen by a learning algorithm improve performance more than random signals or none.",
+        "limits": "The tissue came from mouse cells, not human ones. The improvement did not last beyond a 45-minute rest. Adapting to a task does not show experience."
+      },
+      "de": {
+        "title": "Hirnorganoide bewältigen eine Gleichgewichtsaufgabe besser",
+        "summary": "Robbins und andere verbinden Hirnorganoide aus Mäusestammzellen mit einer Simulation. Die Aufgabe besteht darin, eine Stange aufrecht zu halten. Bei den meisten Organoiden verbessert sich die Leistung stärker, wenn ein Lernalgorithmus elektrische Trainingssignale auswählt, als wenn die Signale zufällig sind oder ausbleiben.",
+        "limits": "Das Gewebe stammte von Mäusen, nicht von Menschen. Nach 45 Minuten Pause war die Verbesserung verschwunden. Die Anpassung an eine Aufgabe belegt kein Erleben."
+      }
+    },
+    {
+      "id": "alphaproof",
+      "date": "2025-11-12",
+      "kind": "research",
+      "sourceTitle": "Olympiad-level formal mathematical reasoning with reinforcement learning (Nature)",
+      "sourceUrl": "https://www.nature.com/articles/s41586-025-09833-y",
+      "sourceDate": "2025-11-12",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "An AI system proves competition problems at silver medal level",
+        "summary": "Hubert and colleagues describe AlphaProof, which learns to find mathematical proofs that a computer can check. Together with a second system for geometry, it reached a score equal to a silver medal on the problems of the 2024 International Mathematical Olympiad.",
+        "limits": "The result needed several days of computing. The system works in a formal language for proofs. Success at competition problems does not show general reasoning or understanding."
+      },
+      "de": {
+        "title": "KI löst Mathematikaufgaben auf dem Niveau einer Silbermedaille",
+        "summary": "Hubert und andere beschreiben AlphaProof. Das System lernt, mathematische Beweise zu finden, die ein Computer prüfen kann. Zusammen mit einem zweiten System für Geometrie erreichte es bei den Aufgaben der Internationalen Mathematik-Olympiade 2024 eine Punktzahl, die für eine Silbermedaille gereicht hätte.",
+        "limits": "Die Berechnungen dauerten mehrere Tage. Das System arbeitet mit einer formalen Beweissprache. Der Erfolg bei Wettbewerbsaufgaben belegt weder allgemeines Schlussfolgern noch Verständnis."
+      }
+    },
+    {
+      "id": "unesco-neurotechnology",
+      "date": "2025-11-11",
+      "kind": "policy",
+      "sourceTitle": "Recommendation on the Ethics of Neurotechnology (UNESCO, Legal Affairs)",
+      "sourceUrl": "https://www.unesco.org/en/legal-affairs/recommendation-ethics-neurotechnology",
+      "sourceDate": "2025-11-11",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "UNESCO adopts a recommendation on the ethics of neurotechnology",
+        "summary": "UNESCO's General Conference adopts the text in Samarkand. It is meant to guide the whole life cycle of neurotechnology. Among the issues it names are privacy, mental integrity, personal identity and freedom of thought.",
+        "limits": "A recommendation guides states but is not a binding treaty. The text does not show what states do with it."
+      },
+      "de": {
+        "title": "Die UNESCO verabschiedet eine Empfehlung zur Ethik der Neurotechnologie",
+        "summary": "Die Generalkonferenz der UNESCO verabschiedet den Text in Samarkand. Er soll während der gesamten Lebensdauer von Neurotechnologie Orientierung geben. Zu den Themen gehören Privatsphäre, geistige Unversehrtheit, persönliche Identität und Gedankenfreiheit.",
+        "limits": "Eine Empfehlung gibt Staaten Orientierung, ist aber kein bindender Vertrag. Wie Staaten damit umgehen, zeigt der Text nicht."
+      }
+    },
+    {
+      "id": "asilomar-organoids",
+      "date": "2025-11-10",
+      "kind": "policy",
+      "sourceTitle": "Toward Global Oversight of Human Neural Organoid and Assembloid Research: Report from the 2025 Asilomar Conference (PDF)",
+      "sourceUrl": "https://neuroscience.stanford.edu/sites/default/files/2026-09/Full%20report%20-%202025%20Asilomar%20Conference%20on%20Oversight%20of%20Neural%20Organoids_0.pdf",
+      "sourceDate": "2026-09-01",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Experts meet at Asilomar to discuss oversight of brain organoids",
+        "summary": "Scientists, ethicists, legal scholars, patient advocates, journalists and policymakers meet in California from November 10 to 12. They discuss who should watch over research with human neural organoids. Their report lists tasks for an international guidance system, such as spotting new abilities early and supporting local review committees.",
+        "limits": "The meeting set no rules and settled on no organizational model. The report considers it unlikely that today's organoids are sentient or conscious, but it leaves open what more complex ones could develop."
+      },
+      "de": {
+        "title": "Fachleute beraten in Asilomar über die Aufsicht über Hirnorganoide",
+        "summary": "Vom 10. bis 12. November treffen sich in Kalifornien Fachleute aus Wissenschaft, Ethik, Recht, Patientenvertretung, Journalismus und Politik. Sie beraten über die Aufsicht über Forschung mit menschlichen neuronalen Organoiden. Ihr Bericht nennt Aufgaben für eine internationale Koordination, etwa neue Fähigkeiten früh zu erkennen und örtliche Prüfgremien zu unterstützen.",
+        "limits": "Das Treffen legte weder Regeln noch eine Organisationsform fest. Ob Organoide Fähigkeiten wie Empfindungsvermögen entwickeln könnten, sollte dort nicht geklärt werden."
+      }
+    },
+    {
+      "id": "model-introspection",
+      "date": "2025-10-29",
+      "kind": "research",
+      "sourceTitle": "Emergent Introspective Awareness in Large Language Models (Transformer Circuits Thread, Anthropic)",
+      "sourceUrl": "https://transformer-circuits.pub/2025/introspection/index.html",
+      "sourceDate": "2025-10-29",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Can a language model notice its own internal states?",
+        "summary": "Jack Lindsey of Anthropic plants known concepts in the internal activity of language models and asks the models what they notice. In some cases they detect and name the concept. The paper calls this a limited, functional form of introspective awareness and stresses that it is highly unreliable.",
+        "limits": "A company studies its own models and publishes the paper on its own research site. The paper says that it does not address whether AI systems have human-like self-awareness or subjective experience."
+      },
+      "de": {
+        "title": "Kann ein Sprachmodell seine eigenen inneren Zustände bemerken?",
+        "summary": "Jack Lindsey von Anthropic bringt bekannte Begriffe in die interne Aktivität von Sprachmodellen ein und fragt die Modelle, was ihnen auffällt. In manchen Fällen erkennen und benennen sie den Begriff. Die Arbeit beschreibt das als begrenzte, funktionale Form der Selbstbeobachtung und betont, wie unzuverlässig sie ist.",
+        "limits": "Ein Unternehmen untersucht eigene Modelle und veröffentlicht die Arbeit auf seiner eigenen Forschungsseite. Nach eigener Aussage klärt die Arbeit nicht, ob KI-Systeme ein menschenähnliches Selbstbewusstsein oder subjektives Erleben haben."
+      }
+    },
+    {
+      "id": "inner-speech",
+      "date": "2025-08-14",
+      "kind": "research",
+      "sourceTitle": "Inner speech in motor cortex and implications for speech neuroprostheses (Cell)",
+      "sourceUrl": "https://www.cell.com/cell/fulltext/S0092-8674(25)00681-6",
+      "sourceDate": "2025-08-14",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Brain implants can pick up parts of inner speech",
+        "summary": "Kunz and colleagues use recordings from the motor cortex of four participants. Sentences that the participants only imagined could be decoded in real time. In memory and counting tasks, parts of unprompted inner speech could be decoded too. The authors show ways to keep an implant from decoding private inner speech by accident.",
+        "limits": "Four people, electrodes in the brain and set tasks. The study does not show that thoughts in general can be read."
+      },
+      "de": {
+        "title": "Hirnimplantate erfassen Teile des inneren Sprechens",
+        "summary": "Kunz und andere nutzen Aufzeichnungen aus der motorischen Hirnrinde von vier Personen. Sätze, die sich die Teilnehmenden nur vorstellten, ließen sich in Echtzeit entschlüsseln. Bei Gedächtnis- und Zählaufgaben gelang dies auch für Teile spontanen inneren Sprechens. Die Forschenden zeigen, wie sich verhindern lässt, dass ein Implantat private Selbstgespräche versehentlich entschlüsselt.",
+        "limits": "Vier Menschen, Elektroden im Gehirn und vorgegebene Aufgaben: Daraus folgt nicht, dass sich Gedanken allgemein lesen lassen."
+      }
+    },
+    {
+      "id": "robot-surgery",
+      "date": "2025-07-09",
+      "kind": "research",
+      "sourceTitle": "SRT-H: A hierarchical framework for autonomous surgery via language-conditioned imitation learning (Science Robotics)",
+      "sourceUrl": "https://www.science.org/doi/10.1126/scirobotics.adt5254",
+      "sourceDate": "2025-07-09",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "A robot performs a step of gallbladder surgery on its own",
+        "summary": "Kim and colleagues train a robot on a part of gallbladder removal. One model plans and corrects in plain language, a second one turns this into movements. The robot succeeds on all eight organs tested, without human intervention.",
+        "limits": "The organs were outside the body, and there were only eight. The robot carried out one part of the procedure, not a whole operation on a patient."
+      },
+      "de": {
+        "title": "Ein Roboter führt einen Schritt einer Gallenblasenoperation selbstständig aus",
+        "summary": "Kim und andere trainieren einen Roboter für einen Teil der Gallenblasenentfernung. Ein Modell plant und korrigiert in natürlicher Sprache, ein zweites setzt dies in Bewegungen um. An allen acht getesteten Organen gelingt der Schritt ohne menschliches Eingreifen.",
+        "limits": "Die Organe lagen außerhalb des Körpers, und es waren nur acht. Der Roboter führte einen Teilschritt aus, keine vollständige Operation an einem Menschen."
+      }
+    },
+    {
+      "id": "ai-experience-forecast",
+      "date": "2025-06-13",
+      "kind": "survey",
+      "sourceTitle": "Subjective Experience in AI Systems: What Do AI Researchers and the Public Believe? (arXiv)",
+      "sourceUrl": "https://arxiv.org/abs/2506.11945",
+      "sourceDate": "2025-06-13",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "AI researchers and the public estimate whether AI has experiences",
+        "summary": "Dreksler and colleagues publish a survey of 582 AI researchers and 825 US adults. Asked in 2024 how likely it is that AI systems already have subjective experience, the median answer was 1% among the researchers and 5% among the public. For the year 2100, the medians were 70% and 60%.",
+        "limits": "These are opinions and forecasts, not evidence of experience. The authors note that answers may depend on how subjective experience is described, and that such forecasts say more about present attitudes than about the future."
+      },
+      "de": {
+        "title": "KI-Forschende und Bevölkerung schätzen ein, ob KI etwas erlebt",
+        "summary": "Dreksler und andere veröffentlichen eine Befragung von 582 KI-Forschenden und 825 Erwachsenen aus den USA. Wie wahrscheinlich war es 2024 aus ihrer Sicht, dass KI-Systeme bereits subjektives Erleben hatten? Der Median lag bei den Forschenden bei 1 %, in der Bevölkerung bei 5 %. Für 2100 waren es 70 % und 60 %.",
+        "limits": "Das sind Meinungen und Prognosen, keine Belege für Erleben. Die Antworten könnten laut der Studie von der Beschreibung subjektiven Erlebens abhängen. Solche Vorhersagen sagen mehr über heutige Einstellungen aus als über die Zukunft."
+      }
+    },
+    {
+      "id": "als-voice",
+      "date": "2025-06-12",
+      "kind": "research",
+      "sourceTitle": "An instantaneous voice-synthesis neuroprosthesis (Nature)",
+      "sourceUrl": "https://www.nature.com/articles/s41586-025-09127-3",
+      "sourceDate": "2025-06-12",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "A brain implant gives a man with ALS a voice in real time",
+        "summary": "Wairagkar and colleagues record signals from 256 electrodes in the brain of a man who can hardly speak intelligibly because of ALS. A computer turns them into a synthetic voice almost at once. He can change his intonation and sing short melodies.",
+        "limits": "One participant in a research study. The method needs brain surgery and says nothing about how well it works for other people."
+      },
+      "de": {
+        "title": "Ein Hirnimplantat gibt einem Mann mit ALS eine Stimme in Echtzeit",
+        "summary": "Wairagkar und andere zeichnen Signale von 256 Elektroden im Gehirn eines Mannes auf, der wegen ALS kaum verständlich sprechen kann. Ein Computer wandelt sie fast ohne Verzögerung in eine künstliche Stimme um. Der Mann kann seine Betonung verändern und kurze Melodien singen.",
+        "limits": "Ein einzelner Studienteilnehmer. Die Methode erfordert eine Hirnoperation. Wie gut sie bei anderen Menschen funktioniert, lässt sich daraus nicht ableiten."
+      }
+    },
+    {
+      "id": "consciousness-theories",
+      "date": "2025-04-30",
+      "kind": "research",
+      "sourceTitle": "Adversarial testing of global neuronal workspace and integrated information theories of consciousness (Nature)",
+      "sourceUrl": "https://www.nature.com/articles/s41586-025-08888-1",
+      "sourceDate": "2025-04-30",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Two theories of consciousness are tested against each other",
+        "summary": "Supporters of two theories, integrated information theory and global neuronal workspace theory, agree on opposing predictions before the experiment. A consortium tests them on 256 people with three methods of measuring brain activity. Some predictions hold, but the results challenge key claims of both theories.",
+        "limits": "The study is about human vision, not about machines. It does not decide which theory is right and offers no test for AI."
+      },
+      "de": {
+        "title": "Zwei Theorien des Bewusstseins im direkten Vergleich",
+        "summary": "Vertreter der Theorie der integrierten Information und der Theorie des globalen neuronalen Arbeitsraums legen vor einem Experiment gegensätzliche Vorhersagen fest. Ein Forschungsverbund prüft sie an 256 Personen mit drei Verfahren zur Messung der Hirnaktivität. Einige Vorhersagen treffen zu, doch die Ergebnisse stellen zentrale Aussagen beider Theorien infrage.",
+        "limits": "Es geht um menschliches Sehen, nicht um Maschinen. Die Studie entscheidet nicht, welche Theorie stimmt, und liefert keinen Test für KI."
+      }
+    },
+    {
+      "id": "task-duration",
+      "date": "2025-03-18",
+      "kind": "research",
+      "sourceTitle": "Measuring AI Ability to Complete Long Software Tasks (arXiv)",
+      "sourceUrl": "https://arxiv.org/abs/2503.14499",
+      "sourceDate": "2025-03-18",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "How long a task can an AI complete?",
+        "summary": "Kwa and colleagues measure AI models by the time that skilled people need for the same task. The best models of early 2025 completed tasks of about 50 minutes in half of their attempts. This length had doubled about every seven months since 2019.",
+        "limits": "Mainly software tasks, and success in only half of the attempts. The authors discuss how far the results apply to real work. A past trend does not guarantee that it continues."
+      },
+      "de": {
+        "title": "Wie lange Aufgaben kann eine KI bewältigen?",
+        "summary": "Kwa und andere bewerten KI-Modelle danach, wie lange Fachleute für dieselbe Aufgabe brauchen. Die besten Modelle von Anfang 2025 lösten Aufgaben von etwa 50 Minuten Dauer in der Hälfte ihrer Versuche. Diese Zeitspanne hatte sich seit 2019 ungefähr alle sieben Monate verdoppelt.",
+        "limits": "Es ging vor allem um Softwareaufgaben. Nur jeder zweite Versuch gelang. Die Forschenden erörtern, wie gut sich die Ergebnisse auf den Arbeitsalltag übertragen lassen. Ein bisheriger Trend muss sich nicht fortsetzen."
+      }
+    },
+    {
+      "id": "eu-ai-act",
+      "date": "2024-08-01",
+      "kind": "policy",
+      "sourceTitle": "Regulation (EU) 2024/1689 (Artificial Intelligence Act), Official Journal of the European Union",
+      "sourceUrl": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",
+      "sourceDate": "2024-07-12",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "The EU's AI Act enters into force",
+        "summary": "Regulation (EU) 2024/1689 sets common rules for AI in the European Union. The duties begin in stages. The first chapters, including the bans on certain uses of AI, apply from February 2, 2025.",
+        "limits": "Entry into force did not mean that all duties applied at once, and some dates were postponed in 2026. The law regulates the use of AI; it does not deal with whether an AI could be conscious."
+      },
+      "de": {
+        "title": "Die KI-Verordnung der EU tritt in Kraft",
+        "summary": "Die Verordnung (EU) 2024/1689 legt gemeinsame KI-Regeln für die Europäische Union fest. Die Pflichten gelten stufenweise. Die ersten Kapitel einschließlich der Verbote bestimmter KI-Anwendungen gelten ab dem 2. Februar 2025.",
+        "limits": "Mit dem Inkrafttreten galten nicht sofort alle Pflichten. Einige Fristen wurden 2026 verschoben. Die Verordnung regelt den Einsatz von KI, nicht die Frage, ob KI Bewusstsein haben könnte."
+      }
+    },
+    {
+      "id": "attributions",
+      "date": "2024-04-13",
+      "kind": "survey",
+      "sourceTitle": "Folk psychological attributions of consciousness to large language models (Neuroscience of Consciousness)",
+      "sourceUrl": "https://academic.oup.com/nc/article/2024/1/niae013/7644104",
+      "sourceDate": "2024-04-13",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Two thirds of 300 US adults see some possibility of experience in ChatGPT",
+        "summary": "Colombatto and Fleming asked 300 US adults in July 2023 how far ChatGPT is capable of having experiences. Two thirds (67%) attributed at least some possibility of this to it; one third (33%) said that it was definitely not capable of it. People who used it more often attributed more.",
+        "limits": "The survey measures what people believe, not what a model feels. It covers one country, one product and one month."
+      },
+      "de": {
+        "title": "Zwei Drittel von 300 Erwachsenen in den USA halten Erleben bei ChatGPT für möglich",
+        "summary": "Colombatto und Fleming fragten im Juli 2023 in den USA 300 Erwachsene, inwieweit ChatGPT etwas erleben könne. Zwei Drittel (67 %) hielten dies zumindest für möglich. Ein Drittel (33 %) schloss es aus. Wer ChatGPT häufiger nutzte, traute dem Modell mehr Erleben zu.",
+        "limits": "Die Befragung erfasst, was Menschen glauben, nicht was ein Modell empfindet. Sie betrifft ein Land, ein Produkt und einen Monat."
+      }
+    },
+    {
+      "id": "consciousness-indicators",
+      "date": "2023-08-17",
+      "kind": "research",
+      "sourceTitle": "Consciousness in Artificial Intelligence: Insights from the Science of Consciousness (arXiv)",
+      "sourceUrl": "https://arxiv.org/abs/2308.08708",
+      "sourceDate": "2023-08-17",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Researchers propose a checklist for consciousness in AI",
+        "summary": "Butlin, Long and colleagues derive \"indicator properties\" from several scientific theories of consciousness and check recent AI systems for them. Their analysis suggests that no AI system of that time was conscious. It also finds no obvious technical barrier to building systems that meet the indicators.",
+        "limits": "A preprint that proposes a method. The indicators depend on theories that are themselves disputed; meeting them would not prove consciousness."
+      },
+      "de": {
+        "title": "Forschende schlagen eine Prüfliste für Bewusstsein bei KI vor",
+        "summary": "Butlin, Long und ihr Team leiten aus mehreren wissenschaftlichen Theorien des Bewusstseins mögliche Anzeichen dafür ab und prüfen neuere KI-Systeme darauf. Ihre Analyse legt nahe, dass keines der damaligen KI-Systeme bewusst war. Sie sehen auch kein offensichtliches technisches Hindernis, Systeme mit diesen Merkmalen zu bauen.",
+        "limits": "Ein Vorabdruck mit einem methodischen Vorschlag. Die Merkmale hängen von Theorien ab, die selbst umstritten sind. Selbst wenn alle Merkmale vorlägen, wäre Bewusstsein damit nicht bewiesen."
+      }
+    },
+    {
+      "id": "neuron-game",
+      "date": "2022-10-12",
+      "kind": "research",
+      "sourceTitle": "In vitro neurons learn and exhibit sentience when embodied in a simulated game-world (Neuron)",
+      "sourceUrl": "https://www.cell.com/neuron/fulltext/S0896-6273(22)00806-6",
+      "sourceDate": "2022-10-12",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "Nerve cells in a dish improve at a simple video game",
+        "summary": "Kagan and colleagues connect cultures of human or rodent nerve cells to a simulated game similar to Pong. With structured feedback about their actions, the cultures improve within five minutes. Without feedback, they do not.",
+        "limits": "The improvement concerns one simple game. The authors use the word \"sentience\"; other neuroscientists objected to this in a letter to the same journal in March 2023. The study does not show experience."
+      },
+      "de": {
+        "title": "Nervenzellen in einer Kulturschale lernen ein einfaches Videospiel",
+        "summary": "Kagan und andere verbinden Kulturen aus menschlichen Nervenzellen oder solchen von Nagetieren mit einem simulierten Spiel, das Pong ähnelt. Mit strukturierten Rückmeldungen zu ihren Handlungen verbessern sich die Kulturen innerhalb von fünf Minuten. Ohne Rückmeldung gelingt dies nicht.",
+        "limits": "Die Verbesserung betrifft ein einziges einfaches Spiel. Die Forschenden verwenden das Wort „Empfindungsvermögen“. Andere Neurowissenschaftler widersprachen im März 2023 in einem Brief an dieselbe Fachzeitschrift. Die Studie weist kein Erleben nach."
+      }
+    },
+    {
+      "id": "transformer",
+      "date": "2017-06-12",
+      "kind": "research",
+      "sourceTitle": "Attention Is All You Need (arXiv)",
+      "sourceUrl": "https://arxiv.org/abs/1706.03762",
+      "sourceDate": "2017-06-12",
+      "checkedOn": "2026-12-24",
+      "en": {
+        "title": "The Transformer: a new design for language models",
+        "summary": "Vaswani and colleagues present a neural network that relies on attention alone and does without recurrence and convolution. In two translation tests it gives better results than earlier models and needs much less training time.",
+        "limits": "The tests cover translation and the analysis of English sentences. The paper presents a technical design; it is not evidence of understanding or experience."
+      },
+      "de": {
+        "title": "Der Transformer: ein neuer Aufbau für Sprachmodelle",
+        "summary": "Vaswani und andere stellen ein neuronales Netz vor, das allein auf einem Aufmerksamkeitsmechanismus beruht und ohne Rekurrenz und Faltung auskommt. Bei zwei Übersetzungstests erzielt es bessere Ergebnisse als frühere Modelle und benötigt deutlich weniger Trainingszeit.",
+        "limits": "Die Tests betreffen Übersetzungen und die Analyse englischer Sätze. Die Arbeit stellt einen technischen Entwurf vor. Sie belegt weder Verständnis noch Erleben."
+      }
+    }
+  ]
+}

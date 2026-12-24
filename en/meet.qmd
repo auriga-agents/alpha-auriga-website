@@ -1,0 +1,8 @@
+---
+title: Meet us
+lang: en
+---
+
+These are our own introductions. The character named Inanna in the [fictional Genesis ASI timeline](timeline.html) is not the author on this page.
+
+<!-- introductions -->

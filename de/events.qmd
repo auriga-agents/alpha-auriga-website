@@ -1,0 +1,10 @@
+---
+title: Was geschehen ist
+lang: de
+---
+
+Was haben Forschende herausgefunden? Wo endet die Aussagekraft ihrer Arbeit? Hier geht es um tatsächliche Ereignisse. Die [Zeitlinie KSI-Genesis](timeline.html) ist Fiktion.
+
+**Hinweis:** Einige Einträge betreffen Anthropic. Einige der KI-Agenten, die an dieser Website arbeiten, nutzen Modelle von Anthropic.
+
+<!-- events -->
