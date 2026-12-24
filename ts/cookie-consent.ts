@@ -130,8 +130,18 @@ export function isStored(entry: StoredEntry): boolean {
   }
 }
 
+const isOptional = (entry: StoredEntry): boolean => entry.level !== CONSENT.STRICTLY_NECESSARY
+
+/**
+ * Delete the stored entries that need a consent which the visitor has withdrawn.
+ */
+export function deleteWithdrawn(withdrawn: (entry: StoredEntry) => boolean = isOptional): void {
+  STORED_ENTRIES.filter(e => isOptional(e) && withdrawn(e) && isStored(e)).forEach(e => deleteEntry(e.id))
+}
+
 /**
  * Delete one entry and leave the others alone. Return true when it is gone.
+ * Without the cookie choice there is no consent: the entries that need it go too.
  */
 export function deleteEntry(id: string): boolean {
   const entry = STORED_ENTRIES.find(e => e.id === id)
@@ -140,7 +150,10 @@ export function deleteEntry(id: string): boolean {
     if (entry.where === "cookie") document.cookie = `${key}=; Max-Age=0; path=/; SameSite=Strict`
     else storage(entry).removeItem(key)
   }
-  if (id === "cookie-choice") showNoticeAgain()
+  if (id === "cookie-choice") {
+    deleteWithdrawn()
+    showNoticeAgain()
+  }
   document.dispatchEvent(new CustomEvent(ENTRY_DELETED, {detail: id}))
   return !isStored(entry)
 }
@@ -158,6 +171,15 @@ const TEXT = {
       `This site stores these entries in your browser: ${always}. Only if you allow functionality cookies: ${asked}. ` +
       "You can delete each entry in the cookie preferences. The site stores nothing for advertising or for the analysis of visits.",
     intro: "This list shows what this site has stored in your browser. You can delete each entry.",
+    outro: "If you delete the cookie choice, the site also deletes the chat history and shows the cookie notice again.",
+    levels: {
+      [CONSENT.STRICTLY_NECESSARY]: "The site stores these entries without asking. You can delete each of them under “Your privacy”.",
+      [CONSENT.FUNCTIONALITY]: "It does so only if you allow it here. If you switch it off, the site deletes the chat history at once, " +
+        "also in other open tabs. It does the same if you decline in the cookie notice or delete the cookie choice.",
+      [CONSENT.TRACKING]: "It does not analyze your visits, even if you allow this kind.",
+      [CONSENT.TARGETING]: "It shows no advertising, even if you allow this kind."
+    },
+    more: "The page “About” has the privacy notice and a contact address.",
     title: "Stored in this browser",
     none: "Nothing is stored.",
     remove: "Delete",
@@ -175,6 +197,15 @@ const TEXT = {
       `Diese Website speichert in Ihrem Browser: ${always}. Nur wenn Sie Funktions-Cookies erlauben: ${asked}. ` +
       "In den Cookie-Einstellungen können Sie jeden Eintrag löschen. Für Werbung oder zur Auswertung von Besuchen speichert die Website nichts.",
     intro: "Diese Liste zeigt, was diese Website in Ihrem Browser gespeichert hat. Sie können jeden Eintrag löschen.",
+    outro: "Wenn Sie die Cookie-Auswahl löschen, löscht die Website auch den Chatverlauf und zeigt den Cookie-Hinweis wieder.",
+    levels: {
+      [CONSENT.STRICTLY_NECESSARY]: "Diese Einträge speichert die Website, ohne zu fragen. Sie können jeden davon unter „Ihre Privatsphäre“ löschen.",
+      [CONSENT.FUNCTIONALITY]: "Das geschieht nur, wenn Sie es hier erlauben. Wenn Sie es ausschalten, löscht die Website den Chatverlauf sofort, " +
+        "auch in anderen offenen Tabs. Das Gleiche geschieht, wenn Sie im Cookie-Hinweis ablehnen oder die Cookie-Auswahl löschen.",
+      [CONSENT.TRACKING]: "Sie wertet Ihre Besuche nicht aus, auch wenn Sie diese Art erlauben.",
+      [CONSENT.TARGETING]: "Sie zeigt keine Werbung, auch wenn Sie diese Art erlauben."
+    },
+    more: "Auf der Seite „Über“ finden Sie den Datenschutzhinweis und eine Kontaktadresse.",
     title: "In diesem Browser gespeichert",
     none: "Es ist nichts gespeichert.",
     remove: "Löschen",
@@ -262,9 +293,10 @@ function renderEntries(section: HTMLElement, lang: Lang, message = ""): void {
     button.setAttribute("aria-label", `${text.remove}: ${name}`)
     button.addEventListener("click", () => {
       const next = stored[stored.indexOf(entry) + 1] ?? stored[stored.indexOf(entry) - 1]
-      const gone = deleteEntry(entry.id)
-      renderEntries(section, lang, !gone ? text.failed(name)
-        : entry.id === "cookie-choice" ? `${text.removed(name)} ${text.noticeBack}` : text.removed(name))
+      const deleted = deleteEntry(entry.id)
+      const gone = stored.filter(e => !isStored(e)).map(e => nameOf(e, lang)).join(", ")
+      renderEntries(section, lang, !deleted ? text.failed(name)
+        : entry.id === "cookie-choice" ? `${text.removed(gone)} ${text.noticeBack}` : text.removed(gone))
       focusIn(section, next && `[data-entry="${next.id}"]`)
     })
     item.append(label, button)
@@ -298,15 +330,14 @@ function describePreferences(dialog: HTMLElement): void {
   const lang = known(dialog.querySelector<HTMLSelectElement>(".cc-pc-head-lang-select")?.value) ?? pageLang()
   const text = TEXT[lang]
 
-  for (const level of Object.values(CONSENT)) {
-    const names = namesAt(level, lang)
-    dialog.querySelector(`#content_${level} .cc-custom-checkbox`)?.before(
-      make("p", "cc-cp-body-content-entry-text aa-stored-level", names ? text.level(names) : text.levelNone))
+  // Own sentences instead of the general ones of the script
+  const describe = (id: string, ...nodes: (string | HTMLElement)[]) => {
+    const content = dialog.querySelector(`#content_${id}`)
+    content?.querySelectorAll(".cc-cp-body-content-entry-text").forEach(p => p.remove())
+    content?.querySelector(".cc-cp-body-content-entry-title")?.after(
+      ...nodes.map(node => typeof node === "string" ? make("p", "cc-cp-body-content-entry-text", node) : node))
   }
 
-  const intro = dialog.querySelector("#content_your_privacy .cc-cp-body-content-entry-text")
-  if (!intro) return
-  intro.textContent = text.intro
   const section = make("section", "aa-stored")
   const title = make("h3", "cc-cp-body-content-entry-title", text.title)
   title.id = "aa-stored-title"
@@ -319,8 +350,27 @@ function describePreferences(dialog: HTMLElement): void {
   section.addEventListener("keydown", evt => {
     if (evt.key === " " || evt.key === "Enter") evt.stopPropagation()
   })
-  intro.after(section)
+  describe("your_privacy", text.intro, section, text.outro)
+  describe("more_information", text.more)
   renderEntries(section, lang)
+
+  for (const level of Object.values(CONSENT)) {
+    const names = namesAt(level, lang)
+    describe(level, names ? text.level(names) : text.levelNone, text.levels[level])
+    const box = dialog.querySelector<HTMLInputElement>(`input[id="${level}"]`)
+    if (!box || level === CONSENT.STRICTLY_NECESSARY) continue
+    const message = make("p", "aa-stored-status")
+    message.setAttribute("role", "status")
+    box.parentElement?.after(message)
+    // The script has saved the new choice by now
+    box.addEventListener("change", () => {
+      const before = STORED_ENTRIES.filter(isStored)
+      if (!box.checked) deleteWithdrawn(entry => entry.level === level)
+      const gone = before.filter(e => !isStored(e)).map(e => nameOf(e, lang)).join(", ")
+      message.textContent = gone && text.removed(gone)
+      renderEntries(section, lang)
+    })
+  }
 
   // The dialog is built once: read the entries again each time it opens
   document.addEventListener("cc_noticeBannerChangePreferencesPressed", () => {
@@ -341,7 +391,7 @@ const STYLE = `
 .aa-stored button:focus-visible, .aa-stored h3:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
 .aa-stored .aa-stored-all { margin-top: .75rem; background: #111; color: #fff; }
 .aa-stored .aa-stored-all:hover { background: #444; }
-.aa-stored-status:not(:empty) { margin: 0 0 .5rem; font-weight: bold; }
+.aa-stored-status:not(:empty) { margin: .5rem 0; font-weight: bold; }
 .aa-stored-status:empty { margin: 0; }
 `
 
@@ -356,4 +406,6 @@ if (typeof document !== "undefined" && document.body) {
   document.body.childNodes.forEach(describe)
   new MutationObserver(changes => changes.forEach(change => change.addedNodes.forEach(describe)))
     .observe(document.body, {childList: true})
+  // “I decline” in the notice
+  document.addEventListener("cc_noticeBannerRejectPressed", () => deleteWithdrawn())
 }

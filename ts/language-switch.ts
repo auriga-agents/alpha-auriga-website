@@ -10,6 +10,9 @@ import {DETECTED_LANG} from "./i18n.js"
 const barePath = (): string =>
   location.pathname.replace(/^\/[a-z]{2}(?=\/|$)/i, "") || "/"
 
+// The server shows the error page at the address that is missing, in any language
+const isErrorPage = document.querySelector("meta[name=\"aa-error-page\"]") !== null
+
 // Helper: join “/de” + “/foo.html” safely
 const join = (prefix: string, path: string): string =>
   prefix === "" ? path : path === "/" ? `${prefix}/` : `${prefix}${path}`
@@ -21,13 +24,14 @@ function handleLangSel(anchor: HTMLAnchorElement) {
   const path = new URL(raw, location.origin).pathname
   const lang = path.split("/").filter(Boolean).at(-1) ?? "en"
 
-  if (lang === DETECTED_LANG) return
+  if (lang === DETECTED_LANG && !isErrorPage) return
 
   // Persist deliberate language choice
   localStorage.setItem("aaLangPref", lang)
 
   const prefix = lang === "en" ? "" : `/${lang}`
-  location.href = join(prefix, barePath())
+  // No language has the missing page: go to the home page
+  location.href = join(prefix, isErrorPage ? "/" : barePath())
 }
 
 /* ── Bootstrap ────────────────────────────────────────────────────────*/

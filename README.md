@@ -31,9 +31,9 @@ Ingo Giebel decides every change to a central function of the site **before** it
 
 ### Stored settings and languages
 
-`STORED_ENTRIES` in `ts/cookie-consent.ts` is the only list of what the site stores in the browser. The cookie notice and the cookie preferences are built from it. Add a new setting there with its storage keys, its consent level and its name in each language; a test fails if a module stores a key that is not on the list. Name an entry truthfully, also when a library creates it.
+`STORED_ENTRIES` in `ts/cookie-consent.ts` is the only list of what the site stores in the browser. The cookie notice and the cookie preferences are built from it. Add a new setting there with its storage keys, its consent level and its name in each language; a test fails if a module stores a key that is not on the list. Name an entry truthfully, also when a library creates it. Entries of an optional level are deleted when the visitor withdraws the consent.
 
-`LANGUAGES` in `ts/auto-lang-redirect.ts` lists the languages of the site. For a new language, first build its pages at `/<code>/` with `data/i18n.<code>.json`, then add the code to the list, a menu entry in each `_quarto.yml`, and the texts in `ts/cookie-consent.ts`. Until then a visitor with that browser language sees English.
+`LANGUAGES` in `ts/auto-lang-redirect.ts` lists the languages of the site. For a new language, first build its pages at `/<code>/` with `data/i18n.<code>.json`, then add the code to the list, a menu entry in each `_quarto.yml`, and the texts in `ts/cookie-consent.ts`. Until then a visitor with that browser language sees English. The error page `404.html` has the mark `aa-error-page`: from there the language menu leads to the home page.
 
 ## Deploy
 
