@@ -18,3 +18,5 @@ The interim release uses `plan --overlay releases/2026-12-24-interim --without-m
 Release `2026-12-24-interim` is live since 2026-12-23 23:08 CET as deploy `6b2c4654d4ab3f86df99a3bb`.
 
 Release `2026-12-24-settings` is live since 2026-12-24 01:23 CET as deploy `6b2c660002a88bde98a37d38`.
+
+Release `2026-12-24-reading` is live since 2026-12-24 11:45 CET as deploy `6b2cf7c4c985eac52788bc64`.
