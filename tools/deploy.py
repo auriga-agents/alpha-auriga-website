@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import hashlib
+from html.parser import HTMLParser
 import http.client
 import io
 import json
@@ -13,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
+from urllib.parse import unquote, urlsplit
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +30,8 @@ OVERLAY_METADATA = '.overlay.json'
 READING_PATH = re.compile(r'/(?:llms\.txt|(?:de/)?(?:events|development|meet)\.(?:html|md)|'
                           r'(?:de/)?(?:index|about|bibliography|discussion|results|survey|timeline)\.md|'
                           r'(?:404|survey-concept|survey-presentation)\.md)')
+READING_TAGS = set('html head meta title link script body div main header section h1 h2 p strong em a span br'.split())
+READING_ATTRIBUTES = set('lang data-bs-theme charset name content rel href hreflang type class id tabindex data-anchor-id'.split())
 # Restoring either production deploy would republish individual survey answers.
 UNSAFE_ROLLBACKS = {'6877b611cf3e9333a431d8c4', '6b2c3663dc57e89e77762e3d'}
 FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
@@ -252,6 +257,60 @@ def unique_fields(pairs):
     return dict(pairs)
 
 
+class ReadingPage(HTMLParser):
+    """Accept only text, links, structured data and the styles of this site."""
+
+    def handle_starttag(self, tag, attrs):
+        names = [name for name, _ in attrs]
+        attrs = dict(attrs)
+        require(tag in READING_TAGS and set(names) <= READING_ATTRIBUTES and len(names) == len(attrs),
+                f'Unexpected markup in a reading page: <{tag}>')
+        if tag == 'script':
+            require(attrs == {'type': 'application/ld+json'}, 'Script in a reading page')
+        if 'href' in attrs:
+            require(tag in ('a', 'link'), 'Unexpected address in a reading page')
+            check_link(attrs['href'] or '', load=tag == 'link' and attrs.get('rel') not in ('canonical', 'alternate'))
+
+    def refuse(self, data):
+        raise Refusal('Comment or instruction in a reading page')
+
+    handle_comment = handle_pi = unknown_decl = refuse
+
+
+def check_link(url, load=False):
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        raise Refusal('Invalid link in a reading file') from None
+    local = not parts.scheme and not parts.netloc and not url.startswith('//')
+    require(url and '\\' not in url and '.netlify/' not in unquote(url).lower() and (local or not load and (parts.scheme == 'mailto' or
+            parts.scheme == 'https' and parts.netloc)), f'Unexpected link in a reading file: {url[:80]}')
+
+
+def check_reading(path, data):
+    """The plan lists only digests, so the bytes of a reading file are checked here."""
+    try:
+        text = data.decode()
+    except UnicodeDecodeError:
+        raise Refusal(f'Reading file is not UTF-8: {path}') from None
+    require(text.strip(), f'Empty reading file: {path}')
+    # Reading programs see invisible characters, a reviewer does not.
+    require(not any(unicodedata.category(c) in ('Cc', 'Cf') and c != '\n' for c in text),
+            f'Invisible character in a reading file: {path}')
+    require(not re.search(r'/\.netlify/|client_id|browser_id|client\.fid', text, re.I),
+            f'Function or visitor ID in a reading file: {path}')
+    if path.endswith('.html'):
+        page = ReadingPage()
+        page.feed(text)
+        page.close()
+    else:
+        # Autolinks are the only use of "<". Reference links would hide their address.
+        require(not re.search(r'<(?!https://|[\w.+-]+@)|^\s*\[[^\]]+\]:', text, re.M),
+                f'Markup in a reading file: {path}')
+        for url in re.findall(r'\]\(\s*<?([^\s)>]*)', text):
+            check_link(url)
+
+
 def overlay(directory, previous, live):
     """Bind every replacement and deletion to the reviewed production inventory."""
     root = Path(directory)
@@ -287,8 +346,10 @@ def overlay(directory, previous, live):
         path = '/' + file.relative_to(root).as_posix()
         require(file.is_file() and (path in changes or path in additions), f'Unlisted overlay file: {path}')
         data = file.read_bytes()
+        if READING_PATH.fullmatch(path):
+            check_reading(path, data)
         if path in additions:
-            require(data and file_digest(data) == additions[path], f'Reading digest mismatch: {path}')
+            require(file_digest(data) == additions[path], f'Reading digest mismatch: {path}')
         else:
             require(file_digest(data) != changes[path], f'Overlay must change the file: {path}')
         result[path] = data

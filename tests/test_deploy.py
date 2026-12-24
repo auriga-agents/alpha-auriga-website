@@ -231,6 +231,41 @@ class PlanTest(unittest.TestCase):
         with self.assertRaises(d.Refusal):
             self.plan(patch=root, mip=False)
 
+    def test_reading_files_carry_only_text_and_links(self):
+        for path, good in [('/events.html', '<!doctype html><a href="timeline.html">x</a><a href="https://a.org/?q=1">y</a>'),
+                           ('/events.html', '<script type="application/ld+json">{}</script><link rel="stylesheet" href="styles.css">'),
+                           ('/meet.md', '[x](https://a.org/) <https://a.org/> <a@b.org> [m](mailto:a@b.org)')]:
+            d.check_reading(path, good.encode())
+        html = ['<script>x</script>', '<script type="application/ld+json" src="x.js"></script>', '<form></form>', '<img src="x">',
+                '<svg></svg>', '<p onclick="x">', '<p style="x">', '<meta http-equiv="refresh" content="0;url=https://a.org">',
+                '<link rel="stylesheet" href="https://a.org/x.css">', '<link rel="stylesheet" href="//a.org/x.css">',
+                '<a href="javascript:x">', '<a href="java&#10;script:x">', '<a href="data:text/html,x">', '<a href="vbscript:x">',
+                '<a href="file:///etc/hosts">', '<a href="http://a.org/">', '<a href="//a.org/">',
+                '<a href="/.netlify/functions/chat">', '<a href="/&#46;netlify/functions/chat">',
+                '<a href="/%2Enetlify/functions/chat">', '<a href="/x" href="/y">', '<!-- x -->', 'client_id', 'a\u200bb', '']
+        markdown = ['<script>', '</p>', '[x](javascript:x)', '[x](/.netlify/functions/chat)', '[x](file:///etc/hosts)',
+                    '[x]: https://a.org/', 'browser_id', 'a\u202eb', ' ']
+        for path, bad in [('/events.html', text) for text in html] + [('/llms.txt', text) for text in markdown]:
+            with self.subTest(path=path, bad=bad), self.assertRaises(d.Refusal):
+                d.check_reading(path, bad.encode())
+        with self.assertRaises(d.Refusal):
+            d.check_reading('/meet.md', b'\xff')
+
+    def test_overlay_checks_the_bytes_of_reading_files(self):
+        root = self.overlay_dir()
+        meta = root / d.OVERLAY_METADATA
+        base = json.loads(meta.read_bytes())
+        for data in (b'', b'<form></form>'):
+            (root / 'meet.html').write_bytes(data)
+            meta.write_bytes(d.encoded(dict(base, add={'/meet.html': d.file_digest(data)})))
+            with self.subTest(data=data), self.assertRaisesRegex(d.Refusal, 'reading'):
+                self.plan(patch=root, mip=False)
+        # A later update of a published reading page passes the same check.
+        self.api.paths.append('/meet.html')
+        meta.write_bytes(d.encoded(dict(base, replace={'/meet.html': 'f' * 40})))
+        with self.assertRaisesRegex(d.Refusal, 'reading page'):
+            self.plan(patch=root, mip=False)
+
     def test_additions_are_not_an_arbitrary_upload_channel(self):
         for name in ('_headers', 'index.html', 'results_fixed.html', 'new.js', 'survey.html',
                      'data.json', 'de/chat.html', 'en/events.html', 'labs/market-intelligence-pulse/index.md'):
