@@ -188,6 +188,12 @@ class PlanTest(unittest.TestCase):
         with self.assertRaisesRegex(d.Refusal, 'Missing overlay replacement'):
             self.plan(patch=root, mip=False)
         (root / 'styles.css').write_bytes(b'new')
+        with self.assertRaisesRegex(d.Refusal, 'Unreviewed HTML or other file in overlay: /styles.css'):
+            self.plan(patch=root, mip=False)
+        approval = {DEPLOY: d.sha256(d.encoded({'/styles.css': d.sha256(b'new')}))}
+        approved = patch.dict(d.REVIEWED_FILES, approval)
+        approved.start()
+        self.addCleanup(approved.stop)
         review, assets, _ = self.plan(patch=root, mip=False)
         files = review['manifest']['files']
         self.assertEqual(set(files), set(LEGACY))

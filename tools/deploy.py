@@ -218,6 +218,8 @@ def rendered():
         result['/' + path] = file.read_bytes()
         if READING_PATH.fullmatch('/' + path):
             check_reading('/' + path, result['/' + path])
+        if '/' + path in PORTRAITS:
+            check_portrait('/' + path, result['/' + path])
     return result
 
 
@@ -427,27 +429,118 @@ def check_reading(path, data):
             check_link(url)
 
 
-# Non-reading HTML includes inline code, bundled libraries and arbitrary prose.
-# No pattern can distinguish even one survey answer from ordinary prose. Pin the
-# entire reviewed map of absolute path -> SHA-256, separately for each base.
-# Historical approvals are only valid against their original base deploy.
+SEARCH_PATHS = {'/search.json', '/de/search.json'}
+SEARCH_FIELDS = {'objectID', 'href', 'title', 'section', 'text'}
+SEARCH_ADDRESS = re.compile(r'//|\bwww\.|\b(?:https?|mailto|tel|data|javascript):(?=\S)|\w\.[a-z]{2,}/', re.I)
+
+
+def check_search(path, data, published):
+    """The search dialog writes entries into the page as HTML and follows their addresses."""
+    try:
+        rows = json.loads(data.decode(), object_pairs_hook=unique_fields)
+    except ValueError:
+        raise Refusal(f'Invalid search index: {path}') from None
+    require(isinstance(rows, list) and rows, f'Empty or invalid search index: {path}')
+    seen = set()
+    for number, row in enumerate(rows, 1):
+        where = f'in search index {path}, entry {number}'
+        require(isinstance(row, dict) and row.keys() == SEARCH_FIELDS and
+                all(isinstance(value, str) for value in row.values()), f'Unexpected field {where}')
+        page = re.fullmatch(r'([A-Za-z0-9_-]+\.html)(?:#[\w.:-]+)?', row['href'])
+        require(page and path.removesuffix('search.json') + page[1] in published,
+                f'Address is not a page of this site {where}')
+        require(row['objectID'] == row['href'] and row['href'] not in seen, f'Wrong or repeated ID {where}')
+        seen.add(row['href'])
+        require(row['title'].strip() and row['text'].strip(), f'Empty text {where}')
+        for field, value in row.items():
+            require(not private(value), f'Function or visitor ID {where}')
+            for form in (value, unescape(value), decoded(value)):
+                require('<' not in form, f'Markup {where}')
+                require(field == 'text' or not SEARCH_ADDRESS.search(form), f'Address outside the text {where}')
+            for c in unescape(value):
+                require(unicodedata.category(c) not in ('Cc', 'Cf') or c == '\n' and field == 'text',
+                        f'Invisible character U+{ord(c):04X} {where}')
+
+
 PORTRAIT_BASE = '6b2d664f830c93c37c254ca3'
-REVIEWED_HTML = {
-    '6b2c3663dc57e89e77762e3d': 'be3850e7602ddd55357b8e6da964915751f49122cb4767231a9eefff100aa64d',
-    '6b2c4654d4ab3f86df99a3bb': '20c3e8ccfc8b8f315220b27c8b6994f9d8c9a74bf9496daf552ab7930d157a98',
-    '6b2c660002a88bde98a37d38': 'a229ee76da9fffe36cec322b668882fee78ddc29a1ce29879e599c652d6a85dd',
-    '6b2cf7c4c985eac52788bc64': '8466c24e369f700f2c1238201f00fb430e9a541d97834f01a135d7b6a73c01e1',
-    PORTRAIT_BASE: 'cad0315e0ccc15150204d2029dcfa6b6dcd58697dd6d63dd4af60745c6c1ed39',
-}
 PORTRAITS = {
     '/images/dione.webp': '58c4e310d8cf9bc4a286bbbbdcf6a7f07799d3562293949512729c089adc311e',
     '/images/inanna.webp': '92932a5eb8eab730a3a60d87905958979d67efe87a4bdde2c1719a684358581c',
     '/images/nisaba.webp': '3b9945c84ab46fd452e872ce5755cfc76417ea4d78bcfb6cbf2ad3ea6fc6049f',
 }
-PORTRAIT_PAGES = {
-    '/de/meet.html': '0d7d3c390c6a3165e5486d90707d877e19d01f97d6b1b961fb6f9565b1736643',
-    '/meet.html': '113ba30c293513a4c3860508c015bc48bbc4b22927df015783a9f882a80d575d',
+# The disclosure and the alternative text on the two introduction pages.
+PORTRAIT_TEXTS = {
+    '/meet.html': ('These AI-generated portraits show AI agents.', 'AI-generated portrait of {}, an AI agent'),
+    '/de/meet.html': ('Die Bilder zeigen KI-Agentinnen und wurden mit KI erzeugt.', 'KI-generiertes Bild der KI-Agentin {}'),
 }
+
+
+def check_portrait(path, data):
+    require(sha256(data) == PORTRAITS[path], f'Unreviewed portrait: {path}')
+
+
+def portrait_lines(path):
+    """Yield each anchor on an introduction page and the anchor with its approved line."""
+    note, alt = PORTRAIT_TEXTS[path]
+    anchor = '<section id="dione"'
+    yield anchor.encode(), f'<p><em>{note}</em></p>\n{anchor}'.encode()
+    for name in ('Dione', 'Inanna', 'Nisaba'):
+        key = name.lower()
+        anchor = f'<h2 data-anchor-id="{key}">{name}</h2>'
+        yield anchor.encode(), (f'{anchor}\n<img src="/images/{key}.webp" alt="{alt.format(name)}" width="160" height="160" '
+                                'style="float:left;width:min(34%,160px);height:auto;margin:.25rem 1rem .5rem 0;'
+                                'border-radius:12px">').encode()
+
+
+def with_portraits(path, data):
+    """Add the disclosure and the three pictures to a plain introduction page that passes the reading checks."""
+    check_reading(path, data)
+    for anchor, line in portrait_lines(path):
+        require(data.count(anchor) == 1, f'No single place for the portraits: {path}')
+        data = data.replace(anchor, line)
+    return data
+
+
+def check_introduction(path, data, pictures):
+    """Images are refused on reading pages. Only these exact lines are allowed, and only with the published pictures."""
+    plain = data
+    for anchor, line in portrait_lines(path):
+        plain = plain.replace(line, anchor)
+    check_reading(path, plain)
+    require((plain != data) is pictures, f'Page and published portraits do not match: {path}')
+    require(not pictures or with_portraits(path, plain) == data, f'Unexpected portrait markup: {path}')
+
+
+# Every other file needs a review: a page with inline code, a script or a style can do anything,
+# and no pattern can tell one survey answer from ordinary prose. For each base deploy, pin the
+# whole set of these files: SHA-256 of encoded({absolute path: SHA-256 of the bytes}).
+# An approval is only valid against its own base deploy.
+REVIEWED_FILES = {
+    '6877b611cf3e9333a431d8c4': '8c7c79d8d28e75e74b77ae9ceab3d1b03e1577a61f448d0f7664cb555cf08533',
+    '6b2c3663dc57e89e77762e3d': '74b98757aff511556e4190592f6fd2e86bdf780b7f834911126054fca3cd3627',
+    '6b2c4654d4ab3f86df99a3bb': 'a145ce3b78b73c11b167029f997b01ec78a31ff27256fea585a3ddc2e21ddead',
+    '6b2c660002a88bde98a37d38': '10fbfe5f1928ee6c58c99ca1d2a880dd4c80963f605b65b7aaf117f8b79ddde9',
+    '6b2cf7c4c985eac52788bc64': '423db94ac4c5459a2d6b04a70717a9b2d5c86a3e975c55a3df21ad3f424cc630',
+    PORTRAIT_BASE: 'bc9ad74e8450d87cbc70b628c4c407fbc93d78ad601f9c6d8b660b97cb458111',
+}
+
+
+def check_contents(files, published):
+    """Check each file of an overlay by its content. Return the digests of all files that need a review."""
+    review = {}
+    pictures = PORTRAITS.keys() <= published.keys()
+    for path, data in files.items():
+        if path in SEARCH_PATHS:
+            check_search(path, data, published)
+        elif path in PORTRAIT_TEXTS:
+            check_introduction(path, data, pictures)
+            if pictures:
+                review[path] = sha256(data)
+        elif READING_PATH.fullmatch(path):
+            check_reading(path, data)
+        else:
+            review[path] = sha256(data)
+    return review
 
 
 def overlay(directory, previous, live):
@@ -470,7 +563,7 @@ def overlay(directory, previous, live):
     require(not (changes.keys() | deletions.keys()) & PORTRAITS.keys(), 'Protected portrait path')
     if portraits:
         require(previous == PORTRAIT_BASE and not deletions and not live.keys() & additions.keys()
-                and changes.keys() == PORTRAIT_PAGES.keys() | {'/survey-concept.html', '/survey-presentation.html'},
+                and changes.keys() == PORTRAIT_TEXTS.keys() | {'/survey-concept.html', '/survey-presentation.html'},
                 'Unexpected portrait overlay')
     elif 'add' in spec:
         require(isinstance(additions, dict) and additions and not changes and not deletions,
@@ -484,7 +577,6 @@ def overlay(directory, previous, live):
         check_path(path[1:])
         require(path in live and digest == live[path], f'Overlay base digest mismatch: {path}')
     result = {}
-    reviewed_html = {}
     for file in sorted(root.rglob('*')):
         require(not file.is_symlink(), 'Symlink in overlay')
         if file.is_dir() or file == metadata:
@@ -492,33 +584,22 @@ def overlay(directory, previous, live):
         path = '/' + file.relative_to(root).as_posix()
         require(file.is_file() and (path in changes or path in additions), f'Unlisted overlay file: {path}')
         data = file.read_bytes()
-        if portraits and path in PORTRAITS:
-            require(sha256(data) == PORTRAITS[path], f'Unreviewed portrait: {path}')
-        elif portraits and path in PORTRAIT_PAGES:
-            require(sha256(data) == PORTRAIT_PAGES[path], f'Unreviewed portrait page: {path}')
-            # Only these two byte-exact pages get images. Run all normal reading
-            # checks on the page without the three reviewed tags, including shell.
-            plain, count = re.subn(rb'<img src="/images/[^<>]+>', b'', data)
-            require(count == 3, 'Unexpected portrait count')
-            check_reading(path, plain)
-        elif READING_PATH.fullmatch(path):
-            check_reading(path, data)
-        elif path.lower().endswith(('.htm', '.html')):
-            reviewed_html[path] = sha256(data)
         if path in additions:
-            require(file_digest(data) == additions[path], f'Reading digest mismatch: {path}')
+            require(file_digest(data) == additions[path], f'Digest mismatch of an added file: {path}')
         else:
             require(file_digest(data) != changes[path], f'Overlay must change the file: {path}')
         result[path] = data
     require(result.keys() == changes.keys() | additions.keys(), 'Missing overlay replacement or addition')
-    if reviewed_html:
-        require(sha256(encoded(reviewed_html)) == REVIEWED_HTML.get(previous), 'Unreviewed HTML in overlay')
+    published = {p: d for p, d in (live | {p: file_digest(data) for p, data in result.items()}).items()
+                 if p not in deletions}
+    review = check_contents(result, published)
     # A script-only follow-up must not change code already loaded by these pages.
     # The original addition-only release has no executable shell or dependencies.
     new_shell = any(b'<script src=' in result[p] for p in result.keys() & READING_SHELL.keys())
     if live.keys() & READING_SHELL.keys() or new_shell:
-        files = live | {p: file_digest(data) for p, data in result.items()}
-        check_reading_scripts({p: d for p, d in files.items() if p not in deletions})
+        check_reading_scripts(published)
+    require(not review or sha256(encoded(review)) == REVIEWED_FILES.get(previous),
+            'Unreviewed HTML or other file in overlay: ' + ', '.join(sorted(review)))
     return result, spec
 
 

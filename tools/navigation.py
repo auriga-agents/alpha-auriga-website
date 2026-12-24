@@ -1,4 +1,4 @@
-"""Assemble the navigation overlay only from reviewed, closed release snapshots."""
+"""Assemble the current pages only from reviewed, closed release snapshots and the reading sources."""
 
 import argparse
 from html import escape, unescape
@@ -13,6 +13,9 @@ ROOT = deploy.ROOT
 SETTINGS = reading.RELEASE
 TEXTS = ROOT / 'releases/2026-12-24-settings-texts'
 READING = ROOT / 'releases/2026-12-24-reading'
+NAVIGATION = ROOT / 'releases/2026-12-24-navigation'
+SCRIPTS = ROOT / 'js'
+IMAGES = ROOT / 'images'
 BASE = '6b2cf7c4c985eac52788bc64'
 
 
@@ -151,11 +154,31 @@ def markdown_link(html, path):
     return replace(r'(<main [^>]*>)', r'\1\n' + link, html)
 
 
-def build(out):
-    prior = {p.relative_to(folder).as_posix():p.read_bytes() for folder in (SETTINGS, READING)
-             for p in folder.rglob('*') if p.is_file() and p.name != deploy.OVERLAY_METADATA}
-    files = {p.relative_to(TEXTS).as_posix():p.read_bytes() for p in TEXTS.rglob('*')
-             if p.is_file() and p.name != deploy.OVERLAY_METADATA}
+def contents(folder):
+    return {p.relative_to(folder).as_posix():p.read_bytes() for p in folder.rglob('*')
+            if p.is_file() and p.name != deploy.OVERLAY_METADATA}
+
+
+def add_portraits(files):
+    """The portrait release: introductions, German link of the concept page and cookie notice on the slides."""
+    for path in deploy.PORTRAITS:
+        data = (IMAGES / Path(path).name).read_bytes()
+        deploy.check_portrait(path, data)
+        files[path[1:]] = data
+    for path in deploy.PORTRAIT_TEXTS:
+        files[path[1:]] = reading.with_portraits(path, files[path[1:]].decode()).encode()
+    # The concept page has no language script, so the link itself must carry the choice.
+    link = '<a class="dropdown-item" href="./de/'
+    files['survey-concept.html'] = replace(re.escape(link + '">'), link + '?aaLang=de">',
+                                           files['survey-concept.html'].decode()).encode()
+    rule = (ROOT / 'en/_slide-notice.html').read_text().strip()
+    files['survey-presentation.html'] = replace('</head>\r\n', lambda m: rule + '\r\n' + m[0],
+                                                files['survey-presentation.html'].decode()).encode()
+
+
+def build(out, portraits=True):
+    prior = contents(SETTINGS) | contents(READING)
+    files = contents(TEXTS)
     data = json.loads((reading.DATA / 'events.json').read_bytes())
     with tempfile.TemporaryDirectory() as work:
         reading.render(Path(work), data)
@@ -166,12 +189,12 @@ def build(out):
                 deploy.check_reading('/' + file, files[file])
     spec = json.loads((TEXTS / deploy.OVERLAY_METADATA).read_bytes())
     digests = spec['replace'] | {'/' + p:deploy.file_digest(data) for p, data in prior.items()}
-    files['auto-lang-redirect.js'] = (ROOT / 'js/auto-lang-redirect.js').read_bytes()
+    files['auto-lang-redirect.js'] = (SCRIPTS / 'auto-lang-redirect.js').read_bytes()
     index = ['# Alpha Auriga', '', '> Reading copies of the website. Genesis ASI is fiction.', '']
     for prefix, section, lang in [('', 'English', 'en'), ('de/', 'Deutsch', 'de')]:
         de = lang == 'de'
         index.extend(['## ' + section, ''])
-        files[prefix + 'language-switch.js'] = (ROOT / 'js/language-switch.js').read_bytes()
+        files[prefix + 'language-switch.js'] = (SCRIPTS / 'language-switch.js').read_bytes()
         rows = json.loads(files[prefix + 'search.json'])
         home = prior[prefix + 'index.html'].decode()
         for file in sorted(prior):
@@ -203,14 +226,24 @@ def build(out):
         index.append('')
         files[prefix + 'search.json'] = (json.dumps(rows, indent=2, ensure_ascii=False) + '\n').encode()
     files['llms.txt'] = '\n'.join(index).encode()
-    changed = {p:data for p, data in files.items() if prior.get(p) != data}
-    meta = dict(baseDeploy=BASE, replace={'/' + p:digests['/' + p] for p in changed}, delete={})
-    for path, content in changed.items():
+    base = BASE
+    if portraits:
+        base = deploy.PORTRAIT_BASE
+        live = contents(NAVIGATION)
+        prior |= live
+        digests |= {'/' + p:deploy.file_digest(data) for p, data in live.items()}
+    for path, content in files.items():
         if deploy.READING_PATH.fullmatch('/' + path):
             deploy.check_reading('/' + path, content)
+    if portraits:
+        add_portraits(files)
+    changed = {p:data for p, data in files.items() if prior.get(p) != data}
+    meta = dict(baseDeploy=base, replace={'/' + p:digests['/' + p] for p in changed if '/' + p in digests}, delete={})
+    if added := {'/' + p:deploy.file_digest(data) for p, data in changed.items() if '/' + p not in digests}:
+        meta['add'] = added
     out.mkdir()
-    (out / 'de').mkdir()
     for path, data in changed.items():
+        (out / path).parent.mkdir(exist_ok=True)
         (out / path).write_bytes(data)
     (out / deploy.OVERLAY_METADATA).write_text(json.dumps(meta, indent=2, sort_keys=True) + '\n')
 
@@ -218,4 +251,6 @@ def build(out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path, help='new directory')
-    build(parser.parse_args().output)
+    parser.add_argument('--without-portraits', action='store_true', help='rebuild the older navigation release')
+    args = parser.parse_args()
+    build(args.output, not args.without_portraits)

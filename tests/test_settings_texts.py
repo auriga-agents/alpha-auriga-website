@@ -23,7 +23,10 @@ class SettingsTextsTest(unittest.TestCase):
         meta = json.loads((RELEASE / d.OVERLAY_METADATA).read_bytes())
         self.assertTrue(re.fullmatch('[0-9a-f]{24}', meta['baseDeploy']))
         self.assertEqual(meta['delete'], {})
-        assets, _ = d.overlay(RELEASE, meta['baseDeploy'], meta['replace'])
+        # The search indexes also name published pages that this release does not replace.
+        live = {'/' + p.relative_to(root).as_posix(): d.file_digest(p.read_bytes())
+                for root in [d.ROOT / 'releases/2026-12-24-settings'] for p in root.rglob('*.html')} | meta['replace']
+        assets, _ = d.overlay(RELEASE, meta['baseDeploy'], live)
         expected = {'/404.html'} | {f'/{lang}{name}' for lang in ('', 'de/') for name in (
             'cookie-consent.js', 'language-switch.js', 'survey.html', 'discussion.html')}
         self.assertEqual(assets.keys() - PRIVACY, expected)

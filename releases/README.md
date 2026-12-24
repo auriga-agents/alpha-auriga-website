@@ -1,6 +1,6 @@
 # Small releases
 
-Each directory holds byte-for-byte replacements and a private `.overlay.json` for `tools/deploy.py --overlay`. It pins the live deploy ID and the prior SHA-1 of each replacement and explicit deletion. The tool refuses stale metadata, unlisted files and unmatched deletions. Never serve the directory itself.
+Each directory holds byte-for-byte replacements and a private `.overlay.json` for `tools/deploy.py --overlay`. It pins the live deploy ID and the prior SHA-1 of each replacement and explicit deletion. The tool refuses stale metadata, unlisted files, unmatched deletions and every file that neither passes a content check nor belongs to the approved set of its base. Never serve the directory itself.
 
 | Directory | Base deploy | Change |
 |---|---|---|

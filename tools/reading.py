@@ -187,6 +187,11 @@ def page(work, name, lang, data):
 '''
 
 
+def with_portraits(path, html):
+    """Last step for the published introductions. Search entries and text copies use the plain page."""
+    return deploy.with_portraits(path, html.encode()).decode()
+
+
 def companion(html, path):
     de = path.startswith('de/')
     name = path.split('/')[-1]

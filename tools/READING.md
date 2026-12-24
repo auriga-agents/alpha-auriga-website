@@ -1,21 +1,31 @@
 # Offline reading build
 
-## Navigation update
+## Current pages
 
-The navigation overlay replaces 38 files on the reading release, including the unpublished settings texts. It never uses the full website build. From a clean checkout with the locked npm dependencies cached, Quarto and Pandoc available:
+`tools.navigation` rebuilds the current pages from the closed release snapshots and the reading sources, and writes the difference to the navigation release. Without a change in the sources this is the portrait release, byte for byte. With `--without-portraits` it rebuilds the older navigation overlay, which replaces 38 files on the reading release, including the unpublished settings texts. The builder never uses the full website build. From a clean checkout with the locked npm dependencies cached, Quarto and Pandoc available:
 
 ```sh
 npm ci --offline --ignore-scripts --no-audit --no-fund
 npm test
-python3 -m tools.navigation ../navigation-overlay
+python3 -m tools.navigation ../overlay
 python3 -m unittest discover -s tests
-python3 -m tests.test_foreign ../navigation-overlay
+python3 -m tests.test_foreign ../overlay
+diff -qr releases/2026-12-24-portraits ../overlay
+python3 -m tools.navigation --without-portraits ../navigation-overlay
 diff -qr releases/2026-12-24-navigation ../navigation-overlay
 ```
 
 For Chromium checks install Playwright separately and supply a local snapshot of the published files verified against the read-only plan. `node tools/navigation-browser.cjs SNAPSHOT ../navigation-overlay SCREENSHOTS` intercepts requests and tests both languages and sizes, including new tabs and reading without scripts. No server is needed.
 
 The builder reuses the closed pages, updates only the selected home tip and timeline labels from source, and renders only the six isolated reading documents. It regenerates the reading copies and `llms.txt` but omits byte-identical replacements. The home pages supply the shared header, search settings, citation dialog and footer. The prepared files must pass `python3 -I tools/deploy.py plan --without-mip --overlay ../navigation-overlay` before consideration. Never serve `.overlay.json`.
+
+The last step adds what the portrait release changed:
+
+- **Introductions:** `with_portraits` checks the plain page with all reading rules and then adds the disclosure and the three pictures at fixed places. The lines are in `tools/deploy.py`, so that the planner checks the same bytes; the pictures are in `images/` and must have the approved digests. The Markdown copies and the search entries come from the plain page. The original addition-only release has no pictures.
+- **Concept page:** the menu entry “Deutsch” leads to `./de/?aaLang=de`. The page has no language script. In the Quarto source the address is in `en/_quarto.yml`.
+- **Slides:** the rule for the cookie notice on narrow screens is in `en/_slide-notice.html`. The Quarto source includes the same file.
+
+For a later release, first add the published release to the snapshots of the builder and set the new base. A changed introduction, and every other file without a content rule, needs a new approval in `REVIEWED_FILES`; see `DEPLOYER-DESIGN.md`.
 
 For each reading page, `READING_SHELL` pins the markup outside the JSON-LD and article. The hash is SHA-256 over the canonical JSON array of the three exact strings split by `reading_article`. `READING_SCRIPTS` pins every script and module dependency by path and inventory digest. Before updating a pin, independently review the code, compare it with the home pages and inspect both language trees; never generate approvals from a candidate in the planner. Weekly edits inside the articles and JSON-LD need no shell change. A later release still needs a fresh base, replacement map and review.
 

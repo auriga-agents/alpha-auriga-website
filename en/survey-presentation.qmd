@@ -17,6 +17,7 @@ format:
   revealjs:
     standalone: true
     embed-resources: true
+    include-in-header: _slide-notice.html
     include-after-body: _stored-settings.html
     html-math-method: mathml
     theme: sky

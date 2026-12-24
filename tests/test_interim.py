@@ -15,6 +15,8 @@ class InterimTest(unittest.TestCase):
         self.assertEqual(meta['delete'], {'/results_fixed.html': '76ffae0c1ccab867d9b667534fc141abd8c0ba35'})
         live = meta['replace'] | meta['delete']
         self.assertTrue(all(re.fullmatch('[a-f0-9]{40}', sha) for sha in live.values()))
+        # Two published pages stay as they are, and the search index names them.
+        live |= {'/survey-concept.html': 'e' * 40, '/survey-presentation.html': 'e' * 40}
         assets, _ = d.overlay(root, meta['baseDeploy'], live)
         self.assertEqual(sum(p.endswith('.html') for p in assets), 15)
         for path, data in assets.items():
