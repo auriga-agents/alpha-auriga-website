@@ -58,6 +58,48 @@ test('withdrawn consent deletes the optional entries and nothing else', t => {
   assert.deepEqual(events, ['chat-history'], 'nothing is reported when nothing is stored')
 })
 
+// The storage of the browser throws on every access, cookies work
+function block(name) {
+  Object.defineProperty(globalThis, name, {configurable: true, get() { throw new Error('blocked') }})
+}
+
+test('blocked storage does not stop the deletion of the other entries', t => {
+  const {events, left} = browser(t)
+  const before = left()
+  block('localStorage')
+  const local = settings.STORED_ENTRIES.filter(entry => entry.where === 'local')
+  assert.deepEqual(settings.deleteAll(), local, 'every entry that could not be deleted is reported')
+  const gone = settings.STORED_ENTRIES.filter(entry => entry.where !== 'local')
+  assert.deepEqual(left(), before.filter(key => !gone.some(entry => entry.keys.includes(key))))
+  assert.deepEqual(events, gone.map(entry => entry.id), 'no deletion is announced that did not happen')
+  assert.equal(settings.deleteEntry('language'), false)
+  assert.deepEqual(settings.deleteWithdrawn(), optional)
+})
+
+test('one key that cannot be deleted does not stop the others', t => {
+  const {left} = browser(t)
+  const {removeItem} = localStorage
+  FakeStorage.prototype.removeItem = function (key) {
+    if (key === 'aaLangPref') throw new Error('blocked')
+    removeItem.call(this, key)
+  }
+  t.after(() => { FakeStorage.prototype.removeItem = removeItem })
+  assert.deepEqual(settings.deleteAll().map(entry => entry.id), ['language'])
+  assert.deepEqual(left(), ['aaLangPref', 'other', 'other', 'other'])
+})
+
+test('a changed consent script does not stop the deletion', t => {
+  t.after(() => { delete globalThis.cookieconsent })
+  const broken = {get userConsent() { throw new Error('changed') }, get noticeBannerContainer() { throw new Error('changed') }}
+  for (const cookieConsentObject of [{}, broken, {userConsent: {}, noticeBannerContainer: {}}]) {
+    const {left} = browser(t)
+    globalThis.cookieconsent = {cookieConsentObject}
+    assert.equal(settings.deleteEntry('cookie-choice'), true)
+    assert.ok(!left().some(key => key.startsWith('cookie_consent_level') || key === 'aaChatHistory_v1'))
+    assert.deepEqual(settings.deleteAll(), [])
+  }
+})
+
 test('from the error page the language menu leads to the home page and stores the choice', async t => {
   const visit = async (pathname, errorPage, id) => {
     let open, click

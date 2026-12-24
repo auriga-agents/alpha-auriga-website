@@ -43,10 +43,10 @@ export const STORED_ENTRIES = [
         }
     },
     {
-        id: "visitor-id", where: "local", keys: ["aaFid"], level: CONSENT.STRICTLY_NECESSARY,
+        id: "visitor-id", where: "local", keys: ["aaFid"], level: CONSENT.STRICTLY_NECESSARY, leftover: true,
         text: {
-            en: ["Random ID of the survey and the discussion", "Created when you open one of these pages while it is active. Sent with your answers and posts."],
-            de: ["Zufallskennung von Umfrage und Diskussion", "Entsteht beim Öffnen einer dieser Seiten, solange sie aktiv ist. Wird mit Ihren Antworten und Beiträgen gesendet."]
+            en: ["Random ID of the survey and the discussion", "From earlier use. It was created when you opened one of these pages, and it was sent with your answers and posts."],
+            de: ["Zufallskennung von Umfrage und Diskussion", "Aus früherer Nutzung. Sie entstand beim Öffnen einer dieser Seiten und wurde mit Ihren Antworten und Beiträgen gesendet."]
         }
     },
     {
@@ -59,8 +59,8 @@ export const STORED_ENTRIES = [
     {
         id: "color-scheme", where: "local", keys: ["quarto-color-scheme"], level: CONSENT.STRICTLY_NECESSARY,
         text: {
-            en: ["Color scheme, light or dark", "Your choice on the page with the project concept."],
-            de: ["Farbschema, hell oder dunkel", "Ihre Auswahl auf der Seite mit dem Projektkonzept."]
+            en: ["Color scheme (light or dark)", "Your choice on the page with the project concept."],
+            de: ["Farbschema (hell oder dunkel)", "Ihre Auswahl auf der Seite mit dem Projektkonzept."]
         }
     },
     {
@@ -97,51 +97,68 @@ export function hasCookieConsent(level = CONSENT.FUNCTIONALITY) {
         return false;
     }
 }
-export function isStored(entry) {
+// undefined: the browser blocks the access
+function stored(entry) {
     try {
         return entry.keys.some(key => (entry.where === "cookie" ? readCookie(key) : storage(entry).getItem(key)) != null);
     }
     catch {
-        // Storage is blocked → nothing is stored
+        return undefined;
+    }
+}
+export const isStored = (entry) => stored(entry) === true;
+const isBlocked = (entry) => stored(entry) === undefined;
+const isOptional = (entry) => entry.level !== CONSENT.STRICTLY_NECESSARY;
+// Return true when it worked. An error must not stop the deletion of the other entries.
+function attempt(run) {
+    try {
+        run();
+        return true;
+    }
+    catch {
         return false;
     }
 }
-const isOptional = (entry) => entry.level !== CONSENT.STRICTLY_NECESSARY;
-/**
- * Delete the stored entries that need a consent which the visitor has withdrawn.
- */
-export function deleteWithdrawn(withdrawn = isOptional) {
-    STORED_ENTRIES.filter(e => isOptional(e) && withdrawn(e) && isStored(e)).forEach(e => deleteEntry(e.id));
-}
-/**
- * Delete one entry and leave the others alone. Return true when it is gone.
- * Without the cookie choice there is no consent: the entries that need it go too.
- */
-export function deleteEntry(id) {
-    const entry = STORED_ENTRIES.find(e => e.id === id);
-    if (!entry)
-        return false;
-    for (const key of entry.keys) {
+function remove(entry) {
+    const done = entry.keys.map(key => attempt(() => {
         if (entry.where === "cookie")
             document.cookie = `${key}=; Max-Age=0; path=/; SameSite=Strict`;
         else
             storage(entry).removeItem(key);
-    }
-    if (id === "cookie-choice") {
-        deleteWithdrawn();
-        showNoticeAgain();
-    }
-    document.dispatchEvent(new CustomEvent(ENTRY_DELETED, { detail: id }));
-    return !isStored(entry);
+    }));
+    if (done.includes(false) || stored(entry) !== false)
+        return false;
+    document.dispatchEvent(new CustomEvent(ENTRY_DELETED, { detail: entry.id }));
+    return true;
 }
 /**
- * Delete all entries. Return those that are still there.
+ * Delete these entries and leave the others alone. Return those that could not be deleted.
+ * Without the cookie choice there is no consent: the entries that need it go too.
  */
-export const deleteAll = () => STORED_ENTRIES.filter(entry => !deleteEntry(entry.id));
+export function deleteEntries(entries) {
+    const choice = entries.some(entry => entry.id === "cookie-choice");
+    const failed = STORED_ENTRIES
+        .filter(entry => entries.includes(entry) || choice && isOptional(entry) && stored(entry) !== false)
+        .filter(entry => !remove(entry));
+    if (choice)
+        showNoticeAgain();
+    return failed;
+}
+/** Delete one entry. Return true when it is gone. */
+export const deleteEntry = (id) => {
+    const entries = STORED_ENTRIES.filter(entry => entry.id === id);
+    return entries.length > 0 && !deleteEntries(entries).includes(entries[0]);
+};
+/**
+ * Delete the stored entries that need a consent which the visitor has withdrawn. Return those that could not be deleted.
+ */
+export const deleteWithdrawn = (withdrawn = isOptional) => deleteEntries(STORED_ENTRIES.filter(entry => isOptional(entry) && withdrawn(entry) && stored(entry) !== false));
+/** Delete all entries. Return those that could not be deleted. */
+export const deleteAll = () => deleteEntries(STORED_ENTRIES);
 /*───── Cookie notice and preferences ──────────────────────────────────*/
 const TEXT = {
     en: {
-        notice: (always, asked) => `This site stores these entries in your browser: ${always}. Only if you allow functionality cookies: ${asked}. ` +
+        notice: (always, asked, leftover) => `This site stores these entries in your browser: ${always}. Only if you allow functionality cookies: ${asked}. ${leftover} ` +
             "You can delete each entry in the cookie preferences. The site stores nothing for advertising or for the analysis of visits.",
         intro: "This list shows what this site has stored in your browser. You can delete each entry.",
         outro: "If you delete the cookie choice, the site also deletes the chat history and shows the cookie notice again.",
@@ -161,12 +178,15 @@ const TEXT = {
         removedAll: "All entries deleted.",
         failed: (name) => `Not deleted: ${name}.`,
         noticeBack: "The cookie notice is back.",
+        noticeLater: "The cookie notice comes back on the next page.",
+        blocked: "Your browser blocks access to its storage. The site cannot see or delete all entries.",
+        leftover: (names) => `From earlier use, your browser may still hold: ${names}.`,
         level: (names) => `This site stores here: ${names}.`,
         levelNone: "This site stores nothing here.",
         inSentence: (name) => name[0].toLowerCase() + name.slice(1)
     },
     de: {
-        notice: (always, asked) => `Diese Website speichert in Ihrem Browser: ${always}. Nur wenn Sie Funktions-Cookies erlauben: ${asked}. ` +
+        notice: (always, asked, leftover) => `Diese Website speichert in Ihrem Browser: ${always}. Nur wenn Sie Funktions-Cookies erlauben: ${asked}. ${leftover} ` +
             "In den Cookie-Einstellungen können Sie jeden Eintrag löschen. Für Werbung oder zur Auswertung von Besuchen speichert die Website nichts.",
         intro: "Diese Liste zeigt, was diese Website in Ihrem Browser gespeichert hat. Sie können jeden Eintrag löschen.",
         outro: "Wenn Sie die Cookie-Auswahl löschen, löscht die Website auch den Chatverlauf und zeigt den Cookie-Hinweis wieder.",
@@ -186,6 +206,9 @@ const TEXT = {
         removedAll: "Alle Einträge gelöscht.",
         failed: (name) => `Nicht gelöscht: ${name}.`,
         noticeBack: "Der Cookie-Hinweis ist wieder da.",
+        noticeLater: "Der Cookie-Hinweis kommt auf der nächsten Seite wieder.",
+        blocked: "Ihr Browser sperrt den Zugriff auf seinen Speicher. Die Website kann nicht alle Einträge sehen oder löschen.",
+        leftover: (names) => `Aus früherer Nutzung kann noch gespeichert sein: ${names}.`,
         level: (names) => `Diese Website speichert hier: ${names}.`,
         levelNone: "Diese Website speichert hier nichts.",
         inSentence: (name) => name
@@ -195,7 +218,13 @@ const consentScript = () => globalThis.cookieconsent?.cookieConsentObject;
 const known = (lang) => Object.keys(TEXT).find(l => l === lang?.slice(0, 2));
 const pageLang = () => known(document.documentElement.lang) ?? "en";
 const nameOf = (entry, lang) => (entry.text[lang] ?? entry.text.en)[0];
-const namesAt = (level, lang) => STORED_ENTRIES.filter(e => e.level === level).map(e => TEXT[lang].inSentence(nameOf(e, lang))).join(", ");
+const namesAt = (level, lang) => STORED_ENTRIES.filter(e => e.level === level && !e.leftover).map(e => TEXT[lang].inSentence(nameOf(e, lang))).join(", ");
+// A sentence about entries that the site no longer creates, or nothing
+function leftoverAt(lang, level) {
+    const names = STORED_ENTRIES.filter(e => e.leftover && (!level || e.level === level))
+        .map(e => TEXT[lang].inSentence(nameOf(e, lang))).join(", ");
+    return names && TEXT[lang].leftover(names);
+}
 function make(tag, className = "", text = "") {
     const el = document.createElement(tag);
     if (className)
@@ -203,41 +232,73 @@ function make(tag, className = "", text = "") {
     el.textContent = text;
     return el;
 }
+// The script belongs to Quarto and can change: do as much as possible.
+// Without it the notice comes back on the next page, because the cookie is gone.
 function showNoticeAgain() {
     const script = consentScript();
     if (!script)
         return;
-    script.userConsent.userAccepted = false;
+    attempt(() => { script.userConsent.userAccepted = false; });
     for (const level of Object.values(CONSENT)) {
-        script.userConsent.acceptedLevels[level] = level === CONSENT.STRICTLY_NECESSARY;
-        // Switches in an open preferences dialog
-        const box = document.querySelector(`#termsfeed-com---preferences-center input[id="${level}"]`);
-        if (!box || level === CONSENT.STRICTLY_NECESSARY)
+        attempt(() => { script.userConsent.acceptedLevels[level] = level === CONSENT.STRICTLY_NECESSARY; });
+        if (level === CONSENT.STRICTLY_NECESSARY)
             continue;
-        box.checked = false;
-        box.setAttribute("aria-checked", "false");
-        const label = document.getElementById(`${level}_label`);
-        if (label)
-            label.textContent = script.i18n.$t("i18n", "inactive");
+        // Switches in an open preferences dialog
+        attempt(() => {
+            const box = document.querySelector(`#termsfeed-com---preferences-center input[id="${level}"]`);
+            if (!box)
+                return;
+            box.checked = false;
+            box.setAttribute("aria-checked", "false");
+            const label = document.getElementById(`${level}_label`);
+            if (label)
+                label.textContent = script.i18n.$t("i18n", "inactive");
+        });
     }
-    const banner = script.noticeBannerContainer;
-    if (banner.noticeBanner)
-        banner.noticeBanner.classList.remove("termsfeed-com---is-hidden");
-    else
-        banner.initNoticeBanner();
+    attempt(() => {
+        const banner = script.noticeBannerContainer;
+        if (banner.noticeBanner)
+            banner.noticeBanner.classList.remove("termsfeed-com---is-hidden");
+        else
+            banner.initNoticeBanner();
+    });
+}
+const noticeIsVisible = () => document.querySelector("#termsfeed-com---nb:not(.termsfeed-com---is-hidden)") !== null;
+/**
+ * Delete entries and say what happened to them.
+ */
+function deleteAndReport(entries, lang) {
+    const text = TEXT[lang];
+    const names = (list) => list.map(entry => nameOf(entry, lang)).join(", ");
+    const before = STORED_ENTRIES.filter(isStored);
+    const failed = deleteEntries(entries);
+    const gone = before.filter(entry => stored(entry) === false);
+    const report = [];
+    if (entries === STORED_ENTRIES && !failed.length)
+        report.push(text.removedAll);
+    else if (gone.length)
+        report.push(text.removed(names(gone)));
+    if (failed.length)
+        report.push(text.failed(names(failed)));
+    // Another tab was faster
+    if (!report.length && entries.length)
+        report.push(text.removed(names(entries)));
+    if (entries.some(entry => entry.id === "cookie-choice" && !failed.includes(entry)))
+        report.push(noticeIsVisible() ? text.noticeBack : text.noticeLater);
+    return report.join(" ");
 }
 function describeNotice(notice) {
     const p = notice.querySelector("#cc-nb-text");
     if (!p)
         return;
     const lang = pageLang();
-    p.replaceChildren(TEXT[lang].notice(namesAt(CONSENT.STRICTLY_NECESSARY, lang), namesAt(CONSENT.FUNCTIONALITY, lang)), ...p.querySelectorAll(":scope > span"));
+    p.replaceChildren(TEXT[lang].notice(namesAt(CONSENT.STRICTLY_NECESSARY, lang), namesAt(CONSENT.FUNCTIONALITY, lang), leftoverAt(lang)), ...p.querySelectorAll(":scope > span"));
 }
 function renderEntries(section, lang, message = "") {
     const text = TEXT[lang];
-    const stored = STORED_ENTRIES.filter(isStored);
+    const entries = STORED_ENTRIES.filter(isStored);
     const list = make("ul");
-    for (const entry of stored) {
+    for (const entry of entries) {
         const [name, description] = entry.text[lang] ?? entry.text.en;
         const item = make("li");
         const label = make("div");
@@ -247,30 +308,27 @@ function renderEntries(section, lang, message = "") {
         button.dataset.entry = entry.id;
         button.setAttribute("aria-label", `${text.remove}: ${name}`);
         button.addEventListener("click", () => {
-            const next = stored[stored.indexOf(entry) + 1] ?? stored[stored.indexOf(entry) - 1];
-            const deleted = deleteEntry(entry.id);
-            const gone = stored.filter(e => !isStored(e)).map(e => nameOf(e, lang)).join(", ");
-            renderEntries(section, lang, !deleted ? text.failed(name)
-                : entry.id === "cookie-choice" ? `${text.removed(gone)} ${text.noticeBack}` : text.removed(gone));
+            const next = entries[entries.indexOf(entry) + 1] ?? entries[entries.indexOf(entry) - 1];
+            renderEntries(section, lang, deleteAndReport([entry], lang));
             focusIn(section, next && `[data-entry="${next.id}"]`);
         });
         item.append(label, button);
         list.append(item);
     }
-    section.querySelector("ul, .aa-stored-none")?.remove();
-    section.querySelector(".aa-stored-all")?.remove();
-    if (stored.length) {
+    section.querySelectorAll("ul, .aa-stored-none, .aa-stored-all").forEach(old => old.remove());
+    if (STORED_ENTRIES.some(isBlocked))
+        section.append(make("p", "aa-stored-none", text.blocked));
+    else if (!entries.length)
+        section.append(make("p", "aa-stored-none", text.none));
+    if (entries.length) {
         const all = make("button", "aa-stored-all", text.removeAll);
         all.type = "button";
         all.addEventListener("click", () => {
-            const failed = deleteAll().map(e => nameOf(e, lang));
-            renderEntries(section, lang, `${failed.length ? text.failed(failed.join(", ")) : text.removedAll} ${text.noticeBack}`);
+            renderEntries(section, lang, deleteAndReport(STORED_ENTRIES, lang));
             focusIn(section);
         });
         section.append(list, all);
     }
-    else
-        section.append(make("p", "aa-stored-none", text.none));
     // The status line stays in place, so that screen readers announce the change
     section.querySelector("[role=status]").textContent = message;
 }
@@ -305,7 +363,7 @@ function describePreferences(dialog) {
     renderEntries(section, lang);
     for (const level of Object.values(CONSENT)) {
         const names = namesAt(level, lang);
-        describe(level, names ? text.level(names) : text.levelNone, text.levels[level]);
+        describe(level, names ? text.level(names) : text.levelNone, `${text.levels[level]} ${leftoverAt(lang, level)}`.trim());
         const box = dialog.querySelector(`input[id="${level}"]`);
         if (!box || level === CONSENT.STRICTLY_NECESSARY)
             continue;
@@ -314,11 +372,8 @@ function describePreferences(dialog) {
         box.parentElement?.after(message);
         // The script has saved the new choice by now
         box.addEventListener("change", () => {
-            const before = STORED_ENTRIES.filter(isStored);
-            if (!box.checked)
-                deleteWithdrawn(entry => entry.level === level);
-            const gone = before.filter(e => !isStored(e)).map(e => nameOf(e, lang)).join(", ");
-            message.textContent = gone && text.removed(gone);
+            message.textContent = box.checked ? ""
+                : deleteAndReport(STORED_ENTRIES.filter(e => e.level === level && stored(e) !== false), lang);
             renderEntries(section, lang);
         });
     }
