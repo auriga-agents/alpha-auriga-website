@@ -238,7 +238,9 @@ class PlanTest(unittest.TestCase):
                            ('/meet.md', '[x](https://a.org/) <https://a.org/> <a@b.org> [m](mailto:a@b.org)')]:
             d.check_reading(path, good.encode())
         uuid = '1b4e28ba-2fa1-41d2-883f-0016d3cca427'  # invented
-        private = [uuid, uuid.upper(), uuid.replace('-', '%2D'), 'fid', 'client_fid', 'aaFid', 'visitor-id', '| fid | x |']
+        private = [uuid, uuid.upper(), uuid.replace('-', '%2D'), 'fid', 'client_fid', 'aaFid', 'visitor-id', '| fid | x |',
+                   # A percent sign before the name: decoding alone would eat its first letters.
+                   '%1' + 'client_id', '%1' + 'browser_id', '%' + uuid, '&#37;' + uuid, '%2' + 'aaFid']
         html = ['<script>x</script>', '<script type="application/ld+json" src="x.js"></script>', '<form></form>', '<img src="x">',
                 '<svg></svg>', '<p onclick="x">', '<p style="x">', '<meta http-equiv="refresh" content="0;url=https://a.org">',
                 '<link rel="stylesheet" href="https://a.org/x.css">', '<link rel="stylesheet" href="//a.org/x.css">',
@@ -253,7 +255,7 @@ class PlanTest(unittest.TestCase):
                 '<link rel="import" href="/x.html">', '<script type="application/ld+json">{"name": "x"}',
                 *(f'<script type="application/ld+json">{data}</script>' for data in (
                     'x', '[]', '{"dataset": "x"}', '{"name": {"x": "y"}}', '{"citation": [1]}', '{"name": "x", "name": "y"}',
-                    r'{"name": "\u0066id"}')), *private]
+                    r'{"name": "\u0066id"}', r'{"name": "%2\u0061aFid"}', '{"citation": ["%' + uuid + '"]}')), *private]
         markdown = ['<script>', '</p>', '[x](javascript:x)', '[x](/.netlify/functions/chat)', '[x](file:///etc/hosts)',
                     '[x]: https://a.org/', 'browser_id', 'a\u202eb', 'a&#x202e;b', ' ',
                     *(mark + '[x]: https://a.org/' for mark in ('- ', '* ', '+ ', '> ', '1. ', '> - ')), '[a\\]b]: https://a.org/',

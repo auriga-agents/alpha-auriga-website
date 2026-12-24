@@ -306,6 +306,11 @@ def decoded(text):
     return unquote(unescape(text))
 
 
+def private(text):
+    # Decoding can also eat the first letters of a name after a percent sign, so read every form.
+    return any(READING_PRIVATE.search(form) for form in (text, unescape(text), decoded(text)))
+
+
 def check_data(text):
     try:
         info = json.loads(text, object_pairs_hook=unique_fields)
@@ -314,7 +319,7 @@ def check_data(text):
     require(isinstance(info, dict) and info.keys() <= READING_DATA and
             all(isinstance(v, str) or isinstance(v, list) and all(isinstance(x, str) for x in v) for v in info.values()),
             'Unexpected structured data in a reading page')
-    require(not READING_PRIVATE.search(decoded(json.dumps(info, ensure_ascii=False))),
+    require(not private(json.dumps(info, ensure_ascii=False)),
             'Function or visitor ID in structured data')
 
 
@@ -342,7 +347,7 @@ def check_reading(path, data):
         for c in unescape(line):
             require(unicodedata.category(c) not in ('Cc', 'Cf'),
                     f'Invisible character U+{ord(c):04X} in a reading file: {path}, line {number}')
-    require(not READING_PRIVATE.search(decoded(text)),
+    require(not private(text),
             f'Function or visitor ID in a reading file: {path}')
     if path.endswith('.html'):
         page = ReadingPage()
