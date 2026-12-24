@@ -13,7 +13,7 @@ $SrcExt = Join-Path $RepoRoot '_extensions'
 $SrcData = Join-Path $RepoRoot 'data'
 $SrcImg = Join-Path $RepoRoot 'images'
 $SrcJs = Join-Path $RepoRoot 'js'
-$Common = @('apa.csl', 'bibliography.bib', 'styles.css')
+$Common = @('apa.csl', 'bibliography.bib', 'styles.css', 'theme.scss')
 
 # Make helper modules in py\ import-able to all notebooks
 $Env:PYTHONPATH = if ($Env:PYTHONPATH) {
@@ -44,7 +44,8 @@ foreach ($Lang in $Langs) {
   Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
         (Join-Path $LangDir '_extensions'),
   (Join-Path $LangDir 'data'),
-  (Join-Path $LangDir 'images')
+  (Join-Path $LangDir 'images'),
+  (Join-Path $LangDir 'fonts')
   Remove-Item "$LangDir\*.js" -Force -ErrorAction SilentlyContinue
   foreach ($f in $Common) {
     Remove-Item (Join-Path $LangDir $f) -Force -ea SilentlyContinue
@@ -55,6 +56,12 @@ foreach ($Lang in $Langs) {
   Copy-Item -Recurse "$SrcData\" (Join-Path $LangDir 'data')        -Force
   New-Item -ItemType Directory -Path (Join-Path $LangDir 'images') -Force | Out-Null
   Copy-Item "$SrcImg\*.webp"  (Join-Path $LangDir 'images')
+  $FontDir = Join-Path $LangDir 'fonts'
+  New-Item -ItemType Directory -Path $FontDir -Force | Out-Null
+  foreach ($f in @('regular', '700')) {
+    Copy-Item "$SrcExt\juba\bookup\fonts\roboto-v29-latin-$f.woff2" $FontDir
+  }
+  Copy-Item (Join-Path $RepoRoot 'licenses\roboto.txt') (Join-Path $FontDir 'roboto-LICENSE.txt')
   Copy-Item "$SrcJs\*.js"     $LangDir
   foreach ($f in $Common) {
     Copy-Item (Join-Path $RepoRoot $f) $LangDir

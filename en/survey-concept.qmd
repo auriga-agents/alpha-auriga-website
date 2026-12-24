@@ -32,6 +32,7 @@ fig-align: left
 format:
   bookup-html:
     embed-resources: true
+    include-after-body: _stored-settings.html
     self-contained-math: true
     html-math-method: mathjax
     include-in-header:

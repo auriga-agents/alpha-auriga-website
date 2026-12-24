@@ -17,8 +17,8 @@ format:
   revealjs:
     standalone: true
     embed-resources: true
-    self-contained-math: true
-    mchem: true
+    include-after-body: _stored-settings.html
+    html-math-method: mathml
     theme: sky
     smaller: true
     slide-number: c/t
@@ -93,24 +93,6 @@ This survey aims to **understand public perception**, not to argue or convince.
 Open → [https://alpha-auriga.netlify.app](https://alpha-auriga.netlify.app){target="_blank"}
 
 ![Cartoon presenter pointing at the AI consciousness survey screen. Created by ChatGPT o3.](images/ai-survey-website-presenter.webp){height=450}
-
----
-
-## Early survey results
-
-:::: {.columns}
-::: {.column width="60%"}
-- Small sample so far: 9 participants  
-- Diverse range of responses  
-- Several intriguing free-text comments  
-- Almost no respondents over 50 years
-
-[Live dashboard](https://alpha-auriga.netlify.app/results.html){target="_blank"}
-:::
-::: {.column width="40%"}
-![Researcher inspecting a small, diverse group through a magnifying glass, with a larger crowd in the background. Created by ChatGPT o3.](images/early-survey-magnifier.webp)
-:::
-::::
 
 ---
 

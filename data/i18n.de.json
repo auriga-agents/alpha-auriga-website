@@ -1,4 +1,5 @@
 {
+  "chatbot.historyDeleted": "Der Verlauf ist gelöscht.",
   "chatbot.initialGreeting": "Hallo! Ich bin der Assistent des Alpha-Auriga-Projekts, basierend auf Gemini. Sie können mir Fragen stellen zu KI, Bewusstsein oder zum hier skizzierten Zukunftsszenario.",
   "chatbot.noResponse": "Entschuldigung, ich konnte keine Antwort generieren. Bitte versuchen Sie es erneut.",
   "citation.copied": "Kopiert!",

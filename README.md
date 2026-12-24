@@ -27,6 +27,13 @@ Ingo Giebel decides every change to a central function of the site **before** it
 - The cookie notice stays. It names each stored item, and visitors can delete each item separately.
 - The pages link to the source repository.
 - Altair is not used for new charts. No public file contains single survey answers or browser IDs.
+- The pages load nothing from foreign hosts. The site itself serves formula renderers, fonts and libraries. Ordinary links are fine. `tests/test_foreign.py` checks this and lists the source files that do not follow the rule yet; only remove entries from that list. After a build, `python3 -m tests.test_foreign _site` also shows what themes and libraries add.
+
+### Stored settings and languages
+
+`STORED_ENTRIES` in `ts/cookie-consent.ts` is the only list of what the site stores in the browser. The cookie notice and the cookie preferences are built from it. Add a new setting there with its storage keys, its consent level and its name in each language; a test fails if a module stores a key that is not on the list. Name an entry truthfully, also when a library creates it.
+
+`LANGUAGES` in `ts/auto-lang-redirect.ts` lists the languages of the site. For a new language, first build its pages at `/<code>/` with `data/i18n.<code>.json`, then add the code to the list, a menu entry in each `_quarto.yml`, and the texts in `ts/cookie-consent.ts`. Until then a visitor with that browser language sees English.
 
 ## Deploy
 

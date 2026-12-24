@@ -1,0 +1,314 @@
+/*************************************************************************
+ * Stored settings and cookie consent
+ * -----------------------------------------------------------------------
+ * ▸ STORED_ENTRIES is the only list of what the site stores in the browser.
+ *   Add a new setting there: the cookie notice and the preferences show it.
+ * ▸ Works with Quarto’s “express” banner: cookie name `cookie_consent_level`
+ * ▸ Keep this file free of imports: self-contained pages embed it.
+ ************************************************************************/
+export const CONSENT = {
+    STRICTLY_NECESSARY: "strictly-necessary",
+    FUNCTIONALITY: "functionality",
+    TRACKING: "tracking",
+    TARGETING: "targeting"
+};
+export const STORED_ENTRIES = [
+    {
+        id: "language", where: "local", keys: ["aaLangPref"], level: CONSENT.STRICTLY_NECESSARY,
+        text: {
+            en: ["Language", "The language you chose last. On your first visit, the language of your browser."],
+            de: ["Sprache", "Die zuletzt gewählte Sprache. Beim ersten Besuch die Sprache Ihres Browsers."]
+        }
+    },
+    {
+        id: "chat-history", where: "local", keys: ["aaChatHistory_v1"], level: CONSENT.FUNCTIONALITY,
+        text: {
+            en: ["Chat history", "The last messages of your chat with the project assistant, 25 at most."],
+            de: ["Chatverlauf", "Die letzten Nachrichten Ihres Chats mit dem Projektassistenten, höchstens 25."]
+        }
+    },
+    {
+        id: "cookie-choice", where: "cookie", keys: ["cookie_consent_level", "cookie_consent_user_accepted"],
+        level: CONSENT.STRICTLY_NECESSARY,
+        text: {
+            en: ["Cookie choice", "The kinds of cookies you allow. Before you choose, only the necessary ones. Kept for 62 days."],
+            de: ["Cookie-Auswahl", "Die Arten von Cookies, die Sie erlauben. Vor Ihrer Auswahl nur die notwendigen. Bleibt 62 Tage gespeichert."]
+        }
+    },
+    {
+        id: "consent-id", where: "cookie", keys: ["cookie_consent_user_consent_token"], level: CONSENT.STRICTLY_NECESSARY,
+        text: {
+            en: ["Random ID of the cookie notice", "Created when you answer the notice. The site does not evaluate it. Kept for up to ten years."],
+            de: ["Zufallskennung des Cookie-Hinweises", "Entsteht, wenn Sie den Hinweis beantworten. Die Website wertet sie nicht aus. Bleibt bis zu zehn Jahre gespeichert."]
+        }
+    },
+    {
+        id: "visitor-id", where: "local", keys: ["aaFid"], level: CONSENT.STRICTLY_NECESSARY,
+        text: {
+            en: ["Random ID of the survey and the discussion", "Created when you open one of these pages while it is active. Sent with your answers and posts."],
+            de: ["Zufallskennung von Umfrage und Diskussion", "Entsteht beim Öffnen einer dieser Seiten, solange sie aktiv ist. Wird mit Ihren Antworten und Beiträgen gesendet."]
+        }
+    },
+    {
+        id: "tabs", where: "local", keys: ["quarto-persistent-tabsets-data"], level: CONSENT.STRICTLY_NECESSARY,
+        text: {
+            en: ["Selected tabs", "The page software creates this entry on every page. It is empty at present."],
+            de: ["Auswahl der Reiter", "Die Seitensoftware legt diesen Eintrag auf jeder Seite an. Er ist zurzeit leer."]
+        }
+    },
+    {
+        id: "color-scheme", where: "local", keys: ["quarto-color-scheme"], level: CONSENT.STRICTLY_NECESSARY,
+        text: {
+            en: ["Color scheme, light or dark", "Your choice on the page with the project concept."],
+            de: ["Farbschema, hell oder dunkel", "Ihre Auswahl auf der Seite mit dem Projektkonzept."]
+        }
+    },
+    {
+        id: "slide-position", where: "session", keys: ["reveal-scroll-top", "reveal-scroll-origin"],
+        level: CONSENT.STRICTLY_NECESSARY,
+        text: {
+            en: ["Position in the presentation", "Where you are in the scroll view, until you close the tab."],
+            de: ["Position in der Präsentation", "Ihre Stelle in der Scroll-Ansicht, bis Sie den Tab schließen."]
+        }
+    },
+    {
+        id: "speaker-layout", where: "local", keys: ["reveal-speaker-layout"], level: CONSENT.STRICTLY_NECESSARY,
+        text: {
+            en: ["Layout of the speaker view", "Your choice in the speaker view of the presentation."],
+            de: ["Anordnung der Referentenansicht", "Ihre Auswahl in der Referentenansicht der Präsentation."]
+        }
+    }
+];
+/*───── Read and delete ────────────────────────────────────────────────*/
+/** Sent on `document` after a deletion; `detail` is the ID of the entry. */
+export const ENTRY_DELETED = "aa-entry-deleted";
+const readCookie = (name) => document.cookie.split("; ").find(c => c.startsWith(`${name}=`))?.slice(name.length + 1);
+const storage = (entry) => entry.where === "local" ? localStorage : sessionStorage;
+/**
+ * Return true when the given consent level has been granted.
+ */
+export function hasCookieConsent(level = CONSENT.FUNCTIONALITY) {
+    try {
+        const prefs = JSON.parse(decodeURIComponent(readCookie("cookie_consent_level") ?? ""));
+        return Boolean(prefs[level]);
+    }
+    catch {
+        // Missing or malformed cookie → treat as no consent
+        return false;
+    }
+}
+export function isStored(entry) {
+    try {
+        return entry.keys.some(key => (entry.where === "cookie" ? readCookie(key) : storage(entry).getItem(key)) != null);
+    }
+    catch {
+        // Storage is blocked → nothing is stored
+        return false;
+    }
+}
+/**
+ * Delete one entry and leave the others alone. Return true when it is gone.
+ */
+export function deleteEntry(id) {
+    const entry = STORED_ENTRIES.find(e => e.id === id);
+    if (!entry)
+        return false;
+    for (const key of entry.keys) {
+        if (entry.where === "cookie")
+            document.cookie = `${key}=; Max-Age=0; path=/; SameSite=Strict`;
+        else
+            storage(entry).removeItem(key);
+    }
+    if (id === "cookie-choice")
+        showNoticeAgain();
+    document.dispatchEvent(new CustomEvent(ENTRY_DELETED, { detail: id }));
+    return !isStored(entry);
+}
+/**
+ * Delete all entries. Return those that are still there.
+ */
+export const deleteAll = () => STORED_ENTRIES.filter(entry => !deleteEntry(entry.id));
+/*───── Cookie notice and preferences ──────────────────────────────────*/
+const TEXT = {
+    en: {
+        notice: (always, asked) => `This site stores these entries in your browser: ${always}. Only if you allow functionality cookies: ${asked}. ` +
+            "You can delete each entry in the cookie preferences. The site stores nothing for advertising or for the analysis of visits.",
+        intro: "This list shows what this site has stored in your browser. You can delete each entry.",
+        title: "Stored in this browser",
+        none: "Nothing is stored.",
+        remove: "Delete",
+        removeAll: "Delete all",
+        removed: (name) => `Deleted: ${name}.`,
+        removedAll: "All entries deleted.",
+        failed: (name) => `Not deleted: ${name}.`,
+        noticeBack: "The cookie notice is back.",
+        level: (names) => `This site stores here: ${names}.`,
+        levelNone: "This site stores nothing here.",
+        inSentence: (name) => name[0].toLowerCase() + name.slice(1)
+    },
+    de: {
+        notice: (always, asked) => `Diese Website speichert in Ihrem Browser: ${always}. Nur wenn Sie Funktions-Cookies erlauben: ${asked}. ` +
+            "In den Cookie-Einstellungen können Sie jeden Eintrag löschen. Für Werbung oder zur Auswertung von Besuchen speichert die Website nichts.",
+        intro: "Diese Liste zeigt, was diese Website in Ihrem Browser gespeichert hat. Sie können jeden Eintrag löschen.",
+        title: "In diesem Browser gespeichert",
+        none: "Es ist nichts gespeichert.",
+        remove: "Löschen",
+        removeAll: "Alles löschen",
+        removed: (name) => `Gelöscht: ${name}.`,
+        removedAll: "Alle Einträge gelöscht.",
+        failed: (name) => `Nicht gelöscht: ${name}.`,
+        noticeBack: "Der Cookie-Hinweis ist wieder da.",
+        level: (names) => `Diese Website speichert hier: ${names}.`,
+        levelNone: "Diese Website speichert hier nichts.",
+        inSentence: (name) => name
+    }
+};
+const consentScript = () => globalThis.cookieconsent?.cookieConsentObject;
+const known = (lang) => Object.keys(TEXT).find(l => l === lang?.slice(0, 2));
+const pageLang = () => known(document.documentElement.lang) ?? "en";
+const nameOf = (entry, lang) => (entry.text[lang] ?? entry.text.en)[0];
+const namesAt = (level, lang) => STORED_ENTRIES.filter(e => e.level === level).map(e => TEXT[lang].inSentence(nameOf(e, lang))).join(", ");
+function make(tag, className = "", text = "") {
+    const el = document.createElement(tag);
+    if (className)
+        el.className = className;
+    el.textContent = text;
+    return el;
+}
+function showNoticeAgain() {
+    const script = consentScript();
+    if (!script)
+        return;
+    script.userConsent.userAccepted = false;
+    for (const level of Object.values(CONSENT)) {
+        script.userConsent.acceptedLevels[level] = level === CONSENT.STRICTLY_NECESSARY;
+        // Switches in an open preferences dialog
+        const box = document.querySelector(`#termsfeed-com---preferences-center input[id="${level}"]`);
+        if (!box || level === CONSENT.STRICTLY_NECESSARY)
+            continue;
+        box.checked = false;
+        box.setAttribute("aria-checked", "false");
+        const label = document.getElementById(`${level}_label`);
+        if (label)
+            label.textContent = script.i18n.$t("i18n", "inactive");
+    }
+    const banner = script.noticeBannerContainer;
+    if (banner.noticeBanner)
+        banner.noticeBanner.classList.remove("termsfeed-com---is-hidden");
+    else
+        banner.initNoticeBanner();
+}
+function describeNotice(notice) {
+    const p = notice.querySelector("#cc-nb-text");
+    if (!p)
+        return;
+    const lang = pageLang();
+    p.replaceChildren(TEXT[lang].notice(namesAt(CONSENT.STRICTLY_NECESSARY, lang), namesAt(CONSENT.FUNCTIONALITY, lang)), ...p.querySelectorAll(":scope > span"));
+}
+function renderEntries(section, lang, message = "") {
+    const text = TEXT[lang];
+    const stored = STORED_ENTRIES.filter(isStored);
+    const list = make("ul");
+    for (const entry of stored) {
+        const [name, description] = entry.text[lang] ?? entry.text.en;
+        const item = make("li");
+        const label = make("div");
+        label.append(make("strong", "", name), make("span", "", description), make("code", "", entry.keys.join(", ")));
+        const button = make("button", "", text.remove);
+        button.type = "button";
+        button.dataset.entry = entry.id;
+        button.setAttribute("aria-label", `${text.remove}: ${name}`);
+        button.addEventListener("click", () => {
+            const next = stored[stored.indexOf(entry) + 1] ?? stored[stored.indexOf(entry) - 1];
+            const gone = deleteEntry(entry.id);
+            renderEntries(section, lang, !gone ? text.failed(name)
+                : entry.id === "cookie-choice" ? `${text.removed(name)} ${text.noticeBack}` : text.removed(name));
+            focusIn(section, next && `[data-entry="${next.id}"]`);
+        });
+        item.append(label, button);
+        list.append(item);
+    }
+    section.querySelector("ul, .aa-stored-none")?.remove();
+    section.querySelector(".aa-stored-all")?.remove();
+    if (stored.length) {
+        const all = make("button", "aa-stored-all", text.removeAll);
+        all.type = "button";
+        all.addEventListener("click", () => {
+            const failed = deleteAll().map(e => nameOf(e, lang));
+            renderEntries(section, lang, `${failed.length ? text.failed(failed.join(", ")) : text.removedAll} ${text.noticeBack}`);
+            focusIn(section);
+        });
+        section.append(list, all);
+    }
+    else
+        section.append(make("p", "aa-stored-none", text.none));
+    // The status line stays in place, so that screen readers announce the change
+    section.querySelector("[role=status]").textContent = message;
+}
+// The pressed button is gone: move on to the next one, or to the heading
+function focusIn(section, selector) {
+    (selector && section.querySelector(selector) || section.querySelector("h3"))?.focus();
+}
+function describePreferences(dialog) {
+    const lang = known(dialog.querySelector(".cc-pc-head-lang-select")?.value) ?? pageLang();
+    const text = TEXT[lang];
+    for (const level of Object.values(CONSENT)) {
+        const names = namesAt(level, lang);
+        dialog.querySelector(`#content_${level} .cc-custom-checkbox`)?.before(make("p", "cc-cp-body-content-entry-text aa-stored-level", names ? text.level(names) : text.levelNone));
+    }
+    const intro = dialog.querySelector("#content_your_privacy .cc-cp-body-content-entry-text");
+    if (!intro)
+        return;
+    intro.textContent = text.intro;
+    const section = make("section", "aa-stored");
+    const title = make("h3", "cc-cp-body-content-entry-title", text.title);
+    title.id = "aa-stored-title";
+    title.tabIndex = -1;
+    section.setAttribute("aria-labelledby", title.id);
+    const status = make("p", "aa-stored-status");
+    status.setAttribute("role", "status");
+    section.append(title, status);
+    // The presentation takes the space bar for “next slide”
+    section.addEventListener("keydown", evt => {
+        if (evt.key === " " || evt.key === "Enter")
+            evt.stopPropagation();
+    });
+    intro.after(section);
+    renderEntries(section, lang);
+    // The dialog is built once: read the entries again each time it opens
+    document.addEventListener("cc_noticeBannerChangePreferencesPressed", () => {
+        if (section.isConnected)
+            renderEntries(section, lang);
+    });
+}
+const STYLE = `
+.aa-stored { margin: 1rem 0; }
+.aa-stored h3 { margin: 0 0 .5rem; border: 0; padding: 0; color: inherit; }
+.aa-stored ul { list-style: none; margin: 0; padding: 0; }
+.aa-stored li { display: flex; gap: 1rem; align-items: center; justify-content: space-between; margin: 0; padding: .6rem 0; border-top: 1px solid #ccc; }
+.aa-stored li div { min-width: 0; }
+.aa-stored strong, .aa-stored span, .aa-stored code { display: block; overflow-wrap: anywhere; }
+.aa-stored code { background: none; color: #555; padding: 0; font-size: .8em; white-space: normal; }
+.aa-stored button { flex: none; background: #fff; color: #111; border: 1px solid #555; border-radius: 3px; padding: .4rem .8rem; font: inherit; cursor: pointer; }
+.aa-stored button:hover { background: #eee; }
+.aa-stored button:focus-visible, .aa-stored h3:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+.aa-stored .aa-stored-all { margin-top: .75rem; background: #111; color: #fff; }
+.aa-stored .aa-stored-all:hover { background: #444; }
+.aa-stored-status:not(:empty) { margin: 0 0 .5rem; font-weight: bold; }
+.aa-stored-status:empty { margin: 0; }
+`;
+// Quarto’s script adds the notice and the dialog to <body> when it needs them
+if (typeof document !== "undefined" && document.body) {
+    document.head.append(make("style", "", STYLE));
+    const describe = (node) => {
+        if (!(node instanceof HTMLElement))
+            return;
+        if (node.id === "termsfeed-com---nb")
+            describeNotice(node);
+        if (node.id === "termsfeed-com---preferences-center")
+            describePreferences(node);
+    };
+    document.body.childNodes.forEach(describe);
+    new MutationObserver(changes => changes.forEach(change => change.addedNodes.forEach(describe)))
+        .observe(document.body, { childList: true });
+}

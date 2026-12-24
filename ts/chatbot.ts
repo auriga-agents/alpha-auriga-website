@@ -5,11 +5,12 @@
  * ▸ Handles chat window visibility and auto-growing textarea
  * ▸ Sends user messages to a Netlify function
  * ▸ Renders user and AI messages to the chat UI
+ * ▸ Deletes the stored history and clears the window on request
  ************************************************************************/
 
 import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3/+esm"
 import {marked} from "https://cdn.jsdelivr.net/npm/marked@15/+esm"
-import {CONSENT, hasCookieConsent} from "./cookie-consent.js"
+import {CONSENT, deleteEntry, ENTRY_DELETED, hasCookieConsent} from "./cookie-consent.js"
 import {t} from "./i18n.js"
 
 /*───── Constants ──────────────────────────────────────────────────────*/
@@ -26,12 +27,15 @@ const Q = {
   chatBody: "#chat-body",
   chatForm: "#chat-form",
   chatInput: "#chat-input",
+  deleteBtn: "#delete-chat-btn",
+  status: "#chat-status",
 } as const
 
 const STORAGE_KEY = "aaChatHistory_v1"
 
 let GREETING_TEXT = ""
 let NO_RESPONSE_TEXT = ""
+let DELETED_TEXT = ""
 
 /*───── Types ──────────────────────────────────────────────────────────*/
 
@@ -104,6 +108,9 @@ async function handleChatSubmit(evt: SubmitEvent) {
   const userMessage = input.value.trim()
   if (!userMessage) return
 
+  const conversation = chatHistory
+  showStatus("")
+
   // Add user message to UI and history
   addMessage(userMessage, "user")
   chatHistory.push({role: "user", parts: [{text: userMessage}]})
@@ -129,6 +136,9 @@ async function handleChatSubmit(evt: SubmitEvent) {
 
     const {response: aiText = ""} = (await res.json()) as { response?: string }
 
+    // The visitor deleted the history while waiting: drop the late answer
+    if (conversation !== chatHistory) return
+
     // Remove "thinking" indicator
     document.getElementById("thinking-indicator")?.remove()
 
@@ -140,9 +150,27 @@ async function handleChatSubmit(evt: SubmitEvent) {
     } else addMessage(NO_RESPONSE_TEXT, "ai")
   } catch (err) {
     console.error("Chat error", err)
+    if (conversation !== chatHistory) return
     document.getElementById("thinking-indicator")?.remove()
     addMessage(`Error: ${(err as Error).message}`, "ai")
   }
+}
+
+/*───── Delete history ─────────────────────────────────────────────────*/
+
+function showStatus(text: string): void {
+  const status = $(Q.status)
+  if (status) status.textContent = text
+}
+
+/**
+ * Empty the open window. The greeting is shown again, but not stored.
+ */
+function clearConversation(): void {
+  chatHistory = [{role: "model", parts: [{text: GREETING_TEXT}]}]
+  $(Q.chatBody)?.replaceChildren()
+  addMessage(GREETING_TEXT, "ai")
+  showStatus(DELETED_TEXT)
 }
 
 /*───── UI bootstrap ───────────────────────────────────────────────────*/
@@ -163,6 +191,7 @@ async function setupChatUI() {
   // Load i18n first
   GREETING_TEXT = await t("chatbot.initialGreeting")
   NO_RESPONSE_TEXT = await t("chatbot.noResponse")
+  DELETED_TEXT = await t("chatbot.historyDeleted")
 
   const openBtn = $(Q.openBtn)
   const closeBtn = $(Q.closeBtn)
@@ -182,6 +211,15 @@ async function setupChatUI() {
   closeBtn.addEventListener("click", () => chatWindow.classList.remove("is-open"))
 
   chatForm.addEventListener("submit", handleChatSubmit)
+
+  // Deleted here, in the cookie preferences, or in another tab of this browser
+  $(Q.deleteBtn)?.addEventListener("click", () => deleteEntry("chat-history"))
+  document.addEventListener(ENTRY_DELETED, evt => {
+    if ((evt as CustomEvent<string>).detail === "chat-history") clearConversation()
+  })
+  window.addEventListener("storage", evt => {
+    if (evt.newValue === null && (evt.key === STORAGE_KEY || evt.key === null)) clearConversation()
+  })
 
   // Logic for auto-growing textarea and Enter/Shift+Enter key presses
   chatInput.addEventListener("keydown", evt => {

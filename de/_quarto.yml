@@ -7,6 +7,7 @@ project:
     - data/education.de.json
     - data/profession.de.json
     - images/*.webp
+    - fonts/*
     - choices-utils.js
     - cookie-consent.js
     - helpers.js
@@ -81,7 +82,7 @@ website:
 format:
   html:
     lang: de
-    theme: cyborg
+    theme: [ cyborg, theme.scss ]
     css: styles.css
     respect-user-color-scheme: false
     toc: true
@@ -94,5 +95,6 @@ format:
     self-contained-math: true
     include-after-body:
       - _language-switch.html
+      - _stored-settings.html
       - _chatbot-widget.html
       - _citation-modal.html

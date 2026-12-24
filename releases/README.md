@@ -6,6 +6,7 @@ Each directory holds byte-for-byte replacements and a private `.overlay.json` fo
 |---|---|---|
 | `2026-12-23-discussion` | `6877b611cf3e9333a431d8c4` | The discussion page escapes the author name of a post. The TypeScript source has the same fix in `renderPost`. |
 | `2026-12-24-interim` | `6b2c3663dc57e89e77762e3d` | Bilingual notices, no raw results or submissions, retired interactive clients, removed `/results_fixed.html`. Pair with the three HTTP 410 functions from this release. |
+| `2026-12-24-settings` | `6b2c4654d4ab3f86df99a3bb` | The cookie notice names what the site stores, the preferences delete single entries, the language list ignores missing languages, and the repository links have the new address. The presentation no longer has the slide with early results and loads no formula script from a foreign host. Roboto 400 and 700 are back, from the font files of the site. Survey, results and discussion have the links to the cookie preferences and the repository again, and both home pages the source dialog. Prepared, not published. |
 
 Release `2026-12-23-discussion` is live since 2026-12-23 22:01 CET as deploy `6b2c3663dc57e89e77762e3d`.
 

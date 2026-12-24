@@ -1,0 +1,29 @@
+{
+  "baseDeploy": "6b2c4654d4ab3f86df99a3bb",
+  "delete": {},
+  "replace": {
+    "/404.html": "c38ac3c4a3a9364f8a320cee505c97ebd01cc93f",
+    "/about.html": "894c0e5ddfd397bdd20d376dcc29a587110316be",
+    "/auto-lang-redirect.js": "99621af1fde88e4e1cfa64cde398e271969ef772",
+    "/bibliography.html": "0e2c9d198d81e125c5e0ce0db85b73d16ce18174",
+    "/cookie-consent.js": "10f3c378ee2ece41f248054287619e536d762b67",
+    "/de/about.html": "cd95bd52b45169e97043211602dd41ef9a49e66e",
+    "/de/bibliography.html": "efbfeb0813df7f8adcfecfa4afd4e9f48473ab23",
+    "/de/cookie-consent.js": "10f3c378ee2ece41f248054287619e536d762b67",
+    "/de/discussion.html": "c1827246fdeea57a87d3f68f05c3be4047a64a50",
+    "/de/index.html": "6533c86b47175741a824da9a25d5947b1b6776a3",
+    "/de/results.html": "cba0b2fc5dfbf5f03668fd9c9dc0bda044a55216",
+    "/de/styles.css": "b63ba2459b16e8f6681e93f35ba56cfdfd7b848b",
+    "/de/survey.html": "da9b8d44bb116349abf6bb952574be5252bbcd9d",
+    "/de/timeline.html": "733f3674f960f07d96becef675a8c3759080f441",
+    "/discussion.html": "f60d4e648f7613d22040c4b9a028cb37deeb33ca",
+    "/index.html": "d84317b7f6dc2585628b7f75abb8670451ffdaad",
+    "/results.html": "81dfec6a3886983f8e20c8b600a0026fe435ca9c",
+    "/search.json": "b9a8d5d50ea916c092269afa6b63cf860db6a3f3",
+    "/styles.css": "b63ba2459b16e8f6681e93f35ba56cfdfd7b848b",
+    "/survey-concept.html": "00abf535c0ef95b206e4c3a00754aa822f5f43e7",
+    "/survey-presentation.html": "0eeeac6564ccb29b1c9be67d75c6f6fb10e628a7",
+    "/survey.html": "c15f51aef7c3919c68e973cafbdcb7e8e93756f0",
+    "/timeline.html": "9dda5d3ccd6ec18e4c620697adf5238e53a76921"
+  }
+}

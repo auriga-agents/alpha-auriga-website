@@ -1,4 +1,5 @@
 {
+  "chatbot.historyDeleted": "The history has been deleted.",
   "chatbot.initialGreeting": "Hello! I am the Alpha Auriga project assistant, powered by Gemini. Ask me about AI, consciousness, or the project's timeline.",
   "chatbot.noResponse": "I'm sorry, I couldn't generate a response. Please try again.",
   "citation.copied": "Copied!",
