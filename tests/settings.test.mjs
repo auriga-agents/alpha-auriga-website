@@ -4,6 +4,8 @@ import {readFileSync, readdirSync} from 'node:fs'
 import vm from 'node:vm'
 import * as settings from '../js/cookie-consent.js'
 
+const optional = settings.STORED_ENTRIES.filter(entry => entry.level !== 'strictly-necessary')
+
 class FakeStorage {
   constructor(items = {}) { Object.assign(this, items) }
   getItem(key) { return Object.hasOwn(this, key) ? this[key] : null }
@@ -37,9 +39,85 @@ test('deleting one entry leaves all others alone', t => {
     const {events, left} = browser(t)
     const before = left()
     assert.equal(settings.deleteEntry(entry.id), true)
-    assert.deepEqual(left(), before.filter(key => !entry.keys.includes(key)), entry.id)
-    assert.deepEqual(events, [entry.id])
+    // Without the cookie choice there is no consent for the optional entries
+    const gone = entry.id === 'cookie-choice' ? [...optional, entry] : [entry]
+    assert.deepEqual(left(), before.filter(key => !gone.some(e => e.keys.includes(key))), entry.id)
+    assert.deepEqual(events, gone.map(e => e.id))
   }
+})
+
+test('withdrawn consent deletes the optional entries and nothing else', t => {
+  assert.deepEqual(optional.map(entry => entry.id), ['chat-history'])
+  const {events, left} = browser(t)
+  const before = left()
+  settings.deleteWithdrawn(entry => entry.level === 'tracking')
+  assert.deepEqual(left(), before)
+  settings.deleteWithdrawn()
+  assert.deepEqual(left(), before.filter(key => key !== 'aaChatHistory_v1'))
+  settings.deleteWithdrawn()
+  assert.deepEqual(events, ['chat-history'], 'nothing is reported when nothing is stored')
+})
+
+// The storage of the browser throws on every access, cookies work
+function block(name) {
+  Object.defineProperty(globalThis, name, {configurable: true, get() { throw new Error('blocked') }})
+}
+
+test('blocked storage does not stop the deletion of the other entries', t => {
+  const {events, left} = browser(t)
+  const before = left()
+  block('localStorage')
+  const local = settings.STORED_ENTRIES.filter(entry => entry.where === 'local')
+  assert.deepEqual(settings.deleteAll(), local, 'every entry that could not be deleted is reported')
+  const gone = settings.STORED_ENTRIES.filter(entry => entry.where !== 'local')
+  assert.deepEqual(left(), before.filter(key => !gone.some(entry => entry.keys.includes(key))))
+  assert.deepEqual(events, gone.map(entry => entry.id), 'no deletion is announced that did not happen')
+  assert.equal(settings.deleteEntry('language'), false)
+  assert.deepEqual(settings.deleteWithdrawn(), optional)
+})
+
+test('one key that cannot be deleted does not stop the others', t => {
+  const {left} = browser(t)
+  const {removeItem} = localStorage
+  FakeStorage.prototype.removeItem = function (key) {
+    if (key === 'aaLangPref') throw new Error('blocked')
+    removeItem.call(this, key)
+  }
+  t.after(() => { FakeStorage.prototype.removeItem = removeItem })
+  assert.deepEqual(settings.deleteAll().map(entry => entry.id), ['language'])
+  assert.deepEqual(left(), ['aaLangPref', 'other', 'other', 'other'])
+})
+
+test('a changed consent script does not stop the deletion', t => {
+  t.after(() => { delete globalThis.cookieconsent })
+  const broken = {get userConsent() { throw new Error('changed') }, get noticeBannerContainer() { throw new Error('changed') }}
+  for (const cookieConsentObject of [{}, broken, {userConsent: {}, noticeBannerContainer: {}}]) {
+    const {left} = browser(t)
+    globalThis.cookieconsent = {cookieConsentObject}
+    assert.equal(settings.deleteEntry('cookie-choice'), true)
+    assert.ok(!left().some(key => key.startsWith('cookie_consent_level') || key === 'aaChatHistory_v1'))
+    assert.deepEqual(settings.deleteAll(), [])
+  }
+})
+
+test('from the error page the language menu leads to the home page and stores the choice', async t => {
+  const visit = async (pathname, errorPage, id) => {
+    let open, click
+    const anchor = {getAttribute: () => '/de/', addEventListener: (_, run) => { click = run }}
+    const toggle = {addEventListener: (_, run) => { open = run }, parentElement: {querySelector: () => ({querySelectorAll: () => [anchor]})}}
+    globalThis.localStorage = new FakeStorage()
+    globalThis.location = {pathname, origin: 'https://example.org', href: ''}
+    globalThis.document = {querySelector: selector => selector.startsWith('meta') ? (errorPage ? {} : null) : toggle}
+    // The number gives each visit a fresh module
+    const source = readFileSync('js/language-switch.js', 'utf8').replace(/import .*\n/, `const DETECTED_LANG = ${JSON.stringify(pathname.startsWith('/de/') ? 'de' : 'en')}\n`)
+    await import('data:text/javascript,' + encodeURIComponent(source + '//' + id))
+    open(); click({preventDefault() {}})
+    return [location.href, localStorage.getItem('aaLangPref')]
+  }
+  t.after(() => { delete globalThis.localStorage; delete globalThis.location; delete globalThis.document })
+  assert.deepEqual(await visit('/missing/page.html', true, 1), ['/de/', 'de'])
+  assert.deepEqual(await visit('/de/missing.html', true, 2), ['/de/', 'de'])
+  assert.deepEqual(await visit('/about.html', false, 3), ['/de/about.html', 'de'])
 })
 
 test('delete all removes every listed entry and nothing else', t => {

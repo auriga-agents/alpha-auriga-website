@@ -1,5 +1,6 @@
 {
   "chatbot.historyDeleted": "The history has been deleted.",
+  "chatbot.historyNotDeleted": "The window is empty now, but your browser blocks access to a stored history.",
   "chatbot.initialGreeting": "Hello! I am the Alpha Auriga project assistant, powered by Gemini. Ask me about AI, consciousness, or the project's timeline.",
   "chatbot.noResponse": "I'm sorry, I couldn't generate a response. Please try again.",
   "citation.copied": "Copied!",

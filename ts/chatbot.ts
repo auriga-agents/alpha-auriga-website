@@ -36,6 +36,7 @@ const STORAGE_KEY = "aaChatHistory_v1"
 let GREETING_TEXT = ""
 let NO_RESPONSE_TEXT = ""
 let DELETED_TEXT = ""
+let NOT_DELETED_TEXT = ""
 
 /*───── Types ──────────────────────────────────────────────────────────*/
 
@@ -166,11 +167,11 @@ function showStatus(text: string): void {
 /**
  * Empty the open window. The greeting is shown again, but not stored.
  */
-function clearConversation(): void {
+function clearConversation(message = DELETED_TEXT): void {
   chatHistory = [{role: "model", parts: [{text: GREETING_TEXT}]}]
   $(Q.chatBody)?.replaceChildren()
   addMessage(GREETING_TEXT, "ai")
-  showStatus(DELETED_TEXT)
+  showStatus(message)
 }
 
 /*───── UI bootstrap ───────────────────────────────────────────────────*/
@@ -192,6 +193,7 @@ async function setupChatUI() {
   GREETING_TEXT = await t("chatbot.initialGreeting")
   NO_RESPONSE_TEXT = await t("chatbot.noResponse")
   DELETED_TEXT = await t("chatbot.historyDeleted")
+  NOT_DELETED_TEXT = await t("chatbot.historyNotDeleted")
 
   const openBtn = $(Q.openBtn)
   const closeBtn = $(Q.closeBtn)
@@ -213,7 +215,9 @@ async function setupChatUI() {
   chatForm.addEventListener("submit", handleChatSubmit)
 
   // Deleted here, in the cookie preferences, or in another tab of this browser
-  $(Q.deleteBtn)?.addEventListener("click", () => deleteEntry("chat-history"))
+  $(Q.deleteBtn)?.addEventListener("click", () => {
+    if (!deleteEntry("chat-history")) clearConversation(NOT_DELETED_TEXT)
+  })
   document.addEventListener(ENTRY_DELETED, evt => {
     if ((evt as CustomEvent<string>).detail === "chat-history") clearConversation()
   })
