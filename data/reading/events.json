@@ -316,12 +316,12 @@
       "checkedOn": "2026-12-24",
       "en": {
         "title": "AI researchers and the public estimate whether AI has experiences",
-        "summary": "Dreksler and colleagues publish a survey of 582 AI researchers and 838 US adults; the 2026 revision counts 825 of these adults. Asked in 2024 how likely it is that AI systems already have subjective experience, the median answer was 1% among the researchers and 5% among the public. For the year 2100, the medians were 70% and 60%.",
+        "summary": "Dreksler and colleagues publish a survey of 582 AI researchers and 838 US adults; the 2026 revision includes 825 of these adults. Asked in 2024 how likely it is that AI systems already have subjective experience, the median answer was 1% among the researchers and 5% among the public. For the year 2100, the medians were 70% and 60%.",
         "limits": "These are opinions and forecasts, not evidence of experience. The authors note that answers may depend on how subjective experience is described, and that such forecasts say more about present attitudes than about the future."
       },
       "de": {
         "title": "KI-Forschende und Bevölkerung schätzen ein, ob KI etwas erlebt",
-        "summary": "Dreksler und andere veröffentlichen eine Befragung von 582 KI-Forschenden und 838 Erwachsenen aus den USA. Die Fassung von 2026 wertet 825 Erwachsene aus. Gefragt wurde 2024, wie wahrscheinlich es ist, dass KI-Systeme bereits subjektives Erleben haben. Der Median lag bei den Forschenden bei 1 %, in der Bevölkerung bei 5 %. Für 2100 waren es 70 % und 60 %.",
+        "summary": "Dreksler und andere veröffentlichen eine Befragung von 582 KI-Forschenden und 838 Erwachsenen aus den USA. Die Fassung von 2026 berücksichtigt 825 dieser Erwachsenen. Gefragt wurde 2024, wie wahrscheinlich es ist, dass KI-Systeme bereits subjektives Erleben haben. Der Median lag bei den Forschenden bei 1 %, in der Bevölkerung bei 5 %. Für 2100 waren es 70 % und 60 %.",
         "limits": "Das sind Meinungen und Prognosen, keine Belege für Erleben. Die Antworten könnten laut der Studie von der Beschreibung subjektiven Erlebens abhängen. Solche Vorhersagen sagen mehr über heutige Einstellungen aus als über die Zukunft."
       }
     },
@@ -411,7 +411,7 @@
       "checkedOn": "2026-12-24",
       "en": {
         "title": "Two thirds of 300 US adults see some possibility of experience in ChatGPT",
-        "summary": "Colombatto and Fleming asked 300 US adults in July 2023 how far OpenAI's ChatGPT is capable of having experiences. Two thirds (67%) attributed at least some possibility of this to it; one third (33%) said that it was definitely not capable of it. People who used it more often attributed more.",
+        "summary": "In July 2023, Colombatto and Fleming asked 300 US adults to what extent they thought OpenAI's ChatGPT could have experiences. Two thirds (67%) thought this was at least possible; one third (33%) ruled it out. People who used ChatGPT more often attributed more experience to it.",
         "limits": "The survey measures what people believe, not what a model feels. It covers one country, one product and one month."
       },
       "de": {
