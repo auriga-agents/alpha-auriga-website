@@ -3,13 +3,17 @@
   "delete": {},
   "replace": {
     "/404.html": "bcd5cfc9064d26804b3d3fc8757a08d01fb70d82",
+    "/about.html": "33cb2ecf35442926a5517890fcc5367dca91e439",
     "/cookie-consent.js": "37c1cd4674caa029e06b726d9915dcc50a5d5e2d",
+    "/de/about.html": "3b7e4308bbef45869bf2abcce7506ad0eda8ff04",
     "/de/cookie-consent.js": "37c1cd4674caa029e06b726d9915dcc50a5d5e2d",
     "/de/discussion.html": "7b1da60b51f9e658bec22ae6eee6edcea5cf3179",
     "/de/language-switch.js": "d5ef4b7883a824b07da3e8890497c3a760dd0c87",
+    "/de/search.json": "49b86004034eca66a18b019fefc868ab7b28ba61",
     "/de/survey.html": "2a1b462428a3333389f4e7ddb93e071cc71b6f7c",
     "/discussion.html": "9c9cc2ea4aa908ebc207b5233ec371f5f0520382",
     "/language-switch.js": "d5ef4b7883a824b07da3e8890497c3a760dd0c87",
+    "/search.json": "db9851b686b009ab5e9b99b8fccffea1f5e56f83",
     "/survey.html": "9bbed9510ac4ef28ff6541df5df8e5e4b6d356d0"
   }
 }
