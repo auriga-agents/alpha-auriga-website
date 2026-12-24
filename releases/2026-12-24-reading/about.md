@@ -1,0 +1,36 @@
+# [About Alpha Auriga](https://alpha-auriga.com/about.html)
+
+# Creator & contact
+
+Ingo Giebel\
+✉︎ Mail: [ingo.giebel@gmail.com](mailto:ingo.giebel@gmail.com?subject=%5BAlpha%20Auriga%5D%20Inquiry)
+
+# Project purpose
+
+This project is a speculative exploration into the future emergence of Artificial Superintelligence (ASI) and the potential for AI consciousness.
+
+Through a fictional but technically informed timeline and related concepts, this website aims to:
+
+- Broaden imagination regarding the future emergence of artificial intelligence,
+- Illustrate how AI consciousness might become plausible through a synthesis of developing technologies,
+- Encourage reflection and discussion on the profound ethical and philosophical questions that arise from these possibilities.
+
+# Content disclaimer
+
+**No guarantee of accuracy** – While sources are cited where possible, the content may contain simplifications or outdated information.
+
+**No professional advice** – The site does **not** provide legal, medical, financial or engineering advice.
+
+**External links** – Links to third-party sites are provided for convenience; their content is outside my control and responsibility.
+
+**Changes** – The site is updated continuously; material may be removed, revised or moved without prior notice.
+
+# Privacy notice
+
+Only the minimum personal data needed to operate and analyze the site are collected, in compliance with the [EU General Data Protection Regulation (GDPR)](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679).
+
+You may **review or change your preference** at any time via the “Cookie Preferences” link in the footer.
+
+Data are **not shared** with other parties. For access, correction or deletion requests, contact me at the address above.
+
+The project chat is taking a break while we rebuild it.

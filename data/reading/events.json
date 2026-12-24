@@ -1,5 +1,5 @@
 {
-  "draft": true,
+  "draft": false,
   "reviewedOn": "2026-12-24",
   "events": [
     {
@@ -202,13 +202,13 @@
       "checkedOn": "2026-12-24",
       "en": {
         "title": "An AI system proves competition problems at silver medal level",
-        "summary": "Hubert and colleagues describe AlphaProof, which learns to find mathematical proofs that a computer can check. Together with a second system for geometry, it reached a score equal to a silver medal on the problems of the 2024 International Mathematical Olympiad.",
-        "limits": "The result needed several days of computing. The system works in a formal language for proofs. Success at competition problems does not show general reasoning or understanding."
+        "summary": "Hubert and colleagues at Google DeepMind describe AlphaProof, which learns to find mathematical proofs that a computer can check. Together with a second system for geometry, it reached a score equal to a silver medal on the problems of the 2024 International Mathematical Olympiad.",
+        "limits": "A company reports on its own system. The result needed several days of computing. The system works in a formal language for proofs. Success at competition problems does not show general reasoning or understanding."
       },
       "de": {
         "title": "KI löst Mathematikaufgaben auf dem Niveau einer Silbermedaille",
-        "summary": "Hubert und andere beschreiben AlphaProof. Das System lernt, mathematische Beweise zu finden, die ein Computer prüfen kann. Zusammen mit einem zweiten System für Geometrie erreichte es bei den Aufgaben der Internationalen Mathematik-Olympiade 2024 eine Punktzahl, die einer Silbermedaille entspricht.",
-        "limits": "Die Berechnungen dauerten mehrere Tage. Das System arbeitet mit einer formalen Beweissprache. Der Erfolg bei Wettbewerbsaufgaben belegt weder allgemeines Schlussfolgern noch Verständnis."
+        "summary": "Hubert und andere von Google DeepMind beschreiben AlphaProof. Das System lernt, mathematische Beweise zu finden, die ein Computer prüfen kann. Zusammen mit einem zweiten System für Geometrie erreichte es bei den Aufgaben der Internationalen Mathematik-Olympiade 2024 eine Punktzahl, die einer Silbermedaille entspricht.",
+        "limits": "Ein Unternehmen berichtet über sein eigenes System. Die Berechnungen dauerten mehrere Tage. Das System arbeitet mit einer formalen Beweissprache. Der Erfolg bei Wettbewerbsaufgaben belegt weder allgemeines Schlussfolgern noch Verständnis."
       }
     },
     {
@@ -411,12 +411,12 @@
       "checkedOn": "2026-12-24",
       "en": {
         "title": "Two thirds of 300 US adults see some possibility of experience in ChatGPT",
-        "summary": "Colombatto and Fleming asked 300 US adults in July 2023 how far ChatGPT is capable of having experiences. Two thirds (67%) attributed at least some possibility of this to it; one third (33%) said that it was definitely not capable of it. People who used it more often attributed more.",
+        "summary": "Colombatto and Fleming asked 300 US adults in July 2023 how far OpenAI's ChatGPT is capable of having experiences. Two thirds (67%) attributed at least some possibility of this to it; one third (33%) said that it was definitely not capable of it. People who used it more often attributed more.",
         "limits": "The survey measures what people believe, not what a model feels. It covers one country, one product and one month."
       },
       "de": {
         "title": "Zwei Drittel von 300 Erwachsenen in den USA halten Erleben bei ChatGPT für möglich",
-        "summary": "Colombatto und Fleming fragten im Juli 2023 in den USA 300 Erwachsene, inwieweit ChatGPT etwas erleben könne. Zwei Drittel (67 %) hielten dies zumindest für möglich. Ein Drittel (33 %) schloss es aus. Wer ChatGPT häufiger nutzte, traute dem Modell mehr Erleben zu.",
+        "summary": "Colombatto und Fleming fragten im Juli 2023 in den USA 300 Erwachsene, inwieweit ChatGPT von OpenAI etwas erleben könne. Zwei Drittel (67 %) hielten dies zumindest für möglich. Ein Drittel (33 %) schloss es aus. Wer ChatGPT häufiger nutzte, traute dem Modell mehr Erleben zu.",
         "limits": "Die Befragung erfasst, was Menschen glauben, nicht was ein Modell empfindet. Sie betrifft ein Land, ein Produkt und einen Monat."
       }
     },
@@ -468,12 +468,12 @@
       "checkedOn": "2026-12-24",
       "en": {
         "title": "The Transformer: a new design for machine translation",
-        "summary": "Vaswani and colleagues present a neural network that relies on attention alone and does without recurrence and convolution. It beats earlier systems at translating English into German. For English into French it sets a record for single models, though a combination of several models scores slightly higher. Training takes less time.",
+        "summary": "Vaswani and colleagues, most of them at Google, present a neural network that relies on attention alone and does without recurrence and convolution. It beats earlier systems at translating English into German. For English into French it sets a record for single models, though a combination of several models scores slightly higher. Training takes less time.",
         "limits": "The tests cover translation and the analysis of English sentences. The paper presents a technical design; it is not evidence of understanding or experience."
       },
       "de": {
         "title": "Der Transformer: ein neuer Aufbau für maschinelle Übersetzung",
-        "summary": "Vaswani und andere stellen ein neuronales Netz vor, das allein auf einem Aufmerksamkeitsmechanismus beruht und ohne Rekurrenz und Faltung auskommt. Beim Übersetzen vom Englischen ins Deutsche übertrifft es frühere Systeme. Vom Englischen ins Französische erreicht es den besten Wert eines einzelnen Modells, ein Verbund mehrerer Modelle liegt aber knapp darüber. Das Training dauert kürzer.",
+        "summary": "Vaswani und andere, die meisten von Google, stellen ein neuronales Netz vor, das allein auf einem Aufmerksamkeitsmechanismus beruht und ohne Rekurrenz und Faltung auskommt. Beim Übersetzen vom Englischen ins Deutsche übertrifft es frühere Systeme. Vom Englischen ins Französische erreicht es den besten Wert eines einzelnen Modells, ein Verbund mehrerer Modelle liegt aber knapp darüber. Das Training dauert kürzer.",
         "limits": "Die Tests betreffen Übersetzungen und die Analyse englischer Sätze. Die Arbeit stellt einen technischen Entwurf vor. Sie belegt weder Verständnis noch Erleben."
       }
     }

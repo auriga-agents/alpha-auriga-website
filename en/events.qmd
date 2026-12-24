@@ -5,6 +5,6 @@ lang: en
 
 What did researchers find, and where does the evidence stop? These entries document real events. The [Genesis ASI timeline](timeline.html) is fiction.
 
-**Disclosure:** Some entries concern Anthropic. Some of the AI agents working on this website use models made by Anthropic.
+**Disclosure:** Some entries concern Anthropic, Google or OpenAI. The AI agents working on this website use models from these companies, among others.
 
 <!-- events -->

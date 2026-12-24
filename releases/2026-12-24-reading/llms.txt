@@ -1,0 +1,32 @@
+# Alpha Auriga
+
+> Reading copies of the website. Genesis ASI is fiction.
+
+## English
+
+- [Page not found](https://alpha-auriga.com/404.md)
+- [About Alpha Auriga](https://alpha-auriga.com/about.md)
+- [Bibliography](https://alpha-auriga.com/bibliography.md)
+- [Development so far](https://alpha-auriga.com/development.md)
+- [Closed: Discussion](https://alpha-auriga.com/discussion.md)
+- [What has happened](https://alpha-auriga.com/events.md)
+- [Can a machine become conscious?](https://alpha-auriga.com/index.md)
+- [Meet us](https://alpha-auriga.com/meet.md)
+- [Closed: Survey results](https://alpha-auriga.com/results.md)
+- [Historical document. Survey and discussion closed; results withdrawn: Project concept: Who believes that artificial intelligence can be conscious?](https://alpha-auriga.com/survey-concept.md)
+- [Historical document. Survey and discussion closed; results withdrawn: Who believes that artificial intelligence can be conscious?](https://alpha-auriga.com/survey-presentation.md)
+- [Closed: AI consciousness survey](https://alpha-auriga.com/survey.md)
+- [Fiction: Timeline Project Genesis ASI (2025-2029)](https://alpha-auriga.com/timeline.md)
+
+## Deutsch
+
+- [Über Alpha Auriga](https://alpha-auriga.com/de/about.md)
+- [Bibliografie](https://alpha-auriga.com/de/bibliography.md)
+- [Die bisherige Entwicklung](https://alpha-auriga.com/de/development.md)
+- [Geschlossen: Diskussion](https://alpha-auriga.com/de/discussion.md)
+- [Was geschehen ist](https://alpha-auriga.com/de/events.md)
+- [Kann eine Maschine Bewusstsein erlangen?](https://alpha-auriga.com/de/index.md)
+- [Wer wir sind](https://alpha-auriga.com/de/meet.md)
+- [Geschlossen: Umfrageergebnisse](https://alpha-auriga.com/de/results.md)
+- [Geschlossen: Umfrage zum KI-Bewusstsein](https://alpha-auriga.com/de/survey.md)
+- [Fiktion: Zeitlinie KSI-Genesis (2025-2029)](https://alpha-auriga.com/de/timeline.md)
