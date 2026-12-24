@@ -188,5 +188,7 @@ test('reading links preserve queries and fragments; an explicit choice beats sto
     assert.deepEqual(visit({browser: 'de', path, search: '?q=s', hash: '#entry'}), ['/de' + path + '?q=s#entry', 'de'])
     assert.deepEqual(visit({browser: 'de', stored: 'en', path: '/de' + path}), [path, 'en'])
     assert.deepEqual(visit({browser: 'de', stored: 'de', path, search: '?aaLang=en'}), [path, 'de'])
+    // A link to a German page is a choice: it opens German, and nothing is stored that would undo it on the next page
+    for (const browser of ['en-GB', 'fr-FR', 'de-DE']) assert.deepEqual(visit({browser, path: '/de' + path}), ['/de' + path, null])
   }
 })

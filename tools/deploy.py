@@ -279,7 +279,7 @@ READING_SHELL = {
 # Published inventory SHA-1, also for the module imports. Relative resources
 # have identical bytes under / and /de/. The redirect lives only at the root.
 READING_SCRIPTS = {
-    '/auto-lang-redirect.js': 'caa3bb42d2adbe81fb5d4cbc0b91427da0dd9d8e',
+    '/auto-lang-redirect.js': '189bcd23e4be74f7eb49d0871d6359c67b32c20e',
     'site_libs/quarto-nav/quarto-nav.js': 'e0cb03fe2c54e697f4e57e6d674493a75c3d5182',
     'site_libs/clipboard/clipboard.min.js': '9a7cb405f9beed005891587d41f76a0720893ffc',
     'site_libs/quarto-search/autocomplete.umd.js': '329f97816d7fa277bdf0c49b09a6a533ef626346',

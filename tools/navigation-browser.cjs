@@ -97,7 +97,7 @@ async function matrix(width, locale, scripts) {
     try {
       await go(page, file);
       const redirected = scripts && reading;
-      const de = redirected ? locale.startsWith('de') : file.startsWith('/de/');
+      const de = file.startsWith('/de/') || redirected && locale.startsWith('de');
       const expected = (de ? '/de/' : '/') + path.basename(file);
       assert.equal(new URL(page.url()).pathname, expected);
       assert.ok((await page.locator('html').getAttribute('lang')).startsWith(de ? 'de' : 'en'));

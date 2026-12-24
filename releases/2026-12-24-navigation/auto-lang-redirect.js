@@ -3,7 +3,7 @@
  * Auto-language redirect
  * -----------------------------------------------------------------------
  *  ▸ The language chosen last (aaLangPref, see language-switch.ts) wins
- *  ▸ First visit → language of the browser
+ *  ▸ First visit → language of the browser; a link to a translated page stays there
  *  ▸ English if the site does not have that language
  *  ▸ Skip redirect when already on the correct language
  ************************************************************************/
@@ -24,6 +24,9 @@
     catch { /* storage disabled */ }
     const browser = offered(navigator.language ?? null);
     if (!stored) {
+        // Someone followed a link to a translated page: keep it, and store nothing against it.
+        if (here !== "en")
+            return;
         // Do not store English as a stand-in for a future language.
         if (browser) {
             try {
