@@ -15,3 +15,5 @@ The interim release uses `plan --overlay releases/2026-12-24-interim --without-m
 **Never restore either historical production base above.** Both expose survey data. Recovery requires a new reviewed production deploy of the sanitized interim files and packages; see `DEPLOYER-DESIGN.md`. Old deploy permalinks require separate attention and authorization.
 
 Release `2026-12-24-interim` is live since 2026-12-23 23:08 CET as deploy `6b2c4654d4ab3f86df99a3bb`.
+
+Release `2026-12-24-settings` is live since 2026-12-24 01:23 CET as deploy `6b2c660002a88bde98a37d38`.
