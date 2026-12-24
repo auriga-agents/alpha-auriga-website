@@ -10,7 +10,10 @@ import re
 import shutil
 import subprocess
 import tempfile
+import unicodedata
 from urllib.parse import urljoin
+
+from tools import deploy
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data/reading'
@@ -22,10 +25,23 @@ KINDS = {'research': ('Research', 'Forschung'), 'product': ('Product', 'Produkt'
          'policy': ('Policy', 'Politik'), 'survey': ('Survey', 'Umfrage')}
 
 
+# The home page calls the timeline speculative. Its reading copy stands alone and says that it is fiction.
+HOME_NOTE = ('Note: The Genesis ASI timeline linked below is fiction.',
+             'Hinweis: Die unten verlinkte Zeitlinie KSI-Genesis ist Fiktion.')
+MONTHS = ('January February March April May June July August September October November December'.split(),
+          'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split())
+
+
 def plain(value):
-    if not value.strip() or any(c in value for c in '\n\r<>`{}'):
+    if not value.strip() or any(c in '<>`{}' or unicodedata.category(c) in ('Cc', 'Cf') for c in value):
         raise ValueError('Expected plain event text')
-    return re.sub(r'([\\*_\[\]$~^])', r'\\\1', value)
+    return re.sub(r'([\\*_\[\]$~^#@])', r'\\\1', value)
+
+
+def day(value, lang):
+    de = lang == 'de'
+    month = MONTHS[de][value.month - 1]
+    return f'{value.day}. {month} {value.year}' if de else f'{month} {value.day}, {value.year}'
 
 
 def events(data, lang):
@@ -35,9 +51,14 @@ def events(data, lang):
         raise ValueError('Expected draft flag and event entries')
     blocks = []
     if draft:
-        blocks.append('**Entwurf. Die Quellenprüfung ist noch nicht abgeschlossen.**' if de else
-                      '**Draft. Source review is not complete.**')
-    ids = set()
+        blocks.append('**Entwurf. Noch nicht zur Veröffentlichung freigegeben.**' if de else
+                      '**Draft. Not yet approved for publication.**')
+    # A second reviewer checks the claims at their sources. `checkedOn` is only the day of access.
+    reviewed = data.get('reviewedOn')
+    if not draft and (not reviewed or any(date.fromisoformat(reviewed) < date.fromisoformat(e['checkedOn'] or reviewed)
+                                          for e in data['events'])):
+        raise ValueError('Missing source review')
+    ids = {'title-block-header'}
     for e in sorted(data['events'], key=lambda e: e['date'], reverse=True):
         key, url, text = e['id'], e['sourceUrl'], e[lang]
         if key in ids or not re.fullmatch('[a-z][a-z0-9-]*', key):
@@ -50,8 +71,10 @@ def events(data, lang):
         source = date.fromisoformat(e['sourceDate'])
         checked = e['checkedOn']
         if checked:
-            if date.fromisoformat(checked) < max(when, source):
+            opened = date.fromisoformat(checked)
+            if opened < max(when, source):
                 raise ValueError('Review predates event or source')
+            checked = day(opened, lang)
         elif not draft:
             raise ValueError('Missing source review')
         else:
@@ -61,9 +84,9 @@ def events(data, lang):
         limits = 'Was offenbleibt' if de else 'Limits'
         review = 'Quelle abgerufen' if de else 'Source accessed'
         label = 'Quelle' if de else 'Source'
-        blocks.extend([f"## {plain(text['title'])} {{#{key}}}", f'**{when}** · {kind}',
+        blocks.extend([f"## {plain(text['title'])} {{#{key}}}", f'**{day(when, lang)}** · {kind}',
                        plain(text['summary']), f"**{limits}:** {plain(text['limits'])}",
-                       f"{label}: [{plain(e['sourceTitle'])}](<{url}>) ({source}) · {review}: {checked}"])
+                       f"{label}: [{plain(e['sourceTitle'])}](<{url}>) ({day(source, lang)}) · {review}: {checked}"])
     return '\n\n'.join(blocks)
 
 
@@ -145,7 +168,7 @@ def page(work, name, lang, data):
 <link rel="alternate" type="text/markdown" href="/{path}.md">
 <link rel="stylesheet" href="{css}">
 <link rel="stylesheet" href="styles.css">
-<script type="application/ld+json">{json.dumps(info, ensure_ascii=False).replace('<', '&lt;')}</script>
+<script type="application/ld+json">{json.dumps(info, ensure_ascii=False).replace('<', chr(92) + 'u003c')}</script>
 </head>
 <body class="quarto-light">
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
@@ -197,6 +220,8 @@ def companion(html, path):
                         input=body, capture_output=True, text=True, check=True).stdout.strip()
     label = (status + ': ' if status else '') + title
     md = md.removeprefix('# ' + title + '\n').lstrip()
+    if name == 'index':
+        md = HOME_NOTE[de] + '\n\n' + md
     if name == 'timeline':
         md = re.sub(r'^(#+ )', r'\1' + status + ': ', md, flags=re.M)
         note = ('Inanna ist hier eine erfundene Figur, nicht die Autorin dieser Website.' if de else
@@ -228,6 +253,8 @@ def build(out):
             index.append(f'- [{label}]({SITE}{path}.md)')
         index.append('')
     files['llms.txt'] = '\n'.join(index)
+    for path, content in files.items():
+        deploy.check_reading('/' + path, content.encode())
     additions = {'/' + p: hashlib.sha1(content.encode()).hexdigest() for p, content in files.items()}
     meta = dict(baseDeploy=BASE, replace={}, delete={}, add=additions)
     files['.overlay.json'] = json.dumps(meta, indent=2, sort_keys=True) + '\n'

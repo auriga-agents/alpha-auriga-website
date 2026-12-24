@@ -8,6 +8,8 @@ import re
 import subprocess
 import tempfile
 import unittest
+from datetime import date
+from unittest import mock
 from urllib.parse import urljoin
 
 from tools import deploy, reading as r
@@ -87,6 +89,10 @@ class ReadingTest(unittest.TestCase):
                     fiction = 'Fiktion' if path.startswith('de/') else 'Fiction'
                     self.assertGreaterEqual(md.count(fiction + ': '), 6)
                     text = text.replace(fiction + ':', '')
+                if path.endswith('index'):
+                    note = ''.join(r.HOME_NOTE[path.startswith('de/')].split())
+                    self.assertEqual(text.count(note), 1)
+                    text = text.replace(note, '')
                 self.assertIn(original.text, text)
                 self.assertTrue(set(original.links) <= set(actual.links))
                 if path.endswith('timeline'):
@@ -114,7 +120,7 @@ class ReadingTest(unittest.TestCase):
                 entry = Text('<section ' + section + '</section>', r.SITE)
                 self.assertEqual(entry.links, [e['sourceUrl']])
                 for value in (e['sourceTitle'], *e[lang].values(), r.KINDS[e['kind']][lang == 'de'],
-                              e['date'], e['sourceDate'], e['checkedOn']):
+                              *(r.day(date.fromisoformat(e[k]), lang) for k in ('date', 'sourceDate', 'checkedOn') if e[k])):
                     if value:
                         self.assertIn(''.join(value.split()), entry.text)
         changed = copy.deepcopy(data)
@@ -124,12 +130,39 @@ class ReadingTest(unittest.TestCase):
         changed['events'][0]['checkedOn'] = None
         with self.assertRaisesRegex(ValueError, 'Missing source review'):
             r.events(changed, 'en')
-        for field, value in [('kind', 'ad'), ('sourceUrl', 'javascript:void(0)'), ('date', 'not-a-date'),
+        approved = copy.deepcopy(data)
+        approved['draft'] = False
+        r.events(approved, 'en')
+        for reviewed in (None, '2026-01-01'):
+            approved['reviewedOn'] = reviewed
+            with self.assertRaisesRegex(ValueError, 'Missing source review'):
+                r.events(approved, 'en')
+        for field, value in [('id', 'title-block-header'), ('kind', 'ad'), ('sourceUrl', 'javascript:void(0)'), ('date', 'not-a-date'),
                              ('id', data['events'][1]['id']), ('en', {})]:
             bad = copy.deepcopy(data)
             bad['events'][0][field] = value
             with self.subTest(field=field), self.assertRaises((ValueError, KeyError)):
                 r.events(bad, 'en')
+
+    def test_dates_and_event_text_for_readers(self):
+        when = date(2025, 11, 2)
+        self.assertEqual((r.day(when, 'en'), r.day(when, 'de')), ('November 2, 2025', '2. November 2025'))
+        self.assertEqual(r.plain('# A @b'), r'\# A \@b')
+        for char in ('\u200b', '\u202e', '\U000e0041', '\n'):
+            with self.assertRaises(ValueError):
+                r.plain('a' + char + 'b')
+
+    def test_home_copies_name_the_fiction(self):
+        for path, note in [('index', r.HOME_NOTE[0]), ('de/index', r.HOME_NOTE[1])]:
+            self.assertEqual((self.root / (path + '.md')).read_text().split('\n\n')[1], note)
+            self.assertRegex(note, 'fiction|Fiktion')
+
+    def test_every_built_file_passes_the_deploy_check(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(r, 'introductions', return_value='[x](data:text/html;base64,AA)'):
+            with self.assertRaisesRegex(deploy.Refusal, 'Unexpected link'):
+                r.build(Path(tmp) / 'out')
+            self.assertFalse((Path(tmp) / 'out').exists())
 
     def test_introductions_or_named_gaps(self):
         for lang in ('de', 'en'):

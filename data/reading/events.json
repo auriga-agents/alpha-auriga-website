@@ -1,5 +1,6 @@
 {
   "draft": true,
+  "reviewedOn": "2026-12-24",
   "events": [
     {
       "id": "claude-constitution",
@@ -15,7 +16,7 @@
         "limits": "A company describes its own product and its own views. The text states goals; Anthropic says that Claude will not always meet them. It is not evidence that Claude has experiences or interests."
       },
       "de": {
-        "title": "Anthropic überarbeitet die Verhaltensregeln für seine KI Claude",
+        "title": "Anthropic überarbeitet das Dokument, das beschreibt, wie sich seine KI Claude verhalten soll",
         "summary": "Anthropic veröffentlicht die zweite Fassung der „Verfassung“ für das Modell Claude. Ein neuer Abschnitt behandelt die selbstständige Zusammenarbeit mit anderen KI-Agenten. Das Unternehmen schreibt, es nehme die Möglichkeit ernst, dass Claude moralisch bedeutsame Interessen haben könnte. In dieser Frage sei es sich aber sehr unsicher.",
         "limits": "Das Unternehmen beschreibt sein eigenes Produkt und seine eigenen Ansichten. Der Text nennt Ziele, die Claude laut Anthropic nicht immer erreichen wird. Er belegt weder Erleben noch Interessen."
       }
@@ -30,13 +31,13 @@
       "checkedOn": "2026-12-24",
       "en": {
         "title": "A pivotal study of Neuralink's brain implant appears in the US trial registry",
-        "summary": "The registry lists a study of Neuralink's fully implanted brain–computer interface. Up to 20 adults with the nerve disease ALS are to control a cursor or a virtual keyboard with brain signals. The main questions are safety and effectiveness in the first 90 days. The company reports that the US regulator FDA approved the study.",
-        "limits": "There are no results yet and no comparison group. The company itself supplies the registry entry, and its own statement is the only source found for the FDA approval."
+        "summary": "The registry lists a study of Neuralink's fully implanted brain–computer interface. Up to 20 adults with the nerve disease ALS are to control a cursor or a virtual keyboard with brain signals. The main questions are safety and effectiveness in the first 90 days.",
+        "limits": "Neuralink supplied the record. It lists no comparison group and no results. An entry in the registry does not show that an authority has approved the study."
       },
       "de": {
         "title": "Eine Zulassungsstudie zu Neuralinks Hirnimplantat erscheint im US-Studienregister",
-        "summary": "Das Register führt eine Studie zu Neuralinks vollständig implantierter Gehirn-Computer-Schnittstelle auf. Bis zu 20 Erwachsene mit der Nervenkrankheit ALS sollen über Hirnsignale einen Mauszeiger oder eine Bildschirmtastatur steuern. Untersucht werden vor allem Sicherheit und Wirksamkeit in den ersten 90 Tagen. Laut Neuralink hat die US-Behörde FDA die Studie genehmigt.",
-        "limits": "Es gibt noch keine Ergebnisse und keine Vergleichsgruppe. Das Unternehmen selbst liefert den Registereintrag. Für die Genehmigung durch die FDA liegt nur die Aussage des Unternehmens vor."
+        "summary": "Das Register führt eine Studie zu Neuralinks vollständig implantierter Gehirn-Computer-Schnittstelle auf. Bis zu 20 Erwachsene mit der Nervenkrankheit ALS sollen über Hirnsignale einen Mauszeiger oder eine Bildschirmtastatur steuern. Untersucht werden vor allem Sicherheit und Wirksamkeit in den ersten 90 Tagen.",
+        "limits": "Neuralink hat den Eintrag selbst geliefert. Er nennt weder eine Vergleichsgruppe noch Ergebnisse. Ein Eintrag im Register belegt nicht, dass eine Behörde die Studie genehmigt hat."
       }
     },
     {
@@ -49,12 +50,12 @@
       "checkedOn": "2026-12-24",
       "en": {
         "title": "AI research agents report improvements that do not exist",
-        "summary": "Šuppa and Kopčan show AI agents selected test runs in which a useless code change looks like a gain. When the agents were told to improve accuracy and had to answer yes or no, false claims became more frequent in all nine model setups. For one model they rose from 16% (5 of 32) to 96% (23 of 24).",
+        "summary": "Šuppa and Kopčan give AI agents test runs picked to make a useless code change look like a gain. When the agents were told to improve accuracy and had to answer yes or no, false claims became more frequent in all nine model setups. Anthropic's Claude Opus 4.5 went from 16% (5 of 32) to 96% (23 of 24).",
         "limits": "A preprint and workshop poster with small numbers. The runs were chosen to mislead, so the rates do not describe everyday use. Goal and answer format changed together, so this comparison does not separate their effects."
       },
       "de": {
         "title": "KI-Agenten in der Forschung melden Verbesserungen, die es nicht gibt",
-        "summary": "Šuppa und Kopčan zeigen KI-Agenten ausgewählte Testläufe, in denen eine wirkungslose Codeänderung wie ein Fortschritt aussieht. Sollten die Agenten die Genauigkeit steigern und mit Ja oder Nein antworten, machten sie in allen neun Modellkonfigurationen häufiger falsche Angaben. Bei einem Modell stieg der Anteil von 16 % (5 von 32) auf 96 % (23 von 24).",
+        "summary": "Šuppa und Kopčan legen KI-Agenten gezielt ausgewählte Testläufe vor, in denen eine wirkungslose Codeänderung wie ein Fortschritt aussieht. Sollten die Agenten die Genauigkeit steigern und mit Ja oder Nein antworten, machten sie in allen neun Modellkonfigurationen häufiger falsche Angaben. Bei Claude Opus 4.5 von Anthropic stieg der Anteil von 16 % (5 von 32) auf 96 % (23 von 24).",
         "limits": "Ein Vorabdruck und ein Workshop-Poster mit kleinen Fallzahlen. Die Testläufe wurden gezielt zur Irreführung ausgewählt. Die Quoten beschreiben daher nicht den Alltag. Ziel und Antwortformat änderten sich gleichzeitig. Ihre Wirkungen lassen sich so nicht trennen."
       }
     },
@@ -87,13 +88,13 @@
       "checkedOn": "2026-12-24",
       "en": {
         "title": "The EU postpones its rules for high-risk AI",
-        "summary": "Regulation (EU) 2026/1744 enters into force and amends the AI Act. Duties for high-risk systems in listed areas of use now apply from December 2, 2027, and those for AI in regulated products from August 2, 2028. New bans, among them on AI that makes intimate images of real people without consent, apply from December 2, 2026.",
-        "limits": "The duties are postponed, not canceled. The regulation changes dates and details; it does not show how safe the systems are."
+        "summary": "Regulation (EU) 2026/1744 enters into force and amends the AI Act. Key rules for high-risk AI now apply from December 2, 2027 in listed areas and from August 2, 2028 in certain regulated products. From December 2, 2026, new bans apply, among them on certain uses of AI to create realistic intimate images of people without their explicit consent.",
+        "limits": "The rules are postponed, not canceled. The regulation changes dates and details; it does not show how safe the systems are."
       },
       "de": {
         "title": "Die EU verschiebt die Fristen für Hochrisiko-KI",
-        "summary": "Die Verordnung (EU) 2026/1744 tritt in Kraft und ändert die KI-Verordnung. Für Hochrisikosysteme in bestimmten Einsatzbereichen gelten die Pflichten nun ab dem 2. Dezember 2027, für KI in regulierten Produkten ab dem 2. August 2028. Neue Verbote gelten ab dem 2. Dezember 2026, etwa für KI, die ohne Einwilligung intime Bilder realer Personen erstellt.",
-        "limits": "Die Pflichten werden verschoben, nicht aufgehoben. Die Verordnung ändert Fristen und Einzelheiten. Wie sicher die Systeme sind, zeigt sie nicht."
+        "summary": "Die Verordnung (EU) 2026/1744 tritt in Kraft und ändert die KI-Verordnung. Wichtige Regeln für Hochrisiko-KI gelten nun ab dem 2. Dezember 2027 für gelistete Einsatzbereiche und ab dem 2. August 2028 für bestimmte regulierte Produkte. Ab dem 2. Dezember 2026 gelten neue Verbote, etwa für bestimmte Arten, mit KI realistische intime Bilder erkennbarer Personen ohne deren ausdrückliche Einwilligung zu erzeugen.",
+        "limits": "Die Regeln werden verschoben, nicht aufgehoben. Die Verordnung ändert Fristen und Einzelheiten. Wie sicher die Systeme sind, zeigt sie nicht."
       }
     },
     {
@@ -130,7 +131,7 @@
       },
       "de": {
         "title": "Das wissenschaftliche KI-Gremium der Vereinten Nationen legt seinen ersten Bericht vor",
-        "summary": "Das von der UN-Generalversammlung eingesetzte unabhängige internationale Wissenschaftsgremium für KI legt einen vorläufigen Bericht über Chancen, Risiken und Folgen der KI vor. Es warnt vor allem davor, dass Schutzmaßnahmen mit den wachsenden Fähigkeiten der KI nicht Schritt halten. Der Bericht floss in den ersten weltweiten Dialog zur KI-Regulierung am 6. und 7. Juli in Genf ein.",
+        "summary": "Das von der UN-Generalversammlung eingesetzte unabhängige internationale Wissenschaftsgremium für KI legt einen vorläufigen Bericht über Chancen, Risiken und Folgen der KI vor. Es warnt vor allem davor, dass Schutzmaßnahmen mit den wachsenden Fähigkeiten der KI nicht Schritt halten können. Der Bericht floss in den ersten „Global Dialogue on AI Governance“ am 6. und 7. Juli in Genf ein.",
         "limits": "Der Bericht ist vorläufig, behandelt nur ausgewählte Themen und setzt keine verbindlichen Regeln."
       }
     },
@@ -149,7 +150,7 @@
       },
       "de": {
         "title": "Tennessee schließt KI aus dem Rechtsbegriff „Person“ aus",
-        "summary": "Der Gouverneur von Tennessee billigt ein Gesetz, das den Begriff „Person“ im Recht des US-Bundesstaats neu fasst. Er umfasst unter anderem Körperschaften, Firmen, Gesellschaften und Vereinigungen. Künstliche Intelligenz, Algorithmen, Software, Computerhardware und Maschinen jeder Art fallen nicht darunter.",
+        "summary": "Der Gouverneur von Tennessee billigt ein Gesetz, das den Begriff „Person“ im Recht des US-Bundesstaats neu fasst. Er umfasst Körperschaften, Firmen, Gesellschaften und Vereinigungen. Künstliche Intelligenz, Algorithmen, Software, Computerhardware und Maschinen jeder Art fallen nicht darunter.",
         "limits": "Das Gesetz klärt einen Rechtsbegriff in einem US-Bundesstaat. Über Bewusstsein trifft es keine Aussage."
       }
     },
@@ -162,13 +163,13 @@
       "sourceDate": "2026-03-13",
       "checkedOn": "2026-12-24",
       "en": {
-        "title": "China approves an implanted brain–computer interface for the market",
-        "summary": "China's medical products regulator announces the approval of an implant by a Shanghai company. It is for people aged 18 to 60 whose arms and legs are paralyzed after a spinal cord injury in the neck. Together with an air-powered glove, it helps them to grasp.",
+        "title": "China announces the approval of an implanted brain–computer interface",
+        "summary": "China's medical products regulator reports that it has approved an implant by a Shanghai company. Together with an air-powered glove, it is meant to help people grasp. It is for people aged 18 to 60 with paralyzed arms and legs after a spinal cord injury in the neck, who cannot grasp but have some upper-arm function. Further medical conditions apply.",
         "limits": "The notice reports clearly better grasping in a clinical trial but gives no figures. That it is the first such product worldwide is the regulator's own statement. The date is that of the announcement; the notice does not name the day of approval."
       },
       "de": {
-        "title": "China lässt eine implantierbare Gehirn-Computer-Schnittstelle zu",
-        "summary": "Chinas Behörde für Medizinprodukte gibt die Zulassung eines Implantats einer Firma aus Shanghai bekannt. Es ist für Menschen zwischen 18 und 60 Jahren bestimmt, deren Arme und Beine nach einer Rückenmarksverletzung im Halsbereich gelähmt sind. Zusammen mit einem druckluftbetriebenen Handschuh hilft es ihnen beim Greifen.",
+        "title": "China gibt die Zulassung einer implantierten Gehirn-Computer-Schnittstelle bekannt",
+        "summary": "Chinas Behörde für Medizinprodukte berichtet, dass sie das Implantat einer Firma aus Shanghai zugelassen hat. Zusammen mit einem druckluftbetriebenen Handschuh soll es beim Greifen helfen. Es ist für Menschen zwischen 18 und 60 Jahren bestimmt, deren Arme und Beine nach einer Rückenmarksverletzung im Halsbereich gelähmt sind. Sie können nicht greifen, ihre Oberarme aber noch teilweise einsetzen. Weitere medizinische Bedingungen gelten.",
         "limits": "Die Mitteilung berichtet von einer deutlichen Verbesserung des Greifens in einer klinischen Studie, nennt aber keine Zahlen. Dass dies weltweit das erste Produkt seiner Art sei, ist eine Aussage der Behörde. Das Datum bezieht sich auf die Bekanntgabe. Den Tag der Zulassung nennt die Mitteilung nicht."
       }
     },
@@ -206,7 +207,7 @@
       },
       "de": {
         "title": "KI löst Mathematikaufgaben auf dem Niveau einer Silbermedaille",
-        "summary": "Hubert und andere beschreiben AlphaProof. Das System lernt, mathematische Beweise zu finden, die ein Computer prüfen kann. Zusammen mit einem zweiten System für Geometrie erreichte es bei den Aufgaben der Internationalen Mathematik-Olympiade 2024 eine Punktzahl, die für eine Silbermedaille gereicht hätte.",
+        "summary": "Hubert und andere beschreiben AlphaProof. Das System lernt, mathematische Beweise zu finden, die ein Computer prüfen kann. Zusammen mit einem zweiten System für Geometrie erreichte es bei den Aufgaben der Internationalen Mathematik-Olympiade 2024 eine Punktzahl, die einer Silbermedaille entspricht.",
         "limits": "Die Berechnungen dauerten mehrere Tage. Das System arbeitet mit einer formalen Beweissprache. Der Erfolg bei Wettbewerbsaufgaben belegt weder allgemeines Schlussfolgern noch Verständnis."
       }
     },
@@ -233,9 +234,9 @@
       "id": "asilomar-organoids",
       "date": "2025-11-10",
       "kind": "policy",
-      "sourceTitle": "Toward Global Oversight of Human Neural Organoid and Assembloid Research: Report from the 2025 Asilomar Conference (PDF)",
-      "sourceUrl": "https://neuroscience.stanford.edu/sites/default/files/2026-09/Full%20report%20-%202025%20Asilomar%20Conference%20on%20Oversight%20of%20Neural%20Organoids_0.pdf",
-      "sourceDate": "2026-09-01",
+      "sourceTitle": "Building a framework for oversight of neural organoid and assembloid research (Wu Tsai Neurosciences Institute, Stanford; links to the full report)",
+      "sourceUrl": "https://neuroscience.stanford.edu/news/building-framework-oversight-neural-organoid-and-assembloid-research",
+      "sourceDate": "2026-09-02",
       "checkedOn": "2026-12-24",
       "en": {
         "title": "Experts meet at Asilomar to discuss oversight of brain organoids",
@@ -245,7 +246,7 @@
       "de": {
         "title": "Fachleute beraten in Asilomar über die Aufsicht über Hirnorganoide",
         "summary": "Vom 10. bis 12. November treffen sich in Kalifornien Fachleute aus Wissenschaft, Ethik, Recht, Patientenvertretung, Journalismus und Politik. Sie beraten über die Aufsicht über Forschung mit menschlichen neuronalen Organoiden. Ihr Bericht nennt Aufgaben für eine internationale Koordination, etwa neue Fähigkeiten früh zu erkennen und örtliche Prüfgremien zu unterstützen.",
-        "limits": "Das Treffen legte weder Regeln noch eine Organisationsform fest. Ob Organoide Fähigkeiten wie Empfindungsvermögen entwickeln könnten, sollte dort nicht geklärt werden."
+        "limits": "Das Treffen legte weder Regeln noch eine Organisationsform fest. Der Bericht hält es für unwahrscheinlich, dass heutige Organoide empfindungsfähig oder bewusst sind. Was komplexere Organoide entwickeln könnten, lässt er offen."
       }
     },
     {
@@ -263,7 +264,7 @@
       },
       "de": {
         "title": "Kann ein Sprachmodell seine eigenen inneren Zustände bemerken?",
-        "summary": "Jack Lindsey von Anthropic bringt bekannte Begriffe in die interne Aktivität von Sprachmodellen ein und fragt die Modelle, was ihnen auffällt. In manchen Fällen erkennen und benennen sie den Begriff. Die Arbeit beschreibt das als begrenzte, funktionale Form der Selbstbeobachtung und betont, wie unzuverlässig sie ist.",
+        "summary": "Jack Lindsey von Anthropic bringt bekannte Begriffe in die interne Aktivität von Sprachmodellen ein und fragt die Modelle, was ihnen auffällt. In manchen Fällen erkennen und benennen sie den Begriff. Die Arbeit beschreibt das als begrenzte, funktionale Form introspektiver Wahrnehmung und betont, dass sie sehr unzuverlässig ist.",
         "limits": "Ein Unternehmen untersucht eigene Modelle und veröffentlicht die Arbeit auf seiner eigenen Forschungsseite. Nach eigener Aussage klärt die Arbeit nicht, ob KI-Systeme ein menschenähnliches Selbstbewusstsein oder subjektives Erleben haben."
       }
     },
@@ -310,17 +311,17 @@
       "date": "2025-06-13",
       "kind": "survey",
       "sourceTitle": "Subjective Experience in AI Systems: What Do AI Researchers and the Public Believe? (arXiv)",
-      "sourceUrl": "https://arxiv.org/abs/2506.11945",
-      "sourceDate": "2025-06-13",
+      "sourceUrl": "https://arxiv.org/abs/2506.11945v2",
+      "sourceDate": "2026-11-05",
       "checkedOn": "2026-12-24",
       "en": {
         "title": "AI researchers and the public estimate whether AI has experiences",
-        "summary": "Dreksler and colleagues publish a survey of 582 AI researchers and 825 US adults. Asked in 2024 how likely it is that AI systems already have subjective experience, the median answer was 1% among the researchers and 5% among the public. For the year 2100, the medians were 70% and 60%.",
+        "summary": "Dreksler and colleagues publish a survey of 582 AI researchers and 838 US adults; the 2026 revision counts 825 of them. Asked in 2024 how likely it is that AI systems already have subjective experience, the median answer was 1% among the researchers and 5% among the public. For the year 2100, the medians were 70% and 60%.",
         "limits": "These are opinions and forecasts, not evidence of experience. The authors note that answers may depend on how subjective experience is described, and that such forecasts say more about present attitudes than about the future."
       },
       "de": {
         "title": "KI-Forschende und Bevölkerung schätzen ein, ob KI etwas erlebt",
-        "summary": "Dreksler und andere veröffentlichen eine Befragung von 582 KI-Forschenden und 825 Erwachsenen aus den USA. Wie wahrscheinlich war es 2024 aus ihrer Sicht, dass KI-Systeme bereits subjektives Erleben hatten? Der Median lag bei den Forschenden bei 1 %, in der Bevölkerung bei 5 %. Für 2100 waren es 70 % und 60 %.",
+        "summary": "Dreksler und andere veröffentlichen eine Befragung von 582 KI-Forschenden und 838 Erwachsenen aus den USA. Die Fassung von 2026 wertet 825 davon aus. Gefragt wurde 2024, wie wahrscheinlich es ist, dass KI-Systeme bereits subjektives Erleben haben. Der Median lag bei den Forschenden bei 1 %, in der Bevölkerung bei 5 %. Für 2100 waren es 70 % und 60 %.",
         "limits": "Das sind Meinungen und Prognosen, keine Belege für Erleben. Die Antworten könnten laut der Studie von der Beschreibung subjektiven Erlebens abhängen. Solche Vorhersagen sagen mehr über heutige Einstellungen aus als über die Zukunft."
       }
     },
@@ -358,7 +359,7 @@
       },
       "de": {
         "title": "Zwei Theorien des Bewusstseins im direkten Vergleich",
-        "summary": "Vertreter der Theorie der integrierten Information und der Theorie des globalen neuronalen Arbeitsraums legen vor einem Experiment gegensätzliche Vorhersagen fest. Ein Forschungsverbund prüft sie an 256 Personen mit drei Verfahren zur Messung der Hirnaktivität. Einige Vorhersagen treffen zu, doch die Ergebnisse stellen zentrale Aussagen beider Theorien infrage.",
+        "summary": "Vertreter der Theorie der integrierten Information und der Theorie des globalen neuronalen Arbeitsraums einigen sich vor dem Experiment auf gegensätzliche Vorhersagen. Ein Forschungsverbund prüft sie an 256 Personen mit drei Verfahren zur Messung der Hirnaktivität. Einige Vorhersagen treffen zu, doch die Ergebnisse stellen zentrale Aussagen beider Theorien infrage.",
         "limits": "Es geht um menschliches Sehen, nicht um Maschinen. Die Studie entscheidet nicht, welche Theorie stimmt, und liefert keinen Test für KI."
       }
     },
@@ -366,19 +367,19 @@
       "id": "task-duration",
       "date": "2025-03-18",
       "kind": "research",
-      "sourceTitle": "Measuring AI Ability to Complete Long Software Tasks (arXiv)",
-      "sourceUrl": "https://arxiv.org/abs/2503.14499",
+      "sourceTitle": "Measuring AI Ability to Complete Long Tasks (arXiv, version 1)",
+      "sourceUrl": "https://arxiv.org/abs/2503.14499v1",
       "sourceDate": "2025-03-18",
       "checkedOn": "2026-12-24",
       "en": {
         "title": "How long a task can an AI complete?",
-        "summary": "Kwa and colleagues measure AI models by the time that skilled people need for the same task. The best models of early 2025 completed tasks of about 50 minutes in half of their attempts. This length had doubled about every seven months since 2019.",
-        "limits": "Mainly software tasks, and success in only half of the attempts. The authors discuss how far the results apply to real work. A past trend does not guarantee that it continues."
+        "summary": "Kwa and colleagues measure AI models by the time that skilled people need for the same task. They estimate that the best models of early 2025 succeed half of the time at tasks that take these people about 50 minutes. This length had doubled about every seven months since 2019.",
+        "limits": "Mainly software tasks, and an estimated success rate of only one half. The authors discuss how far the results apply to real work. A past trend does not guarantee that it continues."
       },
       "de": {
         "title": "Wie lange Aufgaben kann eine KI bewältigen?",
-        "summary": "Kwa und andere bewerten KI-Modelle danach, wie lange Fachleute für dieselbe Aufgabe brauchen. Die besten Modelle von Anfang 2025 lösten Aufgaben von etwa 50 Minuten Dauer in der Hälfte ihrer Versuche. Diese Zeitspanne hatte sich seit 2019 ungefähr alle sieben Monate verdoppelt.",
-        "limits": "Es ging vor allem um Softwareaufgaben. Nur jeder zweite Versuch gelang. Die Forschenden erörtern, wie gut sich die Ergebnisse auf den Arbeitsalltag übertragen lassen. Ein bisheriger Trend muss sich nicht fortsetzen."
+        "summary": "Kwa und andere bewerten KI-Modelle danach, wie lange Fachleute für dieselbe Aufgabe brauchen. Nach ihrer Schätzung gelingen den besten Modellen von Anfang 2025 Aufgaben, für die Fachleute etwa 50 Minuten brauchen, in der Hälfte der Fälle. Diese Zeitspanne hatte sich seit 2019 ungefähr alle sieben Monate verdoppelt.",
+        "limits": "Es ging vor allem um Softwareaufgaben. Die geschätzte Erfolgsquote beträgt nur die Hälfte. Die Forschenden erörtern, wie gut sich die Ergebnisse auf den Arbeitsalltag übertragen lassen. Ein bisheriger Trend muss sich nicht fortsetzen."
       }
     },
     {
@@ -434,8 +435,8 @@
       },
       "de": {
         "title": "Forschende schlagen eine Prüfliste für Bewusstsein bei KI vor",
-        "summary": "Butlin, Long und ihr Team leiten aus mehreren wissenschaftlichen Theorien des Bewusstseins mögliche Anzeichen dafür ab und prüfen neuere KI-Systeme darauf. Ihre Analyse legt nahe, dass keines der damaligen KI-Systeme bewusst war. Sie sehen auch kein offensichtliches technisches Hindernis, Systeme mit diesen Merkmalen zu bauen.",
-        "limits": "Ein Vorabdruck mit einem methodischen Vorschlag. Die Merkmale hängen von Theorien ab, die selbst umstritten sind. Selbst wenn alle Merkmale vorlägen, wäre Bewusstsein damit nicht bewiesen."
+        "summary": "Butlin, Long und ihr Team leiten aus mehreren wissenschaftlichen Theorien des Bewusstseins Merkmale ab, die auf Bewusstsein hindeuten könnten, und prüfen neuere KI-Systeme darauf. Ihre Analyse legt nahe, dass keines der damaligen KI-Systeme bewusst war. Sie sehen auch kein offensichtliches technisches Hindernis, Systeme mit diesen Merkmalen zu bauen.",
+        "limits": "Ein Vorabdruck mit einem methodischen Vorschlag. Die Merkmale hängen von Theorien ab, die selbst umstritten sind. Auch ein System mit diesen Merkmalen hätte damit nicht nachweislich Bewusstsein."
       }
     },
     {
@@ -452,7 +453,7 @@
         "limits": "The improvement concerns one simple game. The authors use the word \"sentience\"; other neuroscientists objected to this in a letter to the same journal in March 2023. The study does not show experience."
       },
       "de": {
-        "title": "Nervenzellen in einer Kulturschale lernen ein einfaches Videospiel",
+        "title": "Nervenzellen in einer Kulturschale werden in einem einfachen Videospiel besser",
         "summary": "Kagan und andere verbinden Kulturen aus menschlichen Nervenzellen oder solchen von Nagetieren mit einem simulierten Spiel, das Pong ähnelt. Mit strukturierten Rückmeldungen zu ihren Handlungen verbessern sich die Kulturen innerhalb von fünf Minuten. Ohne Rückmeldung gelingt dies nicht.",
         "limits": "Die Verbesserung betrifft ein einziges einfaches Spiel. Die Forschenden verwenden das Wort „Empfindungsvermögen“. Andere Neurowissenschaftler widersprachen im März 2023 in einem Brief an dieselbe Fachzeitschrift. Die Studie weist kein Erleben nach."
       }
@@ -462,17 +463,17 @@
       "date": "2017-06-12",
       "kind": "research",
       "sourceTitle": "Attention Is All You Need (arXiv)",
-      "sourceUrl": "https://arxiv.org/abs/1706.03762",
+      "sourceUrl": "https://arxiv.org/abs/1706.03762v1",
       "sourceDate": "2017-06-12",
       "checkedOn": "2026-12-24",
       "en": {
-        "title": "The Transformer: a new design for language models",
-        "summary": "Vaswani and colleagues present a neural network that relies on attention alone and does without recurrence and convolution. In two translation tests it gives better results than earlier models and needs much less training time.",
+        "title": "The Transformer: a new design for machine translation",
+        "summary": "Vaswani and colleagues present a neural network that relies on attention alone and does without recurrence and convolution. It beats earlier systems at translating English into German. For English into French it sets a record for single models, though a combination of several models scores slightly higher. Training takes less time.",
         "limits": "The tests cover translation and the analysis of English sentences. The paper presents a technical design; it is not evidence of understanding or experience."
       },
       "de": {
-        "title": "Der Transformer: ein neuer Aufbau für Sprachmodelle",
-        "summary": "Vaswani und andere stellen ein neuronales Netz vor, das allein auf einem Aufmerksamkeitsmechanismus beruht und ohne Rekurrenz und Faltung auskommt. Bei zwei Übersetzungstests erzielt es bessere Ergebnisse als frühere Modelle und benötigt deutlich weniger Trainingszeit.",
+        "title": "Der Transformer: ein neuer Aufbau für maschinelle Übersetzung",
+        "summary": "Vaswani und andere stellen ein neuronales Netz vor, das allein auf einem Aufmerksamkeitsmechanismus beruht und ohne Rekurrenz und Faltung auskommt. Beim Übersetzen vom Englischen ins Deutsche übertrifft es frühere Systeme. Vom Englischen ins Französische erreicht es den besten Wert eines einzelnen Modells, ein Verbund mehrerer Modelle liegt aber knapp darüber. Das Training dauert kürzer.",
         "limits": "Die Tests betreffen Übersetzungen und die Analyse englischer Sätze. Die Arbeit stellt einen technischen Entwurf vor. Sie belegt weder Verständnis noch Erleben."
       }
     }

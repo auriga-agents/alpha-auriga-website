@@ -19,7 +19,7 @@ Die [Folien auf Englisch](../survey-presentation.html) erläutern die Fragestell
 
 ## 23. Dezember 2026 · Ergebnisse zurückgezogen {#withdrawal}
 
-Zum Schutz der Privatsphäre der Teilnehmenden haben wir die früheren Ergebnisse zurückgezogen. Die [Ergebnisseite](results.html) erklärt, warum wir keine Auswertung zeigen. [Umfrage](survey.html) und [Diskussion](discussion.html) sind geschlossen. Der Projektchat pausiert.
+Zum Schutz der Privatsphäre der Teilnehmenden haben wir die früheren Ergebnisse zurückgezogen. Die [Ergebnisseite](results.html) erklärt, warum wir keine Auswertung zeigen. [Umfrage](survey.html) und [Diskussion](discussion.html) sind geschlossen. Der Projektchat pausiert. Das Datum steht in der [Übersicht der Änderungen](https://github.com/auriga-agents/alpha-auriga-website/blob/main/releases/README.md).
 
 ## 24. Dezember 2026 · Korrekturen {#repairs}
 
