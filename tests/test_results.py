@@ -1,7 +1,9 @@
 """Survey results: what the charts may say, the pages and the release. All people in these tests are invented."""
 
 import copy
-from html import unescape
+from html import escape, unescape
+from html.parser import HTMLParser
+import itertools
 import json
 import math
 from pathlib import Path
@@ -92,6 +94,7 @@ class RuleTest(unittest.TestCase):
                             ('Too few people gave', table(overall=(1, 1, 6, 4, 4))),
                             ('does not add up', table(sex=((2, 2, 2, 2), (2, 2, 2, 1)))),
                             ('Wrong total', table(participants=17)),
+                            *(('year must be a whole number', table() | {'year': year}) for year in ('2025', 2025.0, True, None, '<b>')),
                             ('charts together', table(sex=((4, 4, 0, 1), (0, 0, 4, 3)), familiarity=((1, 0, 4, 0), (3, 4, 0, 4))))):
             with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
                 SURVEY.check(bad)
@@ -210,6 +213,41 @@ class PageTest(unittest.TestCase):
                     self.assertEqual(f[5], str(int(share > .5)))
                     start += share
                 self.assertAlmostEqual(start, 1)
+
+    def test_every_text_of_the_configuration_is_escaped(self):
+        """The page with markup in each text is the page with plain texts, and the same characters escaped."""
+        special = '<b>&"\''
+
+        def written(end):
+            shown, number = r.Pages(r.Survey(CONFIGURATION)), itertools.count()
+            word = lambda: f'QX{next(number)}Z{end}'
+            fill = lambda value: {key: fill(v) for key, v in value.items()} if isinstance(value, dict) else word()
+            for t in shown.languages.values():
+                for key in ('title', 'role', 'kind', 'question', 'charts', 'answers', 'merged', 'groups'):
+                    t[key] = fill(t[key])
+                t['share'] = word() + '{n}/{all}'
+            return next(number), {lang: (shown.source(lang), shown.results_page(self.pages[lang], lang)) for lang in LANGUAGES}
+
+        count, plain = written('')
+        _, marked = written(special)
+        for lang in LANGUAGES:
+            for before, after in zip(plain[lang], marked[lang]):
+                self.assertNotIn('<b>', after)
+                self.assertEqual(after, re.sub(r'QX\d+Z', lambda m: m[0] + escape(special), before))
+        for page in range(2):  # each text is on the page and in the Quarto source
+            self.assertEqual({int(n) for lang in LANGUAGES for n in re.findall(r'QX(\d+)Z', plain[lang][page])}, set(range(count)))
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'marked.qmd').write_text(marked['de'][0])
+            subprocess.run(['quarto', 'render', 'marked.qmd', '--to', 'html', '--quiet'], cwd=tmp, check=True, capture_output=True)
+            html = (Path(tmp) / 'marked.html').read_text()
+            tags = []
+            parser = HTMLParser()  # Quarto writes "<" inside an attribute as it is, so look for elements
+            parser.handle_starttag = lambda tag, attrs: tags.append(tag)
+            parser.feed(html)
+            self.assertIn('figcaption', tags)
+            self.assertNotIn('b', tags)
+            for tag in ('h1 class="title"', 'h1', 'p', 'h2[^>]*', 'figcaption'):
+                self.assertRegex(html, rf'<{tag}>[^<]*QX\d+Z&lt;b&gt;&amp;')
 
     def test_role_and_kind_are_two_settings(self):
         """The role is in the line with the year, the kind in the rings. Each can change alone, without the code."""

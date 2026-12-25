@@ -43,10 +43,12 @@ class GermanWordsTest(unittest.TestCase):
 
     def test_the_forms_are_found(self):
         for text in ('Forschende fanden', 'von KI-Forschenden', 'anderer Forschender', 'mit 16 Teilnehmenden', 'Tetris-Spielenden', 'Studie\N{SOFT HYPHEN}rende',
-                     'Nutzer:innen', 'eine Forscher*in', 'NutzerInnen', '{n} Personen', 'von vier Personen'):
+                     'Nutzer:innen', 'eine Forscher*in', 'NutzerInnen', '{n} Personen', '12 Personen',
+                     *(f'von {n} Personen' for n in 'zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split()), 'Acht Personen'):
             self.assertTrue(found('de/x.qmd', text, set()), text)
         for text in ('Forscher fanden', 'lernende Maschinen', 'selbstfahrende Autos', 'Befragte', 'Personen-, Orts- und Organisationsnamen',
-                     'personenbezogene Daten', 'als Person', 'Teilnehmer', 'Lernende Maschinen waren', 'Autorinnen und Autoren', 'in den Niederlanden'):
+                     'personenbezogene Daten', 'als Person', 'Teilnehmer', 'Lernende Maschinen waren', 'Autorinnen und Autoren', 'in den Niederlanden',
+                     'Das macht Personen sichtbar', 'acht Menschen'):
             self.assertEqual(found('de/x.qmd', text, set()), [], text)
 
 

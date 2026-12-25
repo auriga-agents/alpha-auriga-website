@@ -13,7 +13,8 @@
 .aa-legend [data-answers] { display: flex; align-items: center; gap: ${space}; min-height: ${touch}; padding: 0 ${padding}; border: ${line} solid transparent; border-radius: ${touch}; background: none; color: inherit; font-size: ${textSize}; }
 .aa-legend svg { flex: none; width: ${swatch}; height: ${swatch}; border: ${line} solid ${outline}; }
 .aa-legend button[data-answers] { border-color: ${outline}; background: ${chip}; cursor: pointer; }
-.aa-legend [aria-pressed=true][data-answers] { background: ${pressed}; color: ${pressedText}; }
+/* The underline stays when a forced-colors mode replaces the colours. It needs no room. */
+.aa-legend [aria-pressed=true][data-answers] { background: ${pressed}; color: ${pressedText}; text-decoration: underline ${pressedLine}; text-underline-offset: ${pressedGap}; }
 .aa-legend button:focus-visible { outline: ${focusLine} solid ${focus}; outline-offset: ${line}; }
 .aa-rings output { display: block; margin-top: ${space}; font-size: ${countsSize}; text-align: center; white-space: pre-line; }
 .aa-ready output { min-height: ${countsHeight}; }

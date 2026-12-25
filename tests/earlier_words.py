@@ -24,7 +24,7 @@ BEFORE = {
         ('{two} Menschen steuern, {one} Mensch trinkt', '{two} Menschen steuern, {one} Person trinkt'),
         ('Mit dem Roboterarm greifen: {two} von {m} Menschen', 'Mit dem Roboterarm greifen: {two} von {m} Personen'),
         ('Flasche anheben und Kaffee trinken: {one} von {m} Menschen', 'Flasche anheben und Kaffee trinken: {one} von {m} Personen'),
-        ('Beide Menschen konnten mit dem Roboterarm greifen', 'Beide Personen konnten mit dem Roboterarm greifen'),
+        ('Beide Teilnehmer konnten mit dem Roboterarm greifen', 'Beide Personen konnten mit dem Roboterarm greifen'),
         ('von den Prüfern bevorzugt', 'von den Prüfenden bevorzugt'),
         ('Die Prüfer bevorzugten Antworten', 'Die Prüfenden bevorzugten Antworten'),
         ('"r": "KI-Forscher ({n1})"', '"r": "KI-Forschende ({n1})"'),

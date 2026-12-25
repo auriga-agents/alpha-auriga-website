@@ -55,6 +55,7 @@ class Survey:
     def check(self, table):
         """Refuse a table that says too much about one person, also when a reader combines its charts."""
         require(table.keys() == {'year', 'participants', 'overall', 'groups'} and table['groups'].keys() == self.groups.keys(), 'Unexpected chart')
+        require(type(table['year']) is int, 'The year must be a whole number')
         overall = table['overall']
         require(list(overall) == self.answers, 'Unexpected answer in the overall chart')
         require(min(overall.values()) >= 0 and sum(overall.values()) == table['participants'], 'Wrong total')
@@ -176,10 +177,10 @@ class Pages:
             x, y = at((outer + inner) / 2, (start + end) / 2).split()
             path = (f'M{at(outer, start)}A{outer} {outer} 0 {large} 1 {at(outer, end)}'
                     f'L{at(inner, end)}A{inner} {inner} 0 {large} 0 {at(inner, start)}Z')
-            out.append(f'<g data-answers="{self.places([entry["id"]] if single else entry["of"])}"><title>{t[kind][entry["id"]]}: {n}</title>'
+            out.append(f'<g data-answers="{self.places([entry["id"]] if single else entry["of"])}"><title>{escape(t[kind][entry["id"]])}: {n}</title>'
                        f'<path d="{path}" fill="{entry["fill"]}"/>{text(x, float(y) + number["shift"], number["size"], entry["text"], n)}</g>')
             start = end
-        for key, value in (('total', everyone), ('kind', t['kind'])):
+        for key, value in (('total', everyone), ('kind', escape(t['kind']))):
             out.append(text(f'{middle:g}', shape[key]['y'], shape[key]['size'], 'currentColor', value))
         return (f'<svg class="aa-ring" role="img" aria-label="{escape(words)}" viewBox="0 0 {shape["size"]} {shape["size"]}">\n'
                 + '\n'.join(out) + '\n</svg>')
@@ -195,7 +196,7 @@ class Pages:
         """The answers with their colours. The script makes buttons of them."""
         items = [f'<li><span data-answers="{self.places([entry["id"]])}" data-counts="{escape(self.counts(entry["id"], lang))}">'
                  f'<svg viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="{entry["fill"]}"/></svg>'
-                 f'{self.languages[lang]["answers"][entry["id"]]}</span></li>' for entry in self.survey.settings['answers']]
+                 f'{escape(self.languages[lang]["answers"][entry["id"]])}</span></li>' for entry in self.survey.settings['answers']]
         return '<ul class="aa-legend">\n' + '\n'.join(items) + '\n</ul>\n<output></output>'
 
     def rings(self, lang):
@@ -208,9 +209,9 @@ class Pages:
                 body = self.ring(chart, lang, row, f'{label}. ' + '. '.join(lines) + '.') + '\n' + self.legend(lang)
             else:
                 body = '<div class="aa-pair">\n' + '\n'.join(
-                    f'<figure>\n{self.ring(chart, lang, row, line)}\n<figcaption>{label}</figcaption>\n</figure>'
+                    f'<figure>\n{self.ring(chart, lang, row, line)}\n<figcaption>{escape(label)}</figcaption>\n</figure>'
                     for (label, row), line in zip(rows, lines, strict=True)) + '\n</div>'
-            out.append(f'<section id="{chart}" class="level2">\n<h2>{heading}</h2>\n{body}\n</section>')
+            out.append(f'<section id="{chart}" class="level2">\n<h2>{escape(heading)}</h2>\n{body}\n</section>')
         style, script = ((ROOT / path).read_text() for path in (self.survey.settings['drawing'][key] for key in ('style', 'script')))
         style = Template(style).substitute(self.survey.settings['drawing']['look'])
         return (f'<style>\n{style}</style>\n<div class="aa-room">\n<div class="aa-rings">\n' + '\n'.join(out) + f'\n</div>\n</div>\n<script>\n{script}</script>')
@@ -219,9 +220,9 @@ class Pages:
         return f'{self.table["year"]} · {self.table["participants"]} {self.languages[lang]["role"]}'
 
     def source(self, lang):
-        """The Quarto page. It has no code to run."""
+        """The Quarto page. It has no code to run. Markdown reads the escaped characters as HTML does."""
         t = self.languages[lang]
-        parts = [f'---\ntitle: "{t["title"]}"\n---', self.count_line(lang), f'# {t["question"]}', '```{=html}\n' + self.rings(lang) + '\n```']
+        parts = [f'---\ntitle: "{escape(t["title"])}"\n---', escape(self.count_line(lang)), f'# {escape(t["question"])}', '```{=html}\n' + self.rings(lang) + '\n```']
         return '\n\n'.join(parts) + '\n'
 
     def write_sources(self):
@@ -233,8 +234,8 @@ class Pages:
         t = self.languages[lang]
         link = re.search(r'<a href="/[^"]+\.md">Markdown</a>', html)[0]
         notice = re.search(rf'<aside id="{self.release["chatNotice"]}".*?</aside>', html, re.S)[0]
-        article = [link, f'<header class="quarto-title-block default"><h1 class="title">{t["title"]}</h1></header>', f'<p>{self.count_line(lang)}</p>',
-                   f'<section id="{self.release["anchor"]}" class="level1">\n<h1>{t["question"]}</h1>', self.rings(lang), '</section>', notice]
+        article = [link, f'<header class="quarto-title-block default"><h1 class="title">{escape(t["title"])}</h1></header>', f'<p>{escape(self.count_line(lang))}</p>',
+                   f'<section id="{self.release["anchor"]}" class="level1">\n<h1>{escape(t["question"])}</h1>', self.rings(lang), '</section>', notice]
         return navigation.replace(r'(<main [^>]*>).*(</main>)', lambda m: m[1] + '\n' + '\n'.join(article) + '\n' + m[2], html)
 
     def results_copy(self, html, lang, url):

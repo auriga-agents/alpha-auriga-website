@@ -2410,7 +2410,7 @@
     "b": "Flasche anheben und Kaffee trinken: {one} von {m} Menschen"
    },
    "note": "Der Arm war langsamer und ungenauer als ein Arm ohne Lähmung",
-   "alt": "Beide Menschen konnten mit dem Roboterarm greifen, und {one} von {m} trank damit Kaffee."
+   "alt": "Beide Teilnehmer konnten mit dem Roboterarm greifen, und {one} von {m} trank damit Kaffee."
   },
   "keyNumbers": [
    "two",

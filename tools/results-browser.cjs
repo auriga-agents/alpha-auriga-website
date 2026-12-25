@@ -10,7 +10,7 @@ const [configuration, live, overlay, shots] = process.argv.slice(2);
 const repository = path.dirname(__dirname);
 // tools/settings.py checks the configuration against its schema, so every key below exists.
 const settings = JSON.parse(execFileSync('python3', ['-m', 'tools.settings', path.resolve(configuration)], {cwd: repository}));
-const {browser: limits, languages, release: {pages}} = settings;
+const {browser: limits, languages, release: {pages}, drawing: {look}} = settings;
 const counts = JSON.parse(fs.readFileSync(path.join(repository, settings.counts)));
 const names = settings.answers.map(answer => answer.id);
 const merged = id => settings.merged.find(entry => entry.of.includes(id)).id;
@@ -164,6 +164,35 @@ fs.mkdirSync(shots, {recursive: true});
     }
     await close();
     ok(`highlight by mouse, touch and keyboard ${lang} ${width}`);
+  }
+
+  // A forced-colors mode replaces the colours of the buttons. The pressed one must still look different, and nothing may move.
+  for (const lang of Object.keys(languages)) for (const viewport of [narrowest, widest]) {
+    const {page, close} = await open(lang, pages.results, viewport, true, {forcedColors: 'active'});
+    assert.ok(await page.evaluate(() => matchMedia('(forced-colors: active)').matches));
+    const buttons = () => page.locator('.aa-legend button').evaluateAll(all => all.map(e => {
+      const {x, y, width, height} = e.getBoundingClientRect(), style = getComputedStyle(e);
+      return {box: [x + scrollX, y + scrollY, width, height], back: style.backgroundColor, line: style.textDecorationLine, thickness: style.textDecorationThickness};
+    }));
+    const before = await buttons(), chosen = names.find(id => groups.some(({row}) => !row[merged(id)])), place = names.indexOf(chosen);
+    assert.ok(before.every(button => button.line === 'none'));
+    await page.locator('.aa-legend button').nth(place).click();
+    await expect(page, lang, [chosen], null);
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
+    const now = await buttons();
+    assert.deepEqual(now.map(button => button.box), before.map(button => button.box));
+    assert.equal(new Set(now.map(button => button.back)).size, 1);
+    assert.deepEqual(now.map(button => button.line), names.map(id => id === chosen ? 'underline' : 'none'));
+    assert.equal(now[place].thickness, look.pressedLine);
+    await page.waitForTimeout(limits.settleMs);
+    const file = [pages.results, lang, viewport.width, 'forced-colors'].join('-');
+    await page.screenshot({path: path.join(shots, file + '.png'), fullPage: true});
+    await page.locator('.aa-legend').screenshot({path: path.join(shots, file + '-legend.png')});
+    await page.locator('.aa-legend button').nth(place).click();
+    assert.deepEqual(await buttons(), before);
+    await close();
+    ok(file);
   }
 
   for (const reducedMotion of ['reduce', 'no-preference']) {

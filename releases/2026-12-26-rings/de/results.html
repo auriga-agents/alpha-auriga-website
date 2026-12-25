@@ -248,7 +248,8 @@ main.content { min-width: 0; overflow-wrap: anywhere; }
 .aa-legend [data-answers] { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid transparent; border-radius: 2.75rem; background: none; color: inherit; font-size: 1rem; }
 .aa-legend svg { flex: none; width: .875rem; height: .875rem; border: 1px solid #adafae; }
 .aa-legend button[data-answers] { border-color: #adafae; background: #151b2b; cursor: pointer; }
-.aa-legend [aria-pressed=true][data-answers] { background: #e9ecef; color: #111111; }
+/* The underline stays when a forced-colors mode replaces the colours. It needs no room. */
+.aa-legend [aria-pressed=true][data-answers] { background: #e9ecef; color: #111111; text-decoration: underline 2px; text-underline-offset: 4px; }
 .aa-legend button:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 1px; }
 .aa-rings output { display: block; margin-top: .5rem; font-size: .9rem; text-align: center; white-space: pre-line; }
 .aa-ready output { min-height: 5.5rem; }

@@ -42,7 +42,7 @@
       "instead": "the common word without a capital inside"
     },
     {
-      "pattern": "(?:\\d|\\}|[Zz]wei|[Dd]rei|[Vv]ier|[Ff]ünf|[Zz]ehn)\\s+Personen(?![a-zäöüß-])",
+      "pattern": "(?:\\d|\\}|(?<![A-Za-zÄÖÜäöüß])(?:[Zz]wei|[Dd]rei|[Vv]ier|[Ff]ünf|[Ss]echs|[Ss]ieben|[Aa]cht|[Nn]eun|[Zz]ehn|[Ee]lf|[Zz]wölf))\\s+Personen(?![a-zäöüß-])",
       "instead": "Menschen, for counted people"
     }
   ],

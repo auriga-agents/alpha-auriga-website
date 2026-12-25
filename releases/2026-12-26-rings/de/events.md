@@ -1961,7 +1961,7 @@ Grafik: Das Netz lernte aus 1,2 Millionen Bildern, verteilte die Arbeit auf 2 G
 
 Zwei Menschen mit Lähmungen steuern einen Roboterarm mit Signalen aus ihrer motorischen Hirnrinde in drei Dimensionen. Eine Teilnehmerin hebt damit eine Flasche an und trinkt Kaffee.
 
-Grafik: Beide Menschen konnten mit dem Roboterarm greifen, und 1 von 2 trank damit Kaffee.
+Grafik: Beide Teilnehmer konnten mit dem Roboterarm greifen, und 1 von 2 trank damit Kaffee.
 
 **Warum das zählt:** Über die Steuerung eines Mauszeigers hinaus gelingt es, nach Gegenständen zu greifen und sie zu bewegen.
 
