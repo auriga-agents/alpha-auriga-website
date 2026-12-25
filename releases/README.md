@@ -33,3 +33,5 @@ Release `2026-12-24-navigation` is live since 2026-12-24 19:37 CET as deploy `6b
 Release `2026-12-24-portraits` is live since 2026-12-25 12:54 CET as deploy `6b2e59797e89a3fd5f5d4f02`.
 
 Release `2026-12-25-history-library` is live since 2026-12-25 15:11 CET as deploy `6b2e7986857b388b35c8a473`.
+
+Release `2026-12-25-results` is live since 2026-12-25 17:26 CET as deploy `6b2e991ae88cafd8dd05f511`.
