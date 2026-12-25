@@ -25,3 +25,5 @@ Release `2026-12-24-settings` is live since 2026-12-24 01:23 CET as deploy `6b2c
 Release `2026-12-24-reading` is live since 2026-12-24 11:45 CET as deploy `6b2cf7c4c985eac52788bc64`.
 
 Release `2026-12-24-navigation` is live since 2026-12-24 19:37 CET as deploy `6b2d664f830c93c37c254ca3`.
+
+Release `2026-12-24-portraits` is live since 2026-12-25 12:54 CET as deploy `6b2e59797e89a3fd5f5d4f02`.
