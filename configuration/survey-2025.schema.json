@@ -5,12 +5,12 @@
   "properties": {
     "$schema": {
       "type": "string",
-      "pattern": ".+"
+      "pattern": "^(?:.+)$"
     },
     "counts": {
       "description": "The table of counts, the only public form of the answers.",
       "type": "string",
-      "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+      "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
     },
     "smallestGroup": {
       "description": "Fewest people in a group, and fewest people behind an answer in a chart by group.",
@@ -24,12 +24,12 @@
         "answer": {
           "description": "Column of the main question.",
           "type": "string",
-          "pattern": ".+"
+          "pattern": "^(?:.+)$"
         },
         "date": {
           "description": "Column whose first four digits are the year.",
           "type": "string",
-          "pattern": ".+"
+          "pattern": "^(?:.+)$"
         }
       },
       "required": [
@@ -47,15 +47,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "[a-z0-9_]+"
+            "pattern": "^(?:[a-z0-9_]+)$"
           },
           "fill": {
             "type": "string",
-            "pattern": "#[0-9a-f]{6}"
+            "pattern": "^(?:#[0-9a-f]{6})$"
           },
           "text": {
             "type": "string",
-            "pattern": "#[0-9a-f]{6}"
+            "pattern": "^(?:#[0-9a-f]{6})$"
           }
         },
         "required": [
@@ -75,23 +75,23 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "[a-z0-9_]+"
+            "pattern": "^(?:[a-z0-9_]+)$"
           },
           "of": {
             "type": "array",
             "minItems": 1,
             "items": {
               "type": "string",
-              "pattern": "[a-z0-9_]+"
+              "pattern": "^(?:[a-z0-9_]+)$"
             }
           },
           "fill": {
             "type": "string",
-            "pattern": "#[0-9a-f]{6}"
+            "pattern": "^(?:#[0-9a-f]{6})$"
           },
           "text": {
             "type": "string",
-            "pattern": "#[0-9a-f]{6}"
+            "pattern": "^(?:#[0-9a-f]{6})$"
           }
         },
         "required": [
@@ -112,14 +112,14 @@
         "properties": {
           "column": {
             "type": "string",
-            "pattern": "[a-z0-9_]+"
+            "pattern": "^(?:[a-z0-9_]+)$"
           },
           "values": {
             "type": "array",
             "minItems": 2,
             "items": {
               "type": "string",
-              "pattern": "[a-z0-9_]+"
+              "pattern": "^(?:[a-z0-9_]+)$"
             }
           }
         },
@@ -139,26 +139,26 @@
         "properties": {
           "directory": {
             "type": "string",
-            "pattern": "(?:[a-z]+/)?"
+            "pattern": "^(?:(?:[a-z]+/)?)$"
           },
           "title": {
             "type": "string",
-            "pattern": ".+"
+            "pattern": "^(?:.+)$"
           },
           "people": {
             "type": "string",
-            "pattern": ".+"
+            "pattern": "^(?:.+)$"
           },
           "question": {
             "type": "string",
-            "pattern": ".+"
+            "pattern": "^(?:.+)$"
           },
           "charts": {
             "type": "object",
             "required": [],
             "additionalProperties": {
               "type": "string",
-              "pattern": ".+"
+              "pattern": "^(?:.+)$"
             },
             "properties": {}
           },
@@ -167,7 +167,7 @@
             "required": [],
             "additionalProperties": {
               "type": "string",
-              "pattern": ".+"
+              "pattern": "^(?:.+)$"
             },
             "properties": {}
           },
@@ -176,7 +176,7 @@
             "required": [],
             "additionalProperties": {
               "type": "string",
-              "pattern": ".+"
+              "pattern": "^(?:.+)$"
             },
             "properties": {}
           },
@@ -188,7 +188,7 @@
               "required": [],
               "additionalProperties": {
                 "type": "string",
-                "pattern": ".+"
+                "pattern": "^(?:.+)$"
               },
               "properties": {}
             },
@@ -196,37 +196,37 @@
           },
           "noticeHeading": {
             "type": "string",
-            "pattern": ".+"
+            "pattern": "^(?:.+)$"
           },
           "browser": {
             "type": "object",
             "properties": {
               "locale": {
                 "type": "string",
-                "pattern": "[a-z]{2}-[A-Z]{2}"
+                "pattern": "^(?:[a-z]{2}-[A-Z]{2})$"
               },
               "notice": {
                 "type": "string",
-                "pattern": ".+"
+                "pattern": "^(?:.+)$"
               },
               "development": {
                 "type": "string",
-                "pattern": ".+"
+                "pattern": "^(?:.+)$"
               },
               "search": {
                 "type": "string",
-                "pattern": ".+"
+                "pattern": "^(?:.+)$"
               },
               "menu": {
                 "type": "string",
-                "pattern": ".+"
+                "pattern": "^(?:.+)$"
               },
               "gone": {
                 "type": "array",
                 "minItems": 1,
                 "items": {
                   "type": "string",
-                  "pattern": ".+"
+                  "pattern": "^(?:.+)$"
                 }
               }
             },
@@ -267,19 +267,19 @@
         },
         "maxWidth": {
           "type": "string",
-          "pattern": "[\\d.]+rem"
+          "pattern": "^(?:[\\d.]+rem)$"
         },
         "background": {
           "type": "string",
-          "pattern": "rgba\\([\\d,.]+\\)"
+          "pattern": "^(?:rgba\\([\\d,.]+\\))$"
         },
         "margin": {
           "type": "string",
-          "pattern": "[\\d.]+rem"
+          "pattern": "^(?:[\\d.]+rem)$"
         },
         "outline": {
           "type": "string",
-          "pattern": "#[0-9a-f]{6}"
+          "pattern": "^(?:#[0-9a-f]{6})$"
         },
         "legend": {
           "type": "object",
@@ -375,7 +375,7 @@
         "baseDeploy": {
           "description": "The live deploy that the release replaces files of.",
           "type": "string",
-          "pattern": "[a-f0-9]{24}"
+          "pattern": "^(?:[a-f0-9]{24})$"
         },
         "earlier": {
           "description": "The published releases, oldest first.",
@@ -383,49 +383,49 @@
           "minItems": 1,
           "items": {
             "type": "string",
-            "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+            "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
           }
         },
         "originalNotice": {
           "description": "The release whose privacy notice comes back.",
           "type": "string",
-          "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
         },
         "header": {
           "description": "The release whose home pages give the shared header.",
           "type": "string",
-          "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
         },
         "events": {
           "type": "string",
-          "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
         },
         "searchIndex": {
           "type": "string",
-          "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
         },
         "listing": {
           "type": "string",
-          "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
         },
         "pages": {
           "type": "object",
           "properties": {
             "home": {
               "type": "string",
-              "pattern": "[a-z]+"
+              "pattern": "^(?:[a-z]+)$"
             },
             "results": {
               "type": "string",
-              "pattern": "[a-z]+"
+              "pattern": "^(?:[a-z]+)$"
             },
             "notice": {
               "type": "string",
-              "pattern": "[a-z]+"
+              "pattern": "^(?:[a-z]+)$"
             },
             "development": {
               "type": "string",
-              "pattern": "[a-z]+"
+              "pattern": "^(?:[a-z]+)$"
             }
           },
           "required": [
@@ -438,11 +438,11 @@
         },
         "anchor": {
           "type": "string",
-          "pattern": "[a-z]+"
+          "pattern": "^(?:[a-z]+)$"
         },
         "chatNotice": {
           "type": "string",
-          "pattern": "[a-z-]+"
+          "pattern": "^(?:[a-z-]+)$"
         },
         "replacements": {
           "description": "Exact texts. The build stops if one does not occur exactly this often.",
@@ -453,15 +453,15 @@
             "properties": {
               "file": {
                 "type": "string",
-                "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+                "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
               },
               "old": {
                 "type": "string",
-                "pattern": ".+"
+                "pattern": "^(?:.+)$"
               },
               "new": {
                 "type": "string",
-                "pattern": ".*"
+                "pattern": "^(?:.*)$"
               },
               "times": {
                 "type": "integer",
@@ -498,7 +498,7 @@
       "properties": {
         "origin": {
           "type": "string",
-          "pattern": "http://127\\.0\\.0\\.1:\\d+"
+          "pattern": "^(?:http://127\\.0\\.0\\.1:\\d+)$"
         },
         "sizes": {
           "type": "array",
@@ -548,23 +548,23 @@
         },
         "consentButton": {
           "type": "string",
-          "pattern": ".+"
+          "pattern": "^(?:.+)$"
         },
         "searchButton": {
           "type": "string",
-          "pattern": ".+"
+          "pattern": "^(?:.+)$"
         },
         "searchField": {
           "type": "string",
-          "pattern": ".+"
+          "pattern": "^(?:.+)$"
         },
         "searchItem": {
           "type": "string",
-          "pattern": ".+"
+          "pattern": "^(?:.+)$"
         },
         "menu": {
           "type": "string",
-          "pattern": ".+"
+          "pattern": "^(?:.+)$"
         }
       },
       "required": [

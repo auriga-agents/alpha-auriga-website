@@ -56,12 +56,12 @@ def in_python(code, known):
 def in_script(code, known):
     found = []
     code = re.sub(r'^\s*//.*$', '', code, flags=re.M)
-    for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`", code):
-        text = re.sub(r'\$\{[^}]*\}', '', m[1] or m[2] or '')
+    strings = r"""'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`"""
+    for m in re.finditer(strings, code):
+        text = re.sub(r'\$\{[^}]*\}', '', m[1] or m[2] or m[3] or '')
         if wrong_text(text, known):
             found.append((code[:m.start()].count('\n') + 1, text))
-    bare = re.sub(r"'(?:[^'\\\n]|\\.)*'", "''", code)
-    bare = re.sub(r'`[^`]*`', lambda m: ' '.join(re.findall(r'\$\{([^}]*)\}', m[0])), bare)
+    bare = re.sub(strings, lambda m: "''" if m[3] is None else ' '.join(re.findall(r'\$\{([^}]*)\}', m[3])), code)
     found += [('number', n) for n in re.findall(r'(?<![\w.])(?:\d+\.?\d*|\.\d+)(?![\w.])', bare) if float(n) not in NUMBERS]
     found += [('default', m) for m in re.findall(r'\?\?|\|\|\s*[\'"`\d]|[({,]\s*\{?\w+ = (?:true|false|[\'"`\d{])', bare)]
     return found
@@ -87,7 +87,7 @@ class LiteralTest(unittest.TestCase):
                      "parser.add_argument('--limit', default=1)", "x = f'<h1>Survey results</h1>'", "lang = 'de'", "HOLD = .65", "DAY = '2026-12-25'"):
             with self.subTest(line=line):
                 self.assertTrue(findings('x.py', line, self.known))
-        for line in ("const root = 'http://127.0.0.1:39188';", 'const wait = 8000;', "click('.cc-nb-okagree')", 'const f = (page, js = true) => js;',
+        for line in ("const root = 'http://127.0.0.1:39188';", 'const wait = 8000;', "click('.cc-nb-okagree')", 'const root = "http://127.0.0.1:39188";', 'click(".cc-nb-okagree")', 'const f = (page, js = true) => js;',
                      'const x = c.limit ?? 1;', "const name = c.name || 'x';", 'goto(`${root}/results.html`)'):
             with self.subTest(line=line):
                 self.assertTrue(findings('x.cjs', line, self.known))
@@ -140,6 +140,13 @@ class SettingsTest(unittest.TestCase):
             self.load('{}')
         with self.assertRaisesRegex(settings.ConfigurationError, 'Unknown keyword in the schema of configuration: default'):
             self.load({}, {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': False, 'default': {}})
+
+    def test_every_pattern_covers_the_whole_value(self):
+        # JSON Schema searches for a pattern anywhere in the value, so other checkers need the anchors.
+        text = (CONFIGURATION.parent / settings.read(CONFIGURATION)['$schema']).read_text()
+        patterns = re.findall(r'"pattern": "(.*)"', text)
+        self.assertTrue(patterns)
+        self.assertEqual([p for p in patterns if not (p.startswith('^(?:') and p.endswith(')$'))], [])
 
     def test_the_schema_has_no_optional_key(self):
         def walk(schema):
