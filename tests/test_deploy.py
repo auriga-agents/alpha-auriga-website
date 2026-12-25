@@ -612,6 +612,9 @@ class PlanTest(unittest.TestCase):
                         continue
                     with self.assertRaisesRegex(d.Refusal, f'{NEW} is in doubt.* of ' + d.SETTINGS['state'][tool]):
                         d.check_state(state, despite, NEW, mode)
+                    if tool == 'pageTool':
+                        with self.assertRaisesRegex(d.Refusal, f'{NEW} belongs to sitepub; resolve it there'):
+                            d.resolve(state, NEW, NEW)
                     self.entry(state, tool, NEW, 'accepted', 'resolve')
                     d.check_state(state, despite, NEW, mode)
 
@@ -629,10 +632,14 @@ class PlanTest(unittest.TestCase):
                 d.state_directory(link)
             pipe = Path(tmp) / 'pipe'
             os.mkfifo(pipe, 0o600)
-            signal.alarm(10)  # it must not wait for a writer
-            with self.assertRaisesRegex(d.Refusal, 'regular file'):
-                d.private_file(pipe)
-            signal.alarm(0)
+            before = signal.signal(signal.SIGALRM, lambda *_: self.fail('waits for a writer'))
+            signal.alarm(10)
+            try:
+                with self.assertRaisesRegex(d.Refusal, 'regular file'):
+                    d.private_file(pipe)
+            finally:
+                signal.alarm(0)
+                signal.signal(signal.SIGALRM, before)
             with patch.object(d, 'ROOT', Path(tmp)), self.assertRaisesRegex(d.Refusal, 'host file must be outside the repository'):
                 d.state_directory(host)
             inside = Path(tmp) / 'inside'

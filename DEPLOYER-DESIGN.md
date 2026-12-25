@@ -39,9 +39,11 @@ An open entry gets its result from the live deploy:
 
 1. **No request while the result of the last one is not clear**, also not from the other program.
 2. **Nothing builds on a site in doubt.** As long as the live deploy is `unclear`, `plan`, `publish`, `watch` and `check` of `sitepub` and `draft` and `publish` of `tools/deploy.py` refuse, also without `STOP` and with `--despite-stop`. `watch` raises an alarm.
-3. **There is always a way out.** `rollback` of the program that made the live deploy takes it back, also with an open or unclear release. `resolve --live DEPLOY` accepts it: a person names the deploy after looking at the site, and it must really be live. It sends nothing to Netlify, and `watch` never uses it. If a wrong deploy cannot be taken back, for example because Netlify does not keep the one before it, accept it and publish a corrected release.
+3. **There is always a way out.** `rollback` of the program that made the live deploy takes it back, also with an open or unclear release. `resolve --live DEPLOY` accepts it: a person names the deploy after looking at the site, and it must really be live. It sends nothing to Netlify, and `watch` never uses it. If a wrong deploy cannot be taken back, because Netlify does not keep the one before it or because that one belongs to the other program, accept it and publish a corrected release.
 
 After the first request that writes, every error leaves the entry of a release or rollback open and sets `STOP`, also Ctrl-C. A crash leaves the open entry. Remove `STOP` after looking into the cause.
+
+A release by hand in the interface of Netlify, at the moment when an answer with an ID is lost, would look like the own deploy. So look at the deploy that the alarm names before you use `rollback`. No automatic step takes it back.
 
 # Publish single pages: `cmd/sitepub`
 

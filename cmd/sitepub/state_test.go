@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -41,6 +42,7 @@ var faults = []fault{
 
 type stateWorld struct {
 	*world
+	scenario
 	name    string
 	wait    string // unclearWait
 	child   *os.Process
@@ -141,6 +143,10 @@ func (w *stateWorld) publishOverlay() []string {
 	w.overlay++
 	dir := filepath.Join(w.dir, fmt.Sprintf("overlay-%d", w.overlay))
 	put(filepath.Join(dir, "about.html"), fmt.Sprintf("<p>Overlay %d</p>", w.overlay))
+	data := must(os.ReadFile(filepath.Join(dir, "about.html")))
+	if w.scenario.complete { // the server has the bytes from an earlier draft
+		w.netlify.bytes[fileDigest(data)] = data
+	}
 	put(filepath.Join(dir, ".overlay.json"), string(must(json.Marshal(map[string]any{"baseDeploy": w.netlify.live, "replace": map[string]string{"/about.html": w.liveFiles()["/about.html"]}, "delete": map[string]string{}}))))
 	code, out := w.start(overlayTool, []string{"plan", "--overlay", dir, "--for-publish"}, false)
 	if code != 0 {
@@ -202,30 +208,55 @@ func (w *stateWorld) recover() {
 type scenario struct {
 	name, tool string
 	damage     string // of the production deploy that the run makes
+	complete   bool   // this deploy needs no upload: it is live also if nobody gets its ID
 	prepare    func(w *stateWorld) []string
 }
 
 var scenarios = []scenario{
-	{"publish", pageTool, "", func(w *stateWorld) []string { w.commit(finished()); return watchArgs }},
-	{"publish, other list", pageTool, "list", func(w *stateWorld) []string { w.commit(finished()); return watchArgs }},
-	{"publish, other pages", pageTool, "pages", func(w *stateWorld) []string { w.commit(finished()); return watchArgs }},
-	{"rollback", pageTool, "", func(w *stateWorld) []string {
+	{"publish", pageTool, "", false, func(w *stateWorld) []string { w.commit(finished()); return watchArgs }},
+	{"publish, other list", pageTool, "list", false, func(w *stateWorld) []string { w.commit(finished()); return watchArgs }},
+	{"publish, other pages", pageTool, "pages", false, func(w *stateWorld) []string { w.commit(finished()); return watchArgs }},
+	{"publish without uploads, other list", pageTool, "list", true, func(w *stateWorld) []string { w.commit(finished()); return watchArgs }},
+	{"publish without uploads, other pages", pageTool, "pages", true, func(w *stateWorld) []string { w.commit(finished()); return watchArgs }},
+	{"publish without uploads", pageTool, "", true, func(w *stateWorld) []string { w.commit(finished()); return watchArgs }},
+	{"second publish", pageTool, "", false, secondRelease},
+	{"second publish, other list", pageTool, "list", false, secondRelease},
+	{"rollback", pageTool, "", false, func(w *stateWorld) []string {
 		w.commit(finished())
 		w.mustRun(pageTool, watchArgs...)
 		return []string{"rollback"}
 	}},
-	{"publish", overlayTool, "", func(w *stateWorld) []string { w.commit(finished()); return w.publishOverlay() }},
-	{"publish, other list", overlayTool, "list", func(w *stateWorld) []string { w.commit(finished()); return w.publishOverlay() }},
-	{"publish on a release of sitepub, other list", overlayTool, "list", func(w *stateWorld) []string {
+	{"publish", overlayTool, "", false, func(w *stateWorld) []string { w.commit(finished()); return w.publishOverlay() }},
+	{"publish, other list", overlayTool, "list", false, func(w *stateWorld) []string { w.commit(finished()); return w.publishOverlay() }},
+	{"publish without uploads, other list", overlayTool, "list", true, func(w *stateWorld) []string { w.commit(finished()); return w.publishOverlay() }},
+	{"second publish", overlayTool, "", false, func(w *stateWorld) []string {
+		w.commit(finished())
+		w.mustRun(overlayTool, w.publishOverlay()...)
+		return w.publishOverlay()
+	}},
+	{"publish on a release of sitepub, other list", overlayTool, "list", false, func(w *stateWorld) []string {
 		w.commit(finished())
 		w.mustRun(pageTool, watchArgs...)
 		return w.publishOverlay()
 	}},
-	{"rollback", overlayTool, "", func(w *stateWorld) []string {
+	{"rollback", overlayTool, "", false, func(w *stateWorld) []string {
 		w.commit(finished())
 		w.mustRun(overlayTool, w.publishOverlay()...)
 		return []string{"rollback", "--expect", w.netlify.live, "--to", first}
 	}},
+}
+
+// secondRelease publishes on a good release of the same program: that one must stay.
+func secondRelease(w *stateWorld) []string {
+	files := finished()
+	w.commit(files)
+	w.mustRun(pageTool, watchArgs...)
+	const dir = "reports/2026/12/30/"
+	digest := regexpFind(*files[finishedFile], `(sha256:[0-9a-f]{64})`)
+	maps.Copy(files, inventedReport(dir))
+	entry(files[finishedHome], dir, digest)
+	w.commit(files)
+	return watchArgs
 }
 
 func (w *stateWorld) mustRun(tool string, args ...string) {
@@ -235,10 +266,10 @@ func (w *stateWorld) mustRun(tool string, args ...string) {
 }
 
 func newStateWorld(t *testing.T, s scenario, name string) (*stateWorld, []string) {
-	w := &stateWorld{world: newWorld(t), name: s.tool + " " + s.name + ", " + name, wait: "1h"}
+	w := &stateWorld{world: newWorld(t), scenario: s, name: s.tool + " " + s.name + ", " + name, wait: "1h"}
 	private(filepath.Join(w.dir, "home/.openclaw/secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
 	args := s.prepare(w)
-	w.netlify.damage = s.damage
+	w.netlify.damage, w.netlify.complete = s.damage, s.complete
 	return w, args
 }
 
@@ -308,7 +339,11 @@ func (w *stateWorld) hit(s scenario, args []string, at int, f fault) {
 			w.step(pageTool, args...)
 		}
 		w.step(overlayTool, append(w.publishOverlay(), "--despite-stop")...)
-		w.step(overlayTool, "rollback", "--expect", live, "--to", strings.Repeat("0", 22)+"31", "--despite-stop")
+		target := first // a deploy that could really come back, if there is one
+		if live == first {
+			target = strings.Repeat("0", 23) + "1"
+		}
+		w.step(overlayTool, "rollback", "--expect", live, "--to", target, "--despite-stop")
 		w.step(overlayTool, "resolve", "--live", live)
 		if !w.pending() {
 			w.t.Errorf("%s: closed before the waiting time was over: %v", w.name, w.journalLines())
@@ -319,6 +354,7 @@ func (w *stateWorld) hit(s scenario, args []string, at int, f fault) {
 		later()
 	}
 	w.netlify.damage = map[bool]string{true: "pages"}[s.damage == "pages"]
+	w.netlify.complete = false
 	if s.damage == "pages" { // new deploys are good from now on; the damaged one stays wrong
 		damaged := w.netlify.bad
 		w.netlify.damage = ""

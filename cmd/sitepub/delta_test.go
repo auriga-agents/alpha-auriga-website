@@ -101,6 +101,13 @@ func TestRefusedAnswer(t *testing.T) {
 			if code, out := w.start(tool, args, false); code == 0 {
 				t.Errorf("%s: accepted: %s", w.name, out)
 			}
+			if tool == pageTool {
+				creates = 1
+				n := must(connect(must(loadWorld(w.world)), true))
+				if made, err := n.create(inventory{}, false, first); err == nil || made.ID != "" {
+					t.Errorf("%s: the answer gives the ID %q: %v", w.name, made.ID, err)
+				}
+			}
 			w.netlify.hook = nil
 			for _, line := range w.journalLines() {
 				if line["deploy"] != nil {
@@ -195,7 +202,7 @@ func TestDrawings(t *testing.T) {
 	for _, bad := range []string{
 		`<svg><title><img src="https://example.org/x.png"></title></svg>`, `<svg><style><img src="https://example.org/x.png"></style></svg>`, `<svg><style>&#64;import "https://example.org/x.css";</style></svg>`,
 		`<math><title><img src="https://example.org/x.png"></title></math>`, `<svg><g><title><b></title></g></svg>`, `<SVG><TITLE><img src="https://example.org/x.png"></TITLE></SVG>`,
-		`<svg><title>a<svg></svg></svg></title><title><img src="https://example.org/x.png"></title>`, `<svg><g></svg><title><img src="https://example.org/x.png"></title>`,
+		`<svg><title>a<svg></svg></svg></title><title><img src="https://example.org/x.png"></title>`, `<svg><g></svg><title><img src="https://example.org/x.png"></title>`, `<svg><g></x></g><title><img src="https://example.org/x.png"></title></svg>`,
 		`<svg a=b/><title><img src="https://example.org/x.png"></title></svg>`, `<svg><script>a &lt; b</script></svg>`,
 	} {
 		if read(bad) == nil {
@@ -483,4 +490,29 @@ func TestNoStopFile(t *testing.T) {
 	if slices.ContainsFunc(w.writes(), func(r string) bool { return strings.HasSuffix(r, "/restore") }) || w.netlify.live != own {
 		t.Errorf("a request went out: %v", w.writes())
 	}
+}
+
+// N-03: a release or rollback that had no effect changes nothing. The release before it counts again.
+func TestAbandoned(t *testing.T) {
+	w := newWorld(t)
+	w.commit(finished())
+	w.expect(0, "Live: ", watchArgs...)
+	own := w.netlify.live
+	add := func(r record) {
+		r.Tool, r.State, r.Time = pageTool, started, time.Now().Add(-time.Hour)
+		file := filepath.Join(w.dir, "state", settings.State.Journal)
+		check(os.WriteFile(file, append(must(os.ReadFile(file)), append(must(json.Marshal(r)), '\n')...), 0o600))
+	}
+	add(record{Action: actionRollback, Deploy: own, Previous: first})
+	w.expect(0, "Nothing new", watchArgs...)
+	w.expect(0, "are correct", "check")
+	add(record{Action: actionPublish, Previous: own})
+	count := len(w.writes())
+	w.expect(1, "never became live, so nothing was taken back", "rollback")
+	if len(w.writes()) != count || w.netlify.live != own {
+		t.Error("the good release before was taken back")
+	}
+	add(record{Action: actionRollback, Deploy: own, Previous: first})
+	w.expect(0, "Live again: "+first, "rollback") // the earlier rollback had no effect, so this one is sent
+	w.expect(1, "no release of this program", "rollback")
 }

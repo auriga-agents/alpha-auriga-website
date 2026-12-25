@@ -205,6 +205,7 @@ type fakeNetlify struct {
 	pretty   bool
 	damage   string          // what is wrong with every new production deploy: "list", "pages" or ""
 	bad      map[string]bool // the deploys that were damaged
+	complete bool            // a new production deploy needs no upload, so it is live at once
 }
 
 type fakeDeploy struct {
@@ -284,7 +285,7 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		d := &fakeDeploy{inventory: body.inventory, draft: body.Draft, state: "uploading", missing: map[string]bool{}}
-		var files []string
+		files := []string{}
 		for _, digest := range body.Files {
 			if f.bytes[digest] == nil && !d.missing[digest] {
 				d.missing[digest] = true
@@ -292,10 +293,16 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		functions := slices.Collect(maps.Values(body.Functions)) // Netlify can ask for all of them again
+		if f.complete && !body.Draft {
+			functions = []string{}
+		}
 		for _, digest := range functions {
 			d.missing[digest] = true
 		}
 		f.deploys[id] = d
+		if len(d.missing) == 0 && !d.draft {
+			d.state, f.live = "ready", id
+		}
 		reply(map[string]any{"id": id, "site_id": siteID, "state": d.state, "context": d.context(), "required": files, "required_functions": functions})
 	case r.Method == http.MethodPut && len(part) >= 4:
 		d, data := f.deploys[part[1]], must(io.ReadAll(r.Body))
