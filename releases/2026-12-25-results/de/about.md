@@ -1,0 +1,36 @@
+# [Über Alpha Auriga](https://alpha-auriga.com/de/about.html)
+
+# Autor & Kontakt
+
+Ingo Giebel\
+✉︎ Mail: [ingo.giebel@gmail.com](mailto:ingo.giebel@gmail.com?subject=%5BAlpha%20Auriga%5D%20Inquiry)
+
+# Wozu dieses Projekt
+
+Dieses Projekt ist ein spekulativer Ausblick hinsichtlich der Entstehung einer zukünftigen künstlichen Superintelligenz (KSI) und des Potenzials für KI-Bewusstsein.
+
+Die fiktionale, aber technisch fundierte Zeitlinie soll
+
+- die Vorstellungskraft hinsichtlich der Entwicklung künstlicher Intelligenz erweitern,
+- veranschaulichen, wie sich ein KI-Bewusstsein durch die Synthese verschiedener Technologien entwickeln könnte, und
+- zum Nachdenken und Diskutieren über die tiefgreifenden ethischen und philosophischen Fragen anregen, die sich aus diesen Möglichkeiten ergeben.
+
+# Allgemeine Hinweise zur Webseite
+
+**Keine Gewähr für Richtigkeit** – Quellen werden nach Möglichkeit zitiert, deren Inhalt kann jedoch stark vereinfacht, veraltet oder falsch sein.
+
+**Keine professionelle Beratung** – Diese Webseite bietet keine Rechts-, Medizin-, Finanz- oder Ingenieurberatung.
+
+**Externe Links** – Die Inhalte von externen Links liegen außerhalb meiner Kontrolle und Verantwortung.
+
+**Änderungen** – Die Webseite wird kontinuierlich aktualisiert; Inhalte können ohne vorherige Ankündigung entfernt, überarbeitet oder verschoben werden.
+
+# Datenschutzhinweis
+
+Es werden nur die für den Betrieb und die Analyse der Webseite zwingend notwendigen personenbezogenen Daten erhoben, in Übereinstimmung mit der [EU-Datenschutz-Grundverordnung (DSGVO)](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A32016R0679).
+
+Sie können Ihre Einstellungen jederzeit über den Link “Cookie-Einstellungen” in der Fußzeile überprüfen oder ändern.
+
+Daten werden nicht an Dritte weitergegeben. Für Anfragen bezüglich Auskunft, Berichtigung oder Löschung von Daten kontaktieren Sie mich bitte unter der oben angegebenen E-Mail-Adresse.
+
+Der Projektchat pausiert, während wir ihn überarbeiten.

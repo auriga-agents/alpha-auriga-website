@@ -48,6 +48,8 @@ The sole mixed overlay exception is `2026-12-24-portraits`. It permits exactly t
 
 The second mixed overlay exception is `2026-12-25-history-library`: exactly the four files in `/assets/`, which must not be published yet, and exactly the eleven replacements in `COLLECTION_CHANGES`, on `COLLECTION_BASE`, the deploy of the portrait release. After the release the four pages, styles and scripts exist only together, and an old plain page cannot come back by accident. A website build must then contain the same pages.
 
+**Survey results.** `2026-12-25-results` has only replacements. Six pages (results, about and home in both languages) belong to the approved set of its base, all other files pass a content check. The planner cannot tell whether a chart says too much about one person. `check` in `tools/results.py` does that for the table behind the charts, and `tests/test_results.py` compares the charts with the table.
+
 The following steps require an authorized operator or a separately approved publisher. **Draft is an external write and its URL may be reachable.**
 
 1. Serialize all website and IDAO releases under one site lock. Check the custom-domain DNS and valid TLS/SAN, deploy permissions, processing (no rewriting/minification/snippet injection) and retention of the previous deploy. Do not rely on the Netlify fallback certificate. Ensure draft access and environment isolation **before** creating a draft. A draft can share production Firebase/Firestore and Gemini credentials; a visitor or browser test could write real data or incur costs. If isolation is not assured, block function traffic and restrict draft access, or stop.

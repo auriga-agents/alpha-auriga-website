@@ -18,7 +18,6 @@
 !*.ps1
 !*.yaml
 !*.yml
-!**/_environment
 !/data/**
 !/assets/**
 !/images/**
@@ -26,7 +25,6 @@
 !/netlify/**
 !/package.json
 !/package-lock.json
-!/py/**
 !/tsconfig.json
 !/ts/**
 !/ts-types/**

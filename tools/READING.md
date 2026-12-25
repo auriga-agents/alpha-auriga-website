@@ -53,6 +53,26 @@ The browser suite runs in Chromium; a fourth argument names another installed Pl
 
 The corrected sentence on inner speech is in `data/reading/events.json`. The rebuild tests of the older releases put the published sentence back first.
 
+## Survey results
+
+`tools.results` counts the answers of 2025, draws the charts and builds the release that follows the history page. It needs only Python, Quarto and Pandoc.
+
+```sh
+python3 -m tools.results count ANSWERS      # private file outside the repository
+python3 -m tools.results pages              # en/results.qmd and de/results.qmd
+python3 -m tools.results build ../results-overlay
+diff -qr releases/2026-12-25-results ../results-overlay
+python3 -m unittest tests.test_results
+node tools/results-browser.cjs SNAPSHOT ../results-overlay SCREENSHOTS
+```
+
+- **Only counts are public.** `count` writes nothing but `data/survey-2025.json`. Never commit the answers, never print them, and keep free texts, IDs and dates out of every file.
+- **The rule for each table** (`check`): at least three people in every group and for every answer, more than one kind of answer in every group, and charts that add up to the total. The charts have only the answer in common, so the rule also goes through every combination of their groups: each must leave at least two possible answers.
+- **The rule for the count** (`certain`): no answer may be certain for a reader who has all charts and knows who took part and the shown characteristics of everyone, not even if this reader took part too. `count` stops otherwise. Run it again before you add a chart, split a group or split an answer: one more chart can be harmless alone and tell an answer together with the others.
+- **Charts.** Static SVG with widths in percent, so the text keeps its size on a phone. The colours of the answers are those of the original charts. The text alternative, the text copy and the search entries have the same counts.
+
+The rebuild tests of the older releases put the earlier section of `development.qmd` back first.
+
 ## Original addition-only release
 
 Use Python 3.10+, Quarto (tested with 1.11.10) and Pandoc (3.15). From a clean checkout, give the build a new directory outside the site:

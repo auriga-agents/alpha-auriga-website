@@ -1,6 +1,0 @@
-project:
-  render:
-    - '*.qmd'
-    - '!results.qmd'
-execute:
-  enabled: false

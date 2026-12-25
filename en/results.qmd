@@ -1,283 +1,63 @@
 ---
 title: "Survey results"
-jupyter: python-alpha-auriga
 ---
 
-What do people think about machine consciousness – and how do factors like age, education, and profession correlate with views on AI? Below you’ll find the current results of the survey. The charts are refreshed at regular intervals as new submissions arrive, so the numbers reflect our most up-to-date dataset.
-
-If you haven’t shared your own view yet, you can still do so here: [take the survey](survey.qmd#question-consciousness).
-
-```{python}
-#| echo: false
-#| output: false
-
-import altair as alt
-import os
-from firestore_utils import client
-from IPython.display import Markdown, display
-
-from label_utils import parse_label_expr
-from survey_data import load_submissions
-from viz import bar_chart_by
-```
-
-```{python}
-#| echo: false
-#| output: false
-
-AI_CONSCIOUSNESS_LABELS = (
-    "datum.value == 'yes_already' ? 'Yes, already'       : "
-    "datum.value == 'yes_future'  ? 'Yes, in the future' : "
-    "datum.value == 'only_bio'    ? 'Only if biological' : "
-    "datum.value == 'unsure'      ? 'Unsure'             : "
-    "datum.value == 'no'          ? 'No'                 : datum.value"
-)
-
-SEX_LABELS = (
-    "datum.value == 'male'              ? 'Male'              : "
-    "datum.value == 'female'            ? 'Female'            : "
-    "datum.value == 'diverse'           ? 'Diverse'           : "
-    "datum.value == 'prefer_not_to_say' ? 'Prefer not to say' : datum.value"
-)
-
-EDUCATION_LABELS = (
-    "datum.value == 'high_school'         ? 'High school'         : "
-    "datum.value == 'vocational_training' ? 'Vocational training' : "
-    "datum.value == 'bachelors_degree'    ? 'Bachelor\\'s degree' : "
-    "datum.value == 'masters_degree'      ? 'Master\\'s degree'   : "
-    "datum.value == 'doctorate'           ? 'Doctorate'           : "
-    "datum.value == 'other'               ? 'Other'               : "
-    "datum.value == 'prefer_not_to_say'   ? 'Prefer not to say'   : datum.value"
-)
-
-AI_FAMILIARITY_LABELS = (
-    "datum.value == '1_not_at_all' ? '1 - Not at all familiar' : "
-    "datum.value == '2_slightly'   ? '2 - Slightly familiar'   : "
-    "datum.value == '3_moderately' ? '3 - Moderately familiar' : "
-    "datum.value == '4_very'       ? '4 - Very familiar'       : "
-    "datum.value == '5_expert'     ? '5 - Expert'              : datum.value"
-)
-
-# Define custom color scale (dark red to light green, works well in grayscale)
-AI_CONSCIOUSNESS_COLORS = {
-    "domain": ["no", "unsure", "only_bio", "yes_future", "yes_already"],
-    "range": ["#660000", "#B22222", "#777777", "#66BB6A", "#A5D6A7"],
-}
-
-PROFESSION_LOOKUP = {
-    "00": "Generic programmes & qualifications",
-    "01": "Education",
-    "02": "Arts & humanities",
-    "03": "Social sciences, journalism & information",
-    "04": "Business, administration & law",
-    "05": "Natural sciences, mathematics & statistics",
-    "06": "Information & communication technologies",
-    "07": "Engineering, manufacturing & construction",
-    "08": "Agriculture, forestry, fisheries & veterinary",
-    "09": "Health & welfare",
-    "10": "Services",
-    "99": "Field unknown",
-}
-
-# Configure Altair for dark theme
-alt.theme.enable("dark")
-```
-
-```{python}
-survey_submissions_df = load_submissions(
-    tag_filter=os.getenv("CLIENT_TAG"),
-    color_domain=AI_CONSCIOUSNESS_COLORS["domain"]
-)
-```
+2025 · 16 participants
 
 # This is how participants answered the question ‘Can AI be conscious?’
 
-## …overall distribution of answers
+## …overall distribution of answers {#overall}
 
-```{python}
-chart_total = bar_chart_by(
-    survey_submissions_df,
-    x_title="Count",
-    y_field="ai_can_be_conscious",
-    y_sort=["yes_already", "yes_future", "only_bio", "unsure", "no"],
-    y_label_expr=AI_CONSCIOUSNESS_LABELS,
-    y_title="Answer",
-    color_field="ai_can_be_conscious",
-    color_domain=AI_CONSCIOUSNESS_COLORS["domain"],
-    color_range=AI_CONSCIOUSNESS_COLORS["range"],
-    legend=False,
-)
-chart_total
+```{=html}
+<svg role="img" aria-label="overall distribution of answers. Yes, already or in the future: 5. Only if biological: 3. Unsure: 5. No: 3." width="100%" height="264" font-size="15" style="max-width:40rem;overflow:visible;background:rgba(0,0,0,.65);box-shadow:0 0 0 .5rem rgba(0,0,0,.65)">
+<text x="0" y="15" fill="currentColor">Yes, already or in the future</text>
+<rect x="0%" y="22" width="31.25%" height="30" fill="#66bb6a" stroke="#adafae"/><text x="15.625%" y="42" text-anchor="middle" fill="#000000">5</text>
+<text x="0" y="81" fill="currentColor">Only if biological</text>
+<rect x="0%" y="88" width="18.75%" height="30" fill="#777777" stroke="#adafae"/><text x="9.375%" y="108" text-anchor="middle" fill="#000000">3</text>
+<text x="0" y="147" fill="currentColor">Unsure</text>
+<rect x="0%" y="154" width="31.25%" height="30" fill="#b22222" stroke="#adafae"/><text x="15.625%" y="174" text-anchor="middle" fill="#ffffff">5</text>
+<text x="0" y="213" fill="currentColor">No</text>
+<rect x="0%" y="220" width="18.75%" height="30" fill="#660000" stroke="#adafae"/><text x="9.375%" y="240" text-anchor="middle" fill="#ffffff">3</text>
+</svg>
 ```
 
-## …by age group
+## …by sex {#sex}
 
-```{python}
-chart_age = bar_chart_by(
-    survey_submissions_df,
-    x_title="Count",
-    y_field="age_band",
-    y_sort=["≤18", "19–30", "31–45", "46–60", "60+"],
-    y_label_expr=None,
-    y_title="Age",
-    color_field="ai_can_be_conscious",
-    color_domain=AI_CONSCIOUSNESS_COLORS["domain"],
-    color_range=AI_CONSCIOUSNESS_COLORS["range"],
-    color_label_expr=AI_CONSCIOUSNESS_LABELS,
-    color_title="Answer",
-)
-chart_age
+```{=html}
+<svg role="img" aria-label="by sex. Female (10): Yes, already or in the future 2; Only if biological 2; Unsure 5; No 1. Male (6): Yes, already or in the future 3; Only if biological 1; No 2." width="100%" height="230" font-size="15" style="max-width:40rem;overflow:visible;background:rgba(0,0,0,.65);box-shadow:0 0 0 .5rem rgba(0,0,0,.65)">
+<rect x="1" y="3" width="14" height="14" fill="#66bb6a" stroke="#adafae"/><text x="24" y="15" fill="currentColor">Yes, already or in the future</text>
+<rect x="1" y="25" width="14" height="14" fill="#777777" stroke="#adafae"/><text x="24" y="37" fill="currentColor">Only if biological</text>
+<rect x="1" y="47" width="14" height="14" fill="#b22222" stroke="#adafae"/><text x="24" y="59" fill="currentColor">Unsure</text>
+<rect x="1" y="69" width="14" height="14" fill="#660000" stroke="#adafae"/><text x="24" y="81" fill="currentColor">No</text>
+<text x="0" y="113" fill="currentColor">Female (10)</text>
+<rect x="0%" y="120" width="6.25%" height="30" fill="#660000" stroke="#adafae"/><text x="3.125%" y="140" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="6.25%" y="120" width="31.25%" height="30" fill="#b22222" stroke="#adafae"/><text x="21.875%" y="140" text-anchor="middle" fill="#ffffff">5</text>
+<rect x="37.5%" y="120" width="12.5%" height="30" fill="#777777" stroke="#adafae"/><text x="43.75%" y="140" text-anchor="middle" fill="#000000">2</text>
+<rect x="50%" y="120" width="12.5%" height="30" fill="#66bb6a" stroke="#adafae"/><text x="56.25%" y="140" text-anchor="middle" fill="#000000">2</text>
+<text x="0" y="179" fill="currentColor">Male (6)</text>
+<rect x="0%" y="186" width="12.5%" height="30" fill="#660000" stroke="#adafae"/><text x="6.25%" y="206" text-anchor="middle" fill="#ffffff">2</text>
+<rect x="12.5%" y="186" width="6.25%" height="30" fill="#777777" stroke="#adafae"/><text x="15.625%" y="206" text-anchor="middle" fill="#000000">1</text>
+<rect x="18.75%" y="186" width="18.75%" height="30" fill="#66bb6a" stroke="#adafae"/><text x="28.125%" y="206" text-anchor="middle" fill="#000000">3</text>
+</svg>
 ```
 
-## …by sex
+## …by AI familiarity {#ai_familiarity}
 
-```{python}
-chart_sex = bar_chart_by(
-    survey_submissions_df,
-    x_title="Count",
-    y_field="sex",
-    y_sort=None,
-    y_label_expr=SEX_LABELS,
-    y_title="Sex",
-    color_field="ai_can_be_conscious",
-    color_domain=AI_CONSCIOUSNESS_COLORS["domain"],
-    color_range=AI_CONSCIOUSNESS_COLORS["range"],
-    color_label_expr=AI_CONSCIOUSNESS_LABELS,
-    color_title="Answer",
-)
-chart_sex
-```
-
-## …by nationality
-
-```{python}
-chart_nationality = bar_chart_by(
-    survey_submissions_df,
-    x_title="Count",
-    y_field="nationality",
-    y_sort=None,
-    y_label_expr=None,
-    y_title="Nationality",
-    color_field="ai_can_be_conscious",
-    color_domain=AI_CONSCIOUSNESS_COLORS["domain"],
-    color_range=AI_CONSCIOUSNESS_COLORS["range"],
-    color_label_expr=AI_CONSCIOUSNESS_LABELS,
-    color_title="Answer",
-)
-chart_nationality
-```
-
-## …by education level
-
-```{python}
-chart_edu = bar_chart_by(
-    survey_submissions_df,
-    x_title="Count",
-    y_field="education",
-    y_sort=[
-        "high_school",
-        "vocational_training",
-        "bachelors_degree",
-        "masters_degree",
-        "doctorate",
-        "other",
-        "prefer_not_to_say",
-    ],
-    y_label_expr=EDUCATION_LABELS,
-    y_title="Education level",
-    color_field="ai_can_be_conscious",
-    color_domain=AI_CONSCIOUSNESS_COLORS["domain"],
-    color_range=AI_CONSCIOUSNESS_COLORS["range"],
-    color_label_expr=AI_CONSCIOUSNESS_LABELS,
-    color_title="Answer",
-)
-chart_edu
-```
-
-## …by profession
-
-```{python}
-chart_profession = bar_chart_by(
-    survey_submissions_df,
-    x_title="Count",
-    y_field="profession",
-    y_sort=None,
-    y_label_expr=None,
-    y_title="Profession",
-    color_field="ai_can_be_conscious",
-    color_domain=AI_CONSCIOUSNESS_COLORS["domain"],
-    color_range=AI_CONSCIOUSNESS_COLORS["range"],
-    color_label_expr=AI_CONSCIOUSNESS_LABELS,
-    color_title="Answer",
-)
-chart_profession
-```
-
-```{python}
-legend_profession = "**Profession-code legend:**" + "\n".join(
-    f"■ **{k}** — {v}" for k, v in PROFESSION_LOOKUP.items()
-)
-display(Markdown(legend_profession))
-```
-
-## …by AI familiarity
-
-```{python}
-chart_aifamiliarity = bar_chart_by(
-    survey_submissions_df,
-    x_title="Count",
-    y_field="ai_familiarity",
-    y_sort=None,
-    y_label_expr=AI_FAMILIARITY_LABELS,
-    y_title="AI familiarity",
-    color_field="ai_can_be_conscious",
-    color_domain=AI_CONSCIOUSNESS_COLORS["domain"],
-    color_range=AI_CONSCIOUSNESS_COLORS["range"],
-    color_label_expr=AI_CONSCIOUSNESS_LABELS,
-    color_title="Answer",
-)
-chart_aifamiliarity
-```
-
-# Free-text responses
-
-```{python}
-# | output: asis
-
-AI_CONSCIOUSNESS_LABELS_PY = parse_label_expr(AI_CONSCIOUSNESS_LABELS)
-
-FREE_TEXT_FIELDS = [
-    ("reasoning", "Reasoning for the main question"),
-    ("measure_consciousness", "Suggestions for measuring consciousness"),
-    ("ai_rights", "Views on rights for conscious AIs"),
-    ("ai_declare_rights", "Reactions to self-declared AI rights"),
-]
-
-md_lines = []
-
-for answer in AI_CONSCIOUSNESS_COLORS["domain"]:
-    rows = survey_submissions_df.query("ai_can_be_conscious == @answer")
-    if rows[[c for c, _ in FREE_TEXT_FIELDS]].isna().all(axis=None):
-        continue
-
-    md_lines.append(
-        f'## …when respondents answered "{AI_CONSCIOUSNESS_LABELS_PY[answer]}" to "Can AI be conscious?"\n'
-    )
-
-    md_lines.append(
-        '::: {.callout-note title="What they said" appearance="simple" icon="false" collapse="false"}\n'
-    )
-
-    for col, title in FREE_TEXT_FIELDS:
-        subset = rows[col].dropna().str.strip()
-        if subset.empty:
-            continue
-        md_lines.append(f"### {title}\n")
-        md_lines.extend(f"> {txt}\n" for txt in subset)
-        md_lines.append("")
-
-    md_lines.append(":::\n")
-    md_lines.append("")
-
-print("\n".join(md_lines))
+```{=html}
+<svg role="img" aria-label="by AI familiarity. 3 - Moderately familiar (9): Yes, already or in the future 3; Only if biological 1; Unsure 3; No 2. 4 - Very familiar (7): Yes, already or in the future 2; Only if biological 2; Unsure 2; No 1." width="100%" height="230" font-size="15" style="max-width:40rem;overflow:visible;background:rgba(0,0,0,.65);box-shadow:0 0 0 .5rem rgba(0,0,0,.65)">
+<rect x="1" y="3" width="14" height="14" fill="#66bb6a" stroke="#adafae"/><text x="24" y="15" fill="currentColor">Yes, already or in the future</text>
+<rect x="1" y="25" width="14" height="14" fill="#777777" stroke="#adafae"/><text x="24" y="37" fill="currentColor">Only if biological</text>
+<rect x="1" y="47" width="14" height="14" fill="#b22222" stroke="#adafae"/><text x="24" y="59" fill="currentColor">Unsure</text>
+<rect x="1" y="69" width="14" height="14" fill="#660000" stroke="#adafae"/><text x="24" y="81" fill="currentColor">No</text>
+<text x="0" y="113" fill="currentColor">3 - Moderately familiar (9)</text>
+<rect x="0%" y="120" width="12.5%" height="30" fill="#660000" stroke="#adafae"/><text x="6.25%" y="140" text-anchor="middle" fill="#ffffff">2</text>
+<rect x="12.5%" y="120" width="18.75%" height="30" fill="#b22222" stroke="#adafae"/><text x="21.875%" y="140" text-anchor="middle" fill="#ffffff">3</text>
+<rect x="31.25%" y="120" width="6.25%" height="30" fill="#777777" stroke="#adafae"/><text x="34.375%" y="140" text-anchor="middle" fill="#000000">1</text>
+<rect x="37.5%" y="120" width="18.75%" height="30" fill="#66bb6a" stroke="#adafae"/><text x="46.875%" y="140" text-anchor="middle" fill="#000000">3</text>
+<text x="0" y="179" fill="currentColor">4 - Very familiar (7)</text>
+<rect x="0%" y="186" width="6.25%" height="30" fill="#660000" stroke="#adafae"/><text x="3.125%" y="206" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="6.25%" y="186" width="12.5%" height="30" fill="#b22222" stroke="#adafae"/><text x="12.5%" y="206" text-anchor="middle" fill="#ffffff">2</text>
+<rect x="18.75%" y="186" width="12.5%" height="30" fill="#777777" stroke="#adafae"/><text x="25%" y="206" text-anchor="middle" fill="#000000">2</text>
+<rect x="31.25%" y="186" width="12.5%" height="30" fill="#66bb6a" stroke="#adafae"/><text x="37.5%" y="206" text-anchor="middle" fill="#000000">2</text>
+</svg>
 ```

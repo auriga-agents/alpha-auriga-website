@@ -1,0 +1,27 @@
+{
+  "baseDeploy": "6b2e7986857b388b35c8a473",
+  "delete": {},
+  "replace": {
+    "/about.html": "56fb6be19fbdb035f9785d9d934f719588e136f6",
+    "/about.md": "98da4ca74663ad2c20f0aa14b6e37981bd1f2ea3",
+    "/de/about.html": "77e10022877d64e8625ec4173ad6514c466e94a1",
+    "/de/about.md": "aea1c0aab8e909f8aad864ae37d75c1d5e4e49c7",
+    "/de/development.html": "beec7ff25008314f7563632cbab1a6def02b5627",
+    "/de/development.md": "724925d7b4b9cd4dc59aaba20b5f3b58c0d18a21",
+    "/de/index.html": "5fb89a42d37cdb091bec513511acf314b831a98c",
+    "/de/index.md": "bc91fddb36a38bdd4709a0de79eb91f4a5dc1dbb",
+    "/de/results.html": "9dedd95a4089382a08262426089c440ac599f074",
+    "/de/results.md": "df37774293a7c0302b6f2347bdf42401f524a30f",
+    "/de/search.json": "531174b5191cbd6d8eb3aa14104e55d8e491f13f",
+    "/development.html": "a8226700c45b490ec8bc62d9ad0ab7cb26fbebec",
+    "/development.md": "80b672e71323bcaac1a444f542bc8a32504da3e7",
+    "/index.html": "64054e35440933d4a501bb224807a6a43a23c751",
+    "/index.md": "79a74ab40f7a9db32b2223d5fc7c0e76219a0337",
+    "/llms.txt": "d716613054681a3ecb516ba254a81dcf7535892d",
+    "/results.html": "27d4674730f6ae25c730e665af5d350e4b1a2073",
+    "/results.md": "efd21f0a620b4337b10358fc14863160e02676af",
+    "/search.json": "875080d781c7de66dadaa53bec2773d26437d857",
+    "/survey-concept.md": "ff421a1d00279ee51aa7077aafd7754f23b28fcb",
+    "/survey-presentation.md": "ef3b63abed404f18c38499a7a67b076d1dadcd58"
+  }
+}

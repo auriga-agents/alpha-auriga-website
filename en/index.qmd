@@ -31,6 +31,6 @@ We suggest a path through the site to get the full context:
 
 2. With this context in mind, we then invite you to [participate in our survey](survey.qmd#question-consciousness) to share your perspective.
 
-3. Afterwards, you can view the initial [Results](results.qmd) from the community, which will be updated as more data is collected, and join the public [Discussion](discussion.qmd) to see what others are thinking.
+3. Afterwards, you can view the [Results](results.qmd) of the survey and join the public [Discussion](discussion.qmd) to see what others are thinking.
 
 For those interested in the scientific foundations, a list of sources is available in the [Bibliography](bibliography.qmd).

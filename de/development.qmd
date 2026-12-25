@@ -17,9 +17,9 @@ Wir wollten wissen, wer einer KI Bewusstsein zutraut und welche Rolle dabei die 
 
 Die [Folien auf Englisch](../survey-presentation.html) erläutern die Fragestellung und den Aufbau der Umfrage. Sie zeigen den damaligen Stand. Die Einladung zur Teilnahme gilt nicht mehr.
 
-## 23. Dezember 2026 · Ergebnisse zurückgezogen {#withdrawal}
+## 23. Dezember 2026 · Umfrage und Diskussion geschlossen {#closed}
 
-Zum Schutz der Privatsphäre der Teilnehmenden haben wir die früheren Ergebnisse zurückgezogen. Die [Ergebnisseite](results.html) erklärt, warum wir keine Auswertung zeigen. [Umfrage](survey.html) und [Diskussion](discussion.html) sind geschlossen. Der Projektchat pausiert. Das Datum steht in der [Übersicht der Änderungen](https://github.com/auriga-agents/alpha-auriga-website/blob/main/releases/README.md).
+[Umfrage](survey.html) und [Diskussion](discussion.html) sind geschlossen. Der Projektchat pausiert. Das Datum steht in der [Übersicht der Änderungen](https://github.com/auriga-agents/alpha-auriga-website/blob/main/releases/README.md).
 
 ## 24. Dezember 2026 · Korrekturen {#repairs}
 

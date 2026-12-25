@@ -14,14 +14,6 @@ $SrcData = Join-Path $RepoRoot 'data'
 $SrcImg = Join-Path $RepoRoot 'images'
 $SrcJs = Join-Path $RepoRoot 'js'
 $Common = @('apa.csl', 'bibliography.bib', 'styles.css', 'theme.scss')
-
-# Make helper modules in py\ import-able to all notebooks
-$Env:PYTHONPATH = if ($Env:PYTHONPATH) {
-  "$RepoRoot\py;$Env:PYTHONPATH"
-}
-else {
-  "$RepoRoot\py"
-}
 # -------------------------------------------------------------------
 
 Write-Host "→ Compile TypeScript"

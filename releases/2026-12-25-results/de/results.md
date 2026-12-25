@@ -1,0 +1,24 @@
+# [Ergebnisse der Umfrage](https://alpha-auriga.com/de/results.html)
+
+2025 · 16 Teilnehmende
+
+# So haben die Teilnehmenden auf „Kann KI bewusst sein?“ geantwortet
+
+## …Gesamtverteilung der Antworten
+
+- Ja, bereits oder zukünftig: 5
+- Nur falls biologisch: 3
+- Unsicher: 5
+- Nein: 3
+
+## …nach Geschlecht
+
+- Weiblich (10): Ja, bereits oder zukünftig 2; Nur falls biologisch 2; Unsicher 5; Nein 1
+- Männlich (6): Ja, bereits oder zukünftig 3; Nur falls biologisch 1; Nein 2
+
+## …nach KI-Vertrautheit
+
+- 3 - Mäßig vertraut (9): Ja, bereits oder zukünftig 3; Nur falls biologisch 1; Unsicher 3; Nein 2
+- 4 - Sehr vertraut (7): Ja, bereits oder zukünftig 2; Nur falls biologisch 2; Unsicher 2; Nein 1
+
+Der Projektchat pausiert, während wir ihn überarbeiten.

@@ -17,9 +17,9 @@ The survey asked what people believe about AI consciousness and how their views 
 
 The [slides](survey-presentation.html) explain the question and the survey design. They describe the project as it was then. The invitation to take part is no longer current.
 
-## December 23, 2026 · Results withdrawn {#withdrawal}
+## December 23, 2026 · Survey and discussion closed {#closed}
 
-We withdrew the earlier results to protect participants’ privacy. The [results page](results.html) now explains why no findings are shown. The [survey](survey.html) and [discussion](discussion.html) are closed. The project chat is paused. The [release notes](https://github.com/auriga-agents/alpha-auriga-website/blob/main/releases/README.md) record the date.
+The [survey](survey.html) and [discussion](discussion.html) are closed. The project chat is paused. The [release notes](https://github.com/auriga-agents/alpha-auriga-website/blob/main/releases/README.md) record the date.
 
 ## December 24, 2026 · Repairs {#repairs}
 

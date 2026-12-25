@@ -25,6 +25,16 @@ CORRECTED = {
     'Bei dreien ließen sich Sätze, die sie sich nur vorstellten, in Echtzeit entschlüsseln.':
         'Sätze, die sich die Teilnehmenden nur vorstellten, ließen sich in Echtzeit entschlüsseln.'}
 
+# The release of the survey results changed one section of the development page. The releases before it have this one.
+NOTES = 'https://github.com/auriga-agents/alpha-auriga-website/blob/main/releases/README.md'
+EARLIER = {
+    'en': '## December 23, 2026 · Results withdrawn {#withdrawal}\n\nWe withdrew the earlier results to protect participants’ privacy. '
+          'The [results page](results.html) now explains why no findings are shown. The [survey](survey.html) and [discussion](discussion.html) '
+          f'are closed. The project chat is paused. The [release notes]({NOTES}) record the date.',
+    'de': '## 23. Dezember 2026 · Ergebnisse zurückgezogen {#withdrawal}\n\nZum Schutz der Privatsphäre der Teilnehmenden haben wir die früheren '
+          'Ergebnisse zurückgezogen. Die [Ergebnisseite](results.html) erklärt, warum wir keine Auswertung zeigen. [Umfrage](survey.html) und '
+          f'[Diskussion](discussion.html) sind geschlossen. Der Projektchat pausiert. Das Datum steht in der [Übersicht der Änderungen]({NOTES}).'}
+
 
 def tree(root):
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob('*') if p.is_file()}
@@ -43,7 +53,20 @@ class RebuildTest(unittest.TestCase):
         return tree(self.tmp / name)
 
     def published_events(self):
-        """The reading sources with the events as they were published."""
+        """The reading sources with the events and the history of the website as they were published."""
+        root = self.tmp / 'sources'
+        for lang in ('en', 'de'):
+            (root / lang).mkdir(parents=True)
+            for name in r.PAGES:
+                shutil.copyfile(d.ROOT / lang / (name + '.qmd'), root / lang / (name + '.qmd'))
+            file = root / lang / 'development.qmd'
+            text, count = re.subn(r'(?m)^## [^\n]+ \{#closed\}\n\n[^\n]+$', lambda m: EARLIER[lang], file.read_text())
+            self.assertEqual(count, 1)
+            file.write_text(text)
+        shutil.copyfile(d.ROOT / 'theme.scss', root / 'theme.scss')
+        sources = patch.object(r, 'ROOT', root)
+        sources.start()
+        self.addCleanup(sources.stop)
         source = self.tmp / 'published'
         shutil.copytree(r.DATA, source)
         text = (source / 'events.json').read_text()
@@ -136,7 +159,7 @@ class RebuildTest(unittest.TestCase):
         for file in NAVIGATION.glob('*.js'):
             shutil.copyfile(file, site / 'en' / file.name)
         for name in ('survey-concept', 'survey-presentation'):
-            subprocess.run(['quarto', 'render', name + '.qmd', '--profile', 'preview', '--quiet'],
+            subprocess.run(['quarto', 'render', name + '.qmd', '--quiet'],
                            cwd=site / 'en', check=True, capture_output=True)
         self.assertEqual((site / '_site/survey-concept.html').read_bytes().count(LINK), 1)
         rule = re.search(rb'<style>@media \(max-width: 600px\).*?</style>', (PORTRAITS / 'survey-presentation.html').read_bytes())[0]
