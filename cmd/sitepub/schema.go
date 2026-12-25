@@ -63,8 +63,8 @@ func repeated(decoder *json.Decoder) error {
 	return err
 }
 
-// loadChecked reads a JSON file into a value, after a check against a schema file.
-func loadChecked(file, schemaFile string, into any) error {
+// loadChecked reads the JSON data of a file into a value, after a check against a schema file.
+func loadChecked(data []byte, file, schemaFile string, into any) error {
 	rules, err := os.ReadFile(schemaFile)
 	if err != nil {
 		return refuse("cannot read the schema: %v", err)
@@ -72,10 +72,6 @@ func loadChecked(file, schemaFile string, into any) error {
 	var root schema
 	if err := strict(rules, &root); err != nil {
 		return refuse("invalid schema %s: %v", schemaFile, err)
-	}
-	data, err := os.ReadFile(file)
-	if err != nil {
-		return refuse("cannot read the configuration: %v", err)
 	}
 	var value any
 	if err := json.Unmarshal(data, &value); err != nil {

@@ -132,11 +132,51 @@
   ],
   "privateNames": "(?:^|/)[_.]",
   "partialSources": "<!-- (?:events|introductions|library)\\b.*",
+  "pageMetadata": {
+    "title": "^(?:\"[^\"\\\\{}]*\"|\\pL[^\"'\\\\{}\\[\\]#:&*!|>%@`<]*)$",
+    "description": "^\"[^\"\\\\{}]*\"$",
+    "lang": "^[a-z]{2}(?:-[A-Z]{2})?$",
+    "date": "^\\d{4}-\\d{2}-\\d{2}$",
+    "date-modified": "^last-modified$",
+    "date-format": "^long$",
+    "keywords[]": "^\"[^\"\\\\{}]*\"$",
+    "eol": "^lf$",
+    "license": "^CC BY$",
+    "author[].name": "^(?:\"[^\"\\\\{}]*\"|\\pL[^\"'\\\\{}\\[\\]#:&*!|>%@`<]*)$",
+    "author[].email": "^[\\w.+-]+@[\\w.-]+$",
+    "author[].affiliations": "^(?:\"[^\"\\\\{}]*\"|\\pL[^\"'\\\\{}\\[\\]#:&*!|>%@`<]*)$",
+    "include-in-header[].text": "^\\|\\n<(?:meta name=\"aa-error-page\" content=\"true\"|script src=\"auto-lang-redirect\\.js\"></script)>$",
+    "include-after-body[].text": "^\\|\\n<script type=\"module\" src=\"survey\\.js\"></script>$",
+    "bibliography": "^bibliography\\.bib$",
+    "csl": "^apa\\.csl$",
+    "nocite": "^\\|\\n@\\*$",
+    "format.revealjs.standalone": "^true$",
+    "format.revealjs.embed-resources": "^true$",
+    "format.revealjs.include-in-header": "^_slide-notice\\.html$",
+    "format.revealjs.include-after-body": "^_stored-settings\\.html$",
+    "format.revealjs.html-math-method": "^mathml$",
+    "format.revealjs.theme": "^sky$",
+    "format.revealjs.smaller": "^true$",
+    "format.revealjs.slide-number": "^c/t$",
+    "format.revealjs.link-external-icon": "^true$",
+    "format.revealjs.link-external-newwindow": "^true$",
+    "format.revealjs.preview-links": "^false$",
+    "format.revealjs.smooth-scroll": "^true$",
+    "format.revealjs.title-block-banner": "^true$",
+    "format.revealjs.code-tools": "^true$",
+    "format.revealjs.code-link": "^true$",
+    "format.revealjs.code-fold": "^show$",
+    "format.revealjs.code-overflow": "^wrap$",
+    "format.revealjs.fig-align": "^left$",
+    "format.revealjs.fig-responsive": "^true$",
+    "format.revealjs.citations-hover": "^true$",
+    "format.revealjs.callout-appearance": "^minimal$"
+  },
   "shell": {
     "files": [
       "en",
       "de",
-      "_extensions",
+      "_extensions/juba/bookup/fonts",
       "data",
       "images",
       "ts",
@@ -163,10 +203,6 @@
       "tsconfig.json"
     ],
     "copies": [
-      {
-        "from": "_extensions",
-        "to": "_extensions"
-      },
       {
         "from": "data",
         "to": "data"
@@ -217,7 +253,8 @@
     "addressFiles": [
       ".yml",
       ".html"
-    ]
+    ],
+    "selectedFiles": "^images/[A-Za-z0-9_-]+\\.(?:webp|png|jpg)$"
   },
   "chat": {
     "state": "closed",
@@ -303,6 +340,7 @@
         "asset": "data-asset-digest"
       },
       "sourceCount": "source-count",
+      "claimAnchor": "claim-",
       "article": {
         "elements": [
           "main",
@@ -395,8 +433,8 @@
           "rel": "^(?:nofollow|noopener|noreferrer| )+$",
           "data-assembly-digest": "^sha256:[0-9a-f]{64}$",
           "data-asset-digest": "^sha256:[0-9a-f]{64}$",
-          "width": "^\\d{1,4}$",
-          "height": "^\\d{1,4}$",
+          "width": "^\\d{2,4}$",
+          "height": "^\\d{2,4}$",
           "start": "^\\d{1,6}$",
           "type": "^[1aAiI]$",
           "alt": "(?s)."
@@ -466,8 +504,8 @@
           "rel": "^(?:canonical|(?:nofollow|noopener|noreferrer| )+)$",
           "data-assembly-digest": "^sha256:[0-9a-f]{64}$",
           "data-asset-digest": "^sha256:[0-9a-f]{64}$",
-          "width": "^\\d{1,4}$",
-          "height": "^\\d{1,4}$",
+          "width": "^\\d{2,4}$",
+          "height": "^\\d{2,4}$",
           "start": "^\\d{1,6}$",
           "type": "^(?:button|[1aAiI])$",
           "alt": "(?s).",
@@ -484,10 +522,26 @@
         "scripts": [
           "6e91a977c812133b83b3e5099b9a251ab886b285506e9a0368a9d560eeb9617b",
           "d25043a156df712e6c800897afd316fc577dd5d2c6eae5ba2f343da2a059ea60"
+        ],
+        "styleRules": [
+          "media"
+        ],
+        "styleFunctions": [
+          "calc",
+          "clamp",
+          "minmax",
+          "min",
+          "not",
+          "repeat",
+          "rgba",
+          "var"
         ]
       },
       "figure": {
         "file": "assets/figure-{number}-{digest}.svg",
+        "label": "Figure {number}: ",
+        "number": "[1-9]\\d?",
+        "size": "\\d{2,4}",
         "elements": [
           "svg",
           "title",
@@ -505,16 +559,60 @@
           "text",
           "tspan"
         ],
-        "refused": "(?i)url\\(|script:|data:|//|&|expression|@import"
+        "attributes": {
+          "x": "^-?\\d+(?:\\.\\d+)?%?$",
+          "y": "^-?\\d+(?:\\.\\d+)?%?$",
+          "x1": "^-?\\d+(?:\\.\\d+)?%?$",
+          "y1": "^-?\\d+(?:\\.\\d+)?%?$",
+          "x2": "^-?\\d+(?:\\.\\d+)?%?$",
+          "y2": "^-?\\d+(?:\\.\\d+)?%?$",
+          "cx": "^-?\\d+(?:\\.\\d+)?%?$",
+          "cy": "^-?\\d+(?:\\.\\d+)?%?$",
+          "r": "^-?\\d+(?:\\.\\d+)?%?$",
+          "rx": "^-?\\d+(?:\\.\\d+)?%?$",
+          "ry": "^-?\\d+(?:\\.\\d+)?%?$",
+          "dx": "^-?\\d+(?:\\.\\d+)?%?$",
+          "dy": "^-?\\d+(?:\\.\\d+)?%?$",
+          "width": "^-?\\d+(?:\\.\\d+)?%?$",
+          "height": "^-?\\d+(?:\\.\\d+)?%?$",
+          "font-size": "^-?\\d+(?:\\.\\d+)?%?$",
+          "stroke-width": "^-?\\d+(?:\\.\\d+)?%?$",
+          "fill": "^(?:none|currentColor|#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})$",
+          "stroke": "^(?:none|currentColor|#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})$",
+          "opacity": "^(?:0|1|0?\\.\\d+)$",
+          "fill-opacity": "^(?:0|1|0?\\.\\d+)$",
+          "stroke-opacity": "^(?:0|1|0?\\.\\d+)$",
+          "viewBox": "^-?\\d+(?:\\.\\d+)?(?: -?\\d+(?:\\.\\d+)?){3}$",
+          "points": "^[\\d., -]+$",
+          "d": "^[MLHVCSQTAZmlhvcsqtaz\\d., -]+$",
+          "stroke-dasharray": "^[\\d., ]+$",
+          "transform": "^(?:(?:translate|rotate|scale)\\([\\d., -]+\\) ?)+$",
+          "font-family": "^[A-Za-z, -]+$",
+          "font-weight": "^(?:normal|bold|[1-9]00)$",
+          "text-anchor": "^(?:start|middle|end)$",
+          "dominant-baseline": "^[a-z-]+$",
+          "stroke-linecap": "^(?:butt|round|square)$",
+          "stroke-linejoin": "^(?:miter|round|bevel)$",
+          "role": "^img$",
+          "id": "^[A-Za-z][\\w-]*$",
+          "aria-labelledby": "^[A-Za-z][\\w -]*$",
+          "aria-label": "(?s).",
+          "data-series": "(?s).",
+          "data-values": "(?s).",
+          "data-renderer": "(?s).",
+          "data-input-digest": "(?s).",
+          "data-figure-number": "(?s)."
+        }
       },
       "pageLimit": 1048576,
-      "figureLimit": 524288
+      "figureLimit": 524288,
+      "attachmentLimit": 1048576
     }
   },
   "styles": {
     "website": {
       "options": [
-        "from: markdown-smart-raw_tex-raw_attribute-tex_math_dollars-citations-task_lists-latex_macros-footnotes-inline_notes",
+        "from: markdown-yaml_metadata_block-smart-raw_tex-raw_attribute-tex_math_dollars-citations-task_lists-latex_macros-footnotes-inline_notes",
         "wrap: none",
         "toc: true",
         "citation: false",
@@ -539,7 +637,7 @@
     },
     "adapted": {
       "options": [
-        "from: markdown-smart-raw_tex-raw_attribute-tex_math_dollars-citations-task_lists-latex_macros-footnotes-inline_notes",
+        "from: markdown-yaml_metadata_block-smart-raw_tex-raw_attribute-tex_math_dollars-citations-task_lists-latex_macros-footnotes-inline_notes",
         "wrap: none",
         "toc: true",
         "citation: false",

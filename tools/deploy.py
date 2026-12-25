@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -86,7 +87,7 @@ class Netlify:
         self.mode = mode
         self.draft = None  # the only deploy that may receive uploads
         try:
-            self.token = json.loads((Path.home() / '.openclaw/secrets.json').read_text())['netlify']['pat']
+            self.token = json.loads(private_file(Path.home() / '.openclaw/secrets.json'))['netlify']['pat']
             require(isinstance(self.token, str) and self.token.strip(), 'Missing Netlify PAT')
         except (OSError, ValueError, TypeError, KeyError):
             raise Refusal('Cannot read netlify.pat') from None
@@ -182,9 +183,24 @@ def check_path(path):
             and not path.endswith('.qmd'), f'Unexpected public file: {path!r}')
 
 
+def private_file(path):
+    """The bytes of a regular file that only its owner can read. No link is followed."""
+    try:
+        handle = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError:
+        raise Refusal(f'Cannot open the private file {Path(path).name}') from None
+    with os.fdopen(handle, 'rb') as file:
+        info = os.fstat(handle)
+        require(stat.S_ISREG(info.st_mode) and not info.st_mode & 0o077,
+                f'{Path(path).name} must be a regular file that only its owner can read')
+        return file.read()
+
+
 def state_directory(host):
     """The private directory with the lock and the journal of the site, from the host file of cmd/sitepub."""
-    return Path(json.loads(Path(host).read_text(encoding='utf-8'))['state'])
+    state = Path(json.loads(private_file(host))['state'])
+    require(state.is_absolute() and not state.resolve().is_relative_to(ROOT.resolve()), 'The state must be outside the repository')
+    return state
 
 
 @contextmanager
@@ -226,14 +242,47 @@ def recorded(state, action, **fields):
     note(state, action, 'live' if action == 'publish' else 'done', **fields, deploy=result['deploy'])
 
 
-def check_owner(state, *deploys):
-    """Each tool rolls back only its own releases."""
-    journal = state / SETTINGS['state']['journal']
-    lines = journal.read_text(encoding='utf-8').splitlines() if journal.exists() else []
-    owners = {line.get('deploy'): line['tool'] for line in map(json.loads, lines)}
-    for deploy in deploys:
-        tool = owners.get(deploy, SETTINGS['state']['overlayTool'])
-        require(tool == SETTINGS['state']['overlayTool'], f'Deploy {deploy} belongs to {tool}; use the rollback of {tool}')
+def journal(state):
+    """All entries of both programs, oldest first."""
+    try:
+        handle = os.open(state / SETTINGS['state']['journal'], os.O_RDONLY | os.O_NOFOLLOW)
+    except FileNotFoundError:
+        return []
+    with os.fdopen(handle, encoding='utf-8') as file:
+        return [json.loads(line) for line in file if line.strip()]
+
+
+OPEN = {'started', 'created'}  # an entry without a result
+
+
+def is_open(entries, tool):
+    last = [entry for entry in entries if entry['tool'] == tool and entry['action'] != 'draft'][-1:]
+    return bool(last) and last[0]['state'] in OPEN
+
+
+def check_state(state, despite_stop):
+    """No release while another one has no result, or while watch is stopped and nobody has looked."""
+    names, entries = SETTINGS['state'], journal(state)
+    require(not is_open(entries, names['pageTool']), f'The last release of {names["pageTool"]} has no result yet; resolve it there first')
+    require(not is_open(entries, names['overlayTool']), 'The last release of this tool has no result yet; look at the site, then run resolve')
+    require(despite_stop or not os.path.lexists(state / names['stop']),
+            f'{names["stop"]} is set; look into the cause first, then remove it or add --despite-stop')
+
+
+def check_owner(state, expected, target):
+    """Each tool rolls back only its own releases, and not across a release of the other one."""
+    names, entries = SETTINGS['state'], journal(state)
+    owners = {entry.get('deploy'): entry['tool'] for entry in entries}
+    for deploy in (expected, target):
+        tool = owners.get(deploy, names['overlayTool'])
+        require(tool == names['overlayTool'], f'Deploy {deploy} belongs to {tool}; use the rollback of {tool}')
+    after = max((i for i, entry in enumerate(entries) if entry.get('deploy') == target), default=-1)
+    lost = {}
+    for entry in entries[after + 1:]:
+        if entry['tool'] == names['pageTool'] and entry['action'] != 'draft' and entry.get('deploy'):
+            lost[entry['deploy']] = entry['state'] not in ('rolled-back', 'abandoned')
+    lost = sorted(deploy for deploy, live in lost.items() if live)
+    require(not lost, f'This rollback would remove releases of {names["pageTool"]}: {", ".join(lost)}')
 
 
 def rendered():
@@ -996,14 +1045,24 @@ def parse_args(argv=None):
     restore.add_argument('--to', required=True, metavar='DEPLOY', help='rollback target')
     restore.add_argument('--expect', required=True, metavar='DEPLOY', help='expected live deploy')
     restore.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
+    resolve = modes.add_parser('resolve', allow_abbrev=False, help='close an open entry after a person has looked at the site')
+    resolve.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
+    for name in ('draft', 'publish', 'rollback'):
+        modes.choices[name].add_argument('--despite-stop', action='store_true', help='a person has looked into the cause of the stop file')
     args = parser.parse_args(argv)
-    if args.mode != 'rollback' and args.source == 'build' and args.overlay is not None:
+    if args.mode in ('plan', 'draft', 'publish') and args.source == 'build' and args.overlay is not None:
         parser.error('Overlay needs --source live')
     return args
 
 
 def change(api, args, state):
     """Run a command that changes the site. The caller holds the site lock."""
+    if args.mode == 'resolve':
+        require(is_open(journal(state), SETTINGS['state']['overlayTool']), 'This tool has no open entry')
+        live = published(api)
+        note(state, 'resolve', 'done', live=live)
+        return {'live': live, 'status': 'a person has looked; the open entry is closed'}
+    check_state(state, args.despite_stop)
     if args.mode == 'rollback':
         check_owner(state, args.expect, args.to)
         with recorded(state, 'rollback', previous=args.expect) as result:

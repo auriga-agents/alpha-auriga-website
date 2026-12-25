@@ -229,7 +229,7 @@ func TestNamedPages(t *testing.T) {
 		t.Error("wrong German page")
 	}
 	for name, reason := range map[string]string{
-		"en/results.qmd": "runs code", "releases/r1/labs/market-intelligence-pulse/index.html": "not a place", "releases/r1/bad.html": "foreign host",
+		"en/results.qmd": "metadata jupyter", "releases/r1/labs/market-intelligence-pulse/index.html": "not a place", "releases/r1/bad.html": "foreign host",
 		"en/_menu.html": "not a public file", "package.json": "not a public file", "en": "not a file", "en/none.qmd": "not a file",
 		"../x": "unexpected path", "/en/about.qmd": "unexpected path", "en//about.qmd": "unexpected path", "en/./about.qmd": "unexpected path",
 		"en/About.qmd": "not a file", "en/about.qmd\n": "unexpected path", "en/%61bout.qmd": "unexpected path", ":(top)en/about.qmd": "unexpected path",
@@ -275,18 +275,19 @@ func TestTokenStaysHere(t *testing.T) {
 	w := newWorld(t)
 	t.Setenv("NETLIFY_AUTH_TOKEN", testToken)
 	t.Setenv("OTHER_VALUE", "visible")
+	// A program that prints everything it got and then fails, so that its output stands in the refusal.
 	quarto := filepath.Join(w.dir, "bin/quarto")
-	seen := filepath.Join(w.dir, "seen")
-	check(os.Rename(quarto, filepath.Join(w.dir, "bin/real/../quarto.real")))
-	check(os.MkdirAll(filepath.Join(w.dir, "real"), 0o755))
-	check(os.Rename(filepath.Join(w.dir, "bin/quarto.real"), filepath.Join(w.dir, "real/quarto")))
-	put(quarto, "#!/bin/sh\n{ env; echo \"$@\"; } >> '"+seen+"'\nexec '"+filepath.Join(w.dir, "real/quarto")+"' \"$@\"\n")
+	check(os.Rename(quarto, quarto+".real"))
+	put(quarto, "#!/bin/sh\n{ env; echo \"$@\"; } >&2\nexit 1\n")
 	check(os.Chmod(quarto, 0o755))
-	w.release("--commit", w.commit(example("")), "--scope", "mip")
-	data := string(must(os.ReadFile(seen)))
-	if !strings.Contains(data, "--no-execute") || strings.Contains(data, testToken) || strings.Contains(data, "OTHER_VALUE") || strings.Contains(data, "secrets") {
+	w.set("limits", "message", 100000)
+	commit := w.commit(example(""))
+	data := w.expect(1, "quarto failed", "plan", "--commit", commit, "--scope", "mip")
+	if !strings.Contains(data, "--no-execute") || !strings.Contains(data, "TMPDIR=") || strings.Contains(data, "OTHER_VALUE") || strings.Contains(data, "secrets") {
 		t.Errorf("environment of the render:\n%s", data)
 	}
+	check(os.Rename(quarto+".real", quarto))
+	w.release("--commit", commit, "--scope", "mip")
 	check(filepath.WalkDir(filepath.Join(w.dir, "state"), func(name string, entry os.DirEntry, err error) error {
 		if err == nil && !entry.IsDir() && strings.Contains(string(must(os.ReadFile(name))), testToken) {
 			t.Errorf("the token is in %s", name)
@@ -294,12 +295,19 @@ func TestTokenStaysHere(t *testing.T) {
 		return err
 	}))
 	// Also an error of the connection or of the server does not show it.
+	// A changed configuration alone sends the token nowhere.
+	count := len(w.writes())
 	w.set("service", "api", "http://127.0.0.1:1/api/v1")
+	w.expect(1, "does not allow the token for this service address", "check")
+	if len(w.writes()) != count {
+		t.Error("a request went out")
+	}
+	w.host["secret"].(map[string]any)["address"] = "http://127.0.0.1:1/api/v1"
 	w.expect(1, "no answer from Netlify", "check")
-	put(filepath.Join(w.dir, "secrets.json"), `{"netlify":{"pat":"`+testToken)
+	private(filepath.Join(w.dir, "secrets.json"), `{"netlify":{"pat":"`+testToken)
 	w.expect(1, "cannot read the token", "check")
 	w.set("service", "api", "http://example.org/api/v1")
-	w.expect(1, "Unexpected value: configuration.service.api", "check")
+	w.expect(1, "does not allow the token", "check")
 }
 
 // Rule 6: links in Git and spellings that differ only in case.
@@ -515,9 +523,9 @@ func TestStopAndWayBack(t *testing.T) {
 	stop := filepath.Join(w.dir, "state", settings.State.Stop)
 	w.commit(example(""))
 	put(stop, "by hand")
-	put(filepath.Join(w.dir, "secrets.json"), "") // a stopped pass does not even read the token
+	private(filepath.Join(w.dir, "secrets.json"), "") // a stopped pass does not even read the token
 	w.expect(0, "Stopped: by hand", "watch", "--scope", "mip", "--publish")
-	put(filepath.Join(w.dir, "secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
+	private(filepath.Join(w.dir, "secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
 	check(os.Remove(stop))
 	w.expect(0, "Fingerprint", "watch", "--scope", "mip")
 	if len(w.writes()) != 0 {

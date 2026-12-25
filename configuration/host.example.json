@@ -5,6 +5,7 @@
   "packages": "/private/path/packages",
   "secret": {
     "file": "/private/path/secrets.json",
+    "address": "https://api.netlify.com/api/v1",
     "field": [
       "netlify",
       "pat"
@@ -13,6 +14,18 @@
   "programs": {
     "quarto": "/path/to/quarto",
     "npm": "/path/to/npm"
+  },
+  "sandbox": {
+    "program": "/usr/bin/sandbox-exec",
+    "read": [
+      "/usr/lib",
+      "/usr/bin",
+      "/usr/share",
+      "/bin",
+      "/System",
+      "/path/to/quarto-installation",
+      "/path/to/node-installation"
+    ]
   },
   "npmCache": "/path/to/npm/cache"
 }

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -32,6 +33,7 @@ const (
 	live       = "live" // published and read back
 	rolledBack = "rolled-back"
 	abandoned  = "abandoned" // never became live
+	unclear    = "unclear"   // a person has to look; only rollback still takes it
 )
 
 type record struct {
@@ -78,8 +80,31 @@ func (a *app) lock() (release func(), err error) {
 	return func() { file.Close() }, nil
 }
 
+// readState reads a file of the state directory without following a link.
+func (a *app) readState(name string) ([]byte, error) {
+	file, err := os.OpenFile(a.stateFile(name), os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	return io.ReadAll(file)
+}
+
+// writeState writes a file of the state directory to the disk. flags says how it opens the file.
+func (a *app) writeState(name string, flags int, data []byte) error {
+	file, err := os.OpenFile(a.stateFile(name), os.O_CREATE|os.O_WRONLY|syscall.O_NOFOLLOW|flags, 0o600)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	if _, err := file.Write(data); err != nil {
+		return err
+	}
+	return file.Sync()
+}
+
 func (a *app) journal() ([]record, error) {
-	data, err := os.ReadFile(a.stateFile(a.config.State.Journal))
+	data, err := a.readState(a.config.State.Journal)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
 	}
@@ -106,15 +131,20 @@ func (a *app) note(r record) error {
 	if err != nil {
 		return err
 	}
-	file, err := os.OpenFile(a.stateFile(a.config.State.Journal), os.O_CREATE|os.O_APPEND|os.O_WRONLY|syscall.O_NOFOLLOW, 0o600)
-	if err != nil {
-		return err
+	return a.writeState(a.config.State.Journal, os.O_APPEND, append(line, '\n'))
+}
+
+// openEntry returns the last release or rollback of a program if it has no result yet.
+func openEntry(journal []record, tool string) *record {
+	for i, r := range slices.Backward(journal) {
+		if r.Tool == tool && r.Action != "draft" {
+			if r.State == started || r.State == created {
+				return &journal[i]
+			}
+			return nil
+		}
 	}
-	defer file.Close()
-	if _, err := file.Write(append(line, '\n')); err != nil {
-		return err
-	}
-	return file.Sync()
+	return nil
 }
 
 // releases returns the live releases of a program that were not rolled back, oldest first.
@@ -145,61 +175,92 @@ func publishedSources(journal []record, tool string) map[string]string {
 }
 
 // stop halts watch until a person has removed the file.
-func (a *app) stop(reason string) {
-	file := a.stateFile(a.config.State.Stop)
-	if err := os.WriteFile(file, []byte(time.Now().UTC().Format(time.RFC3339)+" "+reason+"\n"), 0o600); err != nil {
+func (a *app) stop(reason string) error {
+	text := time.Now().UTC().Format(time.RFC3339) + " " + reason + "\n"
+	if err := a.writeState(a.config.State.Stop, os.O_TRUNC, []byte(text)); err != nil {
 		fmt.Fprintf(a.out, "Cannot write the stop file: %v\n", err)
-		return
+		return err
 	}
-	fmt.Fprintf(a.out, "watch is stopped now. To lift this, look into the cause and then remove %s\n", file)
+	fmt.Fprintf(a.out, "watch is stopped now. To lift this, look into the cause and then remove %s\n", a.stateFile(a.config.State.Stop))
+	return nil
 }
 
 func (a *app) stopped() (string, bool) {
-	data, err := os.ReadFile(a.stateFile(a.config.State.Stop))
+	data, err := a.readState(a.config.State.Stop)
 	if errors.Is(err, os.ErrNotExist) {
 		return "", false
 	}
 	return strings.TrimSpace(string(data)), true // an unreadable stop file also stops
 }
 
-// settle closes a release that an earlier run left open. It reads the live deploy first and never sends anything.
+// alarm stops watch and reports.
+func (a *app) alarm(format string, args ...any) error {
+	err := alarmed(format, args...)
+	a.stop(shorten(err, a.config.Limits.Message).Error())
+	return err
+}
+
+// others refuses while the other program has a release without a result.
+func (a *app) others(journal []record) error {
+	if tool := a.config.State.OverlayTool; openEntry(journal, tool) != nil {
+		return refuse("the last release of %s has no result yet; resolve it there first", tool)
+	}
+	return nil
+}
+
+// settle closes a release or rollback that an earlier run left open. It only reads what is live; it sends nothing. A
+// release counts as live only with its complete list of files and functions and after a good read-back.
 func (a *app) settle() error {
 	journal, err := a.journal()
 	if err != nil {
 		return err
 	}
-	var open *record
-	for i, r := range journal {
-		if r.Tool == a.config.State.PageTool && (r.Action == "publish" || r.Action == "rollback") {
-			open = &journal[i]
-		}
+	if err := a.others(journal); err != nil {
+		return err
 	}
-	if open == nil || open.State != started && open.State != created {
+	open := openEntry(journal, a.config.State.PageTool)
+	if open == nil {
 		return nil
 	}
 	current, err := a.netlify.published()
 	if err != nil {
 		return err
 	}
-	if current != open.Previous {
+	closed := func(state, note string) error {
+		open.State, open.Note = state, note
+		return a.note(*open)
+	}
+	// The deploy that is live as long as nothing has happened.
+	before := open.Previous
+	if open.Action == "rollback" {
+		before = open.Deploy
+	}
+	if current == before {
+		if rest := a.config.Times.UnclearWait.Duration - time.Since(open.Time); rest > 0 {
+			return refuse("the last %s has no clear result yet; try again in %s", open.Action, rest)
+		}
+		return closed(abandoned, "had no effect when a later run looked")
+	}
+	if open.Action == "rollback" && current == open.Previous {
+		fmt.Fprintf(a.out, "The earlier rollback worked: %s is live.\n", current)
+		return closed(rolledBack, "found live by a later run")
+	}
+	reason := fmt.Errorf("%s is live: %s", current, a.owner(current))
+	if open.Action != "rollback" && (open.Deploy == "" || open.Deploy == current) {
 		now, err := a.netlify.inventory(current)
 		if err != nil {
 			return err
 		}
-		if current == open.Deploy || open.Deploy == "" && now.digest() == open.Manifest {
-			if err := a.readBack(a.config.Service.PublicAddress, open.Files, now.Files); err != nil {
-				a.stop("read-back of " + current)
-				return alarmed("the release %s is live, but its read-back fails: %v", current, err)
+		if now.digest() != open.Manifest {
+			reason = fmt.Errorf("%s is live and differs from the plan", current)
+		} else if open.Deploy = current; true {
+			if reason = a.readBack(a.config.Service.PublicAddress, open.Files, now.Files); reason == nil {
+				fmt.Fprintf(a.out, "The earlier release is live as %s.\n", current)
+				return closed(live, "found live by a later run")
 			}
-			fmt.Fprintf(a.out, "The earlier release is live as %s.\n", current)
-			open.State, open.Deploy, open.Note = live, current, "found live by a later run"
-			return a.note(*open)
 		}
-	} else if rest := a.config.Times.UnclearWait.Duration - time.Since(open.Time); rest > 0 {
-		return refuse("the last release has no clear result yet; try again in %s", rest)
 	}
-	open.State, open.Note = abandoned, "not live when a later run looked"
-	return a.note(*open)
+	return errors.Join(a.alarm("the last %s has no good result: %v", open.Action, reason), closed(unclear, reason.Error()))
 }
 
 // publish sends a confirmed plan: draft, read-back, production, read-back. The caller holds the site lock.
@@ -221,12 +282,7 @@ func (a *app) publish(p *plan) error {
 	}
 	// From here on every failure needs a person: watch must not start the same release again and again.
 	if err := a.send(p, entry); err != nil {
-		var known alarm
-		if !errors.As(err, &known) {
-			err = alarmed("%v", err)
-		}
-		a.stop(shorten(err, a.config.Limits.Message).Error())
-		return err
+		return a.alarm("%v", err)
 	}
 	return nil
 }
@@ -327,6 +383,12 @@ func (a *app) await(entry record, previous string) (current string, found bool) 
 // undo restores the replaced deploy after a failed check, and always reports an alarm.
 func (a *app) undo(entry record, reason error) error {
 	if err := a.restore(entry, reason.Error()); err != nil {
+		if journal, failed := a.journal(); failed == nil {
+			if open := openEntry(journal, a.config.State.PageTool); open != nil && open.Action != "rollback" {
+				entry.State, entry.Note = unclear, reason.Error() // the rollback did not even start
+				err = errors.Join(err, a.note(entry))
+			}
+		}
 		return alarmed("the release failed its check (%v) and was not rolled back: %v", reason, err)
 	}
 	return alarmed("the release failed its check (%v); %s is live again", reason, entry.Previous)
@@ -351,11 +413,19 @@ func (a *app) restore(entry record, why string) error {
 	if info.ID != entry.Previous || info.Site != a.config.Site.ID || info.State != "ready" || info.Context != "production" {
 		return refuse("%s is not a finished production deploy", entry.Previous)
 	}
+	// Both must be on the disk before the request: a lost answer or a crash must not hide the rollback.
+	if err := a.stop("rollback of " + entry.Deploy); err != nil {
+		return refuse("no rollback without a stop file: %v", err)
+	}
+	entry.Action, entry.State, entry.Note = "rollback", started, why
+	if err := a.note(entry); err != nil {
+		return err
+	}
 	sent := a.netlify.restore(entry.Previous)
 	if now, ok := a.await(record{Deploy: entry.Previous}, entry.Deploy); !ok {
 		return alarmed("rollback without a clear result (%v); live now: %s", sent, now)
 	}
-	entry.Action, entry.State, entry.Note = "rollback", rolledBack, why
+	entry.State = rolledBack
 	return a.note(entry)
 }
 
@@ -373,25 +443,53 @@ func (a *app) owner(deploy string) string {
 	return "the journal does not name the program that made it"
 }
 
-// rollback undoes the last release of this program and stops watch, which would publish it again.
+// rollback undoes the last release of this program and stops watch, which would publish it again. It also takes a
+// release that never got a clear result, if exactly that one is live.
 func (a *app) rollback() error {
 	journal, err := a.journal()
 	if err != nil {
 		return err
 	}
-	all := releases(journal, a.config.State.PageTool)
-	if len(all) == 0 {
-		current, err := a.netlify.published()
-		if err != nil {
+	if err := a.others(journal); err != nil {
+		return err
+	}
+	if open := openEntry(journal, a.config.State.PageTool); open != nil && open.Action == "rollback" {
+		// Never send the same request again before its result is clear.
+		if err := a.settle(); err != nil {
 			return err
 		}
+		if journal, err = a.journal(); err != nil || journal[len(journal)-1].State == rolledBack {
+			return err
+		}
+	}
+	current, err := a.netlify.published()
+	if err != nil {
+		return err
+	}
+	all := releases(journal, a.config.State.PageTool)
+	for _, r := range slices.Backward(journal) {
+		if r.Tool != a.config.State.PageTool || r.Action == "draft" {
+			continue
+		}
+		if r.Action == "publish" && r.State != live && r.State != abandoned {
+			if r.Deploy == "" {
+				if now, err := a.netlify.inventory(current); err == nil && now.digest() == r.Manifest {
+					r.Deploy = current
+				}
+			}
+			if r.Deploy == current {
+				all = append(all, r)
+			}
+		}
+		break // only the last one
+	}
+	if len(all) == 0 {
 		return refuse("the journal has no release of this program; %s is live: %s", current, a.owner(current))
 	}
 	last := all[len(all)-1]
 	if err := a.restore(last, "rollback command"); err != nil {
 		return err
 	}
-	a.stop("rollback of " + last.Deploy)
 	fmt.Fprintf(a.out, "Live again: %s\n", last.Previous)
 	return nil
 }
@@ -562,22 +660,56 @@ func (a *app) watch(name string, send bool) error {
 	if err != nil {
 		return err
 	}
+	if err := a.others(journal); err != nil {
+		return err
+	}
 	tree, err := repo.tree(head, strings.TrimSuffix(scope.Source, "/"))
 	if err != nil {
 		return err
 	}
-	for _, r := range slices.Backward(releases(journal, a.config.State.PageTool)) {
-		if r.Scope != name {
+	// Every release that touched the scope counts, also a correction by hand: its commit must still be in the branch,
+	// and its files must still be live.
+	published, last := map[string]string{}, ""
+	for _, r := range releases(journal, a.config.State.PageTool) {
+		touched := r.Scope == name
+		for file, digest := range r.Files {
+			if strings.HasPrefix(file, scope.Prefix) {
+				touched, published[file] = true, digest
+			}
+		}
+		if !touched {
 			continue
 		}
 		if ok, err := repo.contains(head, r.Commit); err != nil || !ok {
 			return errors.Join(refuse("the branch no longer has the published commit %s", r.Commit), err)
 		}
-		if r.Tree == tree {
-			fmt.Fprintln(a.out, "Nothing new.")
-			return nil
+		if r.Scope == name {
+			last = r.Tree
 		}
-		break
+	}
+	if len(published) > 0 {
+		current, err := a.netlify.published()
+		if err != nil {
+			return err
+		}
+		now, err := a.netlify.inventory(current)
+		if err != nil {
+			return err
+		}
+		for _, file := range slices.Sorted(maps.Keys(published)) {
+			if now.Files[file] == published[file] {
+				continue
+			}
+			report := alarmed
+			if send {
+				report = a.alarm
+			}
+			return report("the published file %s is not live any more; %s is live: %s", file, current, a.owner(current))
+		}
+	}
+	if last != "" && last == tree {
+		fmt.Fprintln(a.out, "Nothing new.")
+		return nil
 	}
 	if tree == "" {
 		fmt.Fprintln(a.out, "Nothing new.")

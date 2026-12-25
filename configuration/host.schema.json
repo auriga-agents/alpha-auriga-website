@@ -32,6 +32,11 @@
           "type": "string",
           "pattern": "^(?:/.*)$"
         },
+        "address": {
+          "description": "The only service address that may receive the token. It must be the one of the configuration.",
+          "type": "string",
+          "pattern": "^(?:https://[^/?#@]+(?:/[^?#@]*)?)$"
+        },
         "field": {
           "description": "Names on the way to the token",
           "type": "array",
@@ -44,6 +49,7 @@
       },
       "required": [
         "file",
+        "address",
         "field"
       ],
       "additionalProperties": false
@@ -68,6 +74,31 @@
       ],
       "additionalProperties": false
     },
+    "sandbox": {
+      "description": "The render runs in it: no network, and no file except these and its own temporary directory",
+      "type": "object",
+      "properties": {
+        "program": {
+          "description": "sandbox-exec",
+          "type": "string",
+          "pattern": "^(?:/.*)$"
+        },
+        "read": {
+          "description": "Directories of the system and of the programs. Private files must not be below them.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:/.+)$"
+          }
+        }
+      },
+      "required": [
+        "program",
+        "read"
+      ],
+      "additionalProperties": false
+    },
     "npmCache": {
       "description": "Cache with the packages of package-lock.json",
       "type": "string",
@@ -81,6 +112,7 @@
     "packages",
     "secret",
     "programs",
+    "sandbox",
     "npmCache"
   ],
   "additionalProperties": false

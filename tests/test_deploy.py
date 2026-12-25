@@ -485,6 +485,94 @@ class PlanTest(unittest.TestCase):
             with self.assertRaisesRegex(d.Refusal, f'{NEW} belongs to sitepub; use the rollback of sitepub'):
                 d.check_owner(state, DEPLOY, NEW)
 
+    def entry(self, state, tool, deploy, result, action='publish'):
+        with patch.dict(d.SETTINGS['state'], overlayTool=d.SETTINGS['state'][tool]):
+            d.note(state, action, result, **({'deploy': deploy} if deploy else {}))
+
+    def test_no_rollback_across_a_release_of_the_other_tool(self):
+        other = 'c' * 24
+        for result, action, lost in (('live', 'publish', True), ('created', 'publish', True), ('unclear', 'publish', True),
+                                     ('rolled-back', 'rollback', False), ('abandoned', 'publish', False)):
+            with self.subTest(result=result), tempfile.TemporaryDirectory() as tmp:
+                state = Path(tmp)
+                self.entry(state, 'overlayTool', DEPLOY, 'live')
+                self.entry(state, 'pageTool', other, 'live')
+                self.entry(state, 'pageTool', other, result, action)
+                self.entry(state, 'overlayTool', NEW, 'live')
+                if lost:
+                    with self.assertRaisesRegex(d.Refusal, f'would remove releases of sitepub: {other}'):
+                        d.check_owner(state, NEW, DEPLOY)
+                else:
+                    d.check_owner(state, NEW, DEPLOY)
+        with tempfile.TemporaryDirectory() as tmp:  # a target from before the journal
+            self.entry(Path(tmp), 'pageTool', other, 'live')
+            with self.assertRaisesRegex(d.Refusal, 'would remove'):
+                d.check_owner(Path(tmp), NEW, DEPLOY)
+
+    def test_an_open_entry_or_the_stop_file_blocks_every_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            d.check_state(state, False)
+            for tool, hint in (('pageTool', 'resolve it there'), ('overlayTool', 'run resolve')):
+                for result in ('started', 'created'):
+                    self.entry(state, tool, None, result)
+                    for despite in (False, True):
+                        with self.subTest(tool=tool, result=result), self.assertRaisesRegex(d.Refusal, hint):
+                            d.check_state(state, despite)
+                    self.entry(state, tool, NEW, 'live')
+                    d.check_state(state, False)
+            self.entry(state, 'pageTool', None, 'started', 'draft')  # a draft changes nothing
+            d.check_state(state, False)
+            (state / d.SETTINGS['state']['stop']).symlink_to(state / 'nowhere')
+            with self.assertRaisesRegex(d.Refusal, 'STOP is set'):
+                d.check_state(state, False)
+            d.check_state(state, True)
+
+    def test_commands_respect_the_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state, host = Path(tmp) / 'state', Path(tmp) / 'host.json'
+            state.mkdir()
+            host.write_text(json.dumps({'state': str(state)}))
+            host.chmod(0o600)
+            review = self.plan(publish=True)[0]
+            server = Server(review, context='production')
+
+            def run(*args):
+                with (patch.object(d, 'Netlify', return_value=server), patch('sys.argv', ['deploy.py', *args, '--host', str(host)]),
+                      redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()) as out):
+                    d.main()
+                return out.getvalue()
+            publish = ('publish', '--confirm-plan', review['planSha256'])
+            with self.assertRaisesRegex(d.Refusal, 'no open entry'):
+                run('resolve')
+            self.entry(state, 'overlayTool', None, 'started')
+            with self.assertRaisesRegex(d.Refusal, 'run resolve'):
+                run(*publish)
+            self.assertIn(DEPLOY, run('resolve'))
+            (state / 'STOP').write_text('x')
+            with self.assertRaisesRegex(d.Refusal, 'STOP is set'):
+                run(*publish)
+            self.assertEqual(server.writes, [])
+            self.assertIn(NEW, run(*publish, '--despite-stop'))
+
+    def test_private_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            host, link = Path(tmp) / 'host.json', Path(tmp) / 'link.json'
+            host.write_text(json.dumps({'state': str(Path(tmp) / 'state')}))
+            host.chmod(0o640)
+            with self.assertRaisesRegex(d.Refusal, 'only its owner'):
+                d.state_directory(host)
+            host.chmod(0o600)
+            self.assertEqual(d.state_directory(host), Path(tmp) / 'state')
+            link.symlink_to(host)
+            with self.assertRaisesRegex(d.Refusal, 'Cannot open the private file'):
+                d.state_directory(link)
+            inside = Path(tmp) / 'inside'
+            inside.symlink_to(d.ROOT)
+            host.write_text(json.dumps({'state': str(inside / 'state')}))
+            with self.assertRaisesRegex(d.Refusal, 'outside the repository'):
+                d.state_directory(host)
+
     def test_the_shared_settings_are_not_in_the_source(self):
         text = (d.ROOT / 'tools/deploy.py').read_text()
         for value in (*d.PREFIXES, *(v for k, v in d.SETTINGS['state'].items() if k != 'pageTool'), 'SITE_STATE_DIR', '.local/state'):
@@ -511,6 +599,7 @@ class PlanTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             state, host = Path(tmp) / 'state', Path(tmp) / 'host.json'
             host.write_text(json.dumps({'state': str(state)}))
+            host.chmod(0o600)
             review = self.plan(publish=True)[0]
             confirm = ['--confirm-plan', review['planSha256']]
             for args, server, states in (

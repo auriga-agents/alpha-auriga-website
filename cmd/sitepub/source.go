@@ -53,9 +53,14 @@ func childEnv(home string, extra ...string) []string {
 type runner struct {
 	limit, exit time.Duration
 	input       string
+	label       string // name for messages, if another program starts the child
 }
 
 func (r runner) run(dir string, env []string, name string, args ...string) ([]byte, error) {
+	label := r.label
+	if label == "" {
+		label = filepath.Base(name)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), r.limit)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...)
@@ -67,10 +72,10 @@ func (r runner) run(dir string, env []string, name string, args ...string) ([]by
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
 	if ctx.Err() != nil {
-		return nil, refuse("%s took longer than %s", filepath.Base(name), r.limit)
+		return nil, refuse("%s took longer than %s", label, r.limit)
 	}
 	if err != nil {
-		return nil, refuse("%s failed: %v\n%s", filepath.Base(name), err, strings.TrimSpace(stderr.String()))
+		return nil, refuse("%s failed: %v\n%s", label, err, strings.TrimSpace(stderr.String()))
 	}
 	return out, nil
 }

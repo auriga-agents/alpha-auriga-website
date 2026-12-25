@@ -6,10 +6,12 @@ import (
 	"maps"
 	"os"
 	"path"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // A selection names what may change. Everything else on the site stays byte for byte.
@@ -228,27 +230,47 @@ func (p *planner) selectPage(name string) error {
 }
 
 var (
-	cell       = regexp.MustCompile("(?m)(?:`{3,}|~{3,})[ \t]*\\{+[ \t]*([^\\s}]*)|`\\{[a-z]+\\}|`r[ \t]")
-	codeFields = regexp.MustCompile(`(?mi)(?:^|[\s{,\-?"'])(filters|engines?|jupyter|knitr|shortcodes|server|extensions|metadata-files?|pre-render|post-render|template|template-partials|syntax-definitions?|lua-[a-z-]+|execute)["']?\s*:`)
+	fence      = regexp.MustCompile("(?m)(?:`{3,}|~{3,})[ \t]*([^\\s`~].*)$")
+	fenceKind  = regexp.MustCompile(`^\{(?:=html|\.[a-z]+)\}[ \t]*$`)
+	inlineCode = regexp.MustCompile("(?m)(?:^|[^`])`{1,2}(?:\\{|r[ \t])")
+	separator  = regexp.MustCompile(metadataLine)
 )
 
 // checkPlainPage applies to the other pages of the website. A person names them, and their HTML is reviewed in the
-// project. Still, no code runs.
+// project. Still, no code runs, and the only metadata block has only what the configuration names.
 func (c *config) checkPlainPage(data []byte) error {
-	if m := c.PartialSources.Find(data); m != nil {
+	page := string(data)
+	if m := c.PartialSources.FindString(page); m != "" {
 		return refuse("%s: this source is only a part of its page; publish the finished file", m)
 	}
-	for _, m := range cell.FindAllStringSubmatch(string(data), -1) {
-		if m[1] != "=html" && !strings.HasPrefix(m[1], ".") {
-			return refuse("executable code: %q", m[0])
+	if strings.ContainsFunc(page, func(r rune) bool {
+		return unicode.IsControl(r) && r != '\n' && r != '\t' || r == '\u2028' || r == '\u2029'
+	}) {
+		return refuse("a control character or an unusual line end")
+	}
+	parts := frontRule.FindStringSubmatch(page)
+	if parts == nil {
+		return refuse("no metadata block at the start")
+	}
+	if err := c.checkMetadata(parts[1]); err != nil {
+		return err
+	}
+	body := parts[2]
+	for _, at := range separator.FindAllStringIndex(body, -1) {
+		// Before an empty line, --- is a rule or a new slide and not the start of metadata.
+		if after := body[at[1]:]; body[at[0]:at[1]] != "---" || !strings.HasSuffix(body[:at[0]], "\n") && at[0] > 0 || after != "" && after != "\n" && !strings.HasPrefix(after, "\n\n") {
+			return refuse("a second metadata block")
 		}
 	}
-	if m := frontRule.FindStringSubmatch(string(data)); m == nil {
-		return refuse("no metadata block at the start")
-	} else if found := codeFields.FindString(m[1]); found != "" || strings.Contains(m[1], `\x`) || strings.Contains(m[1], `\u`) {
-		return refuse("metadata that runs code or loads files: %q", strings.TrimSpace(found))
+	for _, m := range fence.FindAllStringSubmatch(body, -1) {
+		if !fenceKind.MatchString(m[1]) {
+			return refuse("a code block with options or executable code: %q", m[0])
+		}
 	}
-	if shortcode(string(data)) {
+	if m := inlineCode.FindString(body); m != "" {
+		return refuse("executable code: %q", m)
+	}
+	if shortcode(page) {
 		return refuse("a shortcode or include")
 	}
 	return nil
@@ -529,8 +551,12 @@ func (p *planner) withoutOmitted(s *scope, name string, data []byte) ([]byte, er
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
 	stem, page := s.stem(name), string(data)
-	// From the end to the start, so that the positions before a cut stay right.
+	// From the end to the start, so that the positions before a cut stay right. removed is where the last cut starts.
+	removed := len(page)
 	for i := len(tokens) - 1; i >= 0; i-- {
+		if tokens[i].start >= removed {
+			continue // went with its entry
+		}
 		href, _ := tokens[i].attr("href")
 		to, err := resolve(href, s.output(stem), p.config.Site.Domain)
 		if tokens[i].name != "a" || href == "" || err != nil || to.foreign {
@@ -551,12 +577,16 @@ func (p *planner) withoutOmitted(s *scope, name string, data []byte) ([]byte, er
 			if tokens[first].name != "li" || tokens[last].name != "li" {
 				return nil, refuse("%s: the link to %s is not in a list entry", name, target)
 			}
-			page = strings.TrimSuffix(page[:tokens[first].start], "\n") + page[tokens[last].end:]
+			removed = tokens[first].start
+			page = strings.TrimSuffix(page[:removed], "\n") + page[tokens[last].end:]
 			continue
 		}
 		last := i
 		for last < len(tokens)-1 && !(tokens[last].kind == endTag && tokens[last].name == "a") {
 			last++
+		}
+		if tokens[last].kind != endTag || tokens[last].name != "a" {
+			return nil, refuse("%s: the link to %s has no end", name, target)
 		}
 		page = page[:tokens[i].start] + page[tokens[i].end:tokens[last].start] + page[tokens[last].end:]
 	}
@@ -595,14 +625,8 @@ func (p *planner) build(shell string) error {
 	if err := s.prepare(p.repo, shell); err != nil {
 		return err
 	}
-	for name, data := range p.files { // a selected finished file is also there for the render
-		for _, lang := range p.config.Languages {
-			if rel, below := strings.CutPrefix(name, lang.Prefix); below && path.Ext(name) != "."+formatHTML {
-				if err := s.write(dir+"/"+lang.Directory+"/"+rel, data); err != nil {
-					return err
-				}
-			}
-		}
+	if err := p.share(s); err != nil {
+		return err
 	}
 	if err := s.render(p.pages); err != nil {
 		return err
@@ -628,6 +652,24 @@ func (p *planner) build(shell string) error {
 		p.files[one.output] = []byte(one.html)
 	}
 	maps.Copy(p.files, shared)
+	return nil
+}
+
+// share shows the render the selected finished files that it may see, such as pictures. None of them replaces a file of
+// the released commit.
+func (p *planner) share(s *site) error {
+	for name, data := range p.files {
+		for _, lang := range p.config.Languages {
+			rel, below := strings.CutPrefix(name, lang.Prefix)
+			file := filepath.Join(s.dir, lang.Directory, rel)
+			if _, err := os.Lstat(file); !below || !p.config.Shell.SelectedFiles.MatchString(rel) || !errors.Is(err, os.ErrNotExist) {
+				continue
+			}
+			if err := s.write(file, data); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
 
@@ -657,10 +699,16 @@ func (p *planner) check(result *plan, selected *scope) error {
 		if err := p.config.checkPath(name[1:]); err != nil {
 			return err
 		}
+		s := p.config.scopeOf(name)
+		if len(data) > p.config.Limits.File {
+			return refuse("%s has %d bytes, limit %d", name, len(data), p.config.Limits.File)
+		}
 		if path.Ext(name) != "."+formatHTML {
+			if s != nil && len(data) > s.rules.AttachmentLimit {
+				return refuse("%s has %d bytes, limit %d", name, len(data), s.rules.AttachmentLimit)
+			}
 			continue
 		}
-		s := p.config.scopeOf(name)
 		if s != nil && len(data) > s.rules.PageLimit {
 			return refuse("%s has %d bytes, limit %d", name, len(data), s.rules.PageLimit)
 		}

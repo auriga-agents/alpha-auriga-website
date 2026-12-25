@@ -27,11 +27,12 @@ var exceptions = map[string]string{
 	"text": "HTML token", "-": "separator of a date", "/": "separator of paths", "header": "HTML element", "{name}": "placeholder of the configuration",
 	"/sites/": "Netlify API", "/deploys": "Netlify API", "/deploys/": "Netlify API", "/files": "Netlify API", "/functions/": "Netlify API", "/restore": "Netlify API",
 	"^sha256:[0-9a-f]{64}$": "form of a digest", `^\d{4}-\d{2}-\d{2}$`: "form of a date", "http://www.w3.org/2000/svg": "XML namespace of SVG",
+	"-p":                                    "option of sandbox-exec",
 	"/deploys/%s/files?page=%d&per_page=%d": "Netlify API",
 }
 
 var numberExceptions = map[string]string{
-	"0o600": "file mode", "0o700": "file mode", "100": "HTTP status classes", "75": "exit code of the command line, EX_TEMPFAIL", "3": "exit code of the command line; fields of git ls-tree; groups of a match",
+	"0o600": "file mode", "0o077": "file mode", "0o700": "file mode", "100": "HTTP status classes", "75": "exit code of the command line, EX_TEMPFAIL", "3": "exit code of the command line; fields of git ls-tree; groups of a match",
 	"4": "groups of a match", "5": "groups of a match", "6": "groups of a match", "7": "groups of a match",
 }
 
@@ -185,7 +186,7 @@ func TestNoDefaults(t *testing.T) {
 			if !ok {
 				return
 			}
-			free := strings.Count(at, ".") == 1 && regexp.MustCompile(`\.(?:scopes|rules|styles|scripts)$`).MatchString(at) || strings.HasSuffix(at, ".attributes")
+			free := strings.Count(at, ".") == 1 && regexp.MustCompile(`\.(?:scopes|rules|styles|scripts)$`).MatchString(at) || strings.HasSuffix(at, ".attributes") || strings.HasSuffix(at, ".pageMetadata")
 			for _, name := range slices.Sorted(maps.Keys(fields)) {
 				old := fields[name]
 				if !free && name != "$schema" {
@@ -214,7 +215,7 @@ func TestNoDefaults(t *testing.T) {
 	// The committed files are valid. The example of the host is one, too.
 	must(loadConfig(filepath.Join(configurationDir, "publisher.json"), filepath.Join(configurationDir, "host.example.json")))
 	for _, c := range []struct{ part, key, value, reason string }{
-		{"service", "api", "http://example.org/api", "Unexpected value"}, {"times", "request", "soon", "Unexpected value"}, {"site", "address", "https://user@example.org", "Unexpected value"},
+		{"service", "api", "ftp://example.org/api", "Unexpected value"}, {"times", "request", "soon", "Unexpected value"}, {"site", "address", "https://user@example.org", "Unexpected value"},
 	} {
 		part := w.config[c.part].(map[string]any)
 		old := part[c.key]

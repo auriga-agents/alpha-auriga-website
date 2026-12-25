@@ -4,10 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -88,6 +91,7 @@ type config struct {
 	Sources        []source
 	PrivateNames   pattern
 	PartialSources pattern
+	PageMetadata   map[string]pattern // by the names of the keys on the way
 	Shell          struct {
 		Files, Install    []string
 		Compiler          string
@@ -99,6 +103,7 @@ type config struct {
 		BuildOnly         string
 		Reference         string
 		AddressFiles      []string
+		SelectedFiles     pattern
 	}
 	Chat struct {
 		State string
@@ -179,18 +184,53 @@ type hostConfig struct {
 	Schema                      string `json:"$schema"`
 	Repository, State, Packages string
 	Secret                      struct {
-		File  string
-		Field []string
+		File, Address string
+		Field         []string
 	}
 	Programs struct{ Quarto, Npm string }
+	Sandbox  struct {
+		Program string
+		Read    []string
+	}
 	NpmCache string
 }
 
-func peek(file string, into any) error {
-	data, err := os.ReadFile(file)
+// realPath follows every link of a path. A part that does not exist yet stays as it is; a link
+// to something that does not exist is an error.
+func realPath(p string) (string, error) {
+	full, err := filepath.Abs(p)
 	if err != nil {
-		return refuse("cannot read the configuration: %v", err)
+		return "", err
 	}
+	real, err := filepath.EvalSymlinks(full)
+	if _, missing := os.Lstat(full); errors.Is(err, os.ErrNotExist) && errors.Is(missing, os.ErrNotExist) && filepath.Dir(full) != full {
+		parent, err := realPath(filepath.Dir(full))
+		return filepath.Join(parent, filepath.Base(full)), err
+	}
+	return real, err
+}
+
+// within says whether p is dir or below it.
+func within(dir, p string) bool {
+	rel, err := filepath.Rel(dir, p)
+	return err != nil || filepath.IsLocal(rel)
+}
+
+// readPrivate reads a file that only its owner may read. It follows no link.
+func readPrivate(name string) ([]byte, error) {
+	file, err := os.OpenFile(name, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return nil, refuse("cannot open the private file %s", filepath.Base(name))
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0o077 != 0 {
+		return nil, refuse("%s must be a regular file that only its owner can read", filepath.Base(name))
+	}
+	return io.ReadAll(file)
+}
+
+func peek(data []byte, file string, into any) error {
 	if err := json.Unmarshal(data, into); err != nil {
 		return refuse("invalid configuration %s: %v", file, err)
 	}
@@ -203,21 +243,30 @@ func loadConfig(file, hostFile string) (config, error) {
 		Schema string `json:"$schema"`
 	}
 	dir := filepath.Dir(file)
-	if err := peek(file, &head); err != nil {
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return c, refuse("cannot read the configuration: %v", err)
+	}
+	if err := peek(data, file, &head); err != nil {
 		return c, err
 	}
-	if err := loadChecked(file, filepath.Join(dir, head.Schema), &c); err != nil {
+	if !filepath.IsLocal(head.Schema) {
+		return c, refuse("the schema must be next to the configuration")
+	}
+	if err := loadChecked(data, file, filepath.Join(dir, head.Schema), &c); err != nil {
 		return c, err
 	}
-	if err := loadChecked(hostFile, filepath.Join(dir, c.HostSchema), &c.host); err != nil {
+	if !filepath.IsLocal(c.HostSchema) {
+		return c, refuse("the schema must be next to the configuration")
+	}
+	if data, err = readPrivate(hostFile); err != nil {
 		return c, err
 	}
-	// Packages, journal and token must never end up in the public repository.
-	h := c.host
-	for _, private := range []string{h.State, h.Packages, h.Secret.File} {
-		if rel, err := filepath.Rel(h.Repository, private); err != nil || filepath.IsLocal(rel) {
-			return c, refuse("state, packages and secret must be outside the repository")
-		}
+	if err := loadChecked(data, hostFile, filepath.Join(dir, c.HostSchema), &c.host); err != nil {
+		return c, err
+	}
+	if err := c.host.check(); err != nil {
+		return c, err
 	}
 	c.dir = dir
 	for name, s := range c.Scopes {
@@ -237,6 +286,40 @@ func loadConfig(file, hostFile string) (config, error) {
 		}
 	}
 	return c, nil
+}
+
+// check keeps private files out of the public repository, and out of the reach of the sandbox.
+func (h *hostConfig) check() error {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return err
+	}
+	private := []string{h.State, h.Packages, h.Secret.File}
+	for _, list := range [][]string{private, {h.Repository, home}} {
+		for i := range list {
+			if list[i], err = realPath(list[i]); err != nil {
+				return err
+			}
+		}
+		if len(list) == len(private) {
+			continue
+		}
+		for _, p := range private {
+			if within(list[0], p) {
+				return refuse("state, packages and secret must be outside the repository")
+			}
+		}
+		for _, dir := range append(slices.Clone(h.Sandbox.Read), h.NpmCache) {
+			dir, err := realPath(dir)
+			if err != nil {
+				return err
+			}
+			if slices.ContainsFunc(append(list, private...), func(p string) bool { return within(dir, p) }) {
+				return refuse("the sandbox may not read %s: private files are below it", dir)
+			}
+		}
+	}
+	return nil
 }
 
 func (c *config) languageOf(source string) (language, bool) {

@@ -51,8 +51,20 @@ var (
 	looseStart = regexp.MustCompile(`^<([a-zA-Z][^\s/>]*)((?:[^>"']|"[^"]*"|'[^']*')*)>`)
 	endRule    = regexp.MustCompile(`^</([a-zA-Z][a-zA-Z0-9-]*)\s*>`)
 	docRule    = regexp.MustCompile(`(?i)^<!doctype html[^<>]*>`)
-	rawTags    = map[string]bool{"script": true, "style": true, "title": true, "textarea": true}
+	// The end of an element whose content is text, by the rules of HTML. Only ASCII letters count, and the search runs on
+	// the page itself: a changed copy, for example in lower case, can have other positions.
+	scriptStart = tagRule("<", "script")
+	rawEnds     = map[string]*regexp.Regexp{"script": rawEnd("script"), "style": rawEnd("style"), "title": rawEnd("title"), "textarea": rawEnd("textarea")}
 )
+
+func rawEnd(name string) *regexp.Regexp { return tagRule("</", name) }
+
+func tagRule(pattern, name string) *regexp.Regexp {
+	for _, letter := range name {
+		pattern += "[" + string(letter) + strings.ToUpper(string(letter)) + "]"
+	}
+	return regexp.MustCompile(pattern + `[\t\n\f\r />]`)
+}
 
 // tokenize reads a page strictly: every "<" outside a script, a comment or an attribute must start a complete tag.
 // So a browser cannot find markup that this program did not see. A finished page that a person names was reviewed and
@@ -123,13 +135,23 @@ func tokenize(page string, exact bool) ([]token, error) {
 		}
 		tokens = append(tokens, t)
 		i = t.end
-		if rawTags[t.name] {
-			n := strings.Index(strings.ToLower(page[i:]), "</"+t.name)
-			if n < 0 && !exact {
-				n = len(page) - i
-			}
-			if n < 0 {
+		if rule := rawEnds[t.name]; rule != nil {
+			n := len(page) - i
+			if at := rule.FindStringIndex(page[i:]); at != nil {
+				n = at[0]
+			} else if exact {
 				return nil, refuse("<%s> without an end", t.name)
+			}
+			// Between <!-- and --> a start tag makes a browser look for a later end of the script.
+			for rest := page[i : i+n]; exact && t.name == "script"; {
+				_, after, found := strings.Cut(rest, "<!--")
+				if !found {
+					break
+				}
+				var hidden string
+				if hidden, rest, _ = strings.Cut(after, "-->"); scriptStart.MatchString(hidden) {
+					return nil, refuse("a script inside a comment of a script")
+				}
 			}
 			tokens = append(tokens, token{kind: raw, name: t.name, text: page[i : i+n], start: i, end: i + n})
 			i += n
@@ -146,17 +168,29 @@ type reference struct {
 }
 
 var (
-	loadRels   = regexp.MustCompile(`(?i)(?:^|\s)(?:stylesheet|(?:\S+-)?icon|preload|modulepreload|prefetch|manifest)(?:\s|$)`)
-	cssURL     = regexp.MustCompile(`(?i)url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s"')]*))\s*\)|@import\s+(?:"([^"]*)"|'([^']*)')`)
-	loadAttrs  = map[string]bool{"src": true, "poster": true, "data-src": true, "data-background-image": true, "data-background-video": true}
-	frameTags  = map[string]bool{"iframe": true, "frame": true, "object": true, "embed": true, "base": true, "applet": true, "portal": true}
+	loadRels  = regexp.MustCompile(`(?i)(?:^|\s)(?:stylesheet|(?:\S+-)?icon|preload|modulepreload|prefetch|manifest)(?:\s|$)`)
+	cssURL    = regexp.MustCompile(`(?i)url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s"')]*))\s*\)|@import\s+(?:"([^"]*)"|'([^']*)')`)
+	loadAttrs = map[string]bool{"src": true, "poster": true, "data-src": true, "data-background-image": true, "data-background-video": true}
+	// Elements that load, or whose content a browser reads by other rules than this program.
+	refusedTags = map[string]bool{"iframe": true, "frame": true, "object": true, "embed": true, "base": true, "applet": true, "portal": true,
+		"noscript": true, "xmp": true, "noembed": true, "noframes": true, "plaintext": true, "template": true}
 	cssComment = regexp.MustCompile(`(?s)/\*.*?\*/`)
+	cssOther   = regexp.MustCompile(`(?i)image-set\(|\bsrc\(|\bimage\(`)
 )
+
+// blankComments writes spaces over the comments of a style, so that every position stays the same.
+func blankComments(css string) string {
+	return cssComment.ReplaceAllStringFunc(css, func(s string) string { return strings.Repeat(" ", len(s)) })
+}
 
 // references lists every address that a page loads or links to, also in its styles.
 func references(tokens []token, exact bool) ([]reference, error) {
 	var found []reference
-	addStyle := func(css string, start int) {
+	addStyle := func(css string, start int) error {
+		css = blankComments(css)
+		if exact && cssOther.MatchString(css) {
+			return refuse("a style loads in a form that is not supported")
+		}
 		for _, m := range cssURL.FindAllStringSubmatchIndex(css, -1) {
 			for g := 2; g < len(m); g += 2 {
 				if m[g] >= 0 && m[g] < m[g+1] {
@@ -164,21 +198,26 @@ func references(tokens []token, exact bool) ([]reference, error) {
 				}
 			}
 		}
+		return nil
 	}
 	for _, t := range tokens {
 		if t.kind == raw && t.name == "style" {
-			addStyle(t.text, t.start)
+			if err := addStyle(t.text, t.start); err != nil {
+				return nil, err
+			}
 		}
 		if t.kind != startTag {
 			continue
 		}
-		if exact && frameTags[t.name] {
+		if exact && refusedTags[t.name] {
 			return nil, refuse("a page may not contain <%s>", t.name)
 		}
 		for _, a := range t.attrs {
 			switch {
 			case a.name == "style" && strings.ContainsAny(a.value, `(\`):
-				addStyle(a.value, -1) // decoded text has no position; such an address cannot be moved
+				if err := addStyle(a.value, -1); err != nil { // decoded text has no position; such an address cannot be moved
+					return nil, err
+				}
 			case loadAttrs[a.name] || a.name == "data" && t.name == "object":
 				found = append(found, reference{a.value, true, a.start, a.end})
 			case !exact && (a.name == "srcset" || a.name == "data-srcset"):
@@ -235,7 +274,9 @@ func resolve(address, page, host string) (target, error) {
 	if full.User != nil {
 		return target{}, refuse("address with a user name: %q", address)
 	}
-	if full.Host != host {
+	port := full.Port()
+	if !strings.EqualFold(strings.TrimSuffix(full.Hostname(), "."), host) ||
+		port != "" && port != map[string]string{"http": "80", "https": "443"}[strings.ToLower(full.Scheme)] {
 		return target{foreign: true}, nil
 	}
 	if full.Path == "" {

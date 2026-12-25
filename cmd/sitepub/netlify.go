@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -55,7 +56,12 @@ func webClient(limit time.Duration) *http.Client {
 }
 
 func connect(c config, write bool) (*netlify, error) {
-	data, err := os.ReadFile(c.host.Secret.File)
+	// The private file of the host names the address that may receive the token. A change of the public configuration
+	// alone cannot send it anywhere else.
+	if c.host.Secret.Address != c.Service.API {
+		return nil, refuse("the host file does not allow the token for this service address")
+	}
+	data, err := readPrivate(c.host.Secret.File)
 	var value any
 	if err == nil {
 		err = json.Unmarshal(data, &value)
@@ -66,6 +72,10 @@ func connect(c config, write bool) (*netlify, error) {
 	}
 	token, _ := value.(string)
 	// No detail of the file in the error.
+	var known refusal
+	if errors.As(err, &known) {
+		return nil, err
+	}
 	if err != nil || strings.TrimSpace(token) == "" {
 		return nil, refuse("cannot read the token")
 	}

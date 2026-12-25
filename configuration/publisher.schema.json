@@ -19,7 +19,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^(?:.+)$"
+          "pattern": "^(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$"
         },
         "name": {
           "type": "string",
@@ -32,16 +32,16 @@
         "address": {
           "description": "Public address, as it stands in pages",
           "type": "string",
-          "pattern": "^(?:(?:https://|http://127\\.0\\.0\\.1:)[^/?#@]+(?:/[^?#@]*)?)$"
+          "pattern": "^(?:(?:https://)[^/?#@]+(?:/[^?#@]*)?)$"
         },
         "formerAddresses": {
           "description": "Rendered pages have the public address instead",
           "type": "array",
           "minItems": 0,
           "items": {
-            "description": "HTTPS, or HTTP on the loopback interface for tests",
+            "description": "HTTPS",
             "type": "string",
-            "pattern": "^(?:(?:https://|http://127\\.0\\.0\\.1:)[^/?#@]+(?:/[^?#@]*)?)$"
+            "pattern": "^(?:(?:https://)[^/?#@]+(?:/[^?#@]*)?)$"
           }
         },
         "region": {
@@ -93,9 +93,9 @@
       "type": "object",
       "properties": {
         "api": {
-          "description": "HTTPS, or HTTP on the loopback interface for tests",
+          "description": "HTTPS",
           "type": "string",
-          "pattern": "^(?:(?:https://|http://127\\.0\\.0\\.1:)[^/?#@]+(?:/[^?#@]*)?)$"
+          "pattern": "^(?:(?:https://)[^/?#@]+(?:/[^?#@]*)?)$"
         },
         "agent": {
           "description": "Name of the client in requests",
@@ -105,12 +105,12 @@
         "publicAddress": {
           "description": "Where the public pages are read back",
           "type": "string",
-          "pattern": "^(?:(?:https://|http://127\\.0\\.0\\.1:)[^/?#@]+(?:/[^?#@]*)?)$"
+          "pattern": "^(?:(?:https://)[^/?#@]+(?:/[^?#@]*)?)$"
         },
         "draftAddress": {
           "description": "{deploy} stands for the deploy ID",
           "type": "string",
-          "pattern": "^(?:(?:https://|http://127\\.0\\.0\\.1:)[^/?#@]+(?:/[^?#@]*)?)$"
+          "pattern": "^(?:(?:https://)[^/?#@]+(?:/[^?#@]*)?)$"
         }
       },
       "required": [
@@ -323,6 +323,17 @@
       "type": "string",
       "pattern": "^(?:.+)$"
     },
+    "pageMetadata": {
+      "description": "Metadata that a QMD page outside the scopes may have: names of the keys on the way, [] for a list, and the form of the value. A text block starts with |. Everything else is refused.",
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "description": "Regular expression",
+        "type": "string",
+        "pattern": "^(?:.+)$"
+      }
+    },
     "shell": {
       "description": "How the page around a text is made",
       "type": "object",
@@ -415,6 +426,11 @@
             "type": "string",
             "pattern": "^(?:.+)$"
           }
+        },
+        "selectedFiles": {
+          "description": "Finished files of the same run that the render may see. They never replace a released file.",
+          "type": "string",
+          "pattern": "^(?:.+)$"
         }
       },
       "required": [
@@ -429,7 +445,8 @@
         "menuPages",
         "buildOnly",
         "reference",
-        "addressFiles"
+        "addressFiles",
+        "selectedFiles"
       ],
       "additionalProperties": false
     },
@@ -722,6 +739,11 @@
             "type": "string",
             "pattern": "^(?:.+)$"
           },
+          "claimAnchor": {
+            "description": "Start of the ID of a claim card",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
           "article": {
             "description": "Rendered text",
             "type": "object",
@@ -795,13 +817,33 @@
                   "type": "string",
                   "pattern": "^(?:[0-9a-f]{64})$"
                 }
+              },
+              "styleRules": {
+                "description": "Names of the only @ rules",
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              },
+              "styleFunctions": {
+                "description": "Names of the only functions. None of them may load anything.",
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
               }
             },
             "required": [
               "elements",
               "attributes",
               "metadata",
-              "scripts"
+              "scripts",
+              "styleRules",
+              "styleFunctions"
             ],
             "additionalProperties": false
           },
@@ -813,6 +855,21 @@
                 "type": "string",
                 "pattern": "^(?:.+)$"
               },
+              "label": {
+                "description": "Start of a caption; {number} stands for the number",
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "number": {
+                "description": "Pattern of a figure number",
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "size": {
+                "description": "Pattern of width and height in pixels",
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
               "elements": {
                 "type": "array",
                 "minItems": 0,
@@ -821,16 +878,25 @@
                   "pattern": "^(?:.+)$"
                 }
               },
-              "refused": {
-                "description": "In an attribute",
-                "type": "string",
-                "pattern": "^(?:.+)$"
+              "attributes": {
+                "description": "Attributes of a drawing and the form of their values",
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": {
+                  "description": "Regular expression",
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
               }
             },
             "required": [
               "file",
+              "label",
+              "number",
+              "size",
               "elements",
-              "refused"
+              "attributes"
             ],
             "additionalProperties": false
           },
@@ -843,16 +909,23 @@
             "description": "Bytes",
             "type": "integer",
             "minimum": 1
+          },
+          "attachmentLimit": {
+            "description": "Bytes of another file next to a page",
+            "type": "integer",
+            "minimum": 1
           }
         },
         "required": [
           "markers",
           "sourceCount",
+          "claimAnchor",
           "article",
           "finished",
           "figure",
           "pageLimit",
-          "figureLimit"
+          "figureLimit",
+          "attachmentLimit"
         ],
         "additionalProperties": false
       }
@@ -1050,6 +1123,7 @@
     "sources",
     "privateNames",
     "partialSources",
+    "pageMetadata",
     "shell",
     "chat",
     "scripts",

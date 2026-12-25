@@ -23,37 +23,46 @@ import (
 type rules struct {
 	Markers     struct{ Digest, Count, Card, Entry, Asset string }
 	SourceCount string
+	ClaimAnchor string
 	Article     allowed
 	Finished    struct {
 		allowed
-		Metadata pattern
-		Scripts  []string
+		Metadata       pattern
+		Scripts        []string
+		StyleRules     []string
+		StyleFunctions []string
 	}
 	Figure struct {
-		File     string
-		Elements []string
-		Refused  pattern
+		File, Label  string
+		Number, Size string // parts of a pattern
+		Elements     []string
+		Attributes   map[string]pattern
 	}
-	PageLimit, FigureLimit int
+	PageLimit, FigureLimit, AttachmentLimit int
 
 	digest, count, cardOpen, figureLine, figureFile *regexp.Regexp
 }
+
+// A line that can start or end a metadata block. Pandoc also reads a block inside a quote, a list or another element, so
+// no line may end with a separate ---.
+const metadataLine = `(?m)(?:^|[ \t>])---[ \t]*$|^[ \t>]*\.\.\.[ \t]*$`
 
 const digestText = `sha256:[0-9a-f]{64}`
 
 func (r *rules) compile() (err error) {
 	quote := regexp.QuoteMeta
-	file := strings.NewReplacer(quote("{number}"), `([1-9]\d?)`, quote("{digest}"), `([0-9a-f]{64})`).Replace(quote(r.Figure.File))
+	label := strings.ReplaceAll(quote(r.Figure.Label), quote("{number}"), `(`+r.Figure.Number+`)`)
+	file := strings.NewReplacer(quote("{number}"), `(`+r.Figure.Number+`)`, quote("{digest}"), `([0-9a-f]{64})`).Replace(quote(r.Figure.File))
 	for _, x := range []struct {
 		to   **regexp.Regexp
 		text string
 	}{
 		{&r.digest, `name="` + quote(r.Markers.Digest) + `" content="(` + digestText + `)"`},
 		{&r.count, `name="` + quote(r.Markers.Count) + `" content="(\d+)"`},
-		{&r.cardOpen, `^::: \{#claim-[A-Za-z0-9][A-Za-z0-9._:-]* \.` + quote(r.Markers.Card) + `\}$`},
+		{&r.cardOpen, `^::: \{#` + quote(r.ClaimAnchor) + `[A-Za-z0-9][A-Za-z0-9._:-]* \.` + quote(r.Markers.Card) + `\}$`},
 		{&r.figureFile, `^` + file + `$`},
-		{&r.figureLine, `^!\[Figure ([1-9]\d?): ((?:[^\]\\]|\\.)+)\]\((` + file + `)\)\{fig-alt="((?:[^"\\]|\\.)+)" ` +
-			quote(r.Markers.Asset) + `="(` + digestText + `)" width="(\d{2,4})" height="(\d{2,4})"\}$`},
+		{&r.figureLine, `^!\[` + label + `((?:[^\]\\]|\\.)+)\]\((` + file + `)\)\{fig-alt="((?:[^"\\]|\\.)+)" ` +
+			quote(r.Markers.Asset) + `="(` + digestText + `)" width="(` + r.Figure.Size + `)" height="(` + r.Figure.Size + `)"\}$`},
 	} {
 		if *x.to, err = regexp.Compile(x.text); err != nil {
 			return err
@@ -75,7 +84,7 @@ var (
 	}{
 		{regexp.MustCompile("(?m)(?:`{3,}|~{3,})[ \t]*[^\\s`~]"), "a code block with a language or options"},
 		{regexp.MustCompile("`\\{|\\{="), "code with options or a raw block"},
-		{regexp.MustCompile(`(?m)^[ \t]*(?:---|\.\.\.)[ \t]*$`), "a line with only --- or ... (metadata)"},
+		{regexp.MustCompile(metadataLine), "a line with only --- or ... (metadata)"},
 	}
 	markup      = regexp.MustCompile(`(\\*)<[A-Za-z/!?]`)
 	autolink    = regexp.MustCompile(`^<https?://[^\s<>"]+>`)
@@ -358,6 +367,9 @@ func (r *rules) readFinished(data []byte, address string, marked bool) (report, 
 	if !utf8.Valid(data) {
 		return result, refuse("not UTF-8")
 	}
+	if at := strings.IndexFunc(page, func(c rune) bool { return unicode.IsControl(c) && c != '\n' && c != '\t' }); at >= 0 {
+		return result, refuse("a control character at byte %d", at)
+	}
 	tokens, err := tokenize(page, true)
 	if err != nil {
 		return result, err
@@ -369,8 +381,8 @@ func (r *rules) readFinished(data []byte, address string, marked bool) (report, 
 		if t.name == "script" && !slices.Contains(r.Finished.Scripts, sha([]byte(t.text))) {
 			return refuse("an unknown script")
 		}
-		if t.name == "style" && strings.Contains(t.text, `\`) {
-			return refuse("an escaped character in a style")
+		if t.name == "style" {
+			return r.checkStyle(t.text)
 		}
 		return nil
 	})
@@ -398,6 +410,33 @@ func (r *rules) readFinished(data []byte, address string, marked bool) (report, 
 		result.assembly = m[1]
 	}
 	return result, nil
+}
+
+var (
+	styleRule     = regexp.MustCompile(`@([^\s({;"']*)`)
+	styleFunction = regexp.MustCompile(`([^\s(){}\[\];:,"'+*/<>=!]*)\(`)
+)
+
+// checkStyle accepts only the @ rules and functions of the configuration. None of them loads anything. Without
+// comments and escapes there is only one spelling of each name.
+func (r *rules) checkStyle(css string) error {
+	if strings.Contains(css, "/*") || strings.Contains(css, `\`) {
+		return refuse("a comment or an escaped character in a style")
+	}
+	for _, x := range []struct {
+		rule *regexp.Regexp
+		list []string
+	}{{styleRule, r.Finished.StyleRules}, {styleFunction, r.Finished.StyleFunctions}} {
+		for _, m := range x.rule.FindAllStringSubmatch(css, -1) {
+			if x.rule == styleFunction && (m[1] == "" || m[1][0] == '@') {
+				continue // only a bracket, or a rule that the first pattern has checked
+			}
+			if !slices.Contains(x.list, m[1]) {
+				return refuse("%q is not allowed in a style", m[0])
+			}
+		}
+	}
+	return nil
 }
 
 // figures returns the pictures of a page. The digest stands in the picture or in the <figure> around it.
@@ -488,7 +527,7 @@ func (r report) checkRendered(look *style, page, source, reference string) (stri
 	}
 	for _, f := range r.figures {
 		for _, part := range []string{`src="` + f.path + `"`, `alt="` + escapeAttribute(f.alt) + `"`, r.rules.Markers.Asset + `="` + f.digest + `"`,
-			fmt.Sprintf("Figure %d: %s", f.number, escapeText(f.caption))} {
+			strings.ReplaceAll(r.rules.Figure.Label, "{number}", strconv.Itoa(f.number)) + escapeText(f.caption)} {
 			if !strings.Contains(page, part) {
 				return "", refuse("figure %d is not in the page as written; escape Markdown characters in its texts", f.number)
 			}
@@ -583,14 +622,11 @@ func (r *rules) checkFigure(data []byte) error {
 				return refuse("unexpected element <%s> in a figure", t.Name.Local)
 			}
 			for _, a := range t.Attr {
-				name := strings.ToLower(a.Name.Local)
-				if name == "xmlns" && a.Name.Space == "" && a.Value == namespace {
+				if a.Name.Local == "xmlns" && a.Name.Space == "" && a.Value == namespace {
 					continue
 				}
-				free := strings.HasPrefix(name, "data-") // only text, nothing reads it
-				if a.Name.Space != "" || strings.HasPrefix(name, "on") || name == "href" || name == "style" || name == "class" ||
-					!free && r.Figure.Refused.MatchString(a.Value) {
-					return refuse("unexpected attribute %s in a figure", a.Name.Local)
+				if rule, known := r.Figure.Attributes[a.Name.Local]; a.Name.Space != "" || !known || !rule.MatchString(a.Value) {
+					return refuse("unexpected attribute %s=%q in a figure", a.Name.Local, a.Value)
 				}
 			}
 		case xml.EndElement:

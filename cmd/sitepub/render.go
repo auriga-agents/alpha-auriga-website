@@ -40,9 +40,46 @@ func (s *site) command(dir, name string, args ...string) error {
 	if err := os.MkdirAll(home, 0o700); err != nil {
 		return err
 	}
-	child := runner{limit: s.config.Times.Render.Duration, exit: s.config.Times.ChildExit.Duration}
-	_, err := child.run(dir, childEnv(home, "TMPDIR="+home, "npm_config_cache="+s.config.host.NpmCache, "NO_COLOR=1"), name, args...)
+	profile, err := s.profile()
+	if err != nil {
+		return err
+	}
+	child := runner{limit: s.config.Times.Render.Duration, exit: s.config.Times.ChildExit.Duration, label: filepath.Base(name)}
+	env := childEnv(home, "TMPDIR="+home, "npm_config_cache="+s.config.host.NpmCache, "NO_COLOR=1")
+	_, err = child.run(dir, env, s.config.host.Sandbox.Program, append([]string{"-p", profile, name}, args...)...)
 	return err
+}
+
+// profile describes the sandbox of a child process: it may read the programs and the npm cache, read and write the
+// temporary directory, and nothing else. No network, no system services, no other file of this computer.
+func (s *site) profile() (string, error) {
+	quote := func(dir string) (string, error) {
+		full, err := realPath(dir)
+		if err != nil || strings.ContainsAny(full, "\"\\\n") {
+			return "", refuse("unusable path for the sandbox: %q", dir)
+		}
+		return "(subpath \"" + full + "\")", nil
+	}
+	read := ""
+	for _, dir := range append(slices.Clone(s.config.host.Sandbox.Read), s.config.host.NpmCache) {
+		rule, err := quote(dir)
+		if err != nil {
+			return "", err
+		}
+		read += " " + rule
+	}
+	own, err := quote(s.dir)
+	if err != nil {
+		return "", err
+	}
+	return `(version 1)
+(deny default)
+(allow process-exec* process-fork sysctl-read file-read-metadata)
+(allow signal (target same-sandbox))
+(allow file-read* (literal "/") (literal "/dev/null") (literal "/dev/random") (literal "/dev/urandom"))
+(allow file-write-data (literal "/dev/null"))
+(allow file-read*` + read + `)
+(allow file-read* file-write* ` + own + ")\n", nil
 }
 
 // prepare exports the shell and compiles its scripts. The packages come from the cache; npm loads nothing.
@@ -91,7 +128,11 @@ func (s *site) prepareLanguage(to string) error {
 			if !filepath.IsLocal(name) {
 				return refuse("a file of a style must be next to the configuration: %s", name)
 			}
-			if err := s.copy(filepath.Join(s.config.dir, name), filepath.Join(to, filepath.Base(name))); err != nil {
+			data, err := os.ReadFile(filepath.Join(s.config.dir, name))
+			if err != nil {
+				return refuse("cannot read the style %s", name)
+			}
+			if err := s.write(filepath.Join(to, filepath.Base(name)), data); err != nil {
 				return err
 			}
 		}
@@ -111,7 +152,7 @@ func (s *site) prepareLanguage(to string) error {
 		if !slices.Contains(set.AddressFiles, path.Ext(file)) {
 			return nil
 		}
-		data, err := os.ReadFile(file)
+		data, err := s.read(file)
 		if err != nil {
 			return err
 		}
@@ -130,14 +171,40 @@ func (s *site) ownAddress(data []byte) []byte {
 	return data
 }
 
-func (s *site) write(name string, data []byte) error { return writeFile(name, data, s.time) }
+// inside refuses a file that is not really below the temporary directory. Code in the sandbox can only write there, but
+// it could leave a link to another file, and this program runs outside the sandbox.
+func (s *site) inside(name string) error {
+	dir, err := realPath(s.dir)
+	if err != nil {
+		return err
+	}
+	file, err := realPath(name)
+	if err != nil || !within(dir, file) {
+		return refuse("a file of the render leads out of its directory: %s", filepath.Base(name))
+	}
+	return nil
+}
+
+func (s *site) write(name string, data []byte) error {
+	if err := s.inside(name); err != nil {
+		return err
+	}
+	return writeFile(name, data, s.time)
+}
+
+func (s *site) read(name string) ([]byte, error) {
+	if err := s.inside(name); err != nil {
+		return nil, err
+	}
+	return os.ReadFile(name)
+}
 
 func (s *site) copy(from, to string) error {
 	return filepath.WalkDir(from, func(file string, entry os.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
 			return err
 		}
-		data, err := os.ReadFile(file)
+		data, err := s.read(file)
 		if err != nil {
 			return err
 		}
@@ -232,7 +299,7 @@ func (s *site) render(pages []*page) error {
 }
 
 func (s *site) output(source string) (string, error) {
-	data, err := os.ReadFile(filepath.Join(s.dir, s.config.Shell.Output, s.config.outputOf(source)))
+	data, err := s.read(filepath.Join(s.dir, s.config.Shell.Output, s.config.outputOf(source)))
 	if err != nil {
 		return "", refuse("Quarto wrote no page for %s", source)
 	}
@@ -259,7 +326,7 @@ func (b *bundle) read(rel string) ([]byte, bool) {
 		return nil, false
 	}
 	for _, dir := range []string{b.site.config.Shell.Output + b.lang.Prefix, b.lang.Directory} {
-		if data, err := os.ReadFile(filepath.Join(b.site.dir, dir, rel)); err == nil {
+		if data, err := b.site.read(filepath.Join(b.site.dir, dir, rel)); err == nil {
 			return data, true
 		}
 	}
@@ -292,7 +359,10 @@ func (b *bundle) add(rel string, module bool) error {
 	}
 	switch path.Ext(rel) {
 	case ".css":
-		for _, m := range cssURL.FindAllStringSubmatch(cssComment.ReplaceAllString(string(data), ""), -1) {
+		if cssOther.MatchString(blankComments(string(data))) {
+			return refuse("%s loads in a form that is not supported", rel)
+		}
+		for _, m := range cssURL.FindAllStringSubmatch(blankComments(string(data)), -1) {
 			if address := strings.Join(m[1:], ""); address != "" {
 				if err := follow(address, false); err != nil {
 					return err
@@ -313,7 +383,8 @@ func (b *bundle) add(rel string, module bool) error {
 			return refuse("%s loads files itself and is not listed under scripts in the configuration", rel)
 		}
 		for _, r := range known.Replace {
-			if strings.Count(code, r.From) != 1 {
+			// The text must stand there once with and without the comments: the replacement works on the whole file.
+			if strings.Count(code, r.From) != 1 || strings.Count(string(b.files[rel]), r.From) != 1 {
 				return refuse("%s changed: %s is not there once", rel, r.From)
 			}
 			b.files[rel] = []byte(strings.Replace(string(b.files[rel]), r.From, r.To, 1))

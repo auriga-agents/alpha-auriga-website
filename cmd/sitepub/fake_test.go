@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"io"
@@ -29,7 +30,7 @@ var configurationDir = func() string {
 
 // The values of the committed configuration, for the fake server and the expectations.
 var (
-	settings  = must(loadConfig(configurationDir+"/publisher.json", configurationDir+"/host.example.json"))
+	settings  = committed()
 	mip       = settings.Scopes["mip"]
 	mipSource = mip.Source
 	mipPrefix = mip.Prefix
@@ -37,6 +38,15 @@ var (
 	homeMark  = settings.LanguageMenu.HomeMark
 	fontFiles = "_extensions/juba/bookup/fonts/"
 )
+
+// committed loads the committed files. The host file must be private, so it is a copy.
+func committed() config {
+	dir := must(os.MkdirTemp("", ""))
+	defer os.RemoveAll(dir)
+	host := filepath.Join(dir, "host.json")
+	check(os.WriteFile(host, must(os.ReadFile(configurationDir+"/host.example.json")), 0o600))
+	return must(loadConfig(configurationDir+"/publisher.json", host))
+}
 
 // The tests run this binary under other names as npm, tsc and Quarto. So the publisher starts real child processes.
 func TestMain(m *testing.M) {
@@ -67,6 +77,11 @@ func check(err error) {
 	if err != nil {
 		panic(err)
 	}
+}
+
+func private(name, data string) {
+	check(os.MkdirAll(filepath.Dir(name), 0o755))
+	check(os.WriteFile(name, []byte(data), 0o600))
 }
 
 func put(name, data string) {
@@ -350,6 +365,7 @@ func newWorld(t *testing.T) *world {
 	dir := t.TempDir()
 	w := &world{t: t, dir: dir, work: filepath.Join(dir, "work")}
 	check(os.MkdirAll(filepath.Join(dir, "bin"), 0o755))
+	check(os.MkdirAll(filepath.Join(dir, "npm"), 0o755))
 	for _, name := range []string{"npm", "quarto"} {
 		check(os.Symlink(must(os.Executable()), filepath.Join(dir, "bin", name)))
 	}
@@ -390,7 +406,7 @@ func newWorld(t *testing.T) *world {
 	}
 	w.netlify = newNetlify(pages, functions)
 	t.Cleanup(w.netlify.Close)
-	put(filepath.Join(dir, "secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
+	private(filepath.Join(dir, "secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
 	check(json.Unmarshal(must(os.ReadFile(configurationDir+"/publisher.json")), &w.config))
 	w.set("service", "api", w.netlify.URL+"/api/v1")
 	w.set("service", "publicAddress", w.netlify.URL)
@@ -400,8 +416,11 @@ func newWorld(t *testing.T) *world {
 		w.set("times", name, value)
 	}
 	w.host = map[string]any{"$schema": "./host.schema.json", "repository": w.work, "state": filepath.Join(dir, "state"), "packages": packages,
-		"secret": map[string]any{"file": filepath.Join(dir, "secrets.json"), "field": []any{"netlify", "pat"}}, "npmCache": filepath.Join(dir, "npm"),
-		"programs": map[string]any{"quarto": filepath.Join(dir, "bin/quarto"), "npm": filepath.Join(dir, "bin/npm")}}
+		"secret": map[string]any{"file": filepath.Join(dir, "secrets.json"), "address": w.netlify.URL + "/api/v1", "field": []any{"netlify", "pat"}}, "npmCache": filepath.Join(dir, "npm"),
+		"programs": map[string]any{"quarto": filepath.Join(dir, "bin/quarto"), "npm": filepath.Join(dir, "bin/npm")},
+		// The stand-ins for the programs are this test binary.
+		"sandbox": map[string]any{"program": "/usr/bin/sandbox-exec", "read": []any{"/usr/lib", "/usr/bin", "/usr/share", "/bin", "/System", filepath.Join(dir, "bin"),
+			filepath.Dir(must(filepath.EvalSymlinks(must(os.Executable())))), configurationDir}}}
 	return w
 }
 
@@ -411,9 +430,16 @@ func (w *world) file(name string) string { return filepath.Join(w.dir, "configur
 
 func (w *world) write() {
 	put(w.file("publisher.json"), string(must(json.Marshal(w.config))))
-	put(w.file("host.json"), string(must(json.Marshal(w.host))))
+	if err := os.Remove(w.file("host.json")); err != nil && !errors.Is(err, os.ErrNotExist) {
+		panic(err)
+	}
+	private(w.file("host.json"), string(must(json.Marshal(w.host))))
 	for name, data := range tree(configurationDir) {
 		if _, err := os.Stat(w.file(name)); err != nil {
+			// The fake server speaks HTTP on the loopback interface. The committed schema does not allow that.
+			if strings.HasSuffix(name, ".schema.json") {
+				data = strings.ReplaceAll(data, "(?:https://", "(?:https?://")
+			}
 			put(w.file(name), data)
 		}
 	}
