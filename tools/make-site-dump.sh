@@ -19,6 +19,7 @@ mkdir -p "$(dirname "$out")"
 : >"$out"          # truncate
 
 # ---------- 1.  All *.qmd  ------------------------------------------
+# Without test files and without the market reports, which are not about this project.
 while IFS= read -r -d '' f; do
   {
     printf '\n### FILE: %s\n\n' "$f"
@@ -26,7 +27,7 @@ while IFS= read -r -d '' f; do
     sed -e '/^---$/,/^---$/d' \
         -e '/^[[:space:]]*$/d' "$f"
   } >>"$out"
-done < <(git -C "$repo_root" ls-files -z '*.qmd')
+done < <(git -C "$repo_root" ls-files -z '*.qmd' ':!cmd' ':!en/labs')
 
 # ---------- 2.  All *.html outside _site/ ---------------------------
 while IFS= read -r -d '' f; do
@@ -38,7 +39,7 @@ while IFS= read -r -d '' f; do
         -e 's/&nbsp;/ /g' \
         -e '/^[[:space:]]*$/d'  "$repo_root/$f"
   } >>"$out"
-done < <(git -C "$repo_root" ls-files -z '*.html')
+done < <(git -C "$repo_root" ls-files -z '*.html' ':!en/labs')
 
 # ---------- 3.  Any bibliography (*.bib) in repo root ---------------
 for f in "$repo_root"/*.bib; do

@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import contextmanager
+import fcntl
 import hashlib
 from html import unescape
 from html.parser import HTMLParser
@@ -20,10 +21,9 @@ from urllib.parse import unquote, urlsplit
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MIP = Path.home() / 'Workspaces/gitea/auriga-agents/market-intelligence-pulse'
-BASE = 'b006ed55921684d06b0bb31716b050be63fcad58c9ca2c95f74b950989aff39c'
-REF = 'refs/remotes/origin/pages'
-PREFIX = '/labs/market-intelligence-pulse/'
+# The settings of cmd/sitepub. Its scopes, for example the market reports, stay here as they are live.
+SETTINGS = json.loads((ROOT / 'configuration/publisher.json').read_text(encoding='utf-8'))
+PREFIXES = tuple(scope['prefix'] for scope in SETTINGS['scopes'].values())
 SITE = 'e2967374-4cb0-4ef7-beff-349d6878804c'
 CORE = {'/index.html', '/de/index.html', '/results.html', '/de/results.html'}
 OVERLAY_METADATA = '.overlay.json'
@@ -182,35 +182,58 @@ def check_path(path):
             and not path.endswith('.qmd'), f'Unexpected public file: {path!r}')
 
 
-def pages():
-    def git(*args, data=None):
-        return subprocess.run(['git', '--no-replace-objects', '-C', MIP, *args],
-                              check=True, input=data, capture_output=True).stdout
+def state_directory(host):
+    """The private directory with the lock and the journal of the site, from the host file of cmd/sitepub."""
+    return Path(json.loads(Path(host).read_text(encoding='utf-8'))['state'])
 
-    head = git('rev-parse', '--verify', REF).decode().strip()
-    git('merge-base', '--is-ancestor', BASE, head)
-    files = {}
-    for entry in git('ls-tree', '-rz', head).split(b'\0'):
-        if not entry:
-            continue
-        meta, path = entry.decode().split('\t', 1)
-        if path.startswith('.forgejo/'):
-            continue
-        mode, kind, oid = meta.split()
-        require(kind == 'blob' and mode in ('100644', '100755'), 'Not a regular MIP file')
-        check_path(path)
-        require(path == 'index.html' or path.startswith('reports/'), 'Unexpected MIP root')
-        files[PREFIX + path] = oid
-    require(PREFIX + 'index.html' in files and any(p.endswith('/index.html') for p in
-            files if p.startswith(PREFIX + 'reports/')), 'Missing MIP landing or reports')
-    stream = io.BytesIO(git('cat-file', '--batch', data=''.join(v + '\n' for v in files.values()).encode()))
-    for path, oid in files.items():
-        actual, kind, size = stream.readline().decode().split()
-        data = stream.read(int(size))
-        require(actual == oid and kind == 'blob' and len(data) == int(size) and
-                stream.read(1) == b'\n', 'Corrupt Git input')
-        files[path] = data
-    return head, files
+
+@contextmanager
+def site_lock(state):
+    """Only one program may change the site at a time. The system releases the lock when the process ends."""
+    state.mkdir(mode=0o700, parents=True, exist_ok=True)
+    handle = os.open(state / SETTINGS['state']['lock'], os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Refusal('Another release holds the site lock') from None
+        yield
+    finally:
+        os.close(handle)
+
+
+def note(state, action, result, **fields):
+    """Add one line to the journal of the site."""
+    line = {'time': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'tool': SETTINGS['state']['overlayTool'],
+            'action': action, 'state': result, **fields}
+    handle = os.open(state / SETTINGS['state']['journal'], os.O_CREAT | os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+    try:
+        os.write(handle, encoded(line) + b'\n')
+        os.fsync(handle)
+    finally:
+        os.close(handle)
+
+
+@contextmanager
+def recorded(state, action, **fields):
+    """Write the start and the result of a change into the journal."""
+    note(state, action, 'started', **fields)
+    try:
+        yield (result := {})
+    except BaseException:
+        note(state, action, 'failed', **fields)
+        raise
+    note(state, action, 'live' if action == 'publish' else 'done', **fields, deploy=result['deploy'])
+
+
+def check_owner(state, *deploys):
+    """Each tool rolls back only its own releases."""
+    journal = state / SETTINGS['state']['journal']
+    lines = journal.read_text(encoding='utf-8').splitlines() if journal.exists() else []
+    owners = {line.get('deploy'): line['tool'] for line in map(json.loads, lines)}
+    for deploy in deploys:
+        tool = owners.get(deploy, SETTINGS['state']['overlayTool'])
+        require(tool == SETTINGS['state']['overlayTool'], f'Deploy {deploy} belongs to {tool}; use the rollback of {tool}')
 
 
 def rendered():
@@ -223,7 +246,7 @@ def rendered():
             continue
         path = file.relative_to(site).as_posix()
         check_path(path)
-        require(file.is_file() and not ('/' + path).startswith(PREFIX), 'Invalid file or MIP collision')
+        require(file.is_file() and not ('/' + path).startswith(PREFIXES), 'Invalid file or MIP collision')
         result['/' + path] = file.read_bytes()
         # The source of the bibliography has only this form; the events also have the older, plain one.
         if '/' + path in COLLECTION_ROOTS and (b'/assets/' in result['/' + path] or not READING_PATH.fullmatch('/' + path)):
@@ -269,7 +292,7 @@ def preserve(live, files, functions, deletions=None):
     require(missing == deletions.keys(), 'Missing live paths or unused deletions: ' +
             ', '.join(sorted(missing ^ deletions.keys())))
     for path, digest in deletions.items():
-        require(path not in CORE and not path.startswith(PREFIX) and live[path] == digest,
+        require(path not in CORE and not path.startswith(PREFIXES) and live[path] == digest,
                 f'Protected path or incorrect deletion digest: {path}')
     require(functions.keys() == FUNCTIONS, 'Missing or unexpected function')
 
@@ -780,7 +803,7 @@ def overlay(directory, previous, live):
                     f'Unexpected or already published reading path: {path}')
     require(changes or deletions or additions, 'Empty overlay')
     for path, digest in (changes | deletions).items():
-        require(path.startswith('/') and not path.startswith(PREFIX), 'Invalid overlay path')
+        require(path.startswith('/') and not path.startswith(PREFIXES), 'Invalid overlay path')
         check_path(path[1:])
         require(path in live and digest == live[path], f'Overlay base digest mismatch: {path}')
     result = {}
@@ -811,27 +834,27 @@ def overlay(directory, previous, live):
     return result, spec
 
 
-def plan(api, source, patch=None, mip=True, publish=False):
+def plan(api, source, patch=None, publish=False):
     previous = published(api)
     info = api.request('/deploys/' + previous)
     require(info['id'] == previous, 'Wrong deploy')
     functions, config = function_inventory(info)
     live = inventory(api, previous)
-    require(source == 'live' or (patch is None and mip), 'Overlay and --without-mip need --source live')
-    head, assets = pages() if mip else (None, {})
+    require(source == 'live' or patch is None, 'Overlay needs --source live')
+    assets = {}
     spec = {'replace': {}, 'delete': {}}
     if patch is not None:
         replacements, spec = overlay(patch, previous, live)
         assets.update(replacements)
-    # Never carry forward a removed MIP report by accident. Test coverage below.
-    files = {path: digest for path, digest in live.items() if not path.startswith(PREFIX)}
+    files = dict(live)
     # Netlify asks for the bytes of every function again (seen on 2026-12-23), so the digests
     # of the published packages cannot be reused. Build all four from one clean commit.
     commit, zips = build_functions()
     if source == 'build':
         local = rendered()
         # Keep older asset URLs alive, but every HTML page must really be present.
-        files = {p: d for p, d in files.items() if not p.lower().endswith(('.htm', '.html'))}
+        # The market reports are not part of the build and stay as they are.
+        files = {p: d for p, d in files.items() if p.startswith(PREFIXES) or not p.lower().endswith(('.htm', '.html'))}
         assets.update(local)
     published_functions = functions
     functions = {name: sha256(data) for name, data in zips.items()}
@@ -848,7 +871,7 @@ def plan(api, source, patch=None, mip=True, publish=False):
     preserve(live, files, functions, spec['delete'])
     payload = {'draft': not publish, 'async': False, 'files': files, 'functions': functions,
                'functions_config': config, 'function_schedules': []}
-    review = {'site': SITE, 'source': source, 'publish': publish, 'overlay': patch is not None, 'previous': previous, 'pages': head,
+    review = {'site': SITE, 'source': source, 'publish': publish, 'overlay': patch is not None, 'previous': previous,
               'replacements': spec['replace'], 'deletions': spec['delete'],
               'runtime': RUNTIME, 'functionsCommit': commit,
               'publishedFunctions': published_functions, 'manifest': payload}
@@ -856,7 +879,7 @@ def plan(api, source, patch=None, mip=True, publish=False):
         review['additions'] = spec['add']
     review['planSha256'] = sha256(encoded(review))
     review['counts'] = {'liveFiles': len(live), 'files': len(files),
-                        'mipFiles': sum(p.startswith(PREFIX) for p in files),
+                        'mipFiles': sum(p.startswith(PREFIXES) for p in files),
                         'functions': len(functions),
                         'newVsLiveDigests': len(set(files.values()) - set(live.values()))}
     return review, assets, zips
@@ -964,29 +987,44 @@ def parse_args(argv=None):
         cmd = modes.add_parser(name, allow_abbrev=False)
         cmd.add_argument('--source', choices=['live', 'build'], default='live')
         cmd.add_argument('--overlay', metavar='DIR', help='reviewed replacements and deletions, or reviewed additions')
-        cmd.add_argument('--without-mip', action='store_true', help='website release without MIP')
         if name == 'plan':
             cmd.add_argument('--for-publish', action='store_true', help='plan a production deploy')
         else:
             cmd.add_argument('--confirm-plan', required=True, metavar='SHA256')
+            cmd.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
     restore = modes.add_parser('rollback', allow_abbrev=False)
     restore.add_argument('--to', required=True, metavar='DEPLOY', help='rollback target')
     restore.add_argument('--expect', required=True, metavar='DEPLOY', help='expected live deploy')
+    restore.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
     args = parser.parse_args(argv)
-    if args.mode != 'rollback' and args.source == 'build' and (args.overlay is not None or args.without_mip):
-        parser.error('Overlay and --without-mip need --source live')
+    if args.mode != 'rollback' and args.source == 'build' and args.overlay is not None:
+        parser.error('Overlay needs --source live')
     return args
+
+
+def change(api, args, state):
+    """Run a command that changes the site. The caller holds the site lock."""
+    if args.mode == 'rollback':
+        check_owner(state, args.expect, args.to)
+        with recorded(state, 'rollback', previous=args.expect) as result:
+            result.update(rollback(api, args.to, args.expect))
+        return result
+    review, assets, zips = plan(api, args.source, args.overlay, args.mode == 'publish')
+    require(args.confirm_plan == review['planSha256'], 'Plan changed or not confirmed')
+    with recorded(state, args.mode, previous=review['previous'], fingerprint=review['planSha256']) as result:
+        result.update(send(api, review, assets, zips, args.confirm_plan))
+    return result
 
 
 def main():
     args = parse_args()
     api = Netlify(args.mode)
-    if args.mode == 'rollback':
-        result = rollback(api, args.to, args.expect)
+    if args.mode == 'plan':
+        result = plan(api, args.source, args.overlay, args.for_publish)[0]
     else:
-        review, assets, zips = plan(api, args.source, args.overlay, not args.without_mip,
-                                    args.mode == 'publish' or (args.mode == 'plan' and args.for_publish))
-        result = review if args.mode == 'plan' else send(api, review, assets, zips, args.confirm_plan)
+        state = state_directory(args.host)
+        with site_lock(state):
+            result = change(api, args, state)
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
@@ -997,4 +1035,4 @@ if __name__ == '__main__':
         sys.exit(f'Refused: {error}')
     except (OSError, subprocess.SubprocessError, http.client.HTTPException, LookupError,
             ValueError, TypeError) as error:
-        sys.exit(f'Refused: {type(error).__name__}; check build, pages ancestry and API metadata')
+        sys.exit(f'Refused: {type(error).__name__}; check build and API metadata')

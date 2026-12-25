@@ -1,0 +1,583 @@
+{
+  "$schema": "./publisher.schema.json",
+  "hostSchema": "host.schema.json",
+  "site": {
+    "id": "e2967374-4cb0-4ef7-beff-349d6878804c",
+    "name": "alpha-auriga",
+    "domain": "alpha-auriga.com",
+    "address": "https://alpha-auriga.com",
+    "formerAddresses": [
+      "https://alpha-auriga.netlify.app"
+    ],
+    "region": "us-east-2",
+    "deployRegion": "cmh",
+    "indexFile": "index.html",
+    "requiredFiles": [
+      "/index.html",
+      "/de/index.html",
+      "/results.html",
+      "/de/results.html"
+    ],
+    "forbiddenPaths": "(?:^|/)(?:_redirects|_headers|netlify\\.toml)$"
+  },
+  "service": {
+    "api": "https://api.netlify.com/api/v1",
+    "agent": "alpha-auriga-publisher",
+    "publicAddress": "https://alpha-auriga.com",
+    "draftAddress": "https://{deploy}--alpha-auriga.netlify.app"
+  },
+  "functions": {
+    "names": [
+      "chat",
+      "submit_post",
+      "submit_survey",
+      "version"
+    ],
+    "runtime": "provided.al2",
+    "memory": 1024,
+    "fields": [
+      "n",
+      "d",
+      "dn",
+      "g",
+      "bd",
+      "id",
+      "a",
+      "c",
+      "m",
+      "obl",
+      "oblv",
+      "oid",
+      "r",
+      "rg",
+      "s"
+    ],
+    "package": "{name}.zip"
+  },
+  "repository": {
+    "remote": "origin",
+    "branch": "main",
+    "shellCommit": "50ab8ac9d8fde61e8fb894ab3a741c18364a12794c0a48b63f756504b5fabd04"
+  },
+  "state": {
+    "lock": "site.lock",
+    "journal": "journal.jsonl",
+    "stop": "STOP",
+    "pageTool": "sitepub",
+    "overlayTool": "tools/deploy.py"
+  },
+  "languages": [
+    {
+      "code": "en",
+      "directory": "en",
+      "prefix": "/"
+    },
+    {
+      "code": "de",
+      "directory": "de",
+      "prefix": "/de/"
+    }
+  ],
+  "languageMenu": {
+    "homeMark": "<meta name=\"aa-error-page\" content=\"true\">",
+    "link": "<a class=\"dropdown-item\" href=\"[./]*/{code}/\">",
+    "replacement": "<a class=\"dropdown-item\" hreflang=\"{code}\" href=\"{address}?aaLang={code}\">"
+  },
+  "sources": [
+    {
+      "directory": "en/",
+      "prefix": "/",
+      "formats": [
+        "qmd",
+        "html"
+      ]
+    },
+    {
+      "directory": "de/",
+      "prefix": "/de/",
+      "formats": [
+        "qmd",
+        "html"
+      ]
+    },
+    {
+      "directory": "releases/*/",
+      "prefix": "/",
+      "formats": [
+        "html",
+        "file"
+      ]
+    },
+    {
+      "directory": "images/",
+      "prefix": "/images/",
+      "formats": [
+        "file"
+      ]
+    },
+    {
+      "directory": "data/",
+      "prefix": "/data/",
+      "formats": [
+        "file"
+      ]
+    },
+    {
+      "directory": "assets/",
+      "prefix": "/assets/",
+      "formats": [
+        "file"
+      ]
+    }
+  ],
+  "privateNames": "(?:^|/)[_.]",
+  "partialSources": "<!-- (?:events|introductions|library)\\b.*",
+  "shell": {
+    "files": [
+      "en",
+      "de",
+      "_extensions",
+      "data",
+      "images",
+      "ts",
+      "ts-types",
+      "styles.css",
+      "theme.scss",
+      "apa.csl",
+      "bibliography.bib",
+      "licenses/roboto.txt",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "install": [
+      "ci",
+      "--offline",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund"
+    ],
+    "compiler": "node_modules/.bin/tsc",
+    "compilerArguments": [
+      "-p",
+      "tsconfig.json"
+    ],
+    "copies": [
+      {
+        "from": "_extensions",
+        "to": "_extensions"
+      },
+      {
+        "from": "data",
+        "to": "data"
+      },
+      {
+        "from": "images/*.webp",
+        "to": "images/"
+      },
+      {
+        "from": "js/*.js",
+        "to": "./"
+      },
+      {
+        "from": "_extensions/juba/bookup/fonts/roboto-v29-latin-regular.woff2",
+        "to": "fonts/"
+      },
+      {
+        "from": "_extensions/juba/bookup/fonts/roboto-v29-latin-700.woff2",
+        "to": "fonts/"
+      },
+      {
+        "from": "licenses/roboto.txt",
+        "to": "fonts/roboto-LICENSE.txt"
+      },
+      {
+        "from": "apa.csl",
+        "to": "./"
+      },
+      {
+        "from": "bibliography.bib",
+        "to": "./"
+      },
+      {
+        "from": "styles.css",
+        "to": "./"
+      },
+      {
+        "from": "theme.scss",
+        "to": "./"
+      }
+    ],
+    "output": "_site",
+    "settings": "_quarto.yml",
+    "profile": "sitepub",
+    "menuPages": "*.qmd",
+    "buildOnly": "    - '!labs/'\n",
+    "reference": "labs/reference-page/index",
+    "addressFiles": [
+      ".yml",
+      ".html"
+    ]
+  },
+  "chat": {
+    "state": "closed",
+    "file": "_chatbot-widget.html"
+  },
+  "scripts": {
+    "i18n.js": {
+      "replace": [
+        {
+          "from": "\"/data/i18n.json\"",
+          "to": "new URL(\"./data/i18n.json\", import.meta.url).href"
+        },
+        {
+          "from": "`/${lang}/data/i18n.${lang}.json`",
+          "to": "new URL(`./data/i18n.${lang}.json`, import.meta.url).href"
+        }
+      ],
+      "files": [
+        "data/i18n.json",
+        "data/i18n.de.json"
+      ],
+      "site": []
+    },
+    "site_libs/quarto-search/quarto-search.js": {
+      "replace": [],
+      "files": [],
+      "site": [
+        "search.json"
+      ]
+    },
+    "site_libs/quarto-html/quarto.js": {
+      "replace": [],
+      "files": [],
+      "site": []
+    }
+  },
+  "shared": {
+    "prefix": "/shared/",
+    "nameLength": 16,
+    "companions": [
+      {
+        "files": "roboto-.*\\.woff2$",
+        "add": "fonts/roboto-LICENSE.txt"
+      }
+    ]
+  },
+  "scopes": {
+    "mip": {
+      "source": "en/labs/market-intelligence-pulse/",
+      "prefix": "/labs/market-intelligence-pulse/",
+      "formats": [
+        "qmd",
+        "html"
+      ],
+      "landing": "index",
+      "pages": "^reports/\\d{4}/\\d{2}/\\d{2}/(?:[a-z0-9][a-z0-9._-]*/)?index$",
+      "dates": "reports/",
+      "attachments": "^reports/.+\\.(?:jsonl?|md|yaml)$",
+      "new": [
+        "^reports/"
+      ],
+      "change": [
+        "^index\\.html$"
+      ],
+      "omit": [],
+      "withoutMarkers": [
+        "index",
+        "reports/2026/07/02/index",
+        "reports/2026/07/06/index"
+      ],
+      "fullOwnLinks": [],
+      "rules": "report",
+      "style": "website"
+    }
+  },
+  "rules": {
+    "report": {
+      "markers": {
+        "digest": "idao-assembly-digest",
+        "count": "idao-claim-ledger-count",
+        "card": "claim-card",
+        "entry": "data-assembly-digest",
+        "asset": "data-asset-digest"
+      },
+      "sourceCount": "source-count",
+      "article": {
+        "elements": [
+          "main",
+          "header",
+          "div",
+          "h1",
+          "h2",
+          "h3",
+          "h4",
+          "h5",
+          "h6",
+          "p",
+          "section",
+          "table",
+          "caption",
+          "colgroup",
+          "col",
+          "thead",
+          "tbody",
+          "tfoot",
+          "tr",
+          "th",
+          "td",
+          "ul",
+          "ol",
+          "li",
+          "dl",
+          "dt",
+          "dd",
+          "a",
+          "strong",
+          "em",
+          "code",
+          "pre",
+          "blockquote",
+          "br",
+          "hr",
+          "figure",
+          "img",
+          "figcaption",
+          "span",
+          "sup",
+          "sub",
+          "del"
+        ],
+        "classes": [
+          "content",
+          "quarto-title-block",
+          "default",
+          "quarto-title",
+          "quarto-title-meta",
+          "quarto-title-meta-heading",
+          "quarto-title-meta-contents",
+          "title",
+          "date",
+          "description",
+          "lead",
+          "level1",
+          "level2",
+          "level3",
+          "level4",
+          "level5",
+          "level6",
+          "anchored",
+          "caption-top",
+          "table",
+          "header",
+          "odd",
+          "even",
+          "uri",
+          "quarto-figure",
+          "quarto-figure-center",
+          "figure",
+          "figure-img",
+          "img-fluid",
+          "claim-card",
+          "claim-ref",
+          "nav-link",
+          "active",
+          "blockquote",
+          "report-badge",
+          "report-info"
+        ],
+        "attributes": {
+          "id": "^[\\pL\\pN_.:-]+$",
+          "data-anchor-id": "^[\\pL\\pN_.:-]+$",
+          "data-scroll-target": "^#[\\pL\\pN_.:\\\\-]+$",
+          "tabindex": "^-1$",
+          "style": "^(?:text-align: (?:left|right|center);|width: \\d{1,3}(?:\\.\\d+)?%;?)$",
+          "rel": "^(?:nofollow|noopener|noreferrer| )+$",
+          "data-assembly-digest": "^sha256:[0-9a-f]{64}$",
+          "data-asset-digest": "^sha256:[0-9a-f]{64}$",
+          "width": "^\\d{1,4}$",
+          "height": "^\\d{1,4}$",
+          "start": "^\\d{1,6}$",
+          "type": "^[1aAiI]$",
+          "alt": "(?s)."
+        }
+      },
+      "finished": {
+        "elements": [
+          "html",
+          "head",
+          "body",
+          "meta",
+          "link",
+          "title",
+          "style",
+          "script",
+          "button",
+          "b",
+          "i",
+          "article",
+          "aside",
+          "main",
+          "header",
+          "div",
+          "h1",
+          "h2",
+          "h3",
+          "h4",
+          "h5",
+          "h6",
+          "p",
+          "section",
+          "table",
+          "caption",
+          "colgroup",
+          "col",
+          "thead",
+          "tbody",
+          "tfoot",
+          "tr",
+          "th",
+          "td",
+          "ul",
+          "ol",
+          "li",
+          "dl",
+          "dt",
+          "dd",
+          "a",
+          "strong",
+          "em",
+          "code",
+          "pre",
+          "blockquote",
+          "br",
+          "hr",
+          "figure",
+          "img",
+          "figcaption",
+          "span",
+          "sup",
+          "sub",
+          "del"
+        ],
+        "attributes": {
+          "id": "^[\\pL\\pN_.:-]+$",
+          "style": "^text-align: ?(?:left|right|center);?$",
+          "rel": "^(?:canonical|(?:nofollow|noopener|noreferrer| )+)$",
+          "data-assembly-digest": "^sha256:[0-9a-f]{64}$",
+          "data-asset-digest": "^sha256:[0-9a-f]{64}$",
+          "width": "^\\d{1,4}$",
+          "height": "^\\d{1,4}$",
+          "start": "^\\d{1,6}$",
+          "type": "^(?:button|[1aAiI])$",
+          "alt": "(?s).",
+          "class": "^[\\w -]+$",
+          "lang": "^[a-z]{2}$",
+          "charset": "^utf-8$",
+          "name": "(?s).",
+          "content": "(?s).",
+          "align": "^(?:left|right|center)$",
+          "data-report-date": "^\\d{4}-\\d{2}-\\d{2}$",
+          "scope": "^(?:col|row)$"
+        },
+        "metadata": "^(?:viewport|description|idao-assembly-digest|idao-claim-ledger-count)$",
+        "scripts": [
+          "6e91a977c812133b83b3e5099b9a251ab886b285506e9a0368a9d560eeb9617b",
+          "d25043a156df712e6c800897afd316fc577dd5d2c6eae5ba2f343da2a059ea60"
+        ]
+      },
+      "figure": {
+        "file": "assets/figure-{number}-{digest}.svg",
+        "elements": [
+          "svg",
+          "title",
+          "desc",
+          "metadata",
+          "defs",
+          "g",
+          "rect",
+          "line",
+          "polyline",
+          "polygon",
+          "path",
+          "circle",
+          "ellipse",
+          "text",
+          "tspan"
+        ],
+        "refused": "(?i)url\\(|script:|data:|//|&|expression|@import"
+      },
+      "pageLimit": 1048576,
+      "figureLimit": 524288
+    }
+  },
+  "styles": {
+    "website": {
+      "options": [
+        "from: markdown-smart-raw_tex-raw_attribute-tex_math_dollars-citations-task_lists-latex_macros-footnotes-inline_notes",
+        "wrap: none",
+        "toc: true",
+        "citation: false",
+        "code-tools: false",
+        "code-fold: false",
+        "code-link: false",
+        "css: /report-website.css"
+      ],
+      "files": [
+        "styles/report-website.css"
+      ],
+      "figureClass": "img-fluid",
+      "article": {
+        "start": "<main class=\"content\" id=\"quarto-document-content\" tabindex=\"-1\">",
+        "end": "</main>"
+      },
+      "contents": {
+        "start": "<h2 id=\"toc-title\">On this page</h2>",
+        "end": "<div class=\"toc-actions\">"
+      },
+      "introduction": "[Market Intelligence Pulse]({landing}) [Report date {date}]{.report-badge} [{claims} claims]{.report-badge} [{sources} sources]{.report-badge}"
+    },
+    "adapted": {
+      "options": [
+        "from: markdown-smart-raw_tex-raw_attribute-tex_math_dollars-citations-task_lists-latex_macros-footnotes-inline_notes",
+        "wrap: none",
+        "toc: true",
+        "citation: false",
+        "code-tools: false",
+        "code-fold: false",
+        "code-link: false",
+        "css: /report-adapted.css"
+      ],
+      "files": [
+        "styles/report-adapted.css"
+      ],
+      "figureClass": "img-fluid",
+      "article": {
+        "start": "<main class=\"content\" id=\"quarto-document-content\" tabindex=\"-1\">",
+        "end": "</main>"
+      },
+      "contents": {
+        "start": "<h2 id=\"toc-title\">On this page</h2>",
+        "end": "<div class=\"toc-actions\">"
+      },
+      "introduction": "[Market Intelligence Pulse]({landing}) [Report date {date}]{.report-badge} [{claims} claims]{.report-badge} [{sources} sources]{.report-badge}"
+    }
+  },
+  "times": {
+    "request": "5m",
+    "git": "2m",
+    "render": "5m",
+    "childExit": "5s",
+    "deployWait": "5m",
+    "deployPause": "5s",
+    "readBackWait": "2m",
+    "readBackPause": "5s",
+    "unclearWait": "30m"
+  },
+  "limits": {
+    "file": 33554432,
+    "listPage": 100,
+    "path": 400,
+    "message": 800
+  }
+}

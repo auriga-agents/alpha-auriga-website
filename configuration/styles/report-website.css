@@ -1,0 +1,20 @@
+/* Variant A: the design of the website. styles.css is unchanged. Without the
+   first three rules a report is wider than a phone; the last one separates date and counts. */
+
+main .table {
+  display: block;
+  overflow-x: auto;
+}
+
+main .table th,
+main .table td {
+  overflow-wrap: normal;
+}
+
+main :is(p, li, h1, h2, h3) {
+  overflow-wrap: anywhere;
+}
+
+:is(p > a, .report-info, .report-badge) + .report-badge::before {
+  content: "· ";
+}

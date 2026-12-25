@@ -1,0 +1,154 @@
+// Command sitepub publishes selected pages of the website and leaves every other file as it is.
+// See DEPLOYER-DESIGN.md for the rules.
+package main
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+)
+
+const usage = `Usage: sitepub COMMAND [options]
+
+  plan     --commit SHA (--page FILE ... | --scope NAME)                  show what would change
+  publish  --commit SHA (--page FILE ... | --scope NAME) --confirm PRINT  send exactly that plan
+  check    [--all]                                                      open the published files
+  rollback                                                              restore the deploy before the last release
+  watch    --scope NAME [--publish]                                     one automatic pass, a dry run by default
+
+Every command needs --config FILE (the committed settings) and --host FILE (the private file of this computer).
+`
+
+// Exit codes. Everything except 0 and exitBusy needs attention.
+const (
+	exitRefused = 1 // nothing was sent
+	exitUsage   = 2
+	exitAlarm   = 3  // something was sent; watch is stopped until a person has looked
+	exitBusy    = 75 // another release is running
+)
+
+type list []string
+
+func (l *list) String() string     { return strings.Join(*l, " ") }
+func (l *list) Set(s string) error { *l = append(*l, s); return nil }
+
+func main() { os.Exit(command(os.Args[1:], os.Stdout, os.Stderr)) }
+
+func command(args []string, out, errs io.Writer) int {
+	err := dispatch(args, out, errs)
+	var known alarm
+	switch {
+	case err == nil:
+		return 0
+	case errors.Is(err, flag.ErrHelp):
+		fmt.Fprint(errs, usage)
+		return exitUsage
+	case errors.Is(err, errBusy):
+		fmt.Fprintf(errs, "Busy: %v\n", err)
+		return exitBusy
+	case errors.As(err, &known):
+		fmt.Fprintf(errs, "ALARM: %v\n", err)
+		return exitAlarm
+	}
+	fmt.Fprintf(errs, "Refused: %v\n", err)
+	return exitRefused
+}
+
+// shorten cuts a long message, for example one with the output of a child process. An alarm stays an alarm.
+func shorten(err error, limit int) error {
+	var known alarm
+	if err == nil || len(err.Error()) <= limit || errors.Is(err, errBusy) {
+		return err
+	}
+	text := strings.ToValidUTF8(err.Error()[:limit], "") + " …"
+	if errors.As(err, &known) {
+		return alarm{text}
+	}
+	return refusal{text}
+}
+
+func dispatch(args []string, out, errs io.Writer) (err error) {
+	if len(args) == 0 {
+		return flag.ErrHelp
+	}
+	name := args[0]
+	flags := flag.NewFlagSet(name, flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	file := flags.String("config", "", "")
+	host := flags.String("host", "", "")
+	var s selection
+	var confirm string
+	var all, send bool
+	switch name {
+	case "plan", "publish":
+		flags.StringVar(&s.commit, "commit", "", "")
+		flags.Var((*list)(&s.pages), "page", "")
+		flags.StringVar(&s.scope, "scope", "", "")
+		if name == "publish" {
+			flags.StringVar(&confirm, "confirm", "", "")
+		}
+	case "check":
+		flags.BoolVar(&all, "all", false, "")
+	case "watch":
+		flags.StringVar(&s.scope, "scope", "", "")
+		flags.BoolVar(&send, "publish", false, "")
+	case "rollback":
+	default:
+		return flag.ErrHelp
+	}
+	if err := flags.Parse(args[1:]); err != nil || flags.NArg() > 0 {
+		return errors.Join(flag.ErrHelp, err)
+	}
+	if *file == "" || *host == "" || name == "watch" && s.scope == "" || name == "publish" && !sha256Rule.MatchString(confirm) {
+		return flag.ErrHelp
+	}
+	c, err := loadConfig(*file, *host)
+	if err != nil {
+		return err
+	}
+	defer func() { err = shorten(err, c.Limits.Message) }()
+	writes := name == "publish" || name == "rollback" || send
+	a := &app{config: c, web: webClient(c.Times.Request.Duration), out: out}
+	// A stopped watch does nothing at all, not even read the token.
+	if name != "watch" {
+		if a.netlify, err = connect(c, writes); err != nil {
+			return err
+		}
+	}
+	if writes {
+		release, err := a.lock()
+		if err != nil {
+			return err
+		}
+		defer release()
+	}
+	switch name {
+	case "plan":
+		p, err := a.plan(s)
+		if err != nil {
+			return err
+		}
+		a.show(p)
+		return nil
+	case "publish":
+		if err := a.settle(); err != nil {
+			return err
+		}
+		p, err := a.plan(s)
+		if err != nil {
+			return err
+		}
+		if p.Print != confirm {
+			return refuse("the plan is now %s, not the confirmed one; run plan again", p.Print)
+		}
+		return a.publish(p)
+	case "check":
+		return a.checkPublic(all)
+	case "rollback":
+		return a.rollback()
+	}
+	return a.watch(s.scope, send)
+}

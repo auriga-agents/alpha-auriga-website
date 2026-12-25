@@ -1,0 +1,502 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"html"
+	"io"
+	"maps"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+// The stand-ins for npm and Quarto run in other directories, so this is an absolute path.
+var configurationDir = func() string {
+	_, file, _, _ := runtime.Caller(0)
+	return filepath.Join(filepath.Dir(file), "../../configuration")
+}()
+
+// The values of the committed configuration, for the fake server and the expectations.
+var (
+	settings  = must(loadConfig(configurationDir+"/publisher.json", configurationDir+"/host.example.json"))
+	mip       = settings.Scopes["mip"]
+	mipSource = mip.Source
+	mipPrefix = mip.Prefix
+	siteID    = settings.Site.ID
+	homeMark  = settings.LanguageMenu.HomeMark
+	fontFiles = "_extensions/juba/bookup/fonts/"
+)
+
+// The tests run this binary under other names as npm, tsc and Quarto. So the publisher starts real child processes.
+func TestMain(m *testing.M) {
+	switch filepath.Base(os.Args[0]) {
+	case "npm":
+		if !slices.Contains(os.Args, "--offline") {
+			fmt.Fprintln(os.Stderr, "npm may not load anything")
+			os.Exit(1)
+		}
+		fakeNpm()
+	case "tsc":
+		fakeTsc()
+	case "quarto":
+		fakeQuarto()
+	default:
+		os.Exit(m.Run())
+	}
+}
+
+func must[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
+func check(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func put(name, data string) {
+	check(os.MkdirAll(filepath.Dir(name), 0o755))
+	check(os.WriteFile(name, []byte(data), 0o644))
+}
+
+func fakeNpm() {
+	check(os.MkdirAll("node_modules/.bin", 0o755))
+	check(os.Symlink(must(os.Executable()), "node_modules/.bin/tsc"))
+}
+
+func fakeTsc() {
+	for _, file := range must(filepath.Glob("ts/*.ts")) {
+		put("js/"+strings.TrimSuffix(filepath.Base(file), ".ts")+".js", string(must(os.ReadFile(file))))
+	}
+}
+
+// fakeQuarto turns the small Markdown of the tests into a page with the structure that Quarto writes.
+func fakeQuarto() {
+	rel, lang := os.Args[2], filepath.Base(must(os.Getwd()))
+	put("../_site/environment.txt", strings.Join(append(os.Environ(), os.Args...), "\n"))
+	source := string(must(os.ReadFile(rel)))
+	if strings.Contains(source, "SLOW") {
+		time.Sleep(time.Minute)
+	}
+	parts := strings.SplitN(source, "\n---\n", 2)
+	up := strings.Repeat("../", strings.Count(rel, "/"))
+	var head string
+	for _, line := range strings.Split(parts[0], "\n") {
+		if line = strings.TrimSpace(line); strings.HasPrefix(line, "<") {
+			head += line + "\n"
+		}
+	}
+	title := regexp.MustCompile(`title: (".*")`).FindStringSubmatch(parts[0])[1]
+	check(json.Unmarshal([]byte(title), &title))
+	style, menu := string(must(os.ReadFile("styles.css"))), string(must(os.ReadFile("_menu.html")))
+	put("../_site"+map[string]string{"en": "", "de": "/de"}[lang]+"/styles.css", style)
+	out := fmt.Sprintf(`<!DOCTYPE html>
+<html lang="%s"><head><title>%s</title>
+<link href="%simages/logo.webp" rel="icon"><link rel="stylesheet" href="%sstyles.css">
+%s</head><body>%s
+<nav id="TOC"><h2 id="toc-title">On this page</h2><ul></ul><div class="toc-actions"><a href="https://example.org/%s/%s">Source</a></div></nav>
+<main class="content" id="quarto-document-content" tabindex="-1"><h1>%s</h1>
+%s</main><!-- /main -->
+%s</body></html>
+`, lang, html.EscapeString(title), up, up, head, strings.ReplaceAll(menu, "UP/", up), lang, rel, html.EscapeString(title),
+		fakeMarkdown(parts[1]), string(must(os.ReadFile("_scripts.html"))))
+	put("../_site"+settings.outputOf(lang+"/"+rel), out)
+}
+
+var fakeRules = []struct{ from, to string }{
+	{`(?m)^!\[(.+)\]\(([^)]+)\)\{\.img-fluid fig-alt="([^"]*)" (.*)\}$`, `<figure><p><img class="img-fluid" src="$2" alt="$3" $4></p><figcaption>$1</figcaption></figure>`},
+	{`\[([^\]]+)\]\{\.([a-z-]+)\}`, `<span class="$2">$1</span>`},
+	{`\[([^\]]+)\]\(([^)]+)\)\{\.claim-ref\}`, `<a href="$2" class="claim-ref">$1</a>`},
+	{`\[([^\]]+)\]\(([^)]+)\)\{([^}]+)\}`, `<a href="$2" $3>$1</a>`},
+	{`\[([^\]]+)\]\(([^)]+)\)`, `<a href="$2">$1</a>`},
+	{`(?m)^::: \{#(\S+) \.claim-card\}$`, `<div id="$1" class="claim-card">`},
+	{`(?m)^:::$`, `</div>`},
+	{`(?m)^- (.*)$`, `<ul><li>$1</li></ul>`},
+	{`(?m)^## (.*)$`, `<h2>$1</h2>`},
+	{"(?s)```\n(.*?)\n```", `<pre><code>$1</code></pre>`},
+}
+
+func fakeMarkdown(s string) string {
+	s = strings.ReplaceAll(strings.ReplaceAll(s, "&", "&amp;"), `\$`, "$")
+	for _, r := range fakeRules {
+		s = regexp.MustCompile(r.from).ReplaceAllString(s, r.to)
+	}
+	return s
+}
+
+// fakeNetlify answers like the control plane and like the public hosts, on the loopback interface.
+type fakeNetlify struct {
+	sync.Mutex
+	*httptest.Server
+	deploys  map[string]*fakeDeploy
+	live     string
+	bytes    map[string][]byte // known static files by digest
+	requests []string          // every write, and every request with a wrong token
+	hook     func(w http.ResponseWriter, r *http.Request, done func()) bool
+	public   func(name string, data []byte) []byte // damages what the public site serves
+	next     int
+	pretty   bool
+}
+
+type fakeDeploy struct {
+	inventory
+	draft   bool
+	state   string
+	missing map[string]bool
+}
+
+const (
+	testToken = "nfp_test-token-that-must-not-leak"
+	first     = "aaaaaaaaaaaaaaaaaaaaaaaa"
+)
+
+func newNetlify(files map[string]string, functions map[string]string) *fakeNetlify {
+	f := &fakeNetlify{deploys: map[string]*fakeDeploy{}, live: first, bytes: map[string][]byte{}}
+	inv := inventory{map[string]string{}, functions, nil}
+	for name, data := range files {
+		inv.Files[name] = fileDigest([]byte(data))
+		f.bytes[inv.Files[name]] = []byte(data)
+	}
+	f.deploys[first] = &fakeDeploy{inventory: inv, state: "ready"}
+	f.Server = httptest.NewServer(f)
+	return f
+}
+
+func (f *fakeNetlify) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	f.Lock()
+	defer f.Unlock()
+	served := false
+	if f.hook != nil && f.hook(w, r, func() { f.answer(httptest.NewRecorder(), r) }) {
+		served = true
+	}
+	if !served {
+		f.answer(w, r)
+	}
+}
+
+func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
+	if name, ok := strings.CutPrefix(r.URL.Path, "/draft/"); ok {
+		id, rest, _ := strings.Cut(name, "/")
+		f.serve(w, r, f.deploys[id], "/"+rest)
+		return
+	}
+	p, ok := strings.CutPrefix(r.URL.Path, "/api/v1")
+	if !ok {
+		f.serve(w, r, f.deploys[f.live], r.URL.Path)
+		return
+	}
+	if r.Header.Get("Authorization") != "Bearer "+testToken {
+		f.requests = append(f.requests, "no token: "+p)
+		http.Error(w, "", http.StatusUnauthorized)
+		return
+	}
+	if r.Method != http.MethodGet {
+		f.requests = append(f.requests, r.Method+" "+p)
+	}
+	reply := func(v any) { check(json.NewEncoder(w).Encode(v)) }
+	part := strings.Split(strings.Trim(p, "/"), "/")
+	switch {
+	case p == "/sites/"+siteID:
+		reply(map[string]any{"id": siteID, "name": settings.Site.Name, "custom_domain": settings.Site.Domain, "functions_region": settings.Site.Region, "use_functions": true,
+			"processing_settings": map[string]any{"html": map[string]any{"pretty_urls": f.pretty}}, "published_deploy": map[string]any{"id": f.live}})
+	case p == "/sites/"+siteID+"/deploys" && r.Method == http.MethodPost:
+		var body struct {
+			Draft bool
+			inventory
+		}
+		check(json.NewDecoder(r.Body).Decode(&body))
+		f.next++
+		id := fmt.Sprintf("%024x", f.next)
+		d := &fakeDeploy{inventory: body.inventory, draft: body.Draft, state: "uploading", missing: map[string]bool{}}
+		var files []string
+		for _, digest := range body.Files {
+			if f.bytes[digest] == nil && !d.missing[digest] {
+				d.missing[digest] = true
+				files = append(files, digest)
+			}
+		}
+		functions := slices.Collect(maps.Values(body.Functions)) // Netlify can ask for all of them again
+		for _, digest := range functions {
+			d.missing[digest] = true
+		}
+		f.deploys[id] = d
+		reply(map[string]any{"id": id, "site_id": siteID, "state": d.state, "context": d.context(), "required": files, "required_functions": functions})
+	case r.Method == http.MethodPut && len(part) >= 4:
+		d, data := f.deploys[part[1]], must(io.ReadAll(r.Body))
+		if part[2] == "files" {
+			f.bytes[fileDigest(data)] = data
+			delete(d.missing, fileDigest(data))
+		} else {
+			delete(d.missing, sha(data))
+		}
+		if len(d.missing) == 0 {
+			d.state = "ready"
+			if !d.draft {
+				f.live = part[1]
+			}
+		}
+		reply(map[string]any{})
+	case r.Method == http.MethodPost && part[len(part)-1] == "restore":
+		f.live = part[3]
+		reply(map[string]any{})
+	case len(part) == 2 && f.deploys[part[1]] != nil:
+		d := f.deploys[part[1]]
+		var functions []map[string]any
+		for name, digest := range d.Functions {
+			functions = append(functions, map[string]any{"n": name, "d": digest, "r": settings.Functions.Runtime, "rg": settings.Site.Region, "m": settings.Functions.Memory, "g": "test"})
+		}
+		reply(map[string]any{"id": part[1], "site_id": siteID, "state": d.state, "context": d.context(), "functions_region": settings.Site.DeployRegion,
+			"available_functions": functions})
+	case len(part) == 3 && part[2] == "files":
+		page, batch := r.URL.Query().Get("page"), []map[string]string{}
+		if page == "1" {
+			for name, digest := range f.deploys[part[1]].Files {
+				batch = append(batch, map[string]string{"id": name, "path": name, "sha": digest, "deploy_id": part[1], "site_id": siteID})
+			}
+		}
+		reply(batch)
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+func (d *fakeDeploy) context() string {
+	if d.draft {
+		return "deploy-preview"
+	}
+	return "production"
+}
+
+func (f *fakeNetlify) serve(w http.ResponseWriter, r *http.Request, d *fakeDeploy, name string) {
+	if r.Header.Get("Authorization") != "" {
+		f.requests = append(f.requests, "token sent to a public host")
+	}
+	name = settings.served(name)
+	data := f.bytes[d.Files[name]]
+	if data == nil {
+		http.NotFound(w, r)
+		return
+	}
+	if f.public != nil && !d.draft {
+		data = f.public(name, data)
+	}
+	w.Write(data)
+}
+
+// A world is a website project with a remote, a live site and a configuration.
+type world struct {
+	t       *testing.T
+	dir     string
+	work    string // checkout that pushes
+	shell   string // released commit
+	netlify *fakeNetlify
+	config  map[string]any // committed file
+	host    map[string]any // private file
+	out     bytes.Buffer
+}
+
+func (w *world) git(args ...string) string {
+	cmd := exec.Command("git", append([]string{"-C", w.work, "-c", "user.name=Test", "-c", "user.email=test@example.org", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false"}, args...)...)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		w.t.Fatalf("git %v: %v\n%s", args, err, out)
+	}
+	return strings.TrimSpace(string(out))
+}
+
+// commit writes files, or removes those with nil, and pushes.
+func (w *world) commit(files map[string]*string) string {
+	for name, data := range files {
+		if data == nil {
+			check(os.Remove(filepath.Join(w.work, name)))
+		} else {
+			put(filepath.Join(w.work, name), *data)
+		}
+	}
+	return w.push()
+}
+
+func (w *world) push() string {
+	w.git("add", "-A", "-f")
+	w.git("commit", "-q", "--allow-empty", "-m", "Test")
+	w.git("push", "-q", "origin", "HEAD:main")
+	return w.git("rev-parse", "HEAD")
+}
+
+func str(s string) *string { return &s }
+
+const (
+	testMenu    = `<header><a href="UP/index.html"><img src="UP/images/logo.webp" alt="Logo"></a> <a href="UP/about.html">About</a></header>`
+	testScripts = `<script type="module" src="menu.js"></script>`
+)
+
+func newWorld(t *testing.T) *world {
+	t.Helper()
+	dir := t.TempDir()
+	w := &world{t: t, dir: dir, work: filepath.Join(dir, "work")}
+	check(os.MkdirAll(filepath.Join(dir, "bin"), 0o755))
+	for _, name := range []string{"npm", "quarto"} {
+		check(os.Symlink(must(os.Executable()), filepath.Join(dir, "bin", name)))
+	}
+	check(exec.Command("git", "init", "-q", "--object-format=sha256", "--bare", "-b", "main", filepath.Join(dir, "origin.git")).Run())
+	check(exec.Command("git", "init", "-q", "--object-format=sha256", "-b", "main", w.work).Run())
+	w.git("remote", "add", "origin", filepath.Join(dir, "origin.git"))
+	files := map[string]*string{
+		"en/_quarto.yml": str("{}"), "de/_quarto.yml": str("{}"), "_extensions/x/x.txt": str(""),
+		"styles.css": str("@font-face{src:url(\"fonts/roboto-v29-latin-regular.woff2\")} body{color:white}"), "theme.scss": str("//"),
+		"images/logo.webp": str("logo"), "data/i18n.json": str("{}"), "data/i18n.de.json": str("{}"),
+		"ts/menu.ts": str("import {t} from \"./i18n.js\"\n"), "ts-types/x.d.ts": str(""),
+		"ts/i18n.ts": str("const url = lang === \"en\" ? \"/data/i18n.json\" : `/${lang}/data/i18n.${lang}.json`\nexport const t = () => fetch(url)\n"),
+		"apa.csl":    str(""), "bibliography.bib": str(""), "licenses/roboto.txt": str("Apache License"),
+		"package.json": str("{}"), "package-lock.json": str("{}"), "tsconfig.json": str("{}"),
+		fontFiles + "roboto-v29-latin-regular.woff2": str("wOF2"), fontFiles + "roboto-v29-latin-700.woff2": str("wOF2b"),
+	}
+	for _, lang := range []string{"en", "de"} {
+		files[lang+"/_menu.html"], files[lang+"/_scripts.html"] = str(testMenu), str(testScripts)
+		if lang == "de" {
+			files["de/_menu.html"] = str(testMenu + `<a class="dropdown-item" href="./en/">English</a>`)
+		}
+		files[lang+"/_chatbot-widget.html"] = str(`<script src="https://foreign.example/chat.js"></script>`)
+		for _, name := range []string{"index", "about"} {
+			files[lang+"/"+name+".qmd"] = str("---\ntitle: \"" + name + "\"\n---\n\nText.\n")
+		}
+	}
+	w.shell = w.commit(files)
+	functions, packages := map[string]string{}, filepath.Join(dir, "packages")
+	for _, name := range settings.Functions.Names {
+		functions[name] = sha([]byte("zip " + name))
+		put(filepath.Join(packages, name+".zip"), "zip "+name)
+	}
+	pages := map[string]string{"/styles.css": "old style", "/search.json": "[]", "/images/logo.webp": "logo", "/netlify.toml": "x"}
+	for _, root := range []string{"", "/de"} {
+		for _, name := range []string{"index", "about", "results"} {
+			pages[root+"/"+name+".html"] = "<p>Old " + root + name + "</p>"
+		}
+	}
+	w.netlify = newNetlify(pages, functions)
+	t.Cleanup(w.netlify.Close)
+	put(filepath.Join(dir, "secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
+	check(json.Unmarshal(must(os.ReadFile(configurationDir+"/publisher.json")), &w.config))
+	w.set("service", "api", w.netlify.URL+"/api/v1")
+	w.set("service", "publicAddress", w.netlify.URL)
+	w.set("service", "draftAddress", w.netlify.URL+"/draft/{deploy}")
+	w.set("repository", "shellCommit", w.shell)
+	for name, value := range map[string]string{"deployWait": "300ms", "deployPause": "10ms", "readBackWait": "100ms", "readBackPause": "10ms"} {
+		w.set("times", name, value)
+	}
+	w.host = map[string]any{"$schema": "./host.schema.json", "repository": w.work, "state": filepath.Join(dir, "state"), "packages": packages,
+		"secret": map[string]any{"file": filepath.Join(dir, "secrets.json"), "field": []any{"netlify", "pat"}}, "npmCache": filepath.Join(dir, "npm"),
+		"programs": map[string]any{"quarto": filepath.Join(dir, "bin/quarto"), "npm": filepath.Join(dir, "bin/npm")}}
+	return w
+}
+
+func (w *world) set(part, key string, value any) { w.config[part].(map[string]any)[key] = value }
+
+func (w *world) file(name string) string { return filepath.Join(w.dir, "configuration", name) }
+
+func (w *world) write() {
+	put(w.file("publisher.json"), string(must(json.Marshal(w.config))))
+	put(w.file("host.json"), string(must(json.Marshal(w.host))))
+	for name, data := range tree(configurationDir) {
+		if _, err := os.Stat(w.file(name)); err != nil {
+			put(w.file(name), data)
+		}
+	}
+}
+
+// example returns the files of the synthetic report, with a suffix for its directory.
+func example(suffix string) map[string]*string {
+	files := map[string]*string{}
+	for rel, data := range tree("testdata/example") {
+		if suffix != "" {
+			rel = strings.Replace(rel, "12/28/", "12/28/"+suffix+"/", 1)
+			data = strings.ReplaceAll(data, "](../../../../)", "](../../../../../)")
+		}
+		files[mipSource+rel] = &data
+	}
+	return files
+}
+
+// finished returns the finished HTML report and its landing page.
+func finished() map[string]*string {
+	files := map[string]*string{}
+	for rel, data := range tree("testdata/finished") {
+		files[mipSource+rel] = &data
+	}
+	return files
+}
+
+func tree(dir string) map[string]string {
+	files := map[string]string{}
+	check(filepath.WalkDir(dir, func(name string, entry os.DirEntry, err error) error {
+		if err == nil && !entry.IsDir() {
+			files[must(filepath.Rel(dir, name))] = string(must(os.ReadFile(name)))
+		}
+		return err
+	}))
+	return files
+}
+
+// run starts the program with the configuration of this world.
+func (w *world) run(args ...string) (int, string) {
+	w.write()
+	var out bytes.Buffer
+	code := command(append([]string{args[0], "--config", w.file("publisher.json"), "--host", w.file("host.json")}, args[1:]...), &out, &out)
+	if strings.Contains(out.String(), testToken) {
+		w.t.Errorf("the token is in the output of %v", args)
+	}
+	w.out.Write(out.Bytes())
+	return code, out.String()
+}
+
+func (w *world) expect(code int, part string, args ...string) string {
+	w.t.Helper()
+	got, out := w.run(args...)
+	if got != code || !strings.Contains(out, part) {
+		w.t.Fatalf("%v: code %d, want %d with %q:\n%s", args, got, code, part, out)
+	}
+	return out
+}
+
+func (w *world) writes() []string {
+	w.netlify.Lock()
+	defer w.netlify.Unlock()
+	return slices.Clone(w.netlify.requests)
+}
+
+func (w *world) liveFiles() map[string]string {
+	w.netlify.Lock()
+	defer w.netlify.Unlock()
+	return maps.Clone(w.netlify.deploys[w.netlify.live].Files)
+}
+
+func (w *world) liveFile(name string) string {
+	digest := w.liveFiles()[name]
+	w.netlify.Lock()
+	defer w.netlify.Unlock()
+	return string(w.netlify.bytes[digest])
+}
+
+var printRule = regexp.MustCompile(`Fingerprint ([0-9a-f]{64})`)
+
+// release plans and publishes a selection.
+func (w *world) release(args ...string) string {
+	w.t.Helper()
+	out := w.expect(0, "Fingerprint", append([]string{"plan"}, args...)...)
+	return w.expect(0, "Live: ", append([]string{"publish", "--confirm", printRule.FindStringSubmatch(out)[1]}, args...)...)
+}

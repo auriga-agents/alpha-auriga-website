@@ -1,0 +1,316 @@
+/* Variant B: menu and footer of the website, content like the reports published so far.
+   Loaded after styles.css. The colors are the dark colors of the old reports. */
+
+:root {
+  --report-bg: #111624;
+  --report-panel: #182033;
+  --report-soft: #222C41;
+  --report-line: #35415A;
+  --report-text: #EDF2FF;
+  --report-muted: #A9B6CD;
+  --report-link: #8DB4FF;
+  --report-column: 78ch;
+  --report-radius: .625rem;
+  --report-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Page */
+
+body {
+  color: var(--report-text);
+  background: var(--report-bg);
+}
+
+.navbar {
+  background: var(--report-panel);
+  border-bottom: 1px solid var(--report-line);
+  backdrop-filter: none;
+}
+
+.navbar .nav-link:not(.active) {
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--report-link);
+  outline-offset: 2px;
+}
+
+#quarto-margin-sidebar .nav-link.active {
+  color: var(--report-link);
+  border-left-color: var(--report-link);
+}
+
+/* Reading column in a quiet panel */
+
+#quarto-document-content {
+  margin-top: 1.5rem;
+  margin-bottom: 3rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  background: var(--report-panel);
+  border: 1px solid var(--report-line);
+  border-radius: .875rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+#quarto-document-content a,
+#quarto-document-content a:visited {
+  color: var(--report-link);
+}
+
+#quarto-document-content :is(p, ul, blockquote) {
+  max-width: var(--report-column);
+}
+
+#title-block-header h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+#quarto-document-content h2 {
+  margin-top: 2.2rem;
+  border-bottom: 1px solid var(--report-line);
+}
+
+/* On a wide screen the panel also uses the empty left margin: room for tables and cards */
+@media (min-width: 1200px) {
+  #quarto-content > #quarto-document-content {
+    grid-column: page-start-inset / body-content-end;
+  }
+}
+
+/* On a phone the panel goes from edge to edge */
+@media (max-width: 767px) {
+  #quarto-content > #quarto-document-content {
+    grid-column: screen-start / screen-end;
+    margin-top: 0;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+}
+
+/* Link to the overview, and badges */
+
+p:has(> .report-badge) > a {
+  margin-right: .6rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+p:has(> .report-badge) > a:hover {
+  text-decoration: underline;
+}
+
+.report-badge {
+  display: inline-block;
+  margin: .15rem .3rem .15rem 0;
+  padding: .15rem .65rem;
+  border: 1px solid var(--report-line);
+  border-radius: 999px;
+  color: var(--report-muted);
+  font-size: .9rem;
+}
+
+/* References to claims */
+
+#quarto-document-content .claim-ref {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 .35rem;
+  border-radius: .3rem;
+  background: var(--report-soft);
+  line-height: 1.5;
+  font-family: var(--report-mono);
+  font-size: .78em;
+  text-decoration: none;
+}
+
+#quarto-document-content .claim-ref:hover {
+  text-decoration: underline;
+}
+
+/* Tables: scroll in their own box, the first column stays */
+
+#quarto-document-content .table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1rem 0 1.4rem;
+  overflow-x: auto;
+  border: 1px solid var(--report-line);
+  border-radius: var(--report-radius);
+  color: inherit;
+  font-size: .92rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+
+#quarto-document-content .table :is(th, td) {
+  min-width: 5rem;
+  padding: .5rem .65rem;
+  border: 0;
+  border-bottom: 1px solid var(--report-line);
+  background: var(--report-panel);
+  box-shadow: none;
+  color: inherit;
+  vertical-align: top;
+}
+
+#quarto-document-content .table thead th {
+  background: var(--report-soft);
+}
+
+#quarto-document-content .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+#quarto-document-content .table :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  border-right: 1px solid var(--report-line);
+}
+
+#quarto-document-content .table :is(th, td):last-child {
+  min-width: 12rem;
+}
+
+/* Data block: wrapped, in a box of its own */
+
+#quarto-document-content pre {
+  max-height: 20rem;
+  padding: 1rem;
+  overflow: auto;
+  background: var(--report-bg);
+  border: 1px solid var(--report-line);
+  border-radius: var(--report-radius);
+}
+
+#quarto-document-content pre code {
+  color: var(--report-text);
+  font-size: .8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Figures */
+
+#quarto-document-content figure {
+  margin: 1.75rem 0;
+  padding: 1rem;
+  border: 1px solid var(--report-line);
+  border-radius: var(--report-radius);
+}
+
+#quarto-document-content figure img {
+  display: block;
+  margin: auto;
+}
+
+#quarto-document-content figcaption {
+  margin-top: .75rem;
+  color: var(--report-muted);
+}
+
+/* Claim cards */
+
+section:has(> .claim-card) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: .875rem;
+}
+
+section:has(> .claim-card) > :not(.claim-card) {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+.claim-card {
+  min-width: 0;
+  padding: .875rem;
+  border: 1px solid var(--report-line);
+  border-radius: var(--report-radius);
+}
+
+.claim-card:target {
+  outline: 3px solid var(--report-link);
+}
+
+.claim-card > p {
+  margin-bottom: .6rem;
+}
+
+#quarto-document-content .claim-card > p:first-child a {
+  color: var(--report-muted);
+  font-family: var(--report-mono);
+  font-size: .78rem;
+  text-decoration: none;
+}
+
+#quarto-document-content .claim-card > p:first-child a:hover {
+  text-decoration: underline;
+}
+
+.claim-card > p:nth-child(3) {
+  color: var(--report-muted);
+  font-size: .8rem;
+}
+
+.claim-card ul {
+  margin: 0;
+  padding: .6rem 0 0 1.1rem;
+  border-top: 1px solid var(--report-line);
+  color: var(--report-muted);
+  font-size: .85rem;
+}
+
+/* List of reports */
+
+li:has(> .report-badge) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem .9rem;
+  margin: 0 0 .6rem;
+  padding: .7rem 1rem;
+  border: 1px solid var(--report-line);
+  border-radius: var(--report-radius);
+}
+
+ul:has(> li > .report-badge) {
+  padding: 0;
+  list-style: none;
+}
+
+li:has(> .report-badge) > a {
+  min-width: 0;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+li:has(> .report-badge) > a:hover {
+  text-decoration: underline;
+}
+
+.report-info {
+  color: var(--report-muted);
+  font-size: .9rem;
+}
+
+/* Footer */
+
+.footer,
+.nav-footer {
+  background: var(--report-panel);
+  color: var(--report-muted);
+}
+
+.nav-footer {
+  border-top: 1px solid var(--report-line);
+}
+
+.nav-footer a,
+.nav-footer a:visited {
+  color: var(--report-link);
+}

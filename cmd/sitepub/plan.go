@@ -1,0 +1,759 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"maps"
+	"os"
+	"path"
+	"regexp"
+	"slices"
+	"strings"
+	"time"
+)
+
+// A selection names what may change. Everything else on the site stays byte for byte.
+type selection struct {
+	commit string
+	pages  []string // repository paths
+	scope  string   // name in the configuration, or ""
+}
+
+type change struct {
+	Path string `json:"path"`
+	Old  string `json:"old,omitempty"`
+	New  string `json:"new"`
+}
+
+type plan struct {
+	Site     string            `json:"site"`
+	Commit   string            `json:"commit"`
+	Shell    string            `json:"shell"`
+	Scope    string            `json:"scope,omitempty"`
+	Pages    []string          `json:"pages,omitempty"`
+	Previous string            `json:"previous"` // live deploy that the plan was made from
+	Changes  []change          `json:"changes"`
+	Sources  map[string]string `json:"sources"` // digest of the source of each page
+	Tree     string            `json:"tree,omitempty"`
+	Want     inventory         `json:"-"`
+	Print    string            `json:"fingerprint"`
+
+	files    map[string][]byte // new bytes by site path
+	packages map[string][]byte
+}
+
+func (p *plan) counts() (added, replaced, unchanged int) {
+	for _, c := range p.Changes {
+		if c.Old == "" {
+			added++
+		} else {
+			replaced++
+		}
+	}
+	return added, replaced, len(p.Want.Files) - added - replaced
+}
+
+func (p *plan) fingerprint() string {
+	return digestOf([]any{p.Site, p.Commit, p.Shell, p.Scope, p.Pages, p.Previous, p.Sources, p.Want})
+}
+
+// A planner collects the selected sources and the resulting files.
+type planner struct {
+	config   config
+	repo     repository
+	journal  []record
+	live     inventory
+	commit   string
+	pages    []*page           // to render
+	files    map[string][]byte // finished files by site path
+	sources  map[string]string
+	landings map[*scope]bool   // the landing page is selected
+	bindings map[string]string // page of a scope: its digest, or ""
+}
+
+func (a *app) plan(s selection) (*plan, error) {
+	repo := a.repository()
+	head, err := repo.pushed(a.config.Repository.Remote, a.config.Repository.Branch)
+	if err != nil {
+		return nil, err
+	}
+	var ids []string
+	for _, name := range []string{s.commit, a.config.Repository.ShellCommit} {
+		id, err := repo.resolve(name)
+		if err != nil {
+			return nil, err
+		}
+		if ok, err := repo.contains(head, id); err != nil || !ok {
+			return nil, errors.Join(refuse("commit %s is not pushed to %s", id, a.config.Repository.Branch), err)
+		}
+		ids = append(ids, id)
+	}
+	previous, err := a.netlify.published()
+	if err != nil {
+		return nil, err
+	}
+	live, err := a.netlify.inventory(previous)
+	if err != nil {
+		return nil, err
+	}
+	journal, err := a.journal()
+	if err != nil {
+		return nil, err
+	}
+	p := &planner{config: a.config, repo: repo, journal: journal, live: live, commit: ids[0], files: map[string][]byte{},
+		sources: map[string]string{}, landings: map[*scope]bool{}, bindings: map[string]string{}}
+	result := &plan{Site: a.config.Site.ID, Commit: ids[0], Shell: ids[1], Scope: s.scope, Pages: s.pages, Previous: previous}
+	scope := a.config.Scopes[s.scope]
+	switch {
+	case scope != nil && len(s.pages) == 0:
+		if err := p.selectScope(scope); err != nil {
+			return nil, err
+		}
+		if result.Tree, err = repo.tree(p.commit, strings.TrimSuffix(scope.Source, "/")); err != nil {
+			return nil, err
+		}
+	case s.scope == "" && len(s.pages) > 0:
+		for _, name := range s.pages {
+			if err := p.selectPage(name); err != nil {
+				return nil, fmt.Errorf("%s: %w", name, err)
+			}
+		}
+	default:
+		return nil, refuse("name pages or a scope of the configuration")
+	}
+	if err := p.build(ids[1]); err != nil {
+		return nil, err
+	}
+	result.files, result.Sources = p.files, p.sources
+	result.Want = inventory{maps.Clone(live.Files), live.Functions, live.Config}
+	for name, data := range p.files {
+		digest := fileDigest(data)
+		if old := live.Files[name]; old != digest {
+			result.Changes = append(result.Changes, change{name, old, digest})
+			result.Want.Files[name] = digest
+		}
+	}
+	slices.SortFunc(result.Changes, func(x, y change) int { return strings.Compare(x.Path, y.Path) })
+	if err := p.check(result, scope); err != nil {
+		return nil, err
+	}
+	if result.packages, err = a.config.approvedPackages(live.Functions); err != nil {
+		return nil, err
+	}
+	result.Print = result.fingerprint()
+	return result, nil
+}
+
+// target finds the address of a source: the scopes first, then the first match in the list of the configuration.
+func (p *planner) target(name string) (output, format string, s *scope, err error) {
+	format = strings.TrimPrefix(path.Ext(name), ".")
+	if format != formatQMD && format != formatHTML {
+		format = formatFile
+	}
+	address := func(directory, prefix string) string {
+		output := prefix + strings.TrimPrefix(name, directory)
+		if format == formatQMD {
+			output = strings.TrimSuffix(output, "."+formatQMD) + "." + formatHTML
+		}
+		return output
+	}
+	for _, s := range p.config.Scopes {
+		if strings.HasPrefix(name, s.Source) {
+			if format != formatFile && !slices.Contains(s.Formats, format) {
+				return "", "", nil, refuse("scope %s does not take the format %s", s.name, format)
+			}
+			return address(s.Source, s.Prefix), format, s, nil
+		}
+	}
+	for _, x := range p.config.Sources {
+		depth := strings.Count(x.Directory, "/")
+		parts := strings.SplitAfterN(name, "/", depth+1)
+		if len(parts) <= depth {
+			continue
+		}
+		directory := strings.Join(parts[:depth], "")
+		if ok, err := path.Match(x.Directory, directory); err != nil || !ok || !slices.Contains(x.Formats, format) {
+			continue
+		}
+		if output = address(directory, x.Prefix); p.config.scopeOf(output) != nil || p.config.isShared(output) {
+			return "", "", nil, refuse("%s is not a place for this file", output)
+		}
+		if !p.config.PrivateNames.MatchString(strings.TrimPrefix(name, directory)) {
+			return output, format, nil, nil
+		}
+	}
+	return "", "", nil, refuse("not a public file: no source of the configuration takes it")
+}
+
+// selectPage takes one named source: a page to render, or a finished file that stays byte for byte.
+func (p *planner) selectPage(name string) error {
+	if err := p.config.checkPath(name); err != nil {
+		return err
+	}
+	tree, err := p.repo.list(p.commit, name)
+	if err != nil {
+		return err
+	}
+	blob, ok := tree[name]
+	if !ok || len(tree) != 1 {
+		return refuse("not a file in the commit")
+	}
+	output, format, scope, err := p.target(name)
+	if err != nil {
+		return err
+	}
+	if p.sources[output] != "" {
+		return refuse("two sources for %s", output)
+	}
+	if scope != nil {
+		if tree, err = p.repo.list(p.commit, path.Dir(name)); err != nil {
+			return err
+		}
+		return p.selectInScope(scope, name, tree)
+	}
+	data, err := p.repo.blob(blob)
+	if err != nil {
+		return err
+	}
+	if format == formatQMD {
+		if err := p.config.checkPlainPage(data); err != nil {
+			return err
+		}
+		p.pages = append(p.pages, &page{source: name, output: output, data: data})
+	} else {
+		p.files[output] = data
+	}
+	p.sources[output] = sha(data)
+	return nil
+}
+
+var (
+	cell       = regexp.MustCompile("(?m)(?:`{3,}|~{3,})[ \t]*\\{+[ \t]*([^\\s}]*)|`\\{[a-z]+\\}|`r[ \t]")
+	codeFields = regexp.MustCompile(`(?mi)(?:^|[\s{,\-?"'])(filters|engines?|jupyter|knitr|shortcodes|server|extensions|metadata-files?|pre-render|post-render|template|template-partials|syntax-definitions?|lua-[a-z-]+|execute)["']?\s*:`)
+)
+
+// checkPlainPage applies to the other pages of the website. A person names them, and their HTML is reviewed in the
+// project. Still, no code runs.
+func (c *config) checkPlainPage(data []byte) error {
+	if m := c.PartialSources.Find(data); m != nil {
+		return refuse("%s: this source is only a part of its page; publish the finished file", m)
+	}
+	for _, m := range cell.FindAllStringSubmatch(string(data), -1) {
+		if m[1] != "=html" && !strings.HasPrefix(m[1], ".") {
+			return refuse("executable code: %q", m[0])
+		}
+	}
+	if m := frontRule.FindStringSubmatch(string(data)); m == nil {
+		return refuse("no metadata block at the start")
+	} else if found := codeFields.FindString(m[1]); found != "" || strings.Contains(m[1], `\x`) || strings.Contains(m[1], `\u`) {
+		return refuse("metadata that runs code or loads files: %q", strings.TrimSpace(found))
+	}
+	if shortcode(string(data)) {
+		return refuse("a shortcode or include")
+	}
+	return nil
+}
+
+// stem returns the name of a page below the scope, without its ending, or "" for another file.
+func (s *scope) stem(name string) string {
+	rel := strings.TrimPrefix(name, s.Source)
+	ending := path.Ext(rel)
+	stem := strings.TrimSuffix(rel, ending)
+	if ending != "."+formatQMD && ending != "."+formatHTML || stem != s.Landing && !s.Pages.MatchString(stem) {
+		return ""
+	}
+	return stem
+}
+
+func (s *scope) output(stem string) string { return s.Prefix + stem + "." + formatHTML }
+
+// sourceDigest covers a page and its figures.
+func (s *scope) sourceDigest(name string, tree map[string]string) string {
+	files := map[string]string{name: tree[name]}
+	for file, blob := range tree {
+		if s.isFigure(file, path.Dir(name)) {
+			files[file] = blob
+		}
+	}
+	return digestOf(files)
+}
+
+func (s *scope) isFigure(file, dir string) bool {
+	rel, below := strings.CutPrefix(file, dir+"/")
+	return below && s.rules.figureFile.MatchString(rel)
+}
+
+// read checks the source of a page.
+func (p *planner) read(s *scope, name string, data []byte) (report, error) {
+	stem := s.stem(name)
+	landing := stem == s.Landing
+	var r report
+	var err error
+	if path.Ext(name) == "."+formatQMD {
+		r, err = s.rules.parse(data, landing)
+	} else {
+		address := strings.TrimSuffix(p.config.Site.Address+s.output(stem), p.config.Site.IndexFile)
+		if r, err = s.rules.readFinished(data, address, !slices.Contains(s.WithoutMarkers, stem)); err == nil {
+			err = p.config.checkOwnLinks(string(data), formatHTML, s)
+		}
+	}
+	if err != nil {
+		return r, fmt.Errorf("%s: %w", name, err)
+	}
+	r.home = strings.Repeat("../", strings.Count(stem, "/"))
+	if file := s.Landing + "." + formatHTML; file != p.config.Site.IndexFile {
+		r.home += file
+	}
+	if !landing {
+		p.bindings[s.output(stem)] = r.assembly
+	}
+	return r, nil
+}
+
+// selectInScope takes a page with its figures, in one of the two formats, or another file of the scope. tree has the
+// files of its directory.
+func (p *planner) selectInScope(s *scope, name string, tree map[string]string) error {
+	data, err := p.repo.blob(tree[name])
+	if err != nil {
+		return err
+	}
+	stem := s.stem(name)
+	if s.omits(stem) {
+		return refuse("the configuration leaves this page out")
+	}
+	if path.Ext(name) == "."+formatHTML {
+		if data, err = p.withoutOmitted(s, name, data); err != nil {
+			return err
+		}
+	}
+	if stem == "" {
+		if !s.Attachments.MatchString(strings.TrimPrefix(name, s.Source)) {
+			return refuse("unexpected file in scope %s: name the page of a report", s.name)
+		}
+		output := s.Prefix + strings.TrimPrefix(name, s.Source)
+		p.files[output], p.sources[output] = data, sha(data)
+		return nil
+	}
+	r, err := p.read(s, name, data)
+	if err != nil {
+		return err
+	}
+	output, dir := s.output(stem), path.Dir(name)
+	if day := strings.ReplaceAll(r.date, "-", "/"); r.date != "" && !strings.HasPrefix(stem, s.Dates+day+"/") {
+		return refuse("%s: date and directory do not match", name)
+	}
+	used := map[string]bool{}
+	for _, f := range r.figures {
+		blob, ok := tree[dir+"/"+f.path]
+		if !ok {
+			return refuse("%s: %s is missing", name, f.path)
+		}
+		data, err := p.repo.blob(blob)
+		if err != nil {
+			return err
+		}
+		if "sha256:"+sha(data) != f.digest {
+			return refuse("%s: %s does not match its digest", name, f.path)
+		}
+		if len(data) > s.rules.FigureLimit {
+			return refuse("%s: %s has %d bytes, limit %d", name, f.path, len(data), s.rules.FigureLimit)
+		}
+		if err := s.rules.checkFigure(data); err != nil {
+			return fmt.Errorf("%s: %s: %w", name, f.path, err)
+		}
+		used[dir+"/"+f.path] = true
+		p.files[path.Dir(output)+"/"+f.path] = data
+	}
+	for file := range tree {
+		if s.isFigure(file, dir) && !used[file] {
+			return refuse("%s is not used by its report", file)
+		}
+	}
+	p.sources[output] = s.sourceDigest(name, tree)
+	p.landings[s] = p.landings[s] || stem == s.Landing
+	if path.Ext(name) == "."+formatQMD {
+		p.pages = append(p.pages, &page{source: name, output: output, data: data, report: &r, scope: s})
+	} else {
+		p.files[output] = data
+	}
+	return nil
+}
+
+// selectScope takes the landing page and everything that is not published yet. A published file must be unchanged in
+// the commit, otherwise the whole run stops.
+func (p *planner) selectScope(s *scope) error {
+	tree, err := p.repo.list(p.commit, s.Source)
+	if err != nil {
+		return err
+	}
+	names := slices.Sorted(maps.Keys(tree))
+	pages := map[string]string{} // directory of a page: its source
+	for _, name := range names {
+		if s.stem(name) == "" {
+			continue
+		}
+		if _, _, _, err := p.target(name); err != nil {
+			return fmt.Errorf("%s: %w", name, err)
+		}
+		if other := pages[path.Dir(name)]; other != "" {
+			return refuse("two sources for one page: %s and %s", other, name)
+		}
+		pages[path.Dir(name)] = name
+	}
+	if err := p.omit(s, tree, pages); err != nil {
+		return err
+	}
+	names = slices.Sorted(maps.Keys(tree))
+	figures := map[string]bool{}
+	finished := map[string]string{} // files that are published as they are
+	for _, name := range names {
+		rel := strings.TrimPrefix(name, s.Source)
+		if err := p.config.checkPath(rel); err != nil {
+			return err
+		}
+		if s.stem(name) == "" {
+			owner := ""
+			for dir := path.Dir(name); owner == "" && strings.HasPrefix(dir+"/", s.Source); dir = path.Dir(dir) {
+				if owner = pages[dir]; owner != "" && s.stem(owner) == s.Landing {
+					owner = ""
+					break
+				}
+				if owner != "" && !s.isFigure(name, dir) && !s.Attachments.MatchString(rel) {
+					return refuse("unexpected file in scope %s: %q", s.name, name)
+				}
+			}
+			if owner == "" {
+				return refuse("a file without a report in scope %s: %q", s.name, name)
+			}
+			figures[name] = s.isFigure(name, path.Dir(owner))
+			if output := s.output(s.stem(owner)); p.live.Files[output] != "" && p.live.Files[s.Prefix+rel] == "" {
+				return refuse("the published report %s would get a new file: %s", output, name)
+			}
+		}
+		if path.Ext(name) != "."+formatQMD {
+			finished[name] = tree[name]
+		}
+	}
+	for output := range p.live.Files {
+		rel, below := strings.CutPrefix(output, s.Prefix)
+		source := pages[path.Dir(s.Source+rel)]
+		if below && tree[s.Source+rel] == "" && (source == "" || output != s.output(s.stem(source))) {
+			return refuse("the source of the published file %s is gone", output)
+		}
+	}
+	data, err := p.repo.blobs(finished)
+	if err != nil {
+		return err
+	}
+	known := publishedSources(p.journal, p.config.State.PageTool)
+	added := false
+	for _, name := range names {
+		stem, output := s.stem(name), s.Prefix+strings.TrimPrefix(name, s.Source)
+		if path.Ext(name) == "."+formatQMD {
+			output = s.output(stem)
+		}
+		old := p.live.Files[output]
+		if stem == s.Landing || old == "" {
+			if figures[name] {
+				continue // comes with its page
+			}
+			added = added || stem != s.Landing
+			if err := p.selectInScope(s, name, inDirectory(tree, path.Dir(name))); err != nil {
+				return err
+			}
+			continue
+		}
+		content := data[name]
+		if path.Ext(name) == "."+formatQMD {
+			if known[output] != s.sourceDigest(name, tree) {
+				return refuse("the published report %s has another source than the one on record", output)
+			}
+			if content, err = p.repo.blob(tree[name]); err != nil {
+				return err
+			}
+		} else if content, err = p.withoutOmitted(s, name, content); err != nil {
+			return err
+		} else if fileDigest(content) != old {
+			return refuse("the published file %s has another source than the live one", output)
+		}
+		if stem != "" {
+			if _, err := p.read(s, name, content); err != nil {
+				return err
+			}
+		}
+	}
+	if added && !p.landings[s] {
+		return refuse("new reports need the landing page %s%s", s.Source, s.Landing)
+	}
+	return nil
+}
+
+func (s *scope) omits(stem string) bool {
+	return slices.ContainsFunc(s.Omit, func(x pattern) bool { return stem != "" && x.MatchString(stem) })
+}
+
+// omit takes the pages out that the configuration leaves out, with their own files. pages has the source of each
+// directory; a page in a directory below stays.
+func (p *planner) omit(s *scope, tree, pages map[string]string) error {
+	for _, rule := range s.Omit {
+		if !slices.ContainsFunc(slices.Collect(maps.Values(pages)), func(name string) bool { return rule.MatchString(s.stem(name)) }) {
+			return refuse("scope %s leaves out %s, which does not exist", s.name, rule)
+		}
+	}
+	for _, name := range slices.Collect(maps.Keys(tree)) {
+		dir := path.Dir(name)
+		for pages[dir] == "" && strings.HasPrefix(dir+"/", s.Source) {
+			dir = path.Dir(dir)
+		}
+		stem := s.stem(pages[dir])
+		if !s.omits(stem) {
+			continue
+		}
+		if stem == s.Landing || p.live.Files[s.output(stem)] != "" {
+			return refuse("%s cannot be left out: it is the landing page or already published", s.output(stem))
+		}
+		delete(tree, name)
+	}
+	maps.DeleteFunc(pages, func(_, name string) bool { return s.omits(s.stem(name)) })
+	return nil
+}
+
+// withoutOmitted takes the links to pages that are left out from a finished page: the whole entry on the landing page,
+// only the link and not its text on another page. Without such a link the page stays byte for byte.
+func (p *planner) withoutOmitted(s *scope, name string, data []byte) ([]byte, error) {
+	if len(s.Omit) == 0 {
+		return data, nil
+	}
+	tokens, err := tokenize(string(data), true)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	stem, page := s.stem(name), string(data)
+	// From the end to the start, so that the positions before a cut stay right.
+	for i := len(tokens) - 1; i >= 0; i-- {
+		href, _ := tokens[i].attr("href")
+		to, err := resolve(href, s.output(stem), p.config.Site.Domain)
+		if tokens[i].name != "a" || href == "" || err != nil || to.foreign {
+			continue
+		}
+		target, below := strings.CutPrefix(strings.TrimSuffix(p.config.served(to.path), "."+formatHTML), s.Prefix)
+		if !below || !s.omits(target) {
+			continue
+		}
+		if stem == s.Landing {
+			first, last := i, i
+			for first > 0 && !(tokens[first].kind == startTag && tokens[first].name == "li") {
+				first--
+			}
+			for last < len(tokens)-1 && !(tokens[last].kind == endTag && tokens[last].name == "li") {
+				last++
+			}
+			if tokens[first].name != "li" || tokens[last].name != "li" {
+				return nil, refuse("%s: the link to %s is not in a list entry", name, target)
+			}
+			page = strings.TrimSuffix(page[:tokens[first].start], "\n") + page[tokens[last].end:]
+			continue
+		}
+		last := i
+		for last < len(tokens)-1 && !(tokens[last].kind == endTag && tokens[last].name == "a") {
+			last++
+		}
+		page = page[:tokens[i].start] + page[tokens[i].end:tokens[last].start] + page[tokens[last].end:]
+	}
+	return []byte(page), nil
+}
+
+func inDirectory(tree map[string]string, dir string) map[string]string {
+	files := map[string]string{}
+	for name, blob := range tree {
+		if strings.HasPrefix(name, dir+"/") {
+			files[name] = blob
+		}
+	}
+	return files
+}
+
+// build renders the selected pages and adds the shared files that they need.
+func (p *planner) build(shell string) error {
+	if len(p.pages) == 0 {
+		return nil
+	}
+	dir, err := os.MkdirTemp("", "")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	stamp, err := p.repo.git("show", "-s", "--format=%cI", p.commit)
+	if err != nil {
+		return err
+	}
+	at, err := time.Parse(time.RFC3339, strings.TrimSpace(string(stamp)))
+	if err != nil {
+		return err
+	}
+	s := &site{config: p.config, dir: dir, time: at}
+	if err := s.prepare(p.repo, shell); err != nil {
+		return err
+	}
+	for name, data := range p.files { // a selected finished file is also there for the render
+		for _, lang := range p.config.Languages {
+			if rel, below := strings.CutPrefix(name, lang.Prefix); below && path.Ext(name) != "."+formatHTML {
+				if err := s.write(dir+"/"+lang.Directory+"/"+rel, data); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	if err := s.render(p.pages); err != nil {
+		return err
+	}
+	outputs := map[string]bool{}
+	for _, one := range p.pages {
+		outputs[one.output] = true
+	}
+	selected := func(name string) bool { return p.files[name] != nil || outputs[name] }
+	exists := func(name string) bool { return p.live.Files[name] != "" || selected(name) }
+	shared := map[string][]byte{}
+	for _, one := range p.pages {
+		if err := s.linkLanguages(one, exists); err != nil {
+			return err
+		}
+		files, err := s.relocate(one, p.live.Files, selected)
+		if err != nil {
+			return fmt.Errorf("%s: %w", one.source, err)
+		}
+		maps.Copy(shared, files)
+	}
+	for _, one := range p.pages {
+		p.files[one.output] = []byte(one.html)
+	}
+	maps.Copy(p.files, shared)
+	return nil
+}
+
+// check reads the finished file list once more, without trust in the steps before.
+func (p *planner) check(result *plan, selected *scope) error {
+	want := result.Want
+	matches := func(rules []pattern, rel string) bool {
+		return slices.ContainsFunc(rules, func(x pattern) bool { return x.MatchString(rel) })
+	}
+	permitted := func(c change) bool {
+		if p.config.isShared(c.Path) {
+			return c.Old == ""
+		}
+		if selected == nil {
+			return p.files[c.Path] != nil
+		}
+		rel, below := strings.CutPrefix(c.Path, selected.Prefix)
+		return below && (matches(selected.Change, rel) || c.Old == "" && matches(selected.New, rel))
+	}
+	if err := guard(p.live, want, permitted); err != nil {
+		return err
+	}
+	if err := checkSpelling(want.Files); err != nil {
+		return err
+	}
+	for name, data := range p.files {
+		if err := p.config.checkPath(name[1:]); err != nil {
+			return err
+		}
+		if path.Ext(name) != "."+formatHTML {
+			continue
+		}
+		s := p.config.scopeOf(name)
+		if s != nil && len(data) > s.rules.PageLimit {
+			return refuse("%s has %d bytes, limit %d", name, len(data), s.rules.PageLimit)
+		}
+		rendered := slices.ContainsFunc(p.pages, func(x *page) bool { return x.output == name })
+		if err := p.config.checkLinks(string(data), name, want.Files, s != nil || rendered); err != nil {
+			return fmt.Errorf("%s: %w", name, err)
+		}
+	}
+	// The landing page links every report. IDAO checks the digest of its own reports there.
+	for s := range p.landings {
+		for name := range want.Files {
+			stem, ok := strings.CutSuffix(strings.TrimPrefix(name, s.Prefix), "."+formatHTML)
+			if !ok || !strings.HasPrefix(name, s.Prefix) || stem == s.Landing || !p.landings[s] {
+				continue
+			}
+			link := strings.TrimSuffix(strings.TrimPrefix(name, s.Prefix), p.config.Site.IndexFile)
+			if err := s.rules.checkLanding(string(p.files[s.landingPage]), link, p.bindings[name]); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// guard compares the wanted deploy with the live one: nothing disappears, the functions stay, and only allowed
+// paths change.
+func guard(live, want inventory, permitted func(change) bool) error {
+	if !maps.Equal(live.Functions, want.Functions) {
+		return refuse("the functions of the site would change")
+	}
+	for name, old := range live.Files {
+		if want.Files[name] == "" {
+			return refuse("%s would disappear", name)
+		}
+		if want.Files[name] != old && !permitted(change{name, old, want.Files[name]}) {
+			return refuse("%s would change and is not selected", name)
+		}
+	}
+	for name, digest := range want.Files {
+		if live.Files[name] == "" && !permitted(change{name, "", digest}) {
+			return refuse("%s would be added and is not selected", name)
+		}
+	}
+	return nil
+}
+
+// checkLinks wants a file on the site for every local address of a page and no load from a foreign host. exact is false
+// for a finished page outside the scopes, which a person has reviewed.
+func (c *config) checkLinks(html, name string, files map[string]string, exact bool) error {
+	tokens, err := tokenize(html, exact)
+	if err != nil {
+		return err
+	}
+	found, err := references(tokens, exact)
+	if err != nil {
+		return err
+	}
+	for _, r := range found {
+		t, err := resolve(r.url, name, c.Site.Domain)
+		if err != nil && !exact {
+			continue // for example javascript: in a reviewed page
+		}
+		if err != nil {
+			return err
+		}
+		if t.foreign && r.load {
+			return refuse("the page loads %q from a foreign host", r.url)
+		}
+		if t.path == "" {
+			continue
+		}
+		if files[c.served(t.path)] == "" {
+			return refuse("%q is neither live nor selected", r.url)
+		}
+	}
+	return nil
+}
+
+// checkOwnLinks wants relative links to the own site in a text of a scope, except for the formats that may use the
+// full address.
+func (c *config) checkOwnLinks(text, format string, s *scope) error {
+	if slices.Contains(s.FullOwnLinks, format) {
+		return nil
+	}
+	tokens, err := tokenize(text, true)
+	if err != nil {
+		return err
+	}
+	for _, t := range tokens {
+		href, _ := t.attr("href")
+		if to, err := resolve(href, "/", c.Site.Domain); t.name == "a" && strings.HasPrefix(href, "http") && err == nil && !to.foreign {
+			return refuse("use a relative address for %q", href)
+		}
+	}
+	return nil
+}

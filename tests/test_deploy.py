@@ -4,7 +4,7 @@ import io
 import json
 import re
 import tempfile
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -17,13 +17,14 @@ NEW = 'b' * 24
 EXPOSED = ('6877b611cf3e9333a431d8c4', '6b2c3663dc57e89e77762e3d')  # published single survey answers
 LEGACY = ['/index.html', '/de/index.html', '/results.html', '/de/results.html',
           '/results_fixed.html', '/timeline.html', '/styles.css']
-MIP = {d.PREFIX + 'index.html': b'landing', d.PREFIX + 'reports/day/index.html': b'report'}
+PREFIX = d.PREFIXES[0]
+MIP = [PREFIX + 'index.html', PREFIX + 'reports/day/index.html']  # live, published by cmd/sitepub
 ZIPS = {name: b'zip ' + name.encode() for name in d.FUNCTIONS}
 
 
 class ReadOnlyAPI:
     def __init__(self):
-        self.paths = LEGACY.copy()
+        self.paths = LEGACY + MIP
         self.info = dict(id=DEPLOY, site_id=d.SITE, state='ready', functions_region='cmh',
                          functions_region_overrides=[], function_schedules=[],
                          available_functions=[dict(n=n, r=d.RUNTIME, d='1' * 64, m=1024, rg='us-east-2')
@@ -51,7 +52,7 @@ class Server(ReadOnlyAPI):
         super().__init__()
         self.manifest, self.live, self.writes, self.lost = review['manifest'], DEPLOY, [], None
         self.reply = {'id': NEW, 'site_id': d.SITE, 'context': None,
-                      'required': [d.file_digest(b) for b in MIP.values()],
+                      'required': [],
                       'required_functions': [d.sha256(b) for b in ZIPS.values()], **changes}
 
     def request(self, path, method='GET', body=None):
@@ -79,9 +80,6 @@ class Server(ReadOnlyAPI):
 class PlanTest(unittest.TestCase):
     def setUp(self):
         self.api = ReadOnlyAPI()
-        mock = patch.object(d, 'pages', return_value=(d.BASE, MIP.copy()))
-        mock.start()
-        self.addCleanup(mock.stop)
         build = patch.object(d, 'build_functions', return_value=('c' * 40, ZIPS.copy()))
         build.start()
         self.addCleanup(build.stop)
@@ -94,7 +92,8 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(set(manifest['files']), set(LEGACY) | set(MIP))
         self.assertEqual(set(manifest['functions']), d.FUNCTIONS)
         self.assertEqual(manifest['functions_config']['chat'], {})
-        self.assertEqual(assets, MIP)
+        self.assertEqual({manifest['files'][p] for p in MIP}, {'f' * 40})
+        self.assertEqual(assets, {})
         self.assertEqual(zips, ZIPS)
         self.assertEqual(manifest['functions'], {n: d.sha256(b) for n, b in ZIPS.items()})
         self.assertEqual(report['publishedFunctions'], {n: '1' * 64 for n in d.FUNCTIONS})
@@ -106,11 +105,6 @@ class PlanTest(unittest.TestCase):
             d.plan(self.api, 'live')
         with self.assertRaises(d.Refusal):
             d.preserve({}, {}, {'chat': 'a'})
-
-    def test_no_lost_archive_report(self):
-        self.api.paths.append(d.PREFIX + 'reports/old/index.html')
-        with self.assertRaisesRegex(d.Refusal, 'reports/old'):
-            d.plan(self.api, 'live')
 
     @patch.object(d, 'rendered', return_value={'/index.html': b'en'})
     def test_incomplete_render(self, *_):
@@ -152,7 +146,7 @@ class PlanTest(unittest.TestCase):
             result = d.send(server, review, assets, zips, review['planSha256'])
             self.assertEqual((result['deploy'], result['published']), (NEW, publish))
             self.assertEqual(server.live, NEW if publish else DEPLOY)
-            self.assertEqual([m for m, _ in server.writes], ['POST'] + ['PUT'] * 6)
+            self.assertEqual([m for m, _ in server.writes], ['POST'] + ['PUT'] * 4)
             other = 'deploy-preview' if publish else 'production'
             for changes in ({'context': other}, {'published_at': 'now'}, {'draft': publish}, {'id': DEPLOY}):
                 server = Server(review, **{'context': context, **changes})
@@ -188,27 +182,27 @@ class PlanTest(unittest.TestCase):
         # An arbitrary byte change to an HTML file now needs separate review.
         root = self.overlay_dir({'/styles.css': 'f' * 40})
         with self.assertRaisesRegex(d.Refusal, 'Missing overlay replacement'):
-            self.plan(patch=root, mip=False)
+            self.plan(patch=root)
         (root / 'styles.css').write_bytes(b'new')
         for known in ({}, {DEPLOY: '0' * 64}):  # no approval for this base, or one for other files
             with patch.dict(d.REVIEWED_FILES, known, clear=True), self.assertRaisesRegex(
                     d.Refusal, 'Unreviewed HTML or other file in overlay: /styles.css'):
-                self.plan(patch=root, mip=False)
+                self.plan(patch=root)
         approval = {DEPLOY: d.sha256(d.encoded({'/styles.css': d.sha256(b'new')}))}
         approved = patch.dict(d.REVIEWED_FILES, approval)
         approved.start()
         self.addCleanup(approved.stop)
-        review, assets, _ = self.plan(patch=root, mip=False)
+        review, assets, _ = self.plan(patch=root)
         files = review['manifest']['files']
-        self.assertEqual(set(files), set(LEGACY))
+        self.assertEqual(set(files), set(LEGACY + MIP))
         self.assertEqual([p for p in LEGACY if files[p] != 'f' * 40], ['/styles.css'])
         self.assertEqual(assets, {'/styles.css': b'new'})
         self.assertEqual(review['replacements'], {'/styles.css': 'f' * 40})
         (root / 'unknown.html').write_bytes(b'x')
         with self.assertRaisesRegex(d.Refusal, 'Unlisted'):
-            self.plan(patch=root, mip=False)
+            self.plan(patch=root)
         with self.assertRaisesRegex(d.Refusal, 'Empty'):
-            self.plan(patch=self.overlay_dir(), mip=False)
+            self.plan(patch=self.overlay_dir())
 
     def test_reading_additions_are_bound_to_absence_bytes_and_plan(self):
         root = self.overlay_dir()
@@ -217,13 +211,13 @@ class PlanTest(unittest.TestCase):
         spec = dict(json.loads(meta.read_bytes()), add={'/events.html': d.file_digest(data)})
         meta.write_bytes(d.encoded(spec))
         with self.assertRaises(d.Refusal):
-            self.plan(patch=root, mip=False)
+            self.plan(patch=root)
         page = root / 'events.html'
         page.write_bytes(data)
-        review, assets, _ = self.plan(patch=root, mip=False)
+        review, assets, _ = self.plan(patch=root)
         self.assertEqual(assets, {'/events.html': data})
         self.assertEqual(review['additions'], spec['add'])
-        self.assertEqual(review['manifest']['files'], {**dict.fromkeys(LEGACY, 'f' * 40), **spec['add']})
+        self.assertEqual(review['manifest']['files'], {**dict.fromkeys(LEGACY + MIP, 'f' * 40), **spec['add']})
         self.assertNotIn('additions', review['manifest'])
         signed = {k:v for k,v in review.items() if k not in ('planSha256', 'counts')}
         signed.pop('additions')
@@ -232,15 +226,15 @@ class PlanTest(unittest.TestCase):
                     dict(spec, replace={'/events.html':'f'*40})]:
             meta.write_bytes(d.encoded(bad))
             with self.assertRaises(d.Refusal):
-                self.plan(patch=root, mip=False)
+                self.plan(patch=root)
         meta.write_bytes(d.encoded(spec))
         page.write_bytes(b'changed')
         with self.assertRaises(d.Refusal):
-            self.plan(patch=root, mip=False)
+            self.plan(patch=root)
         page.write_bytes(data)
         self.api.paths.append('/events.html')
         with self.assertRaises(d.Refusal):
-            self.plan(patch=root, mip=False)
+            self.plan(patch=root)
 
     def test_reading_files_carry_only_text_and_links(self):
         for path, good in [('/events.html', '<!doctype html><a href="timeline.html">x</a><a href="https://a.org/?q=1">y</a>'),
@@ -307,12 +301,12 @@ class PlanTest(unittest.TestCase):
             (root / 'meet.html').write_bytes(data)
             meta.write_bytes(d.encoded(dict(base, add={'/meet.html': d.file_digest(data)})))
             with self.subTest(data=data), self.assertRaisesRegex(d.Refusal, 'reading'):
-                self.plan(patch=root, mip=False)
+                self.plan(patch=root)
         # A later update of a published reading page passes the same check.
         self.api.paths.append('/meet.html')
         meta.write_bytes(d.encoded(dict(base, replace={'/meet.html': 'f' * 40})))
         with self.assertRaisesRegex(d.Refusal, 'reading page'):
-            self.plan(patch=root, mip=False)
+            self.plan(patch=root)
 
     def test_overlay_checks_every_kind_of_reading_file(self):
         # The introductions have a branch of their own, so the other pages and the text copies need their own proof.
@@ -345,7 +339,7 @@ class PlanTest(unittest.TestCase):
                 spec = dict(json.loads(meta.read_bytes()), add={'/' + name: d.file_digest(b'new')})
                 meta.write_bytes(d.encoded(spec))
                 with self.assertRaises(d.Refusal):
-                    self.plan(patch=root, mip=False)
+                    self.plan(patch=root)
 
     def test_stale_overlay_or_bad_metadata_is_rejected(self):
         root = self.overlay_dir({'/timeline.html': 'f' * 40})
@@ -373,9 +367,9 @@ class PlanTest(unittest.TestCase):
     def test_approved_deletion_is_fingerprinted_not_uploaded(self):
         deletion = {'/results_fixed.html': 'f' * 40}
         root = self.overlay_dir(delete=deletion)
-        review, assets, zips = self.plan(patch=root, mip=False)
+        review, assets, zips = self.plan(patch=root)
         self.assertEqual(review['deletions'], deletion)
-        self.assertEqual(set(review['manifest']['files']), set(LEGACY) - deletion.keys())
+        self.assertEqual(set(review['manifest']['files']), set(LEGACY + MIP) - deletion.keys())
         self.assertNotIn('deletions', review['manifest'])
         self.assertEqual(assets, {})
         signed = {k:v for k,v in review.items() if k not in ('planSha256', 'counts')}
@@ -398,9 +392,9 @@ class PlanTest(unittest.TestCase):
             files = {p:v for p,v in live.items() if p not in missing}
             with self.subTest(missing=missing,allowed=allowed), self.assertRaises(d.Refusal):
                 d.preserve(live, files, ZIPS, allowed)
-        for p in ('/index.html', '/unknown.html', d.PREFIX+'index.html', '/netlify.toml'):
+        for p in ('/index.html', '/unknown.html', PREFIX+'index.html', '/netlify.toml'):
             with self.subTest(path=p), self.assertRaises(d.Refusal):
-                self.plan(patch=self.overlay_dir(delete={p:'f'*40}), mip=False)
+                self.plan(patch=self.overlay_dir(delete={p:'f'*40}))
         with self.assertRaises(d.Refusal):
             self.plan(patch=self.overlay_dir(delete={'/results_fixed.html':'a'*40}))
 
@@ -428,7 +422,7 @@ class PlanTest(unittest.TestCase):
                     raise OSError('private')
                 reply = original(path, method, body)
                 if ((stage == 'POST' and method == 'POST') or
-                        (stage == 'last PUT' and method == 'PUT' and len(server.writes) == 7)):
+                        (stage == 'last PUT' and method == 'PUT' and len(server.writes) == 5)):
                     raise OSError('private')
                 return reply
 
@@ -452,15 +446,15 @@ class PlanTest(unittest.TestCase):
         self.assertIn('Published deploy now: '+DEPLOY, out.getvalue())
 
     def test_only_mode_specific_options_are_accepted(self):
-        confirm = ['--confirm-plan', '0'*64]
-        rollback = ['rollback','--to',DEPLOY,'--expect',NEW]
-        valid = [['plan','--overlay','dir','--without-mip','--for-publish'],
+        confirm = ['--confirm-plan', '0'*64, '--host', 'file']
+        rollback = ['rollback','--to',DEPLOY,'--expect',NEW,'--host','file']
+        valid = [['plan','--overlay','dir','--for-publish'],
                  ['draft',*confirm],['publish',*confirm],rollback]
         for args in valid:
             self.assertEqual(d.parse_args(args).mode,args[0])
         bad = [['plan',*confirm],['draft'],['publish'],['rollback'],['rollback','--to',DEPLOY],
-               ['plan','--source','build','--without-mip'],['plan','--for-pub']]
-        for opt in (['--overlay','dir'],['--source','live'],['--without-mip'],['--for-publish'],confirm):
+               ['plan','--source','build','--overlay','dir'],['plan','--without-mip'],['plan','--for-pub']]
+        for opt in (['--overlay','dir'],['--source','live'],['--for-publish'],confirm):
             bad.append(rollback+opt)
         for args in valid[:3]:
             bad.extend([args+['--expect',NEW],args+['--to',DEPLOY]])
@@ -469,10 +463,77 @@ class PlanTest(unittest.TestCase):
             with self.subTest(args=args), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 d.parse_args(args)
 
-    def test_published_mip_pages_cannot_be_left_out(self):
-        self.api.paths.append(d.PREFIX + 'index.html')
-        with self.assertRaisesRegex(d.Refusal, 'Missing live paths'):
-            self.plan(mip=False)
+    def test_the_market_reports_stay_as_they_are(self):
+        """A new report of cmd/sitepub and its shared files survive an overlay and a website build."""
+        extra = {PREFIX + 'reports/2026/12/28/index.html', '/shared/0123456789abcdef/styles.css'}
+        self.api.paths = self.api.paths + sorted(extra)
+        page = {p: b'new' for p in LEGACY if p.endswith('.html')}
+        with patch.object(d, 'rendered', return_value=page):
+            build = d.plan(self.api, 'build')[0]['manifest']['files']
+        for files in (self.plan()[0]['manifest']['files'], build):
+            self.assertEqual({p: files.get(p) for p in extra | set(MIP)}, {p: 'f' * 40 for p in extra | set(MIP)})
+        self.assertEqual(build['/index.html'], d.file_digest(b'new'))
+
+    def test_rollback_names_the_tool_of_a_deploy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            d.check_owner(state, DEPLOY, NEW)
+            d.note(state, 'publish', 'live', deploy=NEW)
+            d.check_owner(state, DEPLOY, NEW)
+            with patch.dict(d.SETTINGS['state'], overlayTool='sitepub'):
+                d.note(state, 'publish', 'live', deploy=NEW)
+            with self.assertRaisesRegex(d.Refusal, f'{NEW} belongs to sitepub; use the rollback of sitepub'):
+                d.check_owner(state, DEPLOY, NEW)
+
+    def test_the_shared_settings_are_not_in_the_source(self):
+        text = (d.ROOT / 'tools/deploy.py').read_text()
+        for value in (*d.PREFIXES, *(v for k, v in d.SETTINGS['state'].items() if k != 'pageTool'), 'SITE_STATE_DIR', '.local/state'):
+            self.assertNotIn(f"'{value}'", text)
+
+    def test_a_build_with_market_reports_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(d, 'ROOT', Path(tmp)):
+            file = Path(tmp) / '_site' / (PREFIX[1:] + 'index.html')
+            file.parent.mkdir(parents=True)
+            file.write_text('x')
+            with self.assertRaisesRegex(d.Refusal, 'MIP collision'):
+                d.rendered()
+
+    def test_only_one_release_at_a_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / 'state'
+            with d.site_lock(state):
+                with self.assertRaisesRegex(d.Refusal, 'site lock'), d.site_lock(state):
+                    self.fail('Two locks')
+            with d.site_lock(state):
+                pass
+
+    def test_every_change_takes_the_lock_and_the_journal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state, host = Path(tmp) / 'state', Path(tmp) / 'host.json'
+            host.write_text(json.dumps({'state': str(state)}))
+            review = self.plan(publish=True)[0]
+            confirm = ['--confirm-plan', review['planSha256']]
+            for args, server, states in (
+                    (['publish', *confirm], Server(review, context='production'), ['started', 'live']),
+                    (['publish', *confirm], Server(review, context='wrong'), ['started', 'failed']),
+                    (['rollback', '--to', DEPLOY, '--expect', NEW], Server(review), ['started', 'done'])):
+                if args[0] == 'rollback':
+                    server.live = NEW
+                journal = state / d.SETTINGS['state']['journal']
+                journal.unlink(missing_ok=True)
+                with (self.subTest(args=args[0], states=states), patch.object(d, 'Netlify', return_value=server),
+                      patch('sys.argv', ['deploy.py', *args, '--host', str(host)]), redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO())):
+                    with d.site_lock(state), self.assertRaisesRegex(d.Refusal, 'site lock'):
+                        d.main()
+                    self.assertEqual(server.writes, [])
+                    if states[-1] == 'failed':
+                        with self.assertRaises(d.Refusal):
+                            d.main()
+                    else:
+                        d.main()
+                    lines = [json.loads(line) for line in journal.read_text().splitlines()]
+                    self.assertEqual([line['state'] for line in lines], states)
+                    self.assertEqual({(line['tool'], line['action']) for line in lines}, {('tools/deploy.py', args[0])})
 
     def test_every_recorded_release_and_nothing_else_is_a_rollback_target(self):
         text = (d.ROOT / 'releases/README.md').read_text()

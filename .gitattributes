@@ -1,2 +1,4 @@
 # Release overlays are served byte for byte.
 /releases/*/** -text
+# Finished market reports too.
+/en/labs/** -text

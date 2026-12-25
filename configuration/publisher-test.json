@@ -1,0 +1,53 @@
+{
+  "$schema": "./publisher-test.schema.json",
+  "origin": "https://alpha-auriga.com",
+  "locale": "en-US",
+  "timeoutMs": 15000,
+  "screens": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "menuWidth": 992,
+  "landing": "/labs/market-intelligence-pulse/",
+  "report": "reports/2026/12/28/",
+  "finished": "reports/2026/12/29/security-stock-isin-xx0000000000/",
+  "notice": {
+    "text": "This site stores these entries in your browser",
+    "decline": "I decline"
+  },
+  "expected": {
+    "badges": [
+      "Report date 2026-12-28",
+      "2 claims",
+      "2 sources"
+    ],
+    "cards": 2,
+    "data": "<plain text> {{claim:analysis-1:clm.alpha}}",
+    "claim": "#claim-analysis-1:clm.alpha",
+    "font": "16px Roboto",
+    "license": "CC BY 4.0",
+    "copy": "Copy to clipboard"
+  },
+  "search": {
+    "word": "consciousness",
+    "index": "/search.json"
+  },
+  "translation": {
+    "menu": "Deutsch",
+    "address": "/de/?aaLang=de",
+    "page": "/de/"
+  },
+  "shared": {
+    "prefix": "/shared/",
+    "files": [
+      "/i18n.js",
+      "/data/i18n.json"
+    ]
+  }
+}

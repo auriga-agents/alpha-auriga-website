@@ -1,0 +1,10 @@
+---
+title: "Market Intelligence Pulse"
+description: "Synthetic overview that shows the format."
+---
+
+Public reports with sources.
+
+## Reports
+
+- [2026-12-28](reports/2026/12/28/){data-assembly-digest="sha256:645b064aff90549d3c85df8dff15f8265461e5f6f5e8376f2cd45d1938460227"} [2 claims]{.report-info} [posted]{.report-badge}

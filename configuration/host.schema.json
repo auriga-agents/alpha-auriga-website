@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Host of the page publisher",
+  "description": "Private file. It names only what belongs to this computer.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "repository": {
+      "description": "Clone of the website project; the program fetches there",
+      "type": "string",
+      "pattern": "^(?:/.*)$"
+    },
+    "state": {
+      "description": "Site lock, journal and stop file; outside the repository",
+      "type": "string",
+      "pattern": "^(?:/.*)$"
+    },
+    "packages": {
+      "description": "Approved function packages; outside the repository",
+      "type": "string",
+      "pattern": "^(?:/.*)$"
+    },
+    "secret": {
+      "description": "Token of the hosting service",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "JSON file",
+          "type": "string",
+          "pattern": "^(?:/.*)$"
+        },
+        "field": {
+          "description": "Names on the way to the token",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        }
+      },
+      "required": [
+        "file",
+        "field"
+      ],
+      "additionalProperties": false
+    },
+    "programs": {
+      "type": "object",
+      "properties": {
+        "quarto": {
+          "description": "Quarto",
+          "type": "string",
+          "pattern": "^(?:/.*)$"
+        },
+        "npm": {
+          "description": "npm",
+          "type": "string",
+          "pattern": "^(?:/.*)$"
+        }
+      },
+      "required": [
+        "quarto",
+        "npm"
+      ],
+      "additionalProperties": false
+    },
+    "npmCache": {
+      "description": "Cache with the packages of package-lock.json",
+      "type": "string",
+      "pattern": "^(?:/.*)$"
+    }
+  },
+  "required": [
+    "$schema",
+    "repository",
+    "state",
+    "packages",
+    "secret",
+    "programs",
+    "npmCache"
+  ],
+  "additionalProperties": false
+}

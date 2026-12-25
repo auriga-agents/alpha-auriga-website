@@ -1,6 +1,10 @@
 project:
   type: website
   output-dir: ../_site
+  # cmd/sitepub publishes the pages below labs/; they are not part of a website build.
+  render:
+    - '*.qmd'
+    - '!labs/'
   resources:
     - data/i18n.json
     - data/countries.json

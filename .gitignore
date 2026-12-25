@@ -60,9 +60,16 @@ _site/
 !/DEPLOYER-DESIGN.md
 !/tests/*.mjs
 !/tests/*.py
+!/tests/*.sha256
+!/en/labs/**
 !/tools/*.py
+!/tools/*.cjs
+!/cmd/**
+!/docs/**
+!/configuration/**
 !/releases/**
 !/.gitattributes
+!/.gitleaks.toml
 
 ###############################################################################
 # 6. IGNORE language-local copies created by build scripts

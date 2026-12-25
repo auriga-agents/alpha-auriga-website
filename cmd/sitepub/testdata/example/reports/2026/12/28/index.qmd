@@ -1,0 +1,49 @@
+---
+title: "Example report: Alpha & Beta – it's synthetic"
+description: "A synthetic report that shows the format."
+date: 2026-12-28
+idao-assembly-digest: "sha256:645b064aff90549d3c85df8dff15f8265461e5f6f5e8376f2cd45d1938460227"
+idao-claim-ledger-count: 2
+source-count: 2
+---
+
+This report is synthetic. Alpha gained 4% [analysis-1:clm.alpha](#claim-analysis-1:clm.alpha){.claim-ref}, Beta stayed at $100 [analysis-1:clm.beta](#claim-analysis-1:clm.beta){.claim-ref}. All reports are on the [overview](../../../../).
+
+A long identifier must not make the page wider than a phone: analysis-1:clm.a-very-long-identifier-without-any-space-that-is-wider-than-the-screen-of-a-phone.
+
+## Values
+
+| Index | Start | End | Lowest value | Highest value | Remark |
+|:------|------:|----:|------:|------:|:--------------|
+| Alpha | 100 | 104 | 99.75 | 104.25 | Synthetic-remark-without-a-space |
+| Beta | 100 | 100 | 100.00 | 100.00 | Synthetic |
+
+![Figure 1: Synthetic index values & no market data](assets/figure-1-ffd5059f6195894cd606a08668af2d1ab64f2f09274f34956114e744b855704c.svg){fig-alt="Two lines: Alpha rises, Beta doesn't" data-asset-digest="sha256:ffd5059f6195894cd606a08668af2d1ab64f2f09274f34956114e744b855704c" width="640" height="360"}
+
+## Canonical data
+
+```
+{"claims":[{"id":"analysis-1:clm.alpha","note":"\u003cplain text\u003e \u007b\u007bclaim:analysis-1:clm.alpha}}"}]}
+```
+
+## Claim Ledger
+
+::: {#claim-analysis-1:clm.alpha .claim-card}
+[analysis-1:clm.alpha](#claim-analysis-1:clm.alpha)
+
+Alpha rose from 100 to 104.
+
+fact · confidence high
+
+- [Example Source — Alpha table](https://example.org/alpha) · ref.alpha · issued 2026-12-28
+:::
+
+::: {#claim-analysis-1:clm.beta .claim-card}
+[analysis-1:clm.beta](#claim-analysis-1:clm.beta)
+
+Beta did not change.
+
+fact · confidence high
+
+- [Example Source — Beta table](https://example.org/beta) · ref.beta · issued 2026-12-28
+:::

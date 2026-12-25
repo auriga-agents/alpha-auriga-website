@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="640" height="360" viewBox="0 0 640 360">
+<title id="title">Two lines: Alpha rises, Beta doesn&#39;t</title>
+<desc id="desc">Synthetic index values &amp; no market data</desc>
+<metadata data-renderer="example/v1" data-figure-number="1"/>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#172033">
+<line x1="72" y1="28" x2="72" y2="296" stroke="#607089"/>
+<text x="18" y="180" text-anchor="middle" transform="rotate(-90 18 180)">Index</text>
+<polyline fill="none" stroke="#315fba" stroke-width="3" points="72,296 612,28" data-series="Alpha" data-values="100,104"/>
+<polyline fill="none" stroke="#c43d4b" stroke-width="3" points="72,296 612,296" data-series="Beta" data-values="100,100"/>
+</g>
+</svg>

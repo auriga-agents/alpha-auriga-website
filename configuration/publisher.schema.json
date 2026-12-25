@@ -1,0 +1,1064 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Page publisher",
+  "description": "Settings of cmd/sitepub. The program has no defaults: every field is required.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "hostSchema": {
+      "description": "Schema of the private file of the host, next to this one",
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "site": {
+      "description": "The only target",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "domain": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "address": {
+          "description": "Public address, as it stands in pages",
+          "type": "string",
+          "pattern": "^(?:(?:https://|http://127\\.0\\.0\\.1:)[^/?#@]+(?:/[^?#@]*)?)$"
+        },
+        "formerAddresses": {
+          "description": "Rendered pages have the public address instead",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "description": "HTTPS, or HTTP on the loopback interface for tests",
+            "type": "string",
+            "pattern": "^(?:(?:https://|http://127\\.0\\.0\\.1:)[^/?#@]+(?:/[^?#@]*)?)$"
+          }
+        },
+        "region": {
+          "description": "Region of the functions",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "deployRegion": {
+          "description": "The same region as a deploy names it",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "indexFile": {
+          "description": "File that answers for a directory",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "requiredFiles": {
+          "description": "An inventory without them is incomplete",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:/.*)$"
+          }
+        },
+        "forbiddenPaths": {
+          "description": "Never published",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "domain",
+        "address",
+        "formerAddresses",
+        "region",
+        "deployRegion",
+        "indexFile",
+        "requiredFiles",
+        "forbiddenPaths"
+      ],
+      "additionalProperties": false
+    },
+    "service": {
+      "description": "Hosting service",
+      "type": "object",
+      "properties": {
+        "api": {
+          "description": "HTTPS, or HTTP on the loopback interface for tests",
+          "type": "string",
+          "pattern": "^(?:(?:https://|http://127\\.0\\.0\\.1:)[^/?#@]+(?:/[^?#@]*)?)$"
+        },
+        "agent": {
+          "description": "Name of the client in requests",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "publicAddress": {
+          "description": "Where the public pages are read back",
+          "type": "string",
+          "pattern": "^(?:(?:https://|http://127\\.0\\.0\\.1:)[^/?#@]+(?:/[^?#@]*)?)$"
+        },
+        "draftAddress": {
+          "description": "{deploy} stands for the deploy ID",
+          "type": "string",
+          "pattern": "^(?:(?:https://|http://127\\.0\\.0\\.1:)[^/?#@]+(?:/[^?#@]*)?)$"
+        }
+      },
+      "required": [
+        "api",
+        "agent",
+        "publicAddress",
+        "draftAddress"
+      ],
+      "additionalProperties": false
+    },
+    "functions": {
+      "description": "The published functions stay as they are",
+      "type": "object",
+      "properties": {
+        "names": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "runtime": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "memory": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fields": {
+          "description": "Known fields of a function in the inventory",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "package": {
+          "description": "File name of an approved package; {name} stands for the function",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        }
+      },
+      "required": [
+        "names",
+        "runtime",
+        "memory",
+        "fields",
+        "package"
+      ],
+      "additionalProperties": false
+    },
+    "repository": {
+      "description": "Source of the pages",
+      "type": "object",
+      "properties": {
+        "remote": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "branch": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "shellCommit": {
+          "description": "Last released website commit; gives menu, styles and scripts",
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40,64})$"
+        }
+      },
+      "required": [
+        "remote",
+        "branch",
+        "shellCommit"
+      ],
+      "additionalProperties": false
+    },
+    "state": {
+      "description": "Names in the state directory, shared by both tools",
+      "type": "object",
+      "properties": {
+        "lock": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "journal": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "stop": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "pageTool": {
+          "description": "This program",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "overlayTool": {
+          "description": "The other program",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        }
+      },
+      "required": [
+        "lock",
+        "journal",
+        "stop",
+        "pageTool",
+        "overlayTool"
+      ],
+      "additionalProperties": false
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "directory": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "prefix": {
+            "type": "string",
+            "pattern": "^(?:/(?:.*/)?)$"
+          }
+        },
+        "required": [
+          "code",
+          "directory",
+          "prefix"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "languageMenu": {
+      "description": "Links between the languages",
+      "type": "object",
+      "properties": {
+        "homeMark": {
+          "description": "Mark of a page without a translation: its menu leads to the home page",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "link": {
+          "description": "Pattern of a menu link; {code} stands for the language",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "replacement": {
+          "description": "{address} stands for the page in that language",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        }
+      },
+      "required": [
+        "homeMark",
+        "link",
+        "replacement"
+      ],
+      "additionalProperties": false
+    },
+    "sources": {
+      "description": "Which source belongs to which address. The first match counts; scopes come first.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "description": "* stands for one directory",
+            "type": "string",
+            "pattern": "^(?:[^/].*/)$"
+          },
+          "prefix": {
+            "type": "string",
+            "pattern": "^(?:/(?:.*/)?)$"
+          },
+          "formats": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:qmd|html|file)$"
+            }
+          }
+        },
+        "required": [
+          "directory",
+          "prefix",
+          "formats"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "privateNames": {
+      "description": "Files below a source that are not pages",
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "partialSources": {
+      "description": "Mark in a QMD source that a builder in tools/ fills in. Alone it would publish a nearly empty page.",
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "shell": {
+      "description": "How the page around a text is made",
+      "type": "object",
+      "properties": {
+        "files": {
+          "description": "Exported from the released commit",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "install": {
+          "description": "Arguments of npm",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "compiler": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "compilerArguments": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "copies": {
+          "description": "Copied into the directory of each language",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "to": {
+                "description": "A directory if it ends with /",
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "output": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "settings": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "profile": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "menuPages": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "buildOnly": {
+          "description": "Line of the settings that only a website build needs",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "reference": {
+          "description": "Address of the reference page",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "addressFiles": {
+          "description": "Files in which a former address is replaced",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        }
+      },
+      "required": [
+        "files",
+        "install",
+        "compiler",
+        "compilerArguments",
+        "copies",
+        "output",
+        "settings",
+        "profile",
+        "menuPages",
+        "buildOnly",
+        "reference",
+        "addressFiles"
+      ],
+      "additionalProperties": false
+    },
+    "chat": {
+      "description": "Central function: only the owner of the site changes it",
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "pattern": "^(?:open|closed)$"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        }
+      },
+      "required": [
+        "state",
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "scripts": {
+      "description": "Scripts that request files themselves. Any other script with a request is refused.",
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "replace": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "files": {
+            "description": "Files that move with the script",
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          },
+          "site": {
+            "description": "Files that stay at their place",
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          }
+        },
+        "required": [
+          "replace",
+          "files",
+          "site"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "shared": {
+      "description": "Shared files of a page that are not live with the same bytes",
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "type": "string",
+          "pattern": "^(?:/(?:.*/)?)$"
+        },
+        "nameLength": {
+          "type": "integer",
+          "minimum": 8
+        },
+        "companions": {
+          "description": "Files that go with others, such as a license",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "properties": {
+              "files": {
+                "description": "Regular expression",
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "add": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              }
+            },
+            "required": [
+              "files",
+              "add"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "prefix",
+        "nameLength",
+        "companions"
+      ],
+      "additionalProperties": false
+    },
+    "scopes": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "description": "Pages that are published without a person reading them first",
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^(?:[^/].*/)$"
+          },
+          "prefix": {
+            "type": "string",
+            "pattern": "^(?:/(?:.*/)?)$"
+          },
+          "formats": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:qmd|html)$"
+            }
+          },
+          "landing": {
+            "description": "Name of the landing page without its ending",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "pages": {
+            "description": "Names of the other pages, without their ending",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "dates": {
+            "description": "Directory of the dates, YYYY/MM/DD",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "attachments": {
+            "description": "Other files next to a page",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "new": {
+            "description": "What may be added",
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "description": "Regular expression",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          },
+          "change": {
+            "description": "What may change",
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "description": "Regular expression",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          },
+          "omit": {
+            "description": "Finished pages that are left out, by name without ending. The landing page loses their entries, other pages keep only the text of a link. Set this before the first publication: a published page cannot be left out.",
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "description": "Regular expression",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          },
+          "withoutMarkers": {
+            "description": "Finished pages without the markers of the rules",
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          },
+          "fullOwnLinks": {
+            "description": "Formats that may link to the own site by its full address",
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:qmd|html)$"
+            }
+          },
+          "rules": {
+            "description": "Name in rules",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "style": {
+            "description": "Name in styles",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "required": [
+          "source",
+          "prefix",
+          "formats",
+          "landing",
+          "pages",
+          "dates",
+          "attachments",
+          "new",
+          "change",
+          "omit",
+          "withoutMarkers",
+          "fullOwnLinks",
+          "rules",
+          "style"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rules": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "description": "What a page of a scope may contain",
+        "type": "object",
+        "properties": {
+          "markers": {
+            "description": "Names that the read-back of the author searches for",
+            "type": "object",
+            "properties": {
+              "digest": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "count": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "card": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "entry": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "asset": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              }
+            },
+            "required": [
+              "digest",
+              "count",
+              "card",
+              "entry",
+              "asset"
+            ],
+            "additionalProperties": false
+          },
+          "sourceCount": {
+            "description": "Metadata field of a QMD page with the number of its sources",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "article": {
+            "description": "Rendered text",
+            "type": "object",
+            "properties": {
+              "elements": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              },
+              "classes": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": {
+                  "description": "Regular expression",
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              }
+            },
+            "required": [
+              "elements",
+              "classes",
+              "attributes"
+            ],
+            "additionalProperties": false
+          },
+          "finished": {
+            "description": "Finished HTML",
+            "type": "object",
+            "properties": {
+              "elements": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": {
+                  "description": "Regular expression",
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              },
+              "metadata": {
+                "description": "Names of meta elements",
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "scripts": {
+                "description": "SHA-256 of the only inline scripts",
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:[0-9a-f]{64})$"
+                }
+              }
+            },
+            "required": [
+              "elements",
+              "attributes",
+              "metadata",
+              "scripts"
+            ],
+            "additionalProperties": false
+          },
+          "figure": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "description": "{number} and {digest} stand for their values",
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "elements": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              },
+              "refused": {
+                "description": "In an attribute",
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              }
+            },
+            "required": [
+              "file",
+              "elements",
+              "refused"
+            ],
+            "additionalProperties": false
+          },
+          "pageLimit": {
+            "description": "Bytes",
+            "type": "integer",
+            "minimum": 1
+          },
+          "figureLimit": {
+            "description": "Bytes",
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "markers",
+          "sourceCount",
+          "article",
+          "finished",
+          "figure",
+          "pageLimit",
+          "figureLimit"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "styles": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "description": "Look of the QMD pages of a scope",
+        "type": "object",
+        "properties": {
+          "options": {
+            "description": "Settings of Quarto, one line of YAML each, for example css or template-partials",
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[a-z-]+: .+)$"
+            }
+          },
+          "files": {
+            "description": "Style sheets and templates that the options name, relative to this file",
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          },
+          "introduction": {
+            "description": "Markdown that the program writes above the text of a page. {landing}, {date}, {claims} and {sources} stand for their values",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "figureClass": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "article": {
+            "description": "Text that starts and ends a part of the page",
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "end": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "contents": {
+            "description": "Text that starts and ends a part of the page",
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "end": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "options",
+          "files",
+          "introduction",
+          "figureClass",
+          "article",
+          "contents"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "times": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "description": "For example 90s or 5m",
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
+        },
+        "git": {
+          "description": "For example 90s or 5m",
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
+        },
+        "render": {
+          "description": "For example 90s or 5m",
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
+        },
+        "childExit": {
+          "description": "For example 90s or 5m",
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
+        },
+        "deployWait": {
+          "description": "For example 90s or 5m",
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
+        },
+        "deployPause": {
+          "description": "For example 90s or 5m",
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
+        },
+        "readBackWait": {
+          "description": "For example 90s or 5m",
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
+        },
+        "readBackPause": {
+          "description": "For example 90s or 5m",
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
+        },
+        "unclearWait": {
+          "description": "For example 90s or 5m",
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
+        }
+      },
+      "required": [
+        "request",
+        "git",
+        "render",
+        "childExit",
+        "deployWait",
+        "deployPause",
+        "readBackWait",
+        "readBackPause",
+        "unclearWait"
+      ],
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "Bytes of one file",
+          "type": "integer",
+          "minimum": 1
+        },
+        "listPage": {
+          "description": "Records per request of a file list",
+          "type": "integer",
+          "minimum": 1
+        },
+        "path": {
+          "description": "Characters of a path",
+          "type": "integer",
+          "minimum": 1
+        },
+        "message": {
+          "description": "Characters of a message",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "file",
+        "listPage",
+        "path",
+        "message"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "hostSchema",
+    "site",
+    "service",
+    "functions",
+    "repository",
+    "state",
+    "languages",
+    "languageMenu",
+    "sources",
+    "privateNames",
+    "partialSources",
+    "shell",
+    "chat",
+    "scripts",
+    "shared",
+    "scopes",
+    "rules",
+    "styles",
+    "times",
+    "limits"
+  ],
+  "additionalProperties": false
+}

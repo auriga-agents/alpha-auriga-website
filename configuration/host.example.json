@@ -1,0 +1,18 @@
+{
+  "$schema": "./host.schema.json",
+  "repository": "/path/to/a/clone",
+  "state": "/private/path/state",
+  "packages": "/private/path/packages",
+  "secret": {
+    "file": "/private/path/secrets.json",
+    "field": [
+      "netlify",
+      "pat"
+    ]
+  },
+  "programs": {
+    "quarto": "/path/to/quarto",
+    "npm": "/path/to/npm"
+  },
+  "npmCache": "/path/to/npm/cache"
+}

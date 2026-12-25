@@ -1,0 +1,256 @@
+package main
+
+import (
+	"html"
+	"net/url"
+	"path"
+	"regexp"
+	"strings"
+)
+
+// A token is a tag, a comment or a piece of text. Start and end are byte positions in the page.
+type token struct {
+	kind       tokenKind
+	name       string // lower-case tag name
+	attrs      []attr
+	text       string // text, comment, or the content of a script or style
+	start, end int
+}
+
+type tokenKind int
+
+const (
+	startTag tokenKind = iota
+	endTag
+	text
+	raw // content of a script, style, title or textarea
+	comment
+)
+
+// The value is decoded. Start and end mark the value as written, without its quotes.
+type attr struct {
+	name, value string
+	start, end  int
+}
+
+func (t token) attr(name string) (string, bool) {
+	for _, a := range t.attrs {
+		if a.name == name {
+			return a.value, true
+		}
+	}
+	return "", false
+}
+
+const attrPattern = `\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>` + "`" + `]+)))?`
+
+var (
+	attrRule   = regexp.MustCompile(attrPattern)
+	startRule  = regexp.MustCompile(`^<([a-zA-Z][a-zA-Z0-9-]*)((?:` + attrPattern + `)*)\s*/?>`)
+	looseAttr  = regexp.MustCompile(`[\s/]*([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?`)
+	looseStart = regexp.MustCompile(`^<([a-zA-Z][^\s/>]*)((?:[^>"']|"[^"]*"|'[^']*')*)>`)
+	endRule    = regexp.MustCompile(`^</([a-zA-Z][a-zA-Z0-9-]*)\s*>`)
+	docRule    = regexp.MustCompile(`(?i)^<!doctype html[^<>]*>`)
+	rawTags    = map[string]bool{"script": true, "style": true, "title": true, "textarea": true}
+)
+
+// tokenize reads a page strictly: every "<" outside a script, a comment or an attribute must start a complete tag.
+// So a browser cannot find markup that this program did not see. A finished page that a person names was reviewed and
+// can have unusual markup: then exact is false, and an unclear bracket is text.
+func tokenize(page string, exact bool) ([]token, error) {
+	starts, attributes := startRule, attrRule
+	if !exact {
+		starts, attributes = looseStart, looseAttr
+	}
+	var tokens []token
+	for i := 0; i < len(page); {
+		if page[i] != '<' {
+			n := strings.IndexByte(page[i:], '<')
+			if n < 0 {
+				n = len(page) - i
+			}
+			tokens = append(tokens, token{kind: text, text: page[i : i+n], start: i, end: i + n})
+			i += n
+			continue
+		}
+		rest := page[i:]
+		if strings.HasPrefix(rest, "<!--") {
+			// A browser also ends a comment at "--!>", ">" or "->"; none of these may occur.
+			n := strings.Index(rest, "-->")
+			if !exact && n < len("<!--") {
+				n = max(n, len(rest)-len("-->"))
+			}
+			if n < len("<!--") || exact && (strings.Contains(rest[len("<!--"):n], "--!>") || strings.HasPrefix(rest[len("<!--"):], ">") || strings.HasPrefix(rest[len("<!--"):], "->")) {
+				return nil, refuse("unclear comment in a page at byte %d", i)
+			}
+			tokens = append(tokens, token{kind: comment, text: rest[len("<!--"):n], start: i, end: i + n + len("-->")})
+			i += n + len("-->")
+			continue
+		}
+		if m := docRule.FindString(rest); m != "" && len(tokens) == 0 {
+			i += len(m)
+			continue
+		}
+		if m := endRule.FindStringSubmatch(rest); m != nil {
+			tokens = append(tokens, token{kind: endTag, name: strings.ToLower(m[1]), start: i, end: i + len(m[0])})
+			i += len(m[0])
+			continue
+		}
+		m := starts.FindStringSubmatchIndex(rest)
+		if m == nil && !exact {
+			tokens = append(tokens, token{kind: text, text: "<", start: i, end: i + 1})
+			i++
+			continue
+		}
+		if m == nil {
+			return nil, refuse("bracket without a tag in a page at byte %d", i)
+		}
+		t := token{kind: startTag, name: strings.ToLower(rest[m[2]:m[3]]), start: i, end: i + m[1]}
+		for _, a := range attributes.FindAllStringSubmatchIndex(rest[m[4]:m[5]], -1) {
+			found := attr{name: strings.ToLower(rest[m[4]+a[2] : m[4]+a[3]])}
+			for group := 4; group < len(a); group += 2 {
+				if a[group] >= 0 {
+					found.start, found.end = i+m[4]+a[group], i+m[4]+a[group+1]
+					found.value = html.UnescapeString(page[found.start:found.end])
+				}
+			}
+			if _, twice := t.attr(found.name); twice && !exact {
+				continue // a browser takes the first one
+			} else if twice {
+				return nil, refuse("repeated attribute %q in <%s>", found.name, t.name)
+			}
+			t.attrs = append(t.attrs, found)
+		}
+		tokens = append(tokens, t)
+		i = t.end
+		if rawTags[t.name] {
+			n := strings.Index(strings.ToLower(page[i:]), "</"+t.name)
+			if n < 0 && !exact {
+				n = len(page) - i
+			}
+			if n < 0 {
+				return nil, refuse("<%s> without an end", t.name)
+			}
+			tokens = append(tokens, token{kind: raw, name: t.name, text: page[i : i+n], start: i, end: i + n})
+			i += n
+		}
+	}
+	return tokens, nil
+}
+
+// A reference is an address in a page. A load is fetched by the browser itself, a link only after a click.
+type reference struct {
+	url        string
+	load       bool
+	start, end int // position of the address in the page
+}
+
+var (
+	loadRels   = regexp.MustCompile(`(?i)(?:^|\s)(?:stylesheet|(?:\S+-)?icon|preload|modulepreload|prefetch|manifest)(?:\s|$)`)
+	cssURL     = regexp.MustCompile(`(?i)url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s"')]*))\s*\)|@import\s+(?:"([^"]*)"|'([^']*)')`)
+	loadAttrs  = map[string]bool{"src": true, "poster": true, "data-src": true, "data-background-image": true, "data-background-video": true}
+	frameTags  = map[string]bool{"iframe": true, "frame": true, "object": true, "embed": true, "base": true, "applet": true, "portal": true}
+	cssComment = regexp.MustCompile(`(?s)/\*.*?\*/`)
+)
+
+// references lists every address that a page loads or links to, also in its styles.
+func references(tokens []token, exact bool) ([]reference, error) {
+	var found []reference
+	addStyle := func(css string, start int) {
+		for _, m := range cssURL.FindAllStringSubmatchIndex(css, -1) {
+			for g := 2; g < len(m); g += 2 {
+				if m[g] >= 0 && m[g] < m[g+1] {
+					found = append(found, reference{html.UnescapeString(css[m[g]:m[g+1]]), true, start + m[g], start + m[g+1]})
+				}
+			}
+		}
+	}
+	for _, t := range tokens {
+		if t.kind == raw && t.name == "style" {
+			addStyle(t.text, t.start)
+		}
+		if t.kind != startTag {
+			continue
+		}
+		if exact && frameTags[t.name] {
+			return nil, refuse("a page may not contain <%s>", t.name)
+		}
+		for _, a := range t.attrs {
+			switch {
+			case a.name == "style" && strings.ContainsAny(a.value, `(\`):
+				addStyle(a.value, -1) // decoded text has no position; such an address cannot be moved
+			case loadAttrs[a.name] || a.name == "data" && t.name == "object":
+				found = append(found, reference{a.value, true, a.start, a.end})
+			case !exact && (a.name == "srcset" || a.name == "data-srcset"):
+				for _, part := range strings.Split(a.value, ",") {
+					if fields := strings.Fields(part); len(fields) > 0 {
+						found = append(found, reference{fields[0], true, a.start, a.end})
+					}
+				}
+			case a.name == "srcset" || a.name == "data-srcset" || a.name == "background" || a.name == "ping":
+				return nil, refuse("attribute %q in <%s> is not supported", a.name, t.name)
+			case a.name == "href" || a.name == "xlink:href" || a.name == "action" || a.name == "formaction":
+				rel, _ := t.attr("rel")
+				switch t.name {
+				case "link":
+					if loadRels.MatchString(rel) {
+						found = append(found, reference{a.value, true, a.start, a.end})
+					}
+				case "a", "area", "form", "button", "input":
+					found = append(found, reference{a.value, false, a.start, a.end})
+				default: // <use>, <image> and other drawing elements
+					found = append(found, reference{a.value, true, a.start, a.end})
+				}
+			}
+		}
+	}
+	return found, nil
+}
+
+// A target is a resolved address: a path of this site, a foreign address, or neither (data:, mailto:).
+type target struct {
+	path    string // absolute path on this site
+	suffix  string // query and fragment
+	foreign bool
+}
+
+// resolve reads an address the way a browser does on the given page. host is the public host of the site.
+func resolve(address, page, host string) (target, error) {
+	if strings.ContainsAny(address, "\\\t\r\n") || strings.TrimSpace(address) != address {
+		return target{}, refuse("unclear address %q", address)
+	}
+	u, err := url.Parse(address)
+	if err != nil {
+		return target{}, refuse("invalid address %q", address)
+	}
+	switch strings.ToLower(u.Scheme) {
+	case "", "http", "https":
+	case "data", "mailto":
+		return target{}, nil
+	default:
+		return target{}, refuse("address with scheme %q", u.Scheme)
+	}
+	base := &url.URL{Scheme: "https", Host: host, Path: page}
+	full := base.ResolveReference(u)
+	if full.User != nil {
+		return target{}, refuse("address with a user name: %q", address)
+	}
+	if full.Host != host {
+		return target{foreign: true}, nil
+	}
+	if full.Path == "" {
+		full.Path = "/" // as a browser does
+	}
+	clean := path.Clean(full.Path)
+	if strings.HasSuffix(full.Path, "/") && clean != "/" {
+		clean += "/"
+	}
+	t := target{path: clean}
+	if full.RawQuery != "" {
+		t.suffix = "?" + full.RawQuery
+	}
+	if full.Fragment != "" {
+		t.suffix += "#" + full.EscapedFragment()
+	}
+	return t, nil
+}
