@@ -17,6 +17,7 @@ const usage = `Usage: sitepub COMMAND [options]
   publish  --commit SHA (--page FILE ... | --scope NAME) --confirm PRINT  send exactly that plan
   check    [--all]                                                      open the published files
   rollback                                                              restore the deploy before the last release
+  resolve  --live DEPLOY                                                accept the live deploy after a person looked at it
   watch    --scope NAME [--publish]                                     one automatic pass, a dry run by default
 
 Every command needs --config FILE (the committed settings) and --host FILE (the private file of this computer).
@@ -80,7 +81,7 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 	file := flags.String("config", "", "")
 	host := flags.String("host", "", "")
 	var s selection
-	var confirm string
+	var confirm, named string
 	var all, send bool
 	switch name {
 	case "plan", "publish":
@@ -96,13 +97,16 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 		flags.StringVar(&s.scope, "scope", "", "")
 		flags.BoolVar(&send, "publish", false, "")
 	case "rollback":
+	case "resolve":
+		flags.StringVar(&named, "live", "", "")
 	default:
 		return flag.ErrHelp
 	}
 	if err := flags.Parse(args[1:]); err != nil || flags.NArg() > 0 {
 		return errors.Join(flag.ErrHelp, err)
 	}
-	if *file == "" || *host == "" || name == "watch" && s.scope == "" || name == "publish" && !sha256Rule.MatchString(confirm) {
+	if *file == "" || *host == "" || name == "watch" && s.scope == "" || name == "publish" && !sha256Rule.MatchString(confirm) ||
+		name == "resolve" && !deployRule.MatchString(named) {
 		return flag.ErrHelp
 	}
 	c, err := loadConfig(*file, *host)
@@ -118,7 +122,7 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 			return err
 		}
 	}
-	if writes {
+	if writes || name == "resolve" {
 		release, err := a.lock()
 		if err != nil {
 			return err
@@ -149,6 +153,8 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 		return a.checkPublic(all)
 	case "rollback":
 		return a.rollback()
+	case "resolve":
+		return a.resolve(named)
 	}
 	return a.watch(s.scope, send)
 }

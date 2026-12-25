@@ -34,6 +34,26 @@
     "license": "CC BY 4.0",
     "copy": "Copy to clipboard"
   },
+  "colorSchemes": [
+    "light",
+    "dark"
+  ],
+  "looks": [
+    {
+      "sheet": "/report-adapted.css",
+      "ground": "rgb(17, 22, 36)",
+      "panel": "rgb(24, 32, 51)",
+      "card": "1px solid rgb(53, 65, 90)",
+      "fixedColumn": "yes"
+    },
+    {
+      "sheet": "/report-website.css",
+      "ground": "rgb(26, 26, 26)",
+      "panel": "rgba(0, 0, 0, 0)",
+      "card": "0px none rgb(220, 228, 235)",
+      "fixedColumn": "no"
+    }
+  ],
   "search": {
     "word": "consciousness",
     "index": "/search.json"

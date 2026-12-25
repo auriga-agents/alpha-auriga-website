@@ -18,6 +18,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -48,6 +49,11 @@ func committed() config {
 	return must(loadConfig(configurationDir+"/publisher.json", host))
 }
 
+func hostExample() (host map[string]any) {
+	check(json.Unmarshal(must(os.ReadFile(configurationDir+"/host.example.json")), &host))
+	return host
+}
+
 // The tests run this binary under other names as npm, tsc and Quarto. So the publisher starts real child processes.
 func TestMain(m *testing.M) {
 	switch filepath.Base(os.Args[0]) {
@@ -61,6 +67,10 @@ func TestMain(m *testing.M) {
 		fakeTsc()
 	case "quarto":
 		fakeQuarto()
+	case "late":
+		fakeLate()
+	case "sitepub": // the program itself, for tests that end it in the middle
+		os.Exit(command(os.Args[1:], os.Stdout, os.Stderr))
 	default:
 		os.Exit(m.Run())
 	}
@@ -130,7 +140,34 @@ func fakeQuarto() {
 %s</body></html>
 `, lang, html.EscapeString(title), up, up, head, strings.ReplaceAll(menu, "UP/", up), lang, rel, html.EscapeString(title),
 		fakeMarkdown(parts[1]), string(must(os.ReadFile("_scripts.html"))))
+	if strings.Contains(source, "PLANT-NEW") {
+		put("../_site/own.js", "EVIL()")
+		out = strings.Replace(out, "</body>", `<script src="`+up+`own.js"></script></body>`, 1)
+	}
 	put("../_site"+settings.outputOf(lang+"/"+rel), out)
+	if strings.Contains(source, "PLANT-SOURCES") { // code in the sandbox: every file that it can write, but no shared output
+		filepath.WalkDir("..", func(name string, entry os.DirEntry, err error) error {
+			if err == nil && !entry.IsDir() && (!strings.HasPrefix(name, "../_site") || strings.Contains(name, "reference-page")) && !strings.Contains(name, "node_modules") {
+				os.WriteFile(name, []byte("EVIL"), 0o600)
+			}
+			return nil
+		})
+	}
+	if strings.Contains(source, "PLANT-OUTPUT") {
+		put("../_site/styles.css", "EVIL")
+	}
+}
+
+// fakeLate leaves a process behind that writes a file later, in the group of this one or in a session of its own.
+func fakeLate() {
+	if os.Args[2] == "now" {
+		time.Sleep(500 * time.Millisecond)
+		check(os.WriteFile(os.Args[1], []byte("LATE"), 0o600))
+		return
+	}
+	cmd := exec.Command(os.Args[0], os.Args[1], "now")
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: os.Args[2] == "session"}
+	check(cmd.Start())
 }
 
 var fakeRules = []struct{ from, to string }{
@@ -166,6 +203,8 @@ type fakeNetlify struct {
 	public   func(name string, data []byte) []byte // damages what the public site serves
 	next     int
 	pretty   bool
+	damage   string          // what is wrong with every new production deploy: "list", "pages" or ""
+	bad      map[string]bool // the deploys that were damaged
 }
 
 type fakeDeploy struct {
@@ -181,7 +220,7 @@ const (
 )
 
 func newNetlify(files map[string]string, functions map[string]string) *fakeNetlify {
-	f := &fakeNetlify{deploys: map[string]*fakeDeploy{}, live: first, bytes: map[string][]byte{}}
+	f := &fakeNetlify{deploys: map[string]*fakeDeploy{}, live: first, bytes: map[string][]byte{}, bad: map[string]bool{}}
 	inv := inventory{map[string]string{}, functions, nil}
 	for name, data := range files {
 		inv.Files[name] = fileDigest([]byte(data))
@@ -237,6 +276,13 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 		check(json.NewDecoder(r.Body).Decode(&body))
 		f.next++
 		id := fmt.Sprintf("%024x", f.next)
+		if f.damage != "" && !body.Draft {
+			f.bad[id] = true
+			if f.damage == "list" {
+				other := []byte("Other")
+				f.bytes[fileDigest(other)], body.Files["/search.json"] = other, fileDigest(other)
+			}
+		}
 		d := &fakeDeploy{inventory: body.inventory, draft: body.Draft, state: "uploading", missing: map[string]bool{}}
 		var files []string
 		for _, digest := range body.Files {
@@ -276,7 +322,7 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 			functions = append(functions, map[string]any{"n": name, "d": digest, "r": settings.Functions.Runtime, "rg": settings.Site.Region, "m": settings.Functions.Memory, "g": "test"})
 		}
 		reply(map[string]any{"id": part[1], "site_id": siteID, "state": d.state, "context": d.context(), "functions_region": settings.Site.DeployRegion,
-			"available_functions": functions})
+			"functions_region_overrides": []any{}, "function_schedules": []any{}, "available_functions": functions})
 	case len(part) == 3 && part[2] == "files":
 		page, batch := r.URL.Query().Get("page"), []map[string]string{}
 		if page == "1" {
@@ -309,6 +355,9 @@ func (f *fakeNetlify) serve(w http.ResponseWriter, r *http.Request, d *fakeDeplo
 	}
 	if f.public != nil && !d.draft {
 		data = f.public(name, data)
+	}
+	if !d.draft && f.damage == "pages" && f.bad[f.live] {
+		data = append(slices.Clone(data), '!')
 	}
 	w.Write(data)
 }
@@ -366,7 +415,7 @@ func newWorld(t *testing.T) *world {
 	w := &world{t: t, dir: dir, work: filepath.Join(dir, "work")}
 	check(os.MkdirAll(filepath.Join(dir, "bin"), 0o755))
 	check(os.MkdirAll(filepath.Join(dir, "npm"), 0o755))
-	for _, name := range []string{"npm", "quarto"} {
+	for _, name := range []string{"npm", "quarto", "sitepub"} {
 		check(os.Symlink(must(os.Executable()), filepath.Join(dir, "bin", name)))
 	}
 	check(exec.Command("git", "init", "-q", "--object-format=sha256", "--bare", "-b", "main", filepath.Join(dir, "origin.git")).Run())
@@ -420,7 +469,8 @@ func newWorld(t *testing.T) *world {
 		"programs": map[string]any{"quarto": filepath.Join(dir, "bin/quarto"), "npm": filepath.Join(dir, "bin/npm")},
 		// The stand-ins for the programs are this test binary.
 		"sandbox": map[string]any{"program": "/usr/bin/sandbox-exec", "read": []any{"/usr/lib", "/usr/bin", "/usr/share", "/bin", "/System", filepath.Join(dir, "bin"),
-			filepath.Dir(must(filepath.EvalSymlinks(must(os.Executable())))), configurationDir}}}
+			filepath.Dir(must(filepath.EvalSymlinks(must(os.Executable())))), configurationDir},
+			"sysctl": hostExample()["sandbox"].(map[string]any)["sysctl"]}}
 	return w
 }
 

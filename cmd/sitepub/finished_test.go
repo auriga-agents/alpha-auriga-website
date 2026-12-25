@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 var (
@@ -233,7 +234,8 @@ func TestShellSettings(t *testing.T) {
 		t.Errorf("former address:\n%s", page)
 	}
 	widget := func() string {
-		s := &site{config: must(loadConfig(w.file("publisher.json"), w.file("host.json"))), dir: t.TempDir()}
+		s := must(newSite(must(loadConfig(w.file("publisher.json"), w.file("host.json"))), time.Unix(1, 0)))
+		defer s.close()
 		check(s.prepare((&app{config: s.config}).repository(), s.config.Repository.ShellCommit))
 		return string(must(os.ReadFile(filepath.Join(s.dir, "en/_chatbot-widget.html"))))
 	}
@@ -260,8 +262,8 @@ func TestRelativeOwnLinks(t *testing.T) {
 	w.expect(1, "use a relative address", "plan", "--commit", w.commit(files), "--scope", "mip")
 }
 
-// invented returns a finished report for a directory such as reports/2026/12/01/, made from the synthetic one.
-func invented(dir string) map[string]*string {
+// inventedReport returns a finished report for a directory such as reports/2026/12/01/, made from the synthetic one.
+func inventedReport(dir string) map[string]*string {
 	files, from := map[string]*string{}, "reports/2026/12/29/security-stock-isin-xx0000000000/"
 	for name, data := range finished() {
 		if name != finishedHome {
@@ -281,7 +283,7 @@ func TestOmit(t *testing.T) {
 	files := finished()
 	digest := regexpFind(*files[finishedFile], `(sha256:[0-9a-f]{64})`)
 	for _, dir := range append([]string{day, below, linking}, tests...) {
-		maps.Copy(files, invented(dir))
+		maps.Copy(files, inventedReport(dir))
 		entry(files[finishedHome], dir, digest)
 	}
 	files[mipSource+day+"data/claims.jsonl"], files[mipSource+below+"notes.md"] = str("{}"), str("Notes")

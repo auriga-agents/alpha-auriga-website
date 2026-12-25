@@ -269,7 +269,7 @@ func (n *netlify) create(want inventory, draft bool, previous string) (deploy, e
 		return deploy{}, refuse("Netlify did not name the new deploy")
 	}
 	if made.ID == previous || made.Site != n.config.Site.ID || made.Context != kind || made.Published != nil && *made.Published != "" {
-		return made, refuse("Netlify did not confirm the requested kind of deploy")
+		return deploy{}, refuse("Netlify did not confirm the requested kind of deploy")
 	}
 	return made, nil
 }

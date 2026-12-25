@@ -1,0 +1,160 @@
+package main
+
+import (
+	"slices"
+	"time"
+)
+
+// States of a release or rollback in the journal. DEPLOYER-DESIGN.md has the table with all of them; tools/deploy.py
+// follows the same one.
+const (
+	started    = "started" // on the disk before the first request that writes
+	created    = "created" // the ID of the new deploy is known
+	live       = "live"    // complete and read back
+	rolledBack = "rolled-back"
+	abandoned  = "abandoned" // had no effect
+	failed     = "failed"    // ended before the first request that writes
+	unclear    = "unclear"   // a person has to look
+	accepted   = "accepted"  // a person looked and named the live deploy
+)
+
+const (
+	actionDraft    = "draft"
+	actionPublish  = "publish"
+	actionRollback = "rollback"
+	actionResolve  = "resolve"
+)
+
+// A record is one line of the journal. Deploy is the deploy that a release made or that a rollback takes away; Previous
+// is the one that was live before, or that comes back.
+type record struct {
+	Time     time.Time         `json:"time"`
+	Tool     string            `json:"tool"`
+	Action   string            `json:"action"`
+	State    string            `json:"state"`
+	Deploy   string            `json:"deploy,omitempty"`
+	Previous string            `json:"previous,omitempty"`
+	Commit   string            `json:"commit,omitempty"`
+	Print    string            `json:"fingerprint,omitempty"`
+	Manifest string            `json:"manifest,omitempty"` // digest of the complete file and function list
+	Scope    string            `json:"scope,omitempty"`
+	Tree     string            `json:"tree,omitempty"`
+	Sources  map[string]string `json:"sources,omitempty"`
+	Files    map[string]string `json:"files,omitempty"` // new and replaced files
+	Note     string            `json:"note,omitempty"`
+}
+
+// known says whether a line has a state of the table. Drafts do not change the live site and are not part of it.
+func (r record) known() bool {
+	states := map[string][]string{
+		actionPublish:  {started, created, live, abandoned, failed, unclear},
+		actionRollback: {started, rolledBack, abandoned, failed, unclear},
+		actionResolve:  {accepted},
+	}
+	return r.Action == actionDraft || slices.Contains(states[r.Action], r.State)
+}
+
+func (r record) open() bool    { return r.State == started || r.State == created }
+func (r record) inDoubt() bool { return r.open() || r.State == unclear }
+
+// operations folds the journal: one record for each release and each rollback of both programs, in the state that counts
+// now, oldest first. Everything that reads "the last entry" reads it here.
+func operations(journal []record) []record {
+	var all []record
+	takeBack := func(back record) {
+		for i := range all {
+			if o := &all[i]; o.Action == actionPublish && o.Deploy == back.Deploy {
+				o.State = rolledBack
+			} else if o.Action == actionPublish && o.Deploy == back.Previous && o.State == rolledBack {
+				o.State = live // it is back
+			}
+		}
+	}
+	for _, r := range journal {
+		switch {
+		case r.Action == actionDraft:
+		case r.State == started:
+			all = append(all, r)
+		case r.State == accepted:
+			for i := range all {
+				o := &all[i]
+				if o.Tool != r.Tool || !o.inDoubt() {
+					continue
+				}
+				switch {
+				case o.Action == actionPublish && o.Deploy == r.Deploy:
+					o.State = live
+				case o.Action == actionRollback && o.Previous == r.Deploy:
+					o.State = rolledBack
+					takeBack(*o)
+				default:
+					o.State = abandoned
+				}
+			}
+		default:
+			at := len(all) - 1
+			for at >= 0 && !(all[at].Tool == r.Tool && all[at].Action == r.Action && all[at].inDoubt() && (all[at].Deploy == "" || all[at].Deploy == r.Deploy)) {
+				at--
+			}
+			if at >= 0 {
+				all[at] = r
+			} else {
+				all = append(all, r)
+			}
+			if r.State == rolledBack {
+				takeBack(r)
+			}
+		}
+	}
+	return slices.DeleteFunc(all, func(r record) bool { return r.State == abandoned || r.State == failed })
+}
+
+// openEntry returns the last release or rollback of a program that has no result yet, or nil.
+func openEntry(journal []record, tool string) *record {
+	for _, r := range slices.Backward(operations(journal)) {
+		if r.Tool == tool && r.open() {
+			return &r
+		}
+	}
+	return nil
+}
+
+// doubtful returns the release that made a deploy, if a person still has to look at it, or nil.
+func doubtful(journal []record, deploy string) *record {
+	for _, r := range slices.Backward(operations(journal)) {
+		if r.Action == actionPublish && r.Deploy == deploy && r.State == unclear {
+			return &r
+		}
+	}
+	return nil
+}
+
+// releases returns the live releases of a program that were not rolled back, oldest first.
+func releases(journal []record, tool string) []record {
+	return slices.DeleteFunc(operations(journal), func(r record) bool {
+		return r.Tool != tool || r.Action != actionPublish || r.State != live
+	})
+}
+
+// maker returns the program that made a deploy, or "".
+func maker(journal []record, deploy string) string {
+	for _, action := range []string{actionPublish, actionResolve} {
+		for _, r := range journal {
+			if r.Action == action && r.Deploy == deploy {
+				return r.Tool
+			}
+		}
+	}
+	return ""
+}
+
+// publishedSources returns the source digest of every published page.
+func publishedSources(journal []record, tool string) map[string]string {
+	sources := map[string]string{}
+	for _, r := range releases(journal, tool) {
+		for name, digest := range r.Sources {
+			sources[name] = digest
+		}
+	}
+	return sources
+}

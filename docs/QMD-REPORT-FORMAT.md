@@ -3,7 +3,7 @@
 A market report can be a **finished HTML file** or a **QMD file**. Both formats are supported side by side: QMD is there in addition to HTML, and nothing has to be converted. `configuration/publisher.json` says for each scope which formats it takes. One landing page, in either format, can link reports of both formats.
 
 - A finished HTML file and its figures are published byte for byte.
-- A QMD file is rendered with the menu and the look of the website.
+- A QMD file is rendered with the menu and the footer of the website. The style in use is `adapted`: a dark page with the text in a panel, claim cards, and wide tables with a fixed first column, like the finished reports. `style` of the scope in `configuration/publisher.json` names it; the styles themselves are there under `styles`. A finished HTML file keeps its own look.
 
 `cmd/sitepub` publishes reports without a person reading them first. So a report may contain only what this page describes. Everything else stops the whole run, and nothing is published. Synthetic examples of both formats are in `cmd/sitepub/testdata/`; the tests publish them. The lists of allowed elements, attributes and names are in the configuration under `rules`.
 

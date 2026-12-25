@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -109,14 +110,25 @@ func TestRealSite(t *testing.T) {
 
 	// Ordinary pages in both languages, with drawings, image maps and links to other pages.
 	before := w.liveFiles()
+	// Every page that the program takes as QMD, in one plan: their styles, drawings and shared files pass all rules.
+	refused := map[string]string{"en/discussion.qmd": "is not allowed", "en/survey.qmd": "survey.js loads",
+		"en/events.qmd": "only a part", "de/meet.qmd": "only a part", "en/bibliography.qmd": "only a part", "en/survey-concept.qmd": "metadata"}
+	all := []string{"plan", "--commit", source}
+	for _, dir := range []string{"en", "de"} {
+		for _, file := range must(filepath.Glob(filepath.Join(w.work, dir, "*.qmd"))) {
+			if name := filepath.Base(file); refused["en/"+name]+refused["de/"+name] == "" {
+				all = append(all, "--page", dir+"/"+name)
+			}
+		}
+	}
+	t.Logf("%d pages: %s", len(all)/2-1, w.expect(0, "Fingerprint", all...))
 	w.release("--commit", source, "--page", "en/about.qmd", "--page", "de/timeline.qmd", "--page", "en/index.qmd", "--page", "en/survey-presentation.qmd", "--page", "en/results.qmd", "--page", "de/results.qmd")
 	for _, name := range changed(before, w.liveFiles()) {
 		if name != "/about.html" && name != "/de/timeline.html" && name != "/index.html" && name != "/survey-presentation.html" && !strings.HasSuffix(name, "/results.html") && !settings.isShared(name) {
 			t.Errorf("%s changed", name)
 		}
 	}
-	for name, reason := range map[string]string{"en/discussion.qmd": "is not allowed", "en/survey.qmd": "survey.js loads",
-		"en/events.qmd": "only a part", "de/meet.qmd": "only a part", "en/bibliography.qmd": "only a part", "en/survey-concept.qmd": "metadata"} {
+	for name, reason := range refused {
 		w.expect(1, reason, "plan", "--commit", source, "--page", name)
 	}
 	for name := range w.liveFiles() {
@@ -127,6 +139,20 @@ func TestRealSite(t *testing.T) {
 	if !strings.Contains(page, `<meta property="og:image" content="https://alpha-auriga.com/labs/`) {
 		t.Error("og:image does not have the public address")
 	}
+
+	// The style that the scope does not use stays selectable.
+	other := map[string]string{"adapted": "website", "website": "adapted"}[w.config["scopes"].(map[string]any)["mip"].(map[string]any)["style"].(string)]
+	used := w.config["scopes"].(map[string]any)["mip"].(map[string]any)["style"]
+	w.config["scopes"].(map[string]any)["mip"].(map[string]any)["style"] = other
+	fourth := example("security-other-look")
+	delete(fourth, landingFile)
+	*report[landingFile] += "- [Other](reports/2026/12/28/security-other-look/){data-assembly-digest=\"" + regexpFind(*text, `(sha256:[0-9a-f]{64})`) + "\"}\n"
+	maps.Copy(report, fourth)
+	w.release("--commit", w.commit(report), "--scope", "mip")
+	if !strings.Contains(w.liveFile(mipPrefix+"reports/2026/12/28/security-other-look/index.html"), "/report-"+other+".css") {
+		t.Errorf("the report does not have the style %s", other)
+	}
+	w.config["scopes"].(map[string]any)["mip"].(map[string]any)["style"] = used
 
 	// Another look is a matter of the configuration: here a style sheet that no release knows.
 	look := w.config["styles"].(map[string]any)[w.config["scopes"].(map[string]any)["mip"].(map[string]any)["style"].(string)].(map[string]any)
@@ -183,11 +209,17 @@ func TestRealSandbox(t *testing.T) {
 	defer server.Close()
 	bait := filepath.Join(w.dir, "bait.html")
 	put(bait, "<!-- BAITTEXT -->")
-	s := &site{config: must(loadWorld(w)), dir: t.TempDir(), time: time.Unix(1, 0)}
+	s := must(newSite(must(loadWorld(w)), time.Unix(1, 0)))
+	defer s.close()
 	check(s.prepare((&app{config: s.config}).repository(), source))
 	render := func(data string) (string, error) {
 		p := &page{source: "en/about.qmd", output: "/about.html", data: []byte(data)}
-		err := s.render([]*page{p})
+		err := s.render([]*page{p}, nil)
+		defer func() {
+			if p.copy != nil {
+				p.copy.close()
+			}
+		}()
 		return p.html, err
 	}
 	if html, err := render("---\ntitle: \"x\"\n---\n\nText\n"); err != nil || !strings.Contains(html, "Text") {
@@ -197,6 +229,20 @@ func TestRealSandbox(t *testing.T) {
 		t.Errorf("a page read a file: %v", err)
 	} else {
 		t.Logf("include: %v", err)
+	}
+	// N-05: a page with embedded resources and a file in the cache of npm. Its place was only open for npm.
+	cache := filepath.Join(w.dir, "npm")
+	put(filepath.Join(cache, "_logs/bait.txt"), "BAITTEXT")
+	s.config.host.NpmCache = cache
+	for _, address := range []string{"file://" + cache + "/_logs/bait.txt", strings.Repeat("../", 20) + cache[1:] + "/_logs/bait.txt"} {
+		html, err := render("---\ntitle: \"x\"\nformat:\n  revealjs:\n    standalone: true\n    embed-resources: true\n---\n\n## A\n\n<img src=\"" + address + "\">\n")
+		if strings.Contains(html, "BAITTEXT") || strings.Contains(html, base64.StdEncoding.EncodeToString([]byte("BAITTEXT"))[:9]) || strings.Contains(html, "data:text/plain") {
+			t.Errorf("a page embeds a file of the cache: %s", address)
+		}
+		if err == nil && s.config.checkLinks(html, "/about.html", map[string]string{"/about.html": "1"}, true) == nil {
+			t.Errorf("a page with an address of this computer passes: %s", address)
+		}
+		t.Logf("embed %s: %v", address, err)
 	}
 	put(filepath.Join(s.dir, "en/evil.lua"), `function Pandoc(d)
   local f = io.open("`+bait+`"); local a = f and f:read("a") or "NOFILE"

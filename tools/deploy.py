@@ -1,6 +1,7 @@
 """One site, one complete Netlify digest manifest: plan, draft, publish, roll back."""
 
 import argparse
+import calendar
 from contextlib import contextmanager
 import fcntl
 import hashlib
@@ -186,7 +187,7 @@ def check_path(path):
 def private_file(path):
     """The bytes of a regular file that only its owner can read. No link is followed."""
     try:
-        handle = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+        handle = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)  # a pipe must not block
     except OSError:
         raise Refusal(f'Cannot open the private file {Path(path).name}') from None
     with os.fdopen(handle, 'rb') as file:
@@ -198,6 +199,7 @@ def private_file(path):
 
 def state_directory(host):
     """The private directory with the lock and the journal of the site, from the host file of cmd/sitepub."""
+    require(not Path(host).resolve().is_relative_to(ROOT.resolve()), 'The host file must be outside the repository')
     state = Path(json.loads(private_file(host))['state'])
     require(state.is_absolute() and not state.resolve().is_relative_to(ROOT.resolve()), 'The state must be outside the repository')
     return state
@@ -230,16 +232,51 @@ def note(state, action, result, **fields):
         os.close(handle)
 
 
+def stop(state, reason):
+    """Halt sitepub and this tool until a person has removed the file."""
+    try:
+        handle = os.open(state / SETTINGS['state']['stop'], os.O_CREAT | os.O_TRUNC | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(handle, 'w', encoding='utf-8') as file:
+            file.write(time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()) + f' {reason}\n')
+            file.flush()
+            os.fsync(handle)
+    except OSError:
+        print('Cannot write the stop file', file=sys.stderr)
+
+
+class Entry:
+    """The journal lines of one change. Without a state directory it writes nothing."""
+
+    def __init__(self, state=None, action='', **fields):
+        self.state, self.action, self.fields, self.sent = state, action, fields, False
+
+    def note(self, result):
+        if self.state is not None:
+            note(self.state, self.action, result, **self.fields)
+
+    def sending(self):
+        """Call this before the first request that writes. From then on only a clear result closes the entry."""
+        self.sent = True
+
+    def created(self, deploy):
+        self.fields['deploy'] = deploy
+        self.note('created')
+
+
 @contextmanager
 def recorded(state, action, **fields):
-    """Write the start and the result of a change into the journal."""
-    note(state, action, 'started', **fields)
+    """Write the start and the result of a change into the journal, by the table in DEPLOYER-DESIGN.md."""
+    entry = Entry(state, action, **fields)
+    entry.note('started')
     try:
-        yield (result := {})
+        yield entry
     except BaseException:
-        note(state, action, 'failed', **fields)
+        if action == 'draft' or not entry.sent:  # the live site is as it was
+            entry.note('failed')
+        else:
+            stop(state, f'{SETTINGS["state"]["overlayTool"]}: {action} without a clear result')
         raise
-    note(state, action, 'live' if action == 'publish' else 'done', **fields, deploy=result['deploy'])
+    entry.note({'publish': 'live', 'rollback': 'rolled-back', 'draft': 'done'}[action])
 
 
 def journal(state):
@@ -249,39 +286,126 @@ def journal(state):
     except FileNotFoundError:
         return []
     with os.fdopen(handle, encoding='utf-8') as file:
-        return [json.loads(line) for line in file if line.strip()]
+        entries = [json.loads(line) for line in file if line.strip()]
+    for number, entry in enumerate(entries, 1):
+        require(entry['action'] == 'draft' or entry['state'] in STATES.get(entry['action'], ()), f'Line {number} of the journal is damaged')
+    return entries
 
 
 OPEN = {'started', 'created'}  # an entry without a result
+IN_DOUBT = OPEN | {'unclear'}
+STATES = {'publish': OPEN | {'live', 'abandoned', 'failed', 'unclear'},
+          'rollback': {'started', 'rolled-back', 'abandoned', 'failed', 'unclear'}, 'resolve': {'accepted'}}
 
 
-def is_open(entries, tool):
-    last = [entry for entry in entries if entry['tool'] == tool and entry['action'] != 'draft'][-1:]
-    return bool(last) and last[0]['state'] in OPEN
+def operations(entries):
+    """One entry for each release and rollback of both programs, in the state that counts now. The same as in cmd/sitepub."""
+    result = []
+
+    def take_back(back):
+        for entry in result:
+            if entry['action'] == 'publish' and entry.get('deploy') == back.get('deploy'):
+                entry['state'] = 'rolled-back'
+            elif entry['action'] == 'publish' and entry.get('deploy') == back.get('previous') and entry['state'] == 'rolled-back':
+                entry['state'] = 'live'  # it is back
+
+    for entry in entries:
+        entry, deploy = dict(entry), entry.get('deploy')
+        doubt = [old for old in result if old['tool'] == entry['tool'] and old['state'] in IN_DOUBT]
+        if entry['action'] == 'draft':
+            continue
+        if entry['state'] == 'accepted':
+            for old in doubt:
+                if old['state'] not in IN_DOUBT:
+                    continue
+                if old['action'] == 'publish' and old.get('deploy') == deploy:
+                    old['state'] = 'live'
+                elif old['action'] == 'rollback' and old.get('previous') == deploy:
+                    old['state'] = 'rolled-back'
+                    take_back(old)
+                else:
+                    old['state'] = 'abandoned'
+            continue
+        same = [old for old in doubt if old['action'] == entry['action'] and old.get('deploy') in (None, deploy)]
+        if entry['state'] != 'started' and same:
+            same[-1].update(entry)
+        else:
+            result.append(entry)
+        if entry['state'] == 'rolled-back':
+            take_back(entry)
+    return [entry for entry in result if entry['state'] not in ('abandoned', 'failed')]
 
 
-def check_state(state, despite_stop):
-    """No release while another one has no result, or while watch is stopped and nobody has looked."""
+def open_entry(entries, tool):
+    """The last release or rollback of a program that has no result yet."""
+    return next((entry for entry in reversed(operations(entries)) if entry['tool'] == tool and entry['state'] in OPEN), None)
+
+
+def doubtful(entries, deploy):
+    """The release that made a deploy, if a person still has to look at it."""
+    return next((entry for entry in reversed(operations(entries))
+                 if entry['action'] == 'publish' and entry.get('deploy') == deploy and entry['state'] == 'unclear'), None)
+
+
+def maker(entries, deploy):
+    """The program that made a deploy, or None."""
+    return next((entry['tool'] for action in ('publish', 'resolve') for entry in entries
+                 if entry['action'] == action and entry.get('deploy') == deploy), None)
+
+
+def claim(state, live):
+    """Give an open release without an ID the live deploy, if that is not the one from before and has no other maker."""
+    entries = journal(state)
+    entry = open_entry(entries, SETTINGS['state']['overlayTool'])
+    if entry and entry['action'] == 'publish' and not entry.get('deploy') and live != entry['previous'] and not maker(entries, live):
+        note(state, 'publish', 'created', previous=entry['previous'], deploy=live, note='found live; the answer with the ID was lost')
+
+
+def check_state(state, despite_stop, live, mode):
+    """No release while another one has no result, on a deploy in doubt, or while watch is stopped and nobody has looked."""
     names, entries = SETTINGS['state'], journal(state)
-    require(not is_open(entries, names['pageTool']), f'The last release of {names["pageTool"]} has no result yet; resolve it there first')
-    require(not is_open(entries, names['overlayTool']), 'The last release of this tool has no result yet; look at the site, then run resolve')
+    require(not open_entry(entries, names['pageTool']), f'The last release of {names["pageTool"]} has no result yet; resolve it there first')
+    own, doubt = open_entry(entries, names['overlayTool']), doubtful(entries, live)
+    # The way back from an own release stays open. A request is never sent before the result of the last one is clear.
+    back = mode == 'rollback' and own and own['action'] == 'publish' and own.get('deploy') == live
+    require(not own or back, 'The last release of this tool has no result yet; look at the site, then run resolve, or rollback if it is live')
+    require(not doubt or mode == 'rollback',
+            f'The live deploy {live} is in doubt; look at the site, then use rollback or resolve of {doubt and doubt["tool"]}')
     require(despite_stop or not os.path.lexists(state / names['stop']),
             f'{names["stop"]} is set; look into the cause first, then remove it or add --despite-stop')
+
+
+def seconds(text):
+    """A time of the shared configuration, for example 30m."""
+    number, unit = re.fullmatch(r'(\d+)(ms|s|m|h)', text).groups()
+    return int(number) * {'ms': 0.001, 's': 1, 'm': 60, 'h': 3600}[unit]
+
+
+def resolve(state, live, named):
+    """Close what is open or in doubt with the word of a person, who names the live deploy after looking at the site."""
+    require(live == named, f'{live} is live, not {named}')
+    own, entries = SETTINGS['state']['overlayTool'], journal(state)
+    entry, doubt = open_entry(entries, own), doubtful(entries, live)
+    require(not doubt or doubt['tool'] == own, f'{live} belongs to {doubt and doubt["tool"]}; resolve it there')
+    require(entry or doubt, 'Nothing is open or in doubt')
+    if entry and live == entry.get('deploy' if entry['action'] == 'rollback' else 'previous'):
+        age = time.time() - calendar.timegm(time.strptime(entry['time'], '%Y-%m-%dT%H:%M:%SZ'))
+        require(age >= seconds(SETTINGS['times']['unclearWait']), 'The last request can still have an effect; try again later')
+    claim(state, live)
+    note(state, 'resolve', 'accepted', deploy=live, note='a person looked at the site and accepted this deploy')
+    return {'live': live, 'status': 'accepted'}
 
 
 def check_owner(state, expected, target):
     """Each tool rolls back only its own releases, and not across a release of the other one."""
     names, entries = SETTINGS['state'], journal(state)
-    owners = {entry.get('deploy'): entry['tool'] for entry in entries}
     for deploy in (expected, target):
-        tool = owners.get(deploy, names['overlayTool'])
+        tool = maker(entries, deploy) or names['overlayTool']
         require(tool == names['overlayTool'], f'Deploy {deploy} belongs to {tool}; use the rollback of {tool}')
-    after = max((i for i, entry in enumerate(entries) if entry.get('deploy') == target), default=-1)
-    lost = {}
-    for entry in entries[after + 1:]:
-        if entry['tool'] == names['pageTool'] and entry['action'] != 'draft' and entry.get('deploy'):
-            lost[entry['deploy']] = entry['state'] not in ('rolled-back', 'abandoned')
-    lost = sorted(deploy for deploy, live in lost.items() if live)
+    changes = operations(entries)
+    after = max((i for i, entry in enumerate(changes) if entry['action'] == 'publish' and entry.get('deploy') == target), default=-1)
+    lost = sorted({entry['deploy'] for entry in changes[after + 1:] if entry['tool'] == names['pageTool'] and
+                   entry['action'] == 'publish' and entry.get('deploy') and entry['state'] != 'rolled-back'})
     require(not lost, f'This rollback would remove releases of {names["pageTool"]}: {", ".join(lost)}')
 
 
@@ -966,14 +1090,16 @@ def wait_for_publication(api, target, previous):
     raise Refusal('Publication not confirmed')
 
 
-def send(api, review, assets, zips, approval):
+def send(api, review, assets, zips, approval, entry=None):
     """Create the deploy of a confirmed plan. A production deploy goes live when all uploads are done."""
+    entry = entry or Entry()
     payload = review['manifest']
     publish = review['publish']
     require(payload['draft'] is not publish and approval == review['planSha256'],
             'Plan changed or not confirmed')
     require(published(api) == review['previous'], 'Production moved; re-plan')
     with report_live_on_failure(api):
+        entry.sending()
         response = api.request(f'/sites/{SITE}/deploys', 'POST', payload)
         deploy = response['id']
         print(f'Deploy created: {deploy!r}, before: {review["previous"]}', file=sys.stderr)  # needed for the check after a failure
@@ -983,6 +1109,7 @@ def send(api, review, assets, zips, approval):
                 response['site_id'] == SITE and
                 re.fullmatch('[a-f0-9]{24}', deploy) and deploy != review['previous'] and
                 not response.get('published_at'), 'Server did not confirm the requested kind of deploy')
+        entry.created(deploy)
         api.draft = deploy
         files = uploads(response['required'], payload['files'], assets)
         functions = uploads(response['required_functions'], payload['functions'], zips)
@@ -1013,7 +1140,7 @@ def check(api, review, deploy):
     require(inventory(api, deploy) == review['manifest']['files'], 'File digests differ from the plan')
 
 
-def rollback(api, target, expected):
+def rollback(api, target, expected, entry=None):
     """Restore an earlier production deploy, only if the expected deploy is live now."""
     require(re.fullmatch('[a-f0-9]{24}', target) and target != expected, 'Invalid rollback target')
     require(target in SAFE_ROLLBACKS,
@@ -1024,6 +1151,7 @@ def rollback(api, target, expected):
             info['state'] == 'ready' and info['context'] == 'production',
             'Target is not a finished production deploy')
     with report_live_on_failure(api):
+        (entry or Entry()).sending()
         api.request(f'/sites/{SITE}/deploys/{target}/restore', 'POST')
         wait_for_publication(api, target, expected)
     return {'deploy': target, 'replaced': expected, 'status': 'rolled back'}
@@ -1045,8 +1173,9 @@ def parse_args(argv=None):
     restore.add_argument('--to', required=True, metavar='DEPLOY', help='rollback target')
     restore.add_argument('--expect', required=True, metavar='DEPLOY', help='expected live deploy')
     restore.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
-    resolve = modes.add_parser('resolve', allow_abbrev=False, help='close an open entry after a person has looked at the site')
-    resolve.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
+    accept = modes.add_parser('resolve', allow_abbrev=False, help='accept the live deploy after a person has looked at the site')
+    accept.add_argument('--live', required=True, metavar='DEPLOY', help='the live deploy')
+    accept.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
     for name in ('draft', 'publish', 'rollback'):
         modes.choices[name].add_argument('--despite-stop', action='store_true', help='a person has looked into the cause of the stop file')
     args = parser.parse_args(argv)
@@ -1057,22 +1186,20 @@ def parse_args(argv=None):
 
 def change(api, args, state):
     """Run a command that changes the site. The caller holds the site lock."""
+    live = published(api)
     if args.mode == 'resolve':
-        require(is_open(journal(state), SETTINGS['state']['overlayTool']), 'This tool has no open entry')
-        live = published(api)
-        note(state, 'resolve', 'done', live=live)
-        return {'live': live, 'status': 'a person has looked; the open entry is closed'}
-    check_state(state, args.despite_stop)
+        return resolve(state, live, args.live)
+    if args.mode == 'rollback':
+        claim(state, live)
+    check_state(state, args.despite_stop, live, args.mode)
     if args.mode == 'rollback':
         check_owner(state, args.expect, args.to)
-        with recorded(state, 'rollback', previous=args.expect) as result:
-            result.update(rollback(api, args.to, args.expect))
-        return result
+        with recorded(state, 'rollback', deploy=args.expect, previous=args.to) as entry:
+            return rollback(api, args.to, args.expect, entry)
     review, assets, zips = plan(api, args.source, args.overlay, args.mode == 'publish')
     require(args.confirm_plan == review['planSha256'], 'Plan changed or not confirmed')
-    with recorded(state, args.mode, previous=review['previous'], fingerprint=review['planSha256']) as result:
-        result.update(send(api, review, assets, zips, args.confirm_plan))
-    return result
+    with recorded(state, args.mode, previous=review['previous'], fingerprint=review['planSha256']) as entry:
+        return send(api, review, assets, zips, args.confirm_plan, entry)
 
 
 def main():

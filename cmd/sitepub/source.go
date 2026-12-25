@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -54,6 +55,7 @@ type runner struct {
 	limit, exit time.Duration
 	input       string
 	label       string // name for messages, if another program starts the child
+	group       bool   // end everything that the child started; a process can leave the group, so nothing may count on it
 }
 
 func (r runner) run(dir string, env []string, name string, args ...string) ([]byte, error) {
@@ -65,6 +67,16 @@ func (r runner) run(dir string, env []string, name string, args ...string) ([]by
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.Dir, cmd.Env, cmd.WaitDelay = dir, env, r.exit
+	if r.group {
+		cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+		end := func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+		cmd.Cancel = end
+		defer func() {
+			if cmd.Process != nil {
+				end()
+			}
+		}()
+	}
 	if r.input != "" {
 		cmd.Stdin = strings.NewReader(r.input)
 	}

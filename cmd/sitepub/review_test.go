@@ -139,13 +139,17 @@ func TestReviewSelectedFiles(t *testing.T) {
 		live: inventory{Files: map[string]string{}}, commit: commit, sources: map[string]string{}}
 	p.repo = (&app{config: p.config}).repository()
 	seen := map[string]string{}
-	dir := t.TempDir()
-	s := &site{config: p.config, dir: dir, time: time.Unix(1, 0)}
+	s := must(newSite(p.config, time.Unix(1, 0)))
+	defer s.close()
 	check(s.prepare(p.repo, p.config.Repository.ShellCommit))
-	check(p.share(s))
-	for name, data := range tree(dir) {
-		if strings.Contains(data, "EVIL") && !strings.HasPrefix(name, "node_modules/") { // the stand-in for tsc is this test
-
+	one := &page{source: "en/about.qmd", output: "/about.html", data: []byte("---\ntitle: \"New\"\n---\n\nText\n")}
+	check(s.render([]*page{one}, p.pictures(s)))
+	defer one.copy.close()
+	if _, err := s.root.Stat("en/images/new.webp"); err == nil {
+		t.Error("a selected picture reached the clean render")
+	}
+	for name, data := range tree(one.copy.dir) {
+		if strings.Contains(data, "EVIL") {
 			t.Errorf("%s reached the render", name)
 		}
 		seen[name] = data
@@ -165,16 +169,22 @@ func loadWorld(w *world) (config, error) {
 	return loadConfig(w.file("publisher.json"), w.file("host.json"))
 }
 
-// journalRecord returns the last record and a function that writes a changed one as the only one.
+// journalRecord returns the last record and a function that writes a changed one in the place of its whole release.
 func (w *world) journalRecord() (record, func(func(*record))) {
 	file := filepath.Join(w.dir, "state", settings.State.Journal)
 	lines := strings.Split(strings.TrimSpace(string(must(os.ReadFile(file)))), "\n")
 	var last record
 	check(json.Unmarshal([]byte(lines[len(lines)-1]), &last))
+	from := len(lines) - 1
+	for i := range lines {
+		if strings.Contains(lines[i], `"action":"`+last.Action+`","state":"started"`) {
+			from = i
+		}
+	}
 	return last, func(change func(*record)) {
 		r := last
 		change(&r)
-		check(os.WriteFile(file, append([]byte(strings.Join(lines[:len(lines)-1], "\n")+"\n"), append(must(json.Marshal(r)), '\n')...), 0o600))
+		check(os.WriteFile(file, append([]byte(strings.Join(lines[:from], "\n")+"\n"), append(must(json.Marshal(r)), '\n')...), 0o600))
 	}
 }
 
@@ -531,8 +541,9 @@ func TestSandbox(t *testing.T) {
 		t.Fatalf("the request does not work at all: %v %s", err, out)
 	}
 	hits = 0
-	s := &site{config: c, dir: t.TempDir(), time: time.Unix(1, 0)}
-	shell := func(line string) error { return s.command(s.dir, "/bin/sh", "-c", line) }
+	s := must(newSite(c, time.Unix(1, 0)))
+	defer s.close()
+	shell := func(line string) error { return s.command("", "", "/bin/sh", "-c", line) }
 	if err := shell("echo ok > here && cat here"); err != nil {
 		t.Fatal(err)
 	}
@@ -550,10 +561,10 @@ func TestSandbox(t *testing.T) {
 		t.Error("a request left the sandbox")
 	}
 	// The link stays behind. This program runs outside and does not follow it.
-	if data, err := s.read(filepath.Join(s.dir, "link")); err == nil {
+	if data, err := s.load("link"); err == nil {
 		t.Errorf("followed a link out of the render: %s", data)
 	}
-	if err := s.write(filepath.Join(s.dir, "link"), []byte("x")); err == nil || string(must(os.ReadFile(bait))) != "BAITTEXT" {
+	if err := s.write("link", []byte("x")); err == nil || string(must(os.ReadFile(bait))) != "BAITTEXT" {
 		t.Error("wrote through a link")
 	}
 	// The sandbox is never given a directory with private files below it.

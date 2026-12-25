@@ -13,9 +13,9 @@ const {origin, landing, notice, expected, search, translation, shared} = setting
 const report = landing + settings.report, finished = landing + settings.finished;
 fs.mkdirSync(screenshots, {recursive: true});
 
-async function check(browser, viewport) {
+async function check(browser, viewport, colorScheme) {
   const {width} = viewport;
-  const context = await browser.newContext({viewport, locale: settings.locale, serviceWorkers: 'block'});
+  const context = await browser.newContext({viewport, colorScheme, locale: settings.locale, serviceWorkers: 'block'});
   const problems = [], loaded = new Set();
   await context.route('**/*', route => {
     const request = route.request(), url = new URL(request.url());
@@ -34,7 +34,7 @@ async function check(browser, viewport) {
   page.setDefaultTimeout(settings.timeoutMs);
   page.on('console', message => { if (['error', 'warning'].includes(message.type())) problems.push('console: ' + message.text()); });
   page.on('pageerror', error => problems.push('script: ' + error.message));
-  const picture = (name, fullPage) => page.screenshot({path: path.join(screenshots, `${name}-${width}.png`), fullPage});
+  const picture = (name, fullPage) => page.screenshot({path: path.join(screenshots, `${name}-${width}-${colorScheme}.png`), fullPage});
   const open = async address => {
     await page.goto(origin + address, {waitUntil: 'networkidle'});
     await page.evaluate(() => document.fonts.ready);
@@ -70,6 +70,25 @@ async function check(browser, viewport) {
   assert.equal(await page.locator('#chat-window, #open-chat-btn').count(), 0, 'The closed chat is there');
   assert.equal(await page.locator('.nav-footer-left a').first().innerText(), expected.license);
   await picture('report', true);
+
+  // The look of the report, the same in both color schemes of the device
+  const looks = settings.looks.filter(look => [...loaded].some(name => name.endsWith(look.sheet)));
+  assert.equal(looks.length, 1, 'The style sheet of the report is unknown');
+  const [look] = looks;
+  const css = (selector, name) => page.locator(selector).first().evaluate((e, name) => getComputedStyle(e)[name], name);
+  assert.equal(await css('body', 'backgroundColor'), look.ground);
+  assert.equal(await css('main', 'backgroundColor'), look.panel);
+  assert.equal(await css('.claim-card', 'border'), look.card);
+  for (const part of ['.navbar', '.nav-footer']) assert(await page.locator(part).isVisible(), 'Not visible: ' + part);
+  const table = page.locator('main table').first(), cell = table.locator('tbody td').first();
+  const place = async () => (await cell.boundingBox()).x, before = await place();
+  const wide = await table.evaluate(e => { e.scrollLeft = e.scrollWidth; return e.scrollLeft > 0; });
+  assert(wide || width >= settings.menuWidth, 'The table does not scroll in its own box');
+  if (wide) {
+    assert.equal(await place() === before, look.fixedColumn === 'yes', 'The first column of the table');
+    if (look.fixedColumn === 'yes') assert.equal(await cell.evaluate(e => getComputedStyle(e).backgroundColor), look.panel);
+    await picture('table', false);
+  }
   await page.locator('main a.claim-ref').first().click();
   assert.equal(await page.evaluate(() => decodeURIComponent(location.hash)), expected.claim);
 
@@ -132,7 +151,9 @@ async function check(browser, viewport) {
 (async () => {
   const browser = await chromium.launch({args: ['--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND']});
   try {
-    for (const screen of settings.screens) console.log(`Width ${screen.width}: ok, ${await check(browser, screen)} shared files loaded`);
+    for (const screen of settings.screens) {
+      for (const scheme of settings.colorSchemes) console.log(`Width ${screen.width}, ${scheme}: ok, ${await check(browser, screen, scheme)} shared files loaded`);
+    }
     console.log('Chromium ' + browser.version());
   } finally {
     await browser.close();

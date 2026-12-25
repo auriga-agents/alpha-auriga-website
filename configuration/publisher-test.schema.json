@@ -127,6 +127,58 @@
       ],
       "additionalProperties": false
     },
+    "colorSchemes": {
+      "description": "Settings of the device; the report looks the same with each",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:light|dark)$"
+      }
+    },
+    "looks": {
+      "description": "What a report has with each style of the publisher. The style sheet that the page loads decides which one counts.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "sheet": {
+            "description": "End of the address of the style sheet",
+            "type": "string",
+            "pattern": "^(?:/[a-z-]+\\.css)$"
+          },
+          "ground": {
+            "description": "Background of the page",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "panel": {
+            "description": "Background of the text",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "card": {
+            "description": "Border of a claim card",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "fixedColumn": {
+            "description": "yes if the first column of a wide table stays in its place",
+            "type": "string",
+            "pattern": "^(?:yes|no)$"
+          }
+        },
+        "required": [
+          "sheet",
+          "ground",
+          "panel",
+          "card",
+          "fixedColumn"
+        ],
+        "additionalProperties": false
+      }
+    },
     "search": {
       "type": "object",
       "properties": {
@@ -203,6 +255,8 @@
     "finished",
     "notice",
     "expected",
+    "colorSchemes",
+    "looks",
     "search",
     "translation",
     "shared"

@@ -5,6 +5,8 @@ import (
 	"net/url"
 	"path"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -42,6 +44,13 @@ func (t token) attr(name string) (string, bool) {
 	return "", false
 }
 
+// closed says whether a tag ends itself, as an element of a drawing can: <path d="x"/>. The slash of <a b=c/> belongs to
+// the value.
+func (t token) closed(page string) bool {
+	n := len(t.attrs)
+	return page[t.end-2] == '/' && (n == 0 || t.attrs[n-1].end < t.end-1)
+}
+
 const attrPattern = `\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>` + "`" + `]+)))?`
 
 var (
@@ -75,6 +84,7 @@ func tokenize(page string, exact bool) ([]token, error) {
 		starts, attributes = looseStart, looseAttr
 	}
 	var tokens []token
+	var drawing []string // open elements of a drawing or formula
 	for i := 0; i < len(page); {
 		if page[i] != '<' {
 			n := strings.IndexByte(page[i:], '<')
@@ -104,7 +114,14 @@ func tokenize(page string, exact bool) ([]token, error) {
 			continue
 		}
 		if m := endRule.FindStringSubmatch(rest); m != nil {
-			tokens = append(tokens, token{kind: endTag, name: strings.ToLower(m[1]), start: i, end: i + len(m[0])})
+			name := strings.ToLower(m[1])
+			if n := len(drawing); exact && n > 0 {
+				if drawing[n-1] != name {
+					return nil, refuse("</%s> does not fit in a drawing", name)
+				}
+				drawing = drawing[:n-1]
+			}
+			tokens = append(tokens, token{kind: endTag, name: name, start: i, end: i + len(m[0])})
 			i += len(m[0])
 			continue
 		}
@@ -153,8 +170,16 @@ func tokenize(page string, exact bool) ([]token, error) {
 					return nil, refuse("a script inside a comment of a script")
 				}
 			}
+			// In a drawing a browser reads this content as markup, and decodes styles and scripts, too. Without these signs
+			// both ways are the same.
+			if signs := map[bool]string{true: "<", false: "<&"}[t.name == "title" || t.name == "textarea"]; len(drawing) > 0 && strings.ContainsAny(page[i:i+n], signs) {
+				return nil, refuse("markup in <%s> of a drawing", t.name)
+			}
 			tokens = append(tokens, token{kind: raw, name: t.name, text: page[i : i+n], start: i, end: i + n})
 			i += n
+		}
+		if exact && (len(drawing) > 0 || t.name == "svg" || t.name == "math") && !t.closed(page) {
+			drawing = append(drawing, t.name)
 		}
 	}
 	return tokens, nil
@@ -174,23 +199,61 @@ var (
 	// Elements that load, or whose content a browser reads by other rules than this program.
 	refusedTags = map[string]bool{"iframe": true, "frame": true, "object": true, "embed": true, "base": true, "applet": true, "portal": true,
 		"noscript": true, "xmp": true, "noembed": true, "noframes": true, "plaintext": true, "template": true}
-	cssComment = regexp.MustCompile(`(?s)/\*.*?\*/`)
+	// A string or an escaped character can contain the signs of a comment, so all three are read in one go.
+	cssParts  = regexp.MustCompile(`(?s)"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\\.|/\*.*?\*/`)
+	cssEscape = regexp.MustCompile(`(?s)\\(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\r\n\f])?|(.))`)
+	// In url(a/*) no comment starts.
+	cssUnclear = regexp.MustCompile(`(?i)url\(\s*[^\s"'()]*/\*`)
 	cssOther   = regexp.MustCompile(`(?i)image-set\(|\bsrc\(|\bimage\(`)
 )
 
 // blankComments writes spaces over the comments of a style, so that every position stays the same.
 func blankComments(css string) string {
-	return cssComment.ReplaceAllStringFunc(css, func(s string) string { return strings.Repeat(" ", len(s)) })
+	return cssParts.ReplaceAllStringFunc(css, func(s string) string {
+		if !strings.HasPrefix(s, "/*") {
+			return s
+		}
+		return strings.Repeat(" ", len(s))
+	})
+}
+
+// checkCSS refuses a style that loads in a form that this program does not follow, also one that is hidden behind
+// escaped characters: with and without them, the style must load the same addresses.
+func checkCSS(css string) error {
+	decode := func(css string) string {
+		return cssEscape.ReplaceAllStringFunc(css, func(s string) string {
+			m := cssEscape.FindStringSubmatch(s)
+			if m[1] == "" {
+				return m[2]
+			}
+			code, _ := strconv.ParseInt(m[1], 16, 32)
+			return string(rune(code))
+		})
+	}
+	if cssUnclear.MatchString(css) || cssUnclear.MatchString(decode(css)) {
+		return refuse("a style has the start of a comment in an address")
+	}
+	css = blankComments(css)
+	plain := decode(css)
+	if cssOther.MatchString(plain) {
+		return refuse("a style loads in a form that is not supported")
+	}
+	if !slices.Equal(cssURL.FindAllString(css, -1), cssURL.FindAllString(plain, -1)) {
+		return refuse("a style loads an address with escaped characters")
+	}
+	return nil
 }
 
 // references lists every address that a page loads or links to, also in its styles.
 func references(tokens []token, exact bool) ([]reference, error) {
 	var found []reference
 	addStyle := func(css string, start int) error {
-		css = blankComments(css)
-		if exact && cssOther.MatchString(css) {
-			return refuse("a style loads in a form that is not supported")
+		if exact {
+			if err := checkCSS(css); err != nil {
+				return err
+			}
 		}
+		css = blankComments(css)
 		for _, m := range cssURL.FindAllStringSubmatchIndex(css, -1) {
 			for g := 2; g < len(m); g += 2 {
 				if m[g] >= 0 && m[g] < m[g+1] {

@@ -91,11 +91,21 @@
             "type": "string",
             "pattern": "^(?:/.+)$"
           }
+        },
+        "sysctl": {
+          "description": "System values that the programs read. Never one of the processes (kern.proc...): they show the arguments and the environment of other programs.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:hw\\.[a-z0-9_.]+|kern\\.(?:os[a-z]+|version|hostname))$"
+          }
         }
       },
       "required": [
         "program",
-        "read"
+        "read",
+        "sysctl"
       ],
       "additionalProperties": false
     },

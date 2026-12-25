@@ -25,6 +25,14 @@
       "/System",
       "/path/to/quarto-installation",
       "/path/to/node-installation"
+    ],
+    "sysctl": [
+      "hw.machine",
+      "hw.pagesize_compat",
+      "kern.hostname",
+      "kern.osrelease",
+      "kern.ostype",
+      "kern.version"
     ]
   },
   "npmCache": "/path/to/npm/cache"

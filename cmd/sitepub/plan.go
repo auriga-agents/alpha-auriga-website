@@ -6,7 +6,6 @@ import (
 	"maps"
 	"os"
 	"path"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -40,6 +39,7 @@ type plan struct {
 	Want     inventory         `json:"-"`
 	Print    string            `json:"fingerprint"`
 
+	brought  []string          // shared files that no released page has, with the page that brings them
 	files    map[string][]byte // new bytes by site path
 	packages map[string][]byte
 }
@@ -71,6 +71,7 @@ type planner struct {
 	sources  map[string]string
 	landings map[*scope]bool   // the landing page is selected
 	bindings map[string]string // page of a scope: its digest, or ""
+	brought  []string          // shared files that only a selected page has
 }
 
 func (a *app) plan(s selection) (*plan, error) {
@@ -102,6 +103,9 @@ func (a *app) plan(s selection) (*plan, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := a.clear(journal, previous); err != nil {
+		return nil, err
+	}
 	p := &planner{config: a.config, repo: repo, journal: journal, live: live, commit: ids[0], files: map[string][]byte{},
 		sources: map[string]string{}, landings: map[*scope]bool{}, bindings: map[string]string{}}
 	result := &plan{Site: a.config.Site.ID, Commit: ids[0], Shell: ids[1], Scope: s.scope, Pages: s.pages, Previous: previous}
@@ -126,7 +130,7 @@ func (a *app) plan(s selection) (*plan, error) {
 	if err := p.build(ids[1]); err != nil {
 		return nil, err
 	}
-	result.files, result.Sources = p.files, p.sources
+	result.files, result.Sources, result.brought = p.files, p.sources, p.brought
 	result.Want = inventory{maps.Clone(live.Files), live.Functions, live.Config}
 	for name, data := range p.files {
 		digest := fileDigest(data)
@@ -543,7 +547,7 @@ func (p *planner) omit(s *scope, tree, pages map[string]string) error {
 // withoutOmitted takes the links to pages that are left out from a finished page: the whole entry on the landing page,
 // only the link and not its text on another page. Without such a link the page stays byte for byte.
 func (p *planner) withoutOmitted(s *scope, name string, data []byte) ([]byte, error) {
-	if len(s.Omit) == 0 {
+	if len(s.Omit) == 0 || path.Ext(name) != "."+formatHTML {
 		return data, nil
 	}
 	tokens, err := tokenize(string(data), true)
@@ -608,11 +612,6 @@ func (p *planner) build(shell string) error {
 	if len(p.pages) == 0 {
 		return nil
 	}
-	dir, err := os.MkdirTemp("", "")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(dir)
 	stamp, err := p.repo.git("show", "-s", "--format=%cI", p.commit)
 	if err != nil {
 		return err
@@ -621,14 +620,22 @@ func (p *planner) build(shell string) error {
 	if err != nil {
 		return err
 	}
-	s := &site{config: p.config, dir: dir, time: at}
+	s, err := newSite(p.config, at)
+	if err != nil {
+		return err
+	}
+	defer s.close()
+	defer func() {
+		for _, one := range p.pages {
+			if one.copy != nil {
+				one.copy.close()
+			}
+		}
+	}()
 	if err := s.prepare(p.repo, shell); err != nil {
 		return err
 	}
-	if err := p.share(s); err != nil {
-		return err
-	}
-	if err := s.render(p.pages); err != nil {
+	if err := s.render(p.pages, p.pictures(s)); err != nil {
 		return err
 	}
 	outputs := map[string]bool{}
@@ -642,11 +649,14 @@ func (p *planner) build(shell string) error {
 		if err := s.linkLanguages(one, exists); err != nil {
 			return err
 		}
-		files, err := s.relocate(one, p.live.Files, selected)
+		files, brought, err := s.relocate(one, p.live.Files, selected)
 		if err != nil {
 			return fmt.Errorf("%s: %w", one.source, err)
 		}
 		maps.Copy(shared, files)
+		for _, name := range brought {
+			p.brought = append(p.brought, name+" comes from "+one.source)
+		}
 	}
 	for _, one := range p.pages {
 		p.files[one.output] = []byte(one.html)
@@ -655,22 +665,20 @@ func (p *planner) build(shell string) error {
 	return nil
 }
 
-// share shows the render the selected finished files that it may see, such as pictures. None of them replaces a file of
-// the released commit.
-func (p *planner) share(s *site) error {
+// pictures returns the selected finished files that a render may see, by their name in the project. None of them
+// replaces a file of the released commit.
+func (p *planner) pictures(s *site) map[string][]byte {
+	found := map[string][]byte{}
 	for name, data := range p.files {
 		for _, lang := range p.config.Languages {
 			rel, below := strings.CutPrefix(name, lang.Prefix)
-			file := filepath.Join(s.dir, lang.Directory, rel)
-			if _, err := os.Lstat(file); !below || !p.config.Shell.SelectedFiles.MatchString(rel) || !errors.Is(err, os.ErrNotExist) {
-				continue
-			}
-			if err := s.write(file, data); err != nil {
-				return err
+			file := lang.Directory + "/" + rel
+			if _, err := s.root.Lstat(file); below && p.config.Shell.SelectedFiles.MatchString(rel) && errors.Is(err, os.ErrNotExist) {
+				found[file] = data
 			}
 		}
 	}
-	return nil
+	return found
 }
 
 // check reads the finished file list once more, without trust in the steps before.
@@ -799,7 +807,7 @@ func (c *config) checkOwnLinks(text, format string, s *scope) error {
 	}
 	for _, t := range tokens {
 		href, _ := t.attr("href")
-		if to, err := resolve(href, "/", c.Site.Domain); t.name == "a" && strings.HasPrefix(href, "http") && err == nil && !to.foreign {
+		if to, err := resolve(href, "/", c.Site.Domain); t.name == "a" && strings.HasPrefix(strings.ToLower(href), "http") && err == nil && !to.foreign {
 			return refuse("use a relative address for %q", href)
 		}
 	}

@@ -191,6 +191,7 @@ type hostConfig struct {
 	Sandbox  struct {
 		Program string
 		Read    []string
+		Sysctl  []string // names of system values
 	}
 	NpmCache string
 }
@@ -218,7 +219,7 @@ func within(dir, p string) bool {
 
 // readPrivate reads a file that only its owner may read. It follows no link.
 func readPrivate(name string) ([]byte, error) {
-	file, err := os.OpenFile(name, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	file, err := os.OpenFile(name, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0) // a pipe must not block
 	if err != nil {
 		return nil, refuse("cannot open the private file %s", filepath.Base(name))
 	}
@@ -265,7 +266,7 @@ func loadConfig(file, hostFile string) (config, error) {
 	if err := loadChecked(data, hostFile, filepath.Join(dir, c.HostSchema), &c.host); err != nil {
 		return c, err
 	}
-	if err := c.host.check(); err != nil {
+	if err := c.host.check(hostFile); err != nil {
 		return c, err
 	}
 	c.dir = dir
@@ -289,12 +290,12 @@ func loadConfig(file, hostFile string) (config, error) {
 }
 
 // check keeps private files out of the public repository, and out of the reach of the sandbox.
-func (h *hostConfig) check() error {
+func (h *hostConfig) check(hostFile string) error {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return err
 	}
-	private := []string{h.State, h.Packages, h.Secret.File}
+	private := []string{h.State, h.Packages, h.Secret.File, hostFile}
 	for _, list := range [][]string{private, {h.Repository, home}} {
 		for i := range list {
 			if list[i], err = realPath(list[i]); err != nil {
@@ -306,7 +307,7 @@ func (h *hostConfig) check() error {
 		}
 		for _, p := range private {
 			if within(list[0], p) {
-				return refuse("state, packages and secret must be outside the repository")
+				return refuse("state, packages, secret and host file must be outside the repository")
 			}
 		}
 		for _, dir := range append(slices.Clone(h.Sandbox.Read), h.NpmCache) {

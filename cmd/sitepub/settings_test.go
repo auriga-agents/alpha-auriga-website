@@ -33,7 +33,7 @@ var exceptions = map[string]string{
 
 var numberExceptions = map[string]string{
 	"0o600": "file mode", "0o077": "file mode", "0o700": "file mode", "100": "HTTP status classes", "75": "exit code of the command line, EX_TEMPFAIL", "3": "exit code of the command line; fields of git ls-tree; groups of a match",
-	"4": "groups of a match", "5": "groups of a match", "6": "groups of a match", "7": "groups of a match",
+	"4": "groups of a match", "5": "groups of a match", "6": "groups of a match", "7": "groups of a match", "16": "base of a hexadecimal number", "32": "bits of a character",
 }
 
 var suspicious = []*regexp.Regexp{

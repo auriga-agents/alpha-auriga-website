@@ -26,33 +26,6 @@ type app struct {
 	auto    bool // started by watch: the stop file counts until the last moment
 }
 
-// States of a release in the journal. "started" and "created" are open: the next run first reads what is live.
-const (
-	started    = "started"
-	created    = "created"
-	live       = "live" // published and read back
-	rolledBack = "rolled-back"
-	abandoned  = "abandoned" // never became live
-	unclear    = "unclear"   // a person has to look; only rollback still takes it
-)
-
-type record struct {
-	Time     time.Time         `json:"time"`
-	Tool     string            `json:"tool"`
-	Action   string            `json:"action"`
-	State    string            `json:"state"`
-	Deploy   string            `json:"deploy,omitempty"`
-	Previous string            `json:"previous,omitempty"`
-	Commit   string            `json:"commit,omitempty"`
-	Print    string            `json:"fingerprint,omitempty"`
-	Manifest string            `json:"manifest,omitempty"` // digest of the complete file and function list
-	Scope    string            `json:"scope,omitempty"`
-	Tree     string            `json:"tree,omitempty"`
-	Sources  map[string]string `json:"sources,omitempty"`
-	Files    map[string]string `json:"files,omitempty"` // new and replaced files
-	Note     string            `json:"note,omitempty"`
-}
-
 // stateFile is a file that tools/deploy.py shares.
 func (a *app) stateFile(name string) string { return filepath.Join(a.config.host.State, name) }
 
@@ -117,7 +90,7 @@ func (a *app) journal() ([]record, error) {
 		if len(line) == 0 {
 			continue
 		}
-		if err := json.Unmarshal(line, &r); err != nil {
+		if err := json.Unmarshal(line, &r); err != nil || !r.known() {
 			return nil, refuse("line %d of the journal is damaged", n+1)
 		}
 		records = append(records, r)
@@ -132,46 +105,6 @@ func (a *app) note(r record) error {
 		return err
 	}
 	return a.writeState(a.config.State.Journal, os.O_APPEND, append(line, '\n'))
-}
-
-// openEntry returns the last release or rollback of a program if it has no result yet.
-func openEntry(journal []record, tool string) *record {
-	for i, r := range slices.Backward(journal) {
-		if r.Tool == tool && r.Action != "draft" {
-			if r.State == started || r.State == created {
-				return &journal[i]
-			}
-			return nil
-		}
-	}
-	return nil
-}
-
-// releases returns the live releases of a program that were not rolled back, oldest first.
-func releases(journal []record, tool string) (result []record) {
-	for _, r := range journal {
-		if r.Tool != tool {
-			continue
-		}
-		switch r.State {
-		case live:
-			result = append(result, r)
-		case rolledBack:
-			result = slices.DeleteFunc(result, func(x record) bool { return x.Deploy == r.Deploy })
-		}
-	}
-	return result
-}
-
-// publishedSources returns the source digest of every published page.
-func publishedSources(journal []record, tool string) map[string]string {
-	sources := map[string]string{}
-	for _, r := range releases(journal, tool) {
-		for name, digest := range r.Sources {
-			sources[name] = digest
-		}
-	}
-	return sources
 }
 
 // stop halts watch until a person has removed the file.
@@ -208,8 +141,22 @@ func (a *app) others(journal []record) error {
 	return nil
 }
 
-// settle closes a release or rollback that an earlier run left open. It only reads what is live; it sends nothing. A
-// release counts as live only with its complete list of files and functions and after a good read-back.
+// clear refuses while the state of the site is not certain: a release without a result, or a live deploy that a person
+// still has to look at. Nothing may call such a site good or build on it.
+func (a *app) clear(journal []record, current string) error {
+	if err := a.others(journal); err != nil {
+		return err
+	}
+	if open := openEntry(journal, a.config.State.PageTool); open != nil {
+		return refuse("the last %s has no result yet; a run that may publish reads it", open.Action)
+	}
+	if r := doubtful(journal, current); r != nil {
+		return refuse("the live deploy %s is in doubt (%s); look at the site, then use rollback or resolve of %s", current, r.Note, r.Tool)
+	}
+	return nil
+}
+
+// settle closes the releases and rollbacks that an earlier run left open. It only reads what is live; it sends nothing.
 func (a *app) settle() error {
 	journal, err := a.journal()
 	if err != nil {
@@ -218,49 +165,93 @@ func (a *app) settle() error {
 	if err := a.others(journal); err != nil {
 		return err
 	}
-	open := openEntry(journal, a.config.State.PageTool)
-	if open == nil {
+	var problems error
+	for {
+		open := openEntry(journal, a.config.State.PageTool)
+		if open == nil {
+			return problems
+		}
+		current, err := a.netlify.published()
+		if err != nil {
+			return errors.Join(problems, err)
+		}
+		if err := a.claim(journal, open, current); err != nil {
+			return errors.Join(problems, err)
+		}
+		closed, err := a.close(open, current)
+		if problems = errors.Join(problems, err); !closed {
+			return problems
+		}
+		if journal, err = a.journal(); err != nil {
+			return errors.Join(problems, err)
+		}
+	}
+}
+
+// claim gives an open release without an ID the live deploy, if that is not the one from before and the journal does not
+// name who made it. From then on it is the deploy of this release, whatever it contains.
+func (a *app) claim(journal []record, open *record, current string) error {
+	if open.Action != actionPublish || open.Deploy != "" || current == open.Previous || maker(journal, current) != "" {
 		return nil
 	}
-	current, err := a.netlify.published()
-	if err != nil {
-		return err
+	open.Deploy, open.State, open.Note = current, created, "found live; the answer with the ID was lost"
+	return a.note(*open)
+}
+
+// before returns the deploy that is live as long as a release or rollback had no effect.
+func (r record) before() string {
+	if r.Action == actionRollback {
+		return r.Deploy
 	}
-	closed := func(state, note string) error {
+	return r.Previous
+}
+
+// tooEarly refuses while a request without an effect can still have one.
+func (a *app) tooEarly(open *record, current string) error {
+	if rest := a.config.Times.UnclearWait.Duration - time.Since(open.Time); current == open.before() && rest > 0 {
+		return refuse("the last %s has no clear result yet; try again in %s", open.Action, rest)
+	}
+	return nil
+}
+
+// close gives an open release or rollback the state that the live deploy shows. A release counts as live only with its
+// complete list of files and functions and after a good read-back.
+func (a *app) close(open *record, current string) (closed bool, err error) {
+	if err := a.tooEarly(open, current); err != nil {
+		return false, err
+	}
+	end := func(state, note string) (bool, error) {
 		open.State, open.Note = state, note
-		return a.note(*open)
+		err := a.note(*open)
+		return err == nil, err
 	}
-	// The deploy that is live as long as nothing has happened.
-	before := open.Previous
-	if open.Action == "rollback" {
-		before = open.Deploy
+	if current == open.before() {
+		return end(abandoned, "had no effect when a later run looked")
 	}
-	if current == before {
-		if rest := a.config.Times.UnclearWait.Duration - time.Since(open.Time); rest > 0 {
-			return refuse("the last %s has no clear result yet; try again in %s", open.Action, rest)
-		}
-		return closed(abandoned, "had no effect when a later run looked")
-	}
-	if open.Action == "rollback" && current == open.Previous {
+	if open.Action == actionRollback && current == open.Previous {
 		fmt.Fprintf(a.out, "The earlier rollback worked: %s is live.\n", current)
-		return closed(rolledBack, "found live by a later run")
+		return end(rolledBack, "found live by a later run")
 	}
-	reason := fmt.Errorf("%s is live: %s", current, a.owner(current))
-	if open.Action != "rollback" && (open.Deploy == "" || open.Deploy == current) {
+	journal, err := a.journal()
+	if err != nil {
+		return false, err
+	}
+	reason := fmt.Errorf("%s is live: %s", current, a.owner(journal, current))
+	if open.Action == actionPublish && current == open.Deploy {
 		now, err := a.netlify.inventory(current)
 		if err != nil {
-			return err
+			return false, err
 		}
 		if now.digest() != open.Manifest {
 			reason = fmt.Errorf("%s is live and differs from the plan", current)
-		} else if open.Deploy = current; true {
-			if reason = a.readBack(a.config.Service.PublicAddress, open.Files, now.Files); reason == nil {
-				fmt.Fprintf(a.out, "The earlier release is live as %s.\n", current)
-				return closed(live, "found live by a later run")
-			}
+		} else if reason = a.readBack(a.config.Service.PublicAddress, open.Files, now.Files); reason == nil {
+			fmt.Fprintf(a.out, "The earlier release is live as %s.\n", current)
+			return end(live, "found live by a later run")
 		}
 	}
-	return errors.Join(a.alarm("the last %s has no good result: %v", open.Action, reason), closed(unclear, reason.Error()))
+	alarm := a.alarm("the last %s has no good result: %v", open.Action, reason)
+	closed, err = end(unclear, reason.Error())
+	return closed, errors.Join(alarm, err)
 }
 
 // publish sends a confirmed plan: draft, read-back, production, read-back. The caller holds the site lock.
@@ -275,7 +266,7 @@ func (a *app) publish(p *plan) error {
 	for _, c := range p.Changes {
 		files[c.Path] = c.New
 	}
-	entry := record{Action: "draft", State: started, Previous: p.Previous, Commit: p.Commit, Print: p.Print, Manifest: p.Want.digest(),
+	entry := record{Action: actionDraft, State: started, Previous: p.Previous, Commit: p.Commit, Print: p.Print, Manifest: p.Want.digest(),
 		Scope: p.Scope, Tree: p.Tree, Sources: p.Sources, Files: files}
 	if err := a.note(entry); err != nil {
 		return err
@@ -312,14 +303,13 @@ func (a *app) send(p *plan, entry record) error {
 		return fmt.Errorf("stopped before the release: %s", reason)
 	}
 	// A draft has other variables for the functions, so production gets its own deploy of the same files.
-	entry.Action = "publish"
+	entry.Action = actionPublish
 	if err := a.note(entry); err != nil {
 		return err
 	}
 	made, err := a.netlify.create(p.Want, false, p.Previous)
-	entry.Deploy = made.ID
-	if err == nil {
-		entry.State = created
+	if err == nil { // an ID from an answer that was refused proves nothing
+		entry.Deploy, entry.State = made.ID, created
 		if err = a.note(entry); err == nil {
 			err = a.netlify.upload(made, p.Want, p.files, p.packages)
 		}
@@ -383,8 +373,8 @@ func (a *app) await(entry record, previous string) (current string, found bool) 
 // undo restores the replaced deploy after a failed check, and always reports an alarm.
 func (a *app) undo(entry record, reason error) error {
 	if err := a.restore(entry, reason.Error()); err != nil {
-		if journal, failed := a.journal(); failed == nil {
-			if open := openEntry(journal, a.config.State.PageTool); open != nil && open.Action != "rollback" {
+		if journal, unread := a.journal(); unread == nil {
+			if open := openEntry(journal, a.config.State.PageTool); open != nil && open.Action != actionRollback {
 				entry.State, entry.Note = unclear, reason.Error() // the rollback did not even start
 				err = errors.Join(err, a.note(entry))
 			}
@@ -404,7 +394,8 @@ func (a *app) restore(entry record, why string) error {
 		return err
 	}
 	if current != entry.Deploy {
-		return refuse("%s is live, not the own release %s: %s", current, entry.Deploy, a.owner(current))
+		journal, err := a.journal()
+		return errors.Join(refuse("%s is live, not the own release %s: %s", current, entry.Deploy, a.owner(journal, current)), err)
 	}
 	var info deploy
 	if err := a.netlify.get("/deploys/"+entry.Previous, &info); err != nil {
@@ -417,7 +408,7 @@ func (a *app) restore(entry record, why string) error {
 	if err := a.stop("rollback of " + entry.Deploy); err != nil {
 		return refuse("no rollback without a stop file: %v", err)
 	}
-	entry.Action, entry.State, entry.Note = "rollback", started, why
+	entry.Action, entry.State, entry.Note = actionRollback, started, why
 	if err := a.note(entry); err != nil {
 		return err
 	}
@@ -430,15 +421,9 @@ func (a *app) restore(entry record, why string) error {
 }
 
 // owner says which program made a deploy, so that a person uses the right rollback.
-func (a *app) owner(deploy string) string {
-	journal, err := a.journal()
-	if err != nil {
-		return err.Error()
-	}
-	for _, r := range slices.Backward(journal) {
-		if r.Deploy == deploy {
-			return "it belongs to " + r.Tool + "; use the rollback of " + r.Tool
-		}
+func (a *app) owner(journal []record, deploy string) string {
+	if tool := maker(journal, deploy); tool != "" {
+		return "it belongs to " + tool + "; use the rollback of " + tool
 	}
 	return "the journal does not name the program that made it"
 }
@@ -453,44 +438,74 @@ func (a *app) rollback() error {
 	if err := a.others(journal); err != nil {
 		return err
 	}
-	if open := openEntry(journal, a.config.State.PageTool); open != nil && open.Action == "rollback" {
-		// Never send the same request again before its result is clear.
-		if err := a.settle(); err != nil {
+	current, err := a.netlify.published()
+	if err != nil {
+		return err
+	}
+	if open := openEntry(journal, a.config.State.PageTool); open != nil {
+		if err := a.claim(journal, open, current); err != nil {
 			return err
 		}
-		if journal, err = a.journal(); err != nil || journal[len(journal)-1].State == rolledBack {
+		if open.Action == actionRollback || open.Deploy != current {
+			// Never send a request before the result of the last one is clear.
+			if closed, err := a.close(open, current); err != nil || !closed || open.State == rolledBack {
+				return err
+			}
+			if open.Action == actionPublish {
+				return refuse("the last release never became live, so nothing was taken back; another rollback takes back the one before it")
+			}
+		}
+		if journal, err = a.journal(); err != nil {
 			return err
 		}
+	}
+	for _, r := range slices.Backward(operations(journal)) {
+		if r.Tool != a.config.State.PageTool || r.Action != actionPublish || r.State == rolledBack || r.State == unclear && r.Deploy != current {
+			continue
+		}
+		if err := a.restore(r, "rollback command"); err != nil {
+			return err
+		}
+		fmt.Fprintf(a.out, "Live again: %s\n", r.Previous)
+		return nil
+	}
+	return refuse("the journal has no release of this program; %s is live: %s", current, a.owner(journal, current))
+}
+
+// resolve closes what is open or in doubt with the word of a person, who names the live deploy after looking at the
+// site. It sends nothing to the hosting service.
+func (a *app) resolve(named string) error {
+	journal, err := a.journal()
+	if err != nil {
+		return err
 	}
 	current, err := a.netlify.published()
 	if err != nil {
 		return err
 	}
-	all := releases(journal, a.config.State.PageTool)
-	for _, r := range slices.Backward(journal) {
-		if r.Tool != a.config.State.PageTool || r.Action == "draft" {
-			continue
-		}
-		if r.Action == "publish" && r.State != live && r.State != abandoned {
-			if r.Deploy == "" {
-				if now, err := a.netlify.inventory(current); err == nil && now.digest() == r.Manifest {
-					r.Deploy = current
-				}
-			}
-			if r.Deploy == current {
-				all = append(all, r)
-			}
-		}
-		break // only the last one
+	if current != named {
+		return refuse("%s is live, not %s", current, named)
 	}
-	if len(all) == 0 {
-		return refuse("the journal has no release of this program; %s is live: %s", current, a.owner(current))
+	own := a.config.State.PageTool
+	open, doubt := openEntry(journal, own), doubtful(journal, current)
+	if doubt != nil && doubt.Tool != own {
+		return refuse("%s belongs to %s; resolve it there", current, doubt.Tool)
 	}
-	last := all[len(all)-1]
-	if err := a.restore(last, "rollback command"); err != nil {
+	if open == nil && doubt == nil {
+		return refuse("nothing is open or in doubt")
+	}
+	if open != nil {
+		if err := a.tooEarly(open, current); err != nil {
+			return err
+		}
+		if err := a.claim(journal, open, current); err != nil {
+			return err
+		}
+	}
+	if err := a.note(record{Action: actionResolve, State: accepted, Deploy: current, Note: "a person looked at the site and accepted this deploy"}); err != nil {
 		return err
 	}
-	fmt.Fprintf(a.out, "Live again: %s\n", last.Previous)
+	fmt.Fprintf(a.out, "Accepted: %s\n", current)
 	return nil
 }
 
@@ -603,6 +618,13 @@ func (a *app) checkPublic(everything bool) error {
 	if err != nil {
 		return err
 	}
+	current, err := a.netlify.published()
+	if err != nil {
+		return err
+	}
+	if err := a.clear(journal, current); err != nil {
+		return err
+	}
 	all := releases(journal, a.config.State.PageTool)
 	if len(all) == 0 {
 		return refuse("the journal has no release of this program")
@@ -615,10 +637,6 @@ func (a *app) checkPublic(everything bool) error {
 		for name, digest := range r.Files {
 			files[name] = digest
 		}
-	}
-	current, err := a.netlify.published()
-	if err != nil {
-		return err
 	}
 	now, err := a.netlify.inventory(current)
 	if err != nil {
@@ -663,6 +681,17 @@ func (a *app) watch(name string, send bool) error {
 	if err := a.others(journal); err != nil {
 		return err
 	}
+	report := alarmed
+	if send {
+		report = a.alarm
+	}
+	current, err := a.netlify.published()
+	if err != nil {
+		return err
+	}
+	if err := a.clear(journal, current); err != nil {
+		return report("%v", err)
+	}
 	tree, err := repo.tree(head, strings.TrimSuffix(scope.Source, "/"))
 	if err != nil {
 		return err
@@ -688,10 +717,6 @@ func (a *app) watch(name string, send bool) error {
 		}
 	}
 	if len(published) > 0 {
-		current, err := a.netlify.published()
-		if err != nil {
-			return err
-		}
 		now, err := a.netlify.inventory(current)
 		if err != nil {
 			return err
@@ -700,11 +725,7 @@ func (a *app) watch(name string, send bool) error {
 			if now.Files[file] == published[file] {
 				continue
 			}
-			report := alarmed
-			if send {
-				report = a.alarm
-			}
-			return report("the published file %s is not live any more; %s is live: %s", file, current, a.owner(current))
+			return report("the published file %s is not live any more; %s is live: %s", file, current, a.owner(journal, current))
 		}
 	}
 	if last != "" && last == tree {
@@ -735,6 +756,9 @@ func (a *app) show(p *plan) {
 			mark = "~"
 		}
 		fmt.Fprintf(a.out, "%s %s\n", mark, c.Path)
+	}
+	for _, name := range p.brought {
+		fmt.Fprintf(a.out, "Not part of the released website: %s\n", name)
 	}
 	fmt.Fprintf(a.out, "Fingerprint %s\n", p.Print)
 }
