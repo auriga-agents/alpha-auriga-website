@@ -707,6 +707,67 @@
           "type": "integer",
           "minimum": 24
         },
+        "contrast": {
+          "description": "The limit and the formula of WCAG 2.2.",
+          "type": "object",
+          "properties": {
+            "smallest": {
+              "description": "Smallest contrast of a number in a ring to every pixel behind it, with forced colours.",
+              "type": "number",
+              "minimum": 1
+            },
+            "weights": {
+              "description": "Luminance of a colour in WCAG. Red, green and blue.",
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "brightest": {
+              "description": "Luminance of a colour in WCAG.",
+              "type": "number",
+              "minimum": 0
+            },
+            "threshold": {
+              "description": "Luminance of a colour in WCAG.",
+              "type": "number",
+              "minimum": 0
+            },
+            "slope": {
+              "description": "Luminance of a colour in WCAG.",
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "description": "Luminance of a colour in WCAG.",
+              "type": "number",
+              "minimum": 0
+            },
+            "power": {
+              "description": "Luminance of a colour in WCAG.",
+              "type": "number",
+              "minimum": 0
+            },
+            "glare": {
+              "description": "Luminance of a colour in WCAG.",
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "smallest",
+            "weights",
+            "brightest",
+            "threshold",
+            "slope",
+            "offset",
+            "power",
+            "glare"
+          ],
+          "additionalProperties": false
+        },
         "touch": {
           "type": "number",
           "minimum": 0
@@ -746,6 +807,7 @@
         "smallestGroupChart",
         "shortestDescription",
         "touchTarget",
+        "contrast",
         "touch",
         "edge",
         "consentButton",

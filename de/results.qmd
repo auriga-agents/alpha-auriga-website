@@ -31,6 +31,7 @@ title: "Ergebnisse der Umfrage"
 .aa-ready .aa-ring g { cursor: pointer; }
 .aa-dim path { opacity: .2; }
 .aa-dim text { fill: #e9ecef; }
+@media (forced-colors: active) { .aa-dim text { fill: CanvasText; } }
 @media (prefers-reduced-motion: no-preference) { .aa-ring path { transition: opacity .2s; } }
 @container (min-width: 35rem) {
   .aa-rings { grid-template: auto 1fr / 1fr 1fr; }

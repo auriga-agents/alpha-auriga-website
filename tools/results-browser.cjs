@@ -166,10 +166,65 @@ fs.mkdirSync(shots, {recursive: true});
     ok(`highlight by mouse, touch and keyboard ${lang} ${width}`);
   }
 
+  // Lowest contrast of each number in the rings. The colour of the text is the computed one, and the picture shows that it is
+  // painted. What is behind comes from a second picture without the numbers, and the worst pixel in the box of the number counts.
+  const reader = await (await browser.newContext()).newPage();
+  const contrasts = async page => {
+    const found = [];
+    for (const ring of await page.locator('.aa-ring').all()) {
+      const texts = await ring.evaluate(svg => {
+        svg.scrollIntoView({block: 'center', behavior: 'instant'});
+        return [...svg.querySelectorAll('text')].map(e => {
+          const {left, top, right, bottom} = e.getBoundingClientRect(), color = getComputedStyle(e).fill;
+          return {text: e.textContent, dim: !!e.closest('.aa-dim'), color, box: [Math.floor(left), Math.floor(top), Math.ceil(right), Math.ceil(bottom)]};
+        });
+      });
+      await page.waitForTimeout(limits.settleMs);
+      const show = value => ring.evaluate((svg, value) => { for (const e of svg.querySelectorAll('text')) e.style.visibility = value; }, value);
+      const full = await page.screenshot();
+      await show('hidden');
+      const empty = await page.screenshot();
+      await show('');
+      found.push(...await reader.evaluate(async ({texts, pictures, rule}) => {
+        const [full, empty] = await Promise.all(pictures.map(async data => {
+          const image = new Image();
+          image.src = 'data:image/png;base64,' + data;
+          await image.decode();
+          const context = Object.assign(document.createElement('canvas'), {width: image.width, height: image.height}).getContext('2d', {willReadFrequently: true});
+          context.drawImage(image, 0, 0);
+          return (x, y) => { const [r, g, b] = context.getImageData(x, y, 1, 1).data; return [r, g, b]; };
+        }));
+        const light = color => color.map(v => v / rule.brightest).map(v => v <= rule.threshold ? v / rule.slope : ((v + rule.offset) / (1 + rule.offset)) ** rule.power)
+          .reduce((sum, v, i) => sum + v * rule.weights[i], 0) + rule.glare;
+        return texts.map(({text, dim, color, box: [left, top, right, bottom]}) => {
+          const [r, g, b] = color.match(/[\d.]+/g).map(Number), own = light([r, g, b]);
+          const painted = new Set();
+          let ratio = Infinity;
+          for (let x = left; x < right; x++) for (let y = top; y < bottom; y++) {
+            const back = light(empty(x, y));
+            ratio = Math.min(ratio, Math.max(own, back) / Math.min(own, back));
+            painted.add(full(x, y).join());
+          }
+          return {text, dim, color, painted: painted.has([r, g, b].join()), ratio};
+        });
+      }, {texts, pictures: [full, empty].map(data => data.toString('base64')), rule: limits.contrast}));
+    }
+    await page.evaluate(() => scrollTo(0, 0));
+    return found;
+  };
+  const readable = async (page, what) => {
+    const all = await contrasts(page), low = all.reduce((a, b) => a.ratio < b.ratio ? a : b);
+    console.log(`   ${what}: ${all.length} numbers, ${all.filter(one => one.dim).length} dimmed, smallest contrast ${low.ratio.toFixed(2)} (${low.text}, ${low.color})`);
+    assert.ok(all.every(one => one.painted), JSON.stringify(all.filter(one => !one.painted)));
+    assert.ok(low.ratio >= limits.contrast.smallest, JSON.stringify(all.filter(one => one.ratio < limits.contrast.smallest)));
+  };
+
   // A forced-colors mode replaces the colours of the buttons. The pressed one must still look different, and nothing may move.
-  for (const lang of Object.keys(languages)) for (const viewport of [narrowest, widest]) {
-    const {page, close} = await open(lang, pages.results, viewport, true, {forcedColors: 'active'});
+  for (const lang of Object.keys(languages)) for (const viewport of [narrowest, widest]) for (const colorScheme of ['light', 'dark']) {
+    const {page, close} = await open(lang, pages.results, viewport, true, {forcedColors: 'active', colorScheme});
     assert.ok(await page.evaluate(() => matchMedia('(forced-colors: active)').matches));
+    const file = [pages.results, lang, viewport.width, 'forced-colors', colorScheme].join('-');
+    await readable(page, file + ', no highlight');
     const buttons = () => page.locator('.aa-legend button').evaluateAll(all => all.map(e => {
       const {x, y, width, height} = e.getBoundingClientRect(), style = getComputedStyle(e);
       return {box: [x + scrollX, y + scrollY, width, height], back: style.backgroundColor, line: style.textDecorationLine, thickness: style.textDecorationThickness};
@@ -186,11 +241,16 @@ fs.mkdirSync(shots, {recursive: true});
     assert.deepEqual(now.map(button => button.line), names.map(id => id === chosen ? 'underline' : 'none'));
     assert.equal(now[place].thickness, look.pressedLine);
     await page.waitForTimeout(limits.settleMs);
-    const file = [pages.results, lang, viewport.width, 'forced-colors'].join('-');
+    await readable(page, file + ', highlight');
     await page.screenshot({path: path.join(shots, file + '.png'), fullPage: true});
     await page.locator('.aa-legend').screenshot({path: path.join(shots, file + '-legend.png')});
     await page.locator('.aa-legend button').nth(place).click();
     assert.deepEqual(await buttons(), before);
+    // Another answer, so that the parts of the first one are measured dimmed too.
+    const other = names.find(id => merged(id) !== merged(chosen));
+    await page.locator('.aa-legend button').nth(names.indexOf(other)).click();
+    await expect(page, lang, [other], null);
+    await readable(page, file + ', other highlight');
     await close();
     ok(file);
   }

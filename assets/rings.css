@@ -21,6 +21,7 @@
 .aa-ready .aa-ring g { cursor: pointer; }
 .aa-dim path { opacity: ${dim}; }
 .aa-dim text { fill: ${dimText}; }
+@media (forced-colors: active) { .aa-dim text { fill: CanvasText; } }
 @media (prefers-reduced-motion: no-preference) { .aa-ring path { transition: opacity ${fade}; } }
 @container (min-width: ${wide}) {
   .aa-rings { grid-template: auto 1fr / 1fr 1fr; }
