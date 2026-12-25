@@ -10,6 +10,7 @@ from tools import deploy
 
 BEFORE = {
     'data/history/figures.json': (
+        ('Leerer Punkt: geplanter Teilnehmer mit ALS.', 'Leerer Punkt: geplante Person mit ALS.'),
         ('"q": "Fragesteller"', '"q": "Fragende Person"'),
         ('Ein Fragesteller tauscht nur schriftliche Nachrichten', 'Eine fragende Person tauscht nur schriftliche Nachrichten'),
         ('{months} Monate, {people} Menschen', '{months} Monate, {people} Personen'),

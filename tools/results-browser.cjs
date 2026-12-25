@@ -44,7 +44,7 @@ fs.mkdirSync(shots, {recursive: true});
     assert.ok(size[0] <= size[1], `${lang} ${name} ${viewport.width}: page is ${size[0]} px wide`);
     return {page, close: async () => { assert.deepEqual(problems, []); await context.close(); }};
   };
-  const line = lang => `${counts.year} · ${counts.participants} ${languages[lang].people}`;
+  const line = lang => `${counts.year} · ${counts.participants} ${languages[lang].role}`;
   const counted = (lang, id) => {
     const t = languages[lang], answer = merged(id);
     const share = (chart, [group, row]) => `${t.groups[chart][group]} ${t.share.replace('{n}', row[answer]).replace('{all}', total(row))}`;
@@ -94,7 +94,7 @@ fs.mkdirSync(shots, {recursive: true});
       assert.deepEqual([all.section, ...small.map(ring => ring.section)], [Object.keys(texts.charts)[0], ...groups.map(group => group.chart)]);
       assert.deepEqual(all.parts, Object.values(counts.overall).map(String));
       assert.deepEqual(small.map(ring => ring.parts), groups.map(({row}) => Object.values(row).filter(n => n).map(String)));
-      assert.deepEqual([all, ...small].map(ring => ring.middle), [counts.participants, ...groups.map(({row}) => total(row))].map(n => [String(n), texts.counted]));
+      assert.deepEqual([all, ...small].map(ring => ring.middle), [counts.participants, ...groups.map(({row}) => total(row))].map(n => [String(n), texts.kind]));
       for (const ring of [all, ...small]) {
         assert.ok(ring.label.length > limits.shortestDescription && Math.min(...ring.sizes) >= limits.smallestText, JSON.stringify(ring));
         assert.deepEqual([ring.outside, ring.loose, ring.collisions], [[], [], []]);

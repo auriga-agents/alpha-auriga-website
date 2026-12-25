@@ -145,12 +145,13 @@
             "type": "string",
             "pattern": "^(?:.+)$"
           },
-          "people": {
+          "role": {
+            "description": "The role of those who took part, in the line with the year. It says nothing about their kind.",
             "type": "string",
             "pattern": "^(?:.+)$"
           },
-          "counted": {
-            "description": "The word under the number in a ring.",
+          "kind": {
+            "description": "The kind of the participants counted in a ring, under its number.",
             "type": "string",
             "pattern": "^(?:.+)$"
           },
@@ -231,8 +232,8 @@
         "required": [
           "directory",
           "title",
-          "people",
-          "counted",
+          "role",
+          "kind",
           "share",
           "question",
           "charts",
@@ -446,7 +447,7 @@
                   ],
                   "additionalProperties": false
                 },
-                "people": {
+                "kind": {
                   "type": "object",
                   "properties": {
                     "size": {
@@ -471,7 +472,7 @@
                 "inner",
                 "number",
                 "total",
-                "people"
+                "kind"
               ],
               "additionalProperties": false
             },
@@ -527,7 +528,7 @@
                   ],
                   "additionalProperties": false
                 },
-                "people": {
+                "kind": {
                   "type": "object",
                   "properties": {
                     "size": {
@@ -552,7 +553,7 @@
                 "inner",
                 "number",
                 "total",
-                "people"
+                "kind"
               ],
               "additionalProperties": false
             }

@@ -179,7 +179,7 @@ class Pages:
             out.append(f'<g data-answers="{self.places([entry["id"]] if single else entry["of"])}"><title>{t[kind][entry["id"]]}: {n}</title>'
                        f'<path d="{path}" fill="{entry["fill"]}"/>{text(x, float(y) + number["shift"], number["size"], entry["text"], n)}</g>')
             start = end
-        for key, value in (('total', everyone), ('people', t['counted'])):
+        for key, value in (('total', everyone), ('kind', t['kind'])):
             out.append(text(f'{middle:g}', shape[key]['y'], shape[key]['size'], 'currentColor', value))
         return (f'<svg class="aa-ring" role="img" aria-label="{escape(words)}" viewBox="0 0 {shape["size"]} {shape["size"]}">\n'
                 + '\n'.join(out) + '\n</svg>')
@@ -216,7 +216,7 @@ class Pages:
         return (f'<style>\n{style}</style>\n<div class="aa-room">\n<div class="aa-rings">\n' + '\n'.join(out) + f'\n</div>\n</div>\n<script>\n{script}</script>')
 
     def count_line(self, lang):
-        return f'{self.table["year"]} · {self.table["participants"]} {self.languages[lang]["people"]}'
+        return f'{self.table["year"]} · {self.table["participants"]} {self.languages[lang]["role"]}'
 
     def source(self, lang):
         """The Quarto page. It has no code to run."""

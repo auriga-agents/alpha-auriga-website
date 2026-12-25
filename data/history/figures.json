@@ -5131,7 +5131,7 @@
   "de": {
    "title": "Ein Plan für bis zu {m} Menschen",
    "labels": {
-    "a": "Leerer Punkt: geplante Person mit ALS. Ergebnisse bisher: {z}"
+    "a": "Leerer Punkt: geplanter Teilnehmer mit ALS. Ergebnisse bisher: {z}"
    },
    "note": "Hauptfrage: sicher und wirksam in den ersten {d} Tagen? Ohne Vergleichsgruppe.",
    "alt": "Der Registereintrag plant bis zu {m} Menschen mit ALS und fragt nach Sicherheit und Wirksamkeit in den ersten {d} Tagen; Ergebnisse gibt es noch nicht."

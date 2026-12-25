@@ -170,7 +170,7 @@ class PageTest(unittest.TestCase):
             self.assertIn(self.shown.rings(lang), main)
             rest = re.sub('<svg .*?</svg>|<aside id="chat-notice".*?</aside>|<style>.*?</style>|<script>.*?</script>', '', main, flags=re.S)
             overall, *groups = t['charts'].items()
-            words = ['Markdown', t['title'], f'2025 · 16 {t["people"]}', t['question'], overall[1], *t['answers'].values()]
+            words = ['Markdown', t['title'], f'2025 · 16 {t["role"]}', t['question'], overall[1], *t['answers'].values()]
             for chart, heading in groups:
                 words += [heading, *t['groups'][chart].values()]
             self.assertEqual([unescape(s) for s in re.findall('>([^<>]+)<', rest) if s.strip()], words)
@@ -192,7 +192,7 @@ class PageTest(unittest.TestCase):
                 self.assertNotRegex(svg, r'href|url\(|\son\w+=|<!--|style=')
                 label = unescape(re.search('role="img" aria-label="([^"]+)"', svg)[1])
                 self.assertEqual(re.findall(r'\w+', label.removeprefix(t['charts']['overall'].lstrip('…'))), re.findall(r'\w+', line))
-                self.assertEqual(re.findall(r'fill="currentColor">([^<]+)<', svg), [str(sum(row.values())), t['counted']])
+                self.assertEqual(re.findall(r'fill="currentColor">([^<]+)<', svg), [str(sum(row.values())), t['kind']])
                 # the drawn parts, read back: answer, name, angle, colour and number
                 found = re.findall(r'<g data-answers="([\d ]+)"><title>([^<]+)</title><path d="M([\d.]+) ([\d.]+)A(\d+) \d+ 0 ([01]) 1 ([\d.]+) ([\d.]+)L[^"]+" fill="(#\w+)"/>'
                                    r'<text [^>]*fill="(#\w+)">(\d+)</text></g>', svg)
@@ -210,6 +210,19 @@ class PageTest(unittest.TestCase):
                     self.assertEqual(f[5], str(int(share > .5)))
                     start += share
                 self.assertAlmostEqual(start, 1)
+
+    def test_role_and_kind_are_two_settings(self):
+        """The role is in the line with the year, the kind in the rings. Each can change alone, without the code."""
+        for lang in LANGUAGES:
+            shown = r.Pages(r.Survey(CONFIGURATION))
+            line, rings, texts = shown.count_line(lang), shown.rings(lang), shown.languages[lang]
+            kind = f'>{texts["kind"]}</text>'
+            self.assertEqual(rings.count(kind), 5)
+            texts['kind'] = 'Other kind'
+            self.assertEqual((shown.count_line(lang), shown.rings(lang)), (line, rings.replace(kind, '>Other kind</text>')))
+            before = shown.rings(lang)
+            texts['role'] = 'Other role'
+            self.assertEqual((shown.count_line(lang), shown.rings(lang)), ('2025 · 16 Other role', before))
 
     def test_highlight_shows_only_the_published_counts_by_group(self):
         """The highlight joins the two forms of yes, as the rings by group do, and never crosses two characteristics."""
