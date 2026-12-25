@@ -335,12 +335,43 @@ def check_reading_scripts(files):
             require(files.get(path) == digest, f'Missing or unreviewed reading script: {path}')
 
 
-class ReadingPage(HTMLParser):
+class StrictPage(HTMLParser):
+    """A browser can read a page differently from this parser: it ignores the slash in <title />, for example.
+
+    So every "<" must start a tag that this parser reports. Then no difference can turn an attribute or a text
+    into markup.
+    """
+
+    empty = set()  # elements that may end with />
+    brackets = 0
+
+    def handle_starttag(self, tag, attrs):
+        self.brackets += 1
+
+    def handle_endtag(self, tag):
+        self.brackets += 1
+
+    def handle_decl(self, decl):
+        self.brackets += 1
+
+    def handle_startendtag(self, tag, attrs):
+        require(tag in self.empty, f'Only an empty element may end with a slash: <{tag}/>')
+        self.handle_starttag(tag, attrs)
+
+    def read(self, text):
+        self.feed(text)
+        self.close()
+        require(text.count('<') == self.brackets, 'Bracket inside a tag or a text')
+
+
+class ReadingPage(StrictPage):
     """Accept only text, links, structured data and the styles of this site."""
 
+    empty = {'meta', 'link', 'br'}
     script = None  # text of the open structured data block
 
     def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
         names = [name for name, _ in attrs]
         attrs = dict(attrs)
         require(tag in READING_TAGS and set(names) <= READING_ATTRIBUTES and len(names) == len(attrs),
@@ -359,6 +390,7 @@ class ReadingPage(HTMLParser):
             self.script += data
 
     def handle_endtag(self, tag):
+        super().handle_endtag(tag)
         if tag == 'script' and self.script is not None:
             check_data(self.script)
             self.script = None
@@ -402,7 +434,8 @@ def check_link(url, load=False):
     except ValueError:
         raise Refusal('Invalid link in a reading file') from None
     local = not parts.scheme and not parts.netloc and not url.startswith('//')
-    require(url and '\\' not in url and (local or not load and (parts.scheme == 'mailto' or
+    # Some of these characters end an attribute or a tag. An address can always have them as percent codes.
+    require(url and not re.search(r'[\\\s<>"\'`]', url) and (local or not load and (parts.scheme == 'mailto' or
             parts.scheme == 'https' and parts.netloc)), f'Unexpected link in a reading file: {url[:80]}')
 
 
@@ -430,9 +463,7 @@ def check_reading(path, data):
     if path.endswith('.html'):
         if '<script src="/auto-lang-redirect.js"></script>' in text:
             text = reading_article(path, text)
-        page = ReadingPage()
-        page.feed(text)
-        page.close()
+        ReadingPage().read(text)
     else:
         # Complete autolinks are the only use of "<". An image loads its address, and a
         # reference definition ("]:", also in a list or a quote) hides it.
@@ -582,17 +613,23 @@ COLLECTION_FLAGS = {'hidden', 'open', 'data-e'}
 COLLECTION_ONLY = {'href': {'a'}, 'hreflang': {'a'}, 'type': {'button', 'input'}, 'name': {'input', 'select'},
                    'value': {'button', 'option'}, 'open': {'details'}}
 VOID = {'br', 'input'}
+# Only inside a drawing, and nothing else but links there: an HTML element such as <p> ends a drawing in a browser.
+DRAWING_TAGS = set('svg g defs radialgradient stop title text tspan path line rect circle'.split())
 
 
-class CollectionPage(HTMLParser):
+class CollectionPage(StrictPage):
     """Text, links, tables, drawings and the controls of the filters. Nothing that loads, sends or runs."""
+
+    empty = VOID | DRAWING_TAGS - {'svg', 'title'}
 
     def __init__(self, tags):
         super().__init__()
         self.tags, self.open, self.ids, self.targets = tags, [], set(), set()
 
     def handle_starttag(self, tag, attrs):
-        require(tag in self.tags, f'Unexpected markup in the history page or bibliography: <{tag}>')
+        super().handle_starttag(tag, attrs)
+        allowed = DRAWING_TAGS | {'a'} if 'svg' in self.open else self.tags - DRAWING_TAGS | {'svg'}
+        require(tag in self.tags & allowed, f'Unexpected markup in the history page or bibliography: <{tag}>')
         require(len(dict(attrs)) == len(attrs), f'Repeated attribute: <{tag}>')
         for name, value in attrs:
             where = f'in the history page or bibliography: <{tag} {name}>'
@@ -619,11 +656,12 @@ class CollectionPage(HTMLParser):
             self.open.append(tag)
 
     def handle_startendtag(self, tag, attrs):
-        self.handle_starttag(tag, attrs)
+        super().handle_startendtag(tag, attrs)
         if tag not in VOID:
-            self.handle_endtag(tag)
+            self.open.pop()
 
     def handle_endtag(self, tag):
+        super().handle_endtag(tag)
         require(self.open and self.open.pop() == tag, f'Unbalanced markup: </{tag}>')
 
     def handle_data(self, data):
@@ -646,9 +684,7 @@ def check_collection(path, data):
     article = shell_and_article(path, reading_text(path, data), COLLECTION_SHELL)
     require(article.startswith(f'<main class="content {root}" id="quarto-document-content" tabindex="-1">'),
             f'Unexpected article: {path}')
-    page = CollectionPage(COLLECTION_TAGS[root])
-    page.feed(article)
-    page.close()
+    CollectionPage(COLLECTION_TAGS[root]).read(article)
 
 
 def check_collection_files(published):
@@ -715,6 +751,9 @@ def overlay(directory, previous, live):
     portraits = isinstance(additions, dict) and additions.keys() == PORTRAITS.keys()
     collection = isinstance(additions, dict) and additions.keys() == COLLECTION_FILES.keys()
     require(not (changes.keys() | deletions.keys()) & PORTRAITS.keys(), 'Protected portrait path')
+    # Without all four styles and scripts nothing would ask for them any more, so no deletion at all.
+    require(not deletions.keys() & (COLLECTION_FILES.keys() | COLLECTION_ROOTS.keys()),
+            'Protected path of the history page or bibliography')
     if portraits:
         require(previous == PORTRAIT_BASE and not deletions and not live.keys() & additions.keys()
                 and changes.keys() == PORTRAIT_TEXTS.keys() | {'/survey-concept.html', '/survey-presentation.html'},

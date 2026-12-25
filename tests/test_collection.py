@@ -369,6 +369,24 @@ class DeployTest(unittest.TestCase):
                 with self.subTest(path=path, extra=extra), self.assertRaises(d.Refusal):
                     d.check_collection(path, page.replace('</main>', extra + '</main>').encode())
 
+    def test_no_markup_that_only_a_browser_sees(self):
+        run = '<script>run()</script>'
+        both = ['<p/>x', '<a href="https://example.org/"/>x', '<p>x</p class="<b>">', 'x</>',
+                *(f'<a href="https://example.org/{c}b">x</a>' for c in (' ', '<', '&lt;', '>', "'", '&quot;', '`'))]
+        drawing = [f'<title /><a href="https://example.org/</title>{run}">x</a>',  # a browser ignores the slash and reads a title
+                   f'<svg><p>x</p><title /><a href="https://example.org/</title>{run}">x</a></svg>',  # <p> ends the drawing
+                   '<svg><title/></svg>', '<svg/>x', '<svg><p>x</p></svg>', '<svg><br></svg>', '<svg><g><div></div></g></svg>',
+                   '<title>x</title>', '<text>x</text>', '<path d="M0 0"/>', '<p><g></g></p>', '<svg></svg><rect></rect>']
+        for path, root in d.COLLECTION_ROOTS.items():
+            page = re.sub(r'(<main [^>]*>).*(</main>)', r'\1<p>Text</p>\2', (RELEASE / path[1:]).read_text(), flags=re.S)
+            good = '<p>a<br/>b</p><a href="https://example.org/%22%3Cb%3E%20c">x</a>'
+            if root == 'aa-history':
+                good += '<svg><title>x</title><g><path d="M0 0"/><svg><a href="https://example.org/"><circle r="1"/></a></svg></g></svg><p>x</p>'
+            d.check_collection(path, page.replace('</main>', good + '</main>').encode())
+            for extra in both + drawing * (root == 'aa-history'):
+                with self.subTest(path=path, extra=extra), self.assertRaises(d.Refusal):
+                    d.check_collection(path, page.replace('</main>', extra + '</main>').encode())
+
     def test_the_shell_is_pinned(self):
         for path, root in d.COLLECTION_ROOTS.items():
             page = (RELEASE / path[1:]).read_text()
@@ -439,11 +457,17 @@ class DeployTest(unittest.TestCase):
             with patch.dict(d.REVIEWED_FILES, {'c' * 24: d.sha256(d.encoded({path: d.sha256(code)}))}):
                 with self.subTest(path=path), self.assertRaisesRegex(d.Refusal, 'Missing or unreviewed file'):
                     self.later({path: code})
-            with self.subTest(delete=path), self.assertRaisesRegex(d.Refusal, 'Missing or unreviewed file'):
-                self.later({}, delete=[path])
         with self.assertRaisesRegex(d.Refusal, 'Missing history page'):
-            self.later({}, delete=['/de/bibliography.html'])
+            d.check_collection_files(d.COLLECTION_FILES)
         self.later({'/events.md': b'# Text\n'})  # text copies stay under the reading rule
+
+    def test_pages_styles_and_scripts_cannot_be_deleted(self):
+        files, pages = list(d.COLLECTION_FILES), list(d.COLLECTION_ROOTS)
+        # Without all four files nothing would ask for them any more, so the whole set is the important case.
+        for delete in (files, files + pages, files + pages[2:], pages, *([path] for path in files + pages)):
+            with self.subTest(delete=delete), self.assertRaisesRegex(d.Refusal, 'Protected path of the history page'):
+                self.later({}, delete=delete)
+        self.later({}, delete=['/about.html'])  # any other page can go
 
     def test_a_website_build_cannot_bring_other_pages(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(d, 'ROOT', Path(tmp)):

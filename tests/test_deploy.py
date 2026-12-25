@@ -279,6 +279,22 @@ class PlanTest(unittest.TestCase):
         with self.assertRaisesRegex(d.Refusal, r'U\+00AD .*/meet\.md, line 2'):
             d.check_reading('/meet.md', 'a\nb\u00adc'.encode())
 
+    def test_no_markup_that_only_a_browser_sees(self):
+        run = '<script>run()</script>'
+        page = '<!doctype html><html lang="en"><head><title>T</title></head><body><main>{}</main></body></html>'
+        d.check_reading('/events.html', page.format('<p>a &lt; b<br/>c</p><a href="https://a.org/%22%3Cb%3E%20c">x</a>').encode())
+        for bad in (f'<title /><a href="https://a.org/</title>{run}">x</a>',  # a browser ignores the slash and reads a title
+                    f'<title /><p class="</title>{run}">x</p>', '<p/>x', '<a href="https://a.org/"/>x',
+                    # The comment start keeps the script open in a browser, up to the end tag in the attribute.
+                    f'<script type="application/ld+json">{{"name": "<!--<script>"}}</script><p class="</script></script>{run}">x</p>',
+                    f'<p class="{run}">x</p>', f'<p>x</p class="{run}">', '<title><b></title>', 'x</>',
+                    *(f'<a href="https://a.org/{c}b">x</a>' for c in (' ', '&#32;', '<', '&lt;', '>', "'", '&quot;', '`', '&nbsp;'))):
+            with self.subTest(bad=bad), self.assertRaises(d.Refusal):
+                d.check_reading('/events.html', page.format(bad).encode())
+        for bad in ('[x](https://a.org/"b)', '[x](https://a.org/<b)', '[x](https://a.org/&#32;b)', '<https://a.org/`b>'):
+            with self.subTest(bad=bad), self.assertRaises(d.Refusal):
+                d.check_reading('/meet.md', bad.encode())
+
     def test_overlay_checks_the_bytes_of_reading_files(self):
         root = self.overlay_dir()
         meta = root / d.OVERLAY_METADATA
