@@ -84,7 +84,7 @@ var (
 	}{
 		{regexp.MustCompile("(?m)(?:`{3,}|~{3,})[ \t]*[^\\s`~]"), "a code block with a language or options"},
 		{regexp.MustCompile("`\\{|\\{="), "code with options or a raw block"},
-		{regexp.MustCompile(metadataLine), "a line with only --- or ... (metadata)"},
+		{regexp.MustCompile(metadataLine), "a line that ends with ---, or has only ... (it could start metadata)"},
 	}
 	markup      = regexp.MustCompile(`(\\*)<[A-Za-z/!?]`)
 	autolink    = regexp.MustCompile(`^<https?://[^\s<>"]+>`)

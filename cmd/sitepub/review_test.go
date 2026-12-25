@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -49,6 +50,12 @@ func TestReviewRawText(t *testing.T) {
 	for _, element := range []string{"noscript", "xmp", "noembed", "noframes", "plaintext", "template"} {
 		if read(strings.Replace(page, "</main>", "<"+element+"></"+element+"></main>", 1)) == nil {
 			t.Errorf("<%s> accepted", element)
+		}
+		// Also on a page that has no list of allowed elements.
+		if tokens, err := tokenize("<"+element+"></"+element+">", true); err != nil {
+			t.Error(err)
+		} else if _, err := references(tokens, true); err == nil {
+			t.Errorf("<%s> accepted in a rendered page", element)
 		}
 	}
 	if read(strings.Replace(page, "Alpha rose", "Alpha\x00rose", 1)) == nil {
@@ -128,7 +135,7 @@ func TestReviewSelectedFiles(t *testing.T) {
 	put(filepath.Join(w.dir, "bin/marks"), "")
 	commit := w.commit(map[string]*string{"en/about.qmd": str("---\ntitle: \"New\"\n---\n\nText\n"), "releases/r1/styles.css": str("EVIL"), "releases/r1/x.lua": str("EVIL"),
 		"releases/r1/_quarto.yml": str("EVIL"), "releases/r1/images/new.webp": str("PICTURE")})
-	p := &planner{config: must(loadWorld(w)), files: map[string][]byte{"/styles.css": []byte("EVIL"), "/x.lua": []byte("EVIL"), "/images/new.webp": []byte("PICTURE"), "/x.js": []byte("EVIL"), "/x.html": []byte("EVIL")},
+	p := &planner{config: must(loadWorld(w)), files: map[string][]byte{"/styles.css": []byte("EVIL"), "/x.lua": []byte("EVIL"), "/images/new.webp": []byte("PICTURE"), "/images/logo.webp": []byte("EVIL"), "/x.js": []byte("EVIL"), "/x.html": []byte("EVIL")},
 		live: inventory{Files: map[string]string{}}, commit: commit, sources: map[string]string{}}
 	p.repo = (&app{config: p.config}).repository()
 	seen := map[string]string{}
@@ -444,6 +451,9 @@ func TestReviewLargeFile(t *testing.T) {
 	}
 	*files[mipSource+"reports/2026/12/28/data.json"] = strings.Repeat("1", limit+1)
 	w.expect(1, "limit", "plan", "--commit", w.commit(files), "--scope", "mip")
+	// Outside the scopes the limit of the read-back counts.
+	large := map[string]*string{"releases/r1/large.json": str(strings.Repeat("1", settings.Limits.File+1))}
+	w.expect(1, "limit", "plan", "--commit", w.commit(large), "--page", "releases/r1/large.json")
 }
 
 // F-14: two omitted links in one entry, and a link without an end.
@@ -515,6 +525,12 @@ func TestSandbox(t *testing.T) {
 	hits := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hits++ }))
 	defer server.Close()
+	// The shell opens the connection itself, so nothing but the network rule can stop it. Outside the sandbox it works.
+	request := "exec 3<>/dev/tcp/" + strings.Replace(strings.TrimPrefix(server.URL, "http://"), ":", "/", 1) + ` && printf 'GET / HTTP/1.0\r\n\r\n' >&3 && cat <&3`
+	if out, err := exec.Command("/bin/bash", "-c", request).CombinedOutput(); err != nil || hits != 1 {
+		t.Fatalf("the request does not work at all: %v %s", err, out)
+	}
+	hits = 0
 	s := &site{config: c, dir: t.TempDir(), time: time.Unix(1, 0)}
 	shell := func(line string) error { return s.command(s.dir, "/bin/sh", "-c", line) }
 	if err := shell("echo ok > here && cat here"); err != nil {
@@ -524,7 +540,7 @@ func TestSandbox(t *testing.T) {
 	for name, line := range map[string]string{
 		"a file": "cat " + bait, "the token": "cat " + c.host.Secret.File, "the state": "ls " + w.dir, "the packages": "cat " + c.host.Packages + "/chat.zip", "the home directory": "ls " + home,
 		"the clone": "cat " + w.work + "/package.json", "a write": "echo x > " + w.dir + "/written", "a write to the clone": "echo x > " + w.work + "/x", "a system file": "cat /etc/hosts /private/etc/passwd",
-		"the network": "/usr/bin/curl -sS -m 5 " + server.URL, "a link": "ln -s " + bait + " link && cat link", "the keychain": "/usr/bin/security dump-keychain", "a process": "kill -0 1 || ps ax",
+		"the network": "/bin/bash -c \"" + strings.ReplaceAll(request, `\`, `\\`) + "\"", "a link": "ln -s " + bait + " link && cat link", "the keychain": "/usr/bin/security dump-keychain", "a process": "kill -0 1 || ps ax",
 	} {
 		if err := shell(line); err == nil || strings.Contains(err.Error(), "BAITTEXT") {
 			t.Errorf("the sandbox allows %s: %v", name, err)
@@ -549,4 +565,19 @@ func TestSandbox(t *testing.T) {
 		}
 		w.host["sandbox"].(map[string]any)["read"] = read
 	}
+}
+
+// F-16: the words and numbers of the report format are settings, so a German scope needs no change of code.
+func TestReviewOtherWords(t *testing.T) {
+	w := newWorld(t)
+	rules := w.config["rules"].(map[string]any)["report"].(map[string]any)
+	figures := rules["figure"].(map[string]any)
+	figures["label"], figures["number"], figures["size"], rules["claimAnchor"] = "Abbildung {number}: ", `[1-9]\d{0,2}`, `\d{3}`, "aussage-"
+	files := example("")
+	*files[reportQMD] = strings.NewReplacer("![Figure 1: ", "![Abbildung 1: ", "claim-analysis", "aussage-analysis").Replace(*files[reportQMD])
+	w.release("--commit", w.commit(files), "--scope", "mip")
+	if page := w.liveFile(reportPage); !strings.Contains(page, "<figcaption>Abbildung 1: ") || !strings.Contains(page, `id="aussage-analysis-1:clm.alpha"`) {
+		t.Error("the page does not have the configured words")
+	}
+	w.expect(1, "Refused", "plan", "--commit", w.commit(second()), "--scope", "mip") // the English words do not fit now
 }

