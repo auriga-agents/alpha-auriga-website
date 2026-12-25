@@ -1,6 +1,6 @@
 # Alpha Auriga
 
-The bilingual website explores artificial superintelligence and machine consciousness. Quarto renders English (`en/`) at `/` and German (`de/`) at `/de/`. Edit browser modules in `ts/`, not generated `js/`. `ts-types/` declares CDN imports; `data/`, `images/`, and `styles.css` are shared. `assets/` has the styles and scripts of the history page and the bibliography, which `python3 -m tools.collection` builds from `data/history/` and `data/library/` (see `tools/READING.md`). `tools/results.py` draws the survey results from `data/survey-2025.json` with the settings in `configuration/survey-2025.json` and writes the style and script in `assets/rings.*` into the page (see `tools/READING.md`). `netlify/functions/` contains four Go handlers and their shared code.
+The bilingual website explores artificial superintelligence and machine consciousness. Quarto renders English (`en/`) at `/` and German (`de/`) at `/de/`. Edit browser modules in `ts/`, not generated `js/`. `ts-types/` declares CDN imports; `data/`, `images/`, and `styles.css` are shared. `assets/` has the styles and scripts of the history page and the bibliography, which `python3 -m tools.collection` builds from `data/history/` and `data/library/` (see `tools/READING.md`). `tools/results.py` draws the survey results from `data/survey-2025.json` with the settings in `configuration/survey-2025.json` and writes the style and script in `assets/rings.*` into the page (see `tools/READING.md`). `netlify/functions/` contains four Go handlers and their shared code. `cmd/sitepub` publishes single pages and the market reports below `en/labs/`, with its settings in `configuration/`. A page can be a QMD file or a finished HTML file with its assets; both ways stay. [The report formats](docs/QMD-REPORT-FORMAT.md) say what a report may contain. A website build leaves `labs/` out.
 
 **German words for people.** The German texts use the common word, not a noun made from a present participle: Forscher, not Forschende. Counted people, and people in contrast to machines, are Menschen. Teilnehmer names a role and says nothing about the kind. Person stays only as a term of law or philosophy. `configuration/german-words.json` lists the words and the passages that stay; `tests/test_german_words.py` checks the sources and the published pages. Quotations, titles of works, the privacy notice and legal terms stay as they are.
 
@@ -11,7 +11,7 @@ With Git, Node.js 22+ and npm, Quarto, Python 3 and Go (see `go.mod`), run from 
 ```sh
 bash build-all.sh
 npm test
-go test ./netlify/functions/...
+go test ./netlify/functions/... ./cmd/...
 python3 -m unittest discover -s tests
 python3 -m http.server --bind 127.0.0.1 --directory _site
 ```
@@ -39,4 +39,11 @@ Ingo Giebel decides every change to a central function of the site **before** it
 
 ## Deploy
 
-`python3 -I tools/deploy.py plan` reads the published inventory and combines it with the MIP `pages` archive. It makes no remote changes. Use `--source build` to check a complete website replacement. Never publish `_site` alone or deploy a preview. See [the one-site release procedure](DEPLOYER-DESIGN.md) for prerequisites, draft approval, read-back and rollback.
+Two programs publish to the same site. They share one lock and one journal, and neither changes anything without a confirmed plan.
+
+- `cmd/sitepub` publishes named pages (`--page en/about.qmd`, or a finished file such as `--page releases/NAME/events.html`) and new market reports (`--scope mip`). Every other file stays byte for byte.
+- `python3 -I tools/deploy.py plan --overlay DIR` is for reviewed overlays, `--source build` for a complete website replacement. It keeps the market reports that are live. It will be retired after two real releases with `sitepub`.
+
+Never publish `_site` alone or deploy a preview. New code has no settings in the source: addresses, IDs, paths, names, times and limits stand in `configuration/publisher.json`, and a test finds them in the source of `cmd/sitepub`.
+
+See [the one-site release procedure](DEPLOYER-DESIGN.md) for configuration, prerequisites, draft approval, read-back and rollback.

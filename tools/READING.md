@@ -17,7 +17,7 @@ diff -qr releases/2026-12-24-navigation ../navigation-overlay
 
 For Chromium checks install Playwright separately and supply a local snapshot of the published files verified against the read-only plan. `node tools/navigation-browser.cjs SNAPSHOT ../navigation-overlay SCREENSHOTS` intercepts requests and tests both languages and sizes, including new tabs and reading without scripts. No server is needed.
 
-The builder reuses the closed pages, updates only the selected home tip and timeline labels from source, and renders only the six isolated reading documents. It regenerates the reading copies and `llms.txt` but omits byte-identical replacements. The home pages supply the shared header, search settings, citation dialog and footer. The prepared files must pass `python3 -I tools/deploy.py plan --without-mip --overlay ../navigation-overlay` before consideration. Never serve `.overlay.json`.
+The builder reuses the closed pages, updates only the selected home tip and timeline labels from source, and renders only the six isolated reading documents. It regenerates the reading copies and `llms.txt` but omits byte-identical replacements. The home pages supply the shared header, search settings, citation dialog and footer. The prepared files must pass `python3 -I tools/deploy.py plan --overlay ../navigation-overlay` before consideration. Never serve `.overlay.json`.
 
 The last step adds what the portrait release changed:
 
@@ -106,13 +106,13 @@ Ordinary replacements and deletions still follow `DEPLOYER-DESIGN.md`. A separat
 
 ## Commands of the original addition-only release
 
-The Market Intelligence Pulse archive is not part of this release. Without `--without-mip` the plan would add all of its files. Run both content checks above on the same directory first, then:
+The plan leaves the market reports as they are. Run both content checks above on the same directory first, then:
 
 ```sh
-python3 tools/deploy.py plan --overlay ../reading-overlay --without-mip
-python3 tools/deploy.py draft --overlay ../reading-overlay --without-mip --confirm-plan SHA256
-python3 tools/deploy.py plan --overlay ../reading-overlay --without-mip --for-publish
-python3 tools/deploy.py publish --overlay ../reading-overlay --without-mip --confirm-plan SHA256
+python3 tools/deploy.py plan --overlay ../reading-overlay
+python3 tools/deploy.py draft --overlay ../reading-overlay --confirm-plan SHA256
+python3 tools/deploy.py plan --overlay ../reading-overlay --for-publish
+python3 tools/deploy.py publish --overlay ../reading-overlay --confirm-plan SHA256
 ```
 
 Each plan must show 30 additions, no replacement, no deletion and no archive file. `draft` and `publish` write to the host and need approval.

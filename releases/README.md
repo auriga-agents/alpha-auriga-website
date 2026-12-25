@@ -17,7 +17,7 @@ Each directory holds byte-for-byte replacements and a private `.overlay.json` fo
 
 Release `2026-12-23-discussion` is live since 2026-12-23 22:01 CET as deploy `6b2c3663dc57e89e77762e3d`.
 
-The interim release uses `plan --overlay releases/2026-12-24-interim --without-mip` and, separately, the same plan with `--for-publish`. Results below the minimum group size of 20 are not shown: no counts, charts, quotes, rows or client identifiers. Both search indexes are replaced. No Quarto render is involved. The static check is `python3 -m unittest discover -s tests`.
+The interim release used `plan --overlay releases/2026-12-24-interim` and, separately, the same plan with `--for-publish`. Results below the minimum group size of 20 are not shown: no counts, charts, quotes, rows or client identifiers. Both search indexes are replaced. No Quarto render is involved. The static check is `python3 -m unittest discover -s tests`.
 
 **Never restore either historical production base above.** Both expose survey data. Recovery requires a new reviewed production deploy of the sanitized interim files and packages; see `DEPLOYER-DESIGN.md`. Old deploy permalinks require separate attention and authorization.
 

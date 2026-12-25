@@ -66,7 +66,6 @@ _site/
 !/tools/*.cjs
 !/cmd/**
 !/docs/**
-!/configuration/**
 !/releases/**
 !/.gitattributes
 !/.gitleaks.toml
