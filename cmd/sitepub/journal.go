@@ -63,8 +63,8 @@ func operations(journal []record) []record {
 	var all []record
 	takeBack := func(back record) {
 		for i := range all {
-			if o := &all[i]; o.Action == actionPublish && o.Deploy == back.Deploy {
-				o.State = rolledBack
+			if o := &all[i]; o.Deploy == back.Deploy && (o.Action == actionPublish || o.State == unclear) {
+				o.State = rolledBack // also a rollback of it that was in doubt
 			} else if o.Action == actionPublish && o.Deploy == back.Previous && o.State == rolledBack {
 				o.State = live // it is back
 			}
@@ -119,10 +119,11 @@ func openEntry(journal []record, tool string) *record {
 	return nil
 }
 
-// doubtful returns the release that made a deploy, if a person still has to look at it, or nil.
-func doubtful(journal []record, deploy string) *record {
+// doubtful returns the last release or rollback that a person still has to look at, or nil. Without a name of a program
+// it looks at both. What is live does not matter: only a person can say that the site is good again.
+func doubtful(journal []record, tool string) *record {
 	for _, r := range slices.Backward(operations(journal)) {
-		if r.Action == actionPublish && r.Deploy == deploy && r.State == unclear {
+		if r.State == unclear && (tool == "" || r.Tool == tool) {
 			return &r
 		}
 	}

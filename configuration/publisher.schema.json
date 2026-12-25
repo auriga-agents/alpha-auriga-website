@@ -431,6 +431,15 @@
           "description": "Finished files of the same run that the render may see. They never replace a released file.",
           "type": "string",
           "pattern": "^(?:.+)$"
+        },
+        "linkKinds": {
+          "description": "Kinds of <link> that a rendered page may have. Each kind except canonical and alternate counts as a load.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z-]+)$"
+          }
         }
       },
       "required": [
@@ -446,7 +455,8 @@
         "buildOnly",
         "reference",
         "addressFiles",
-        "selectedFiles"
+        "selectedFiles",
+        "linkKinds"
       ],
       "additionalProperties": false
     },

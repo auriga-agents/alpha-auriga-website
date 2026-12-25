@@ -141,8 +141,8 @@ func (a *app) others(journal []record) error {
 	return nil
 }
 
-// clear refuses while the state of the site is not certain: a release without a result, or a live deploy that a person
-// still has to look at. Nothing may call such a site good or build on it.
+// clear refuses while the state of the site is not certain: an entry without a result, or one that a person still has to
+// look at. Nothing may call such a site good or build on it.
 func (a *app) clear(journal []record, current string) error {
 	if err := a.others(journal); err != nil {
 		return err
@@ -150,8 +150,8 @@ func (a *app) clear(journal []record, current string) error {
 	if open := openEntry(journal, a.config.State.PageTool); open != nil {
 		return refuse("the last %s has no result yet; a run that may publish reads it", open.Action)
 	}
-	if r := doubtful(journal, current); r != nil {
-		return refuse("the live deploy %s is in doubt (%s); look at the site, then use rollback or resolve of %s", current, r.Note, r.Tool)
+	if r := doubtful(journal, ""); r != nil {
+		return refuse("the site is in doubt since a %s of %s (%s); %s is live; look at the site, then use rollback or resolve of %s", r.Action, r.Tool, r.Note, current, r.Tool)
 	}
 	return nil
 }
@@ -245,6 +245,9 @@ func (a *app) close(open *record, current string) (closed bool, err error) {
 		if now.digest() != open.Manifest {
 			reason = fmt.Errorf("%s is live and differs from the plan", current)
 		} else if reason = a.readBack(a.config.Service.PublicAddress, open.Files, now.Files); reason == nil {
+			if err := a.stillLive(current); err != nil {
+				return false, err
+			}
 			fmt.Fprintf(a.out, "The earlier release is live as %s.\n", current)
 			return end(live, "found live by a later run")
 		}
@@ -276,6 +279,15 @@ func (a *app) publish(p *plan) error {
 		return a.alarm("%v", err)
 	}
 	return nil
+}
+
+// stillLive looks once more after a read-back: the pages could be those of a deploy that came in between.
+func (a *app) stillLive(deploy string) error {
+	current, err := a.netlify.published()
+	if err == nil && current != deploy {
+		return refuse("%s was live, and during the read-back %s came", deploy, current)
+	}
+	return err
 }
 
 func (a *app) unmoved(p *plan) error {
@@ -319,13 +331,22 @@ func (a *app) send(p *plan, entry record) error {
 	if !found {
 		return alarmed("no clear result of the release (%v); live now: %s; the next run reads it again", err, current)
 	}
-	entry.Deploy, entry.State = current, live
+	if entry.Deploy == "" { // the answer with the ID was lost; without the ID a rollback would not close this entry
+		entry.Deploy, entry.State = current, created
+		if err := a.note(entry); err != nil {
+			return alarmed("%s is live and could not be written into the journal: %v", current, err)
+		}
+	}
+	entry.State = live
 	fmt.Fprintf(a.out, "Live: %s, before: %s\n", current, p.Previous)
 	if err := a.netlify.finished(current, p.Want, times.DeployWait.Duration, times.DeployPause.Duration); err != nil {
 		return a.undo(entry, err)
 	}
 	if err := a.readBack(service.PublicAddress, entry.Files, p.Want.Files); err != nil {
 		return a.undo(entry, err)
+	}
+	if err := a.stillLive(current); err != nil {
+		return err // the entry stays open, and the next run reads what is live
 	}
 	return a.note(entry)
 }
@@ -442,22 +463,26 @@ func (a *app) rollback() error {
 	if err != nil {
 		return err
 	}
-	if open := openEntry(journal, a.config.State.PageTool); open != nil {
+	// Never send a request before the result of the last one is clear. Below a closed rollback, its release can be open.
+	for open := openEntry(journal, a.config.State.PageTool); open != nil; open = openEntry(journal, a.config.State.PageTool) {
 		if err := a.claim(journal, open, current); err != nil {
 			return err
 		}
-		if open.Action == actionRollback || open.Deploy != current {
-			// Never send a request before the result of the last one is clear.
-			if closed, err := a.close(open, current); err != nil || !closed || open.State == rolledBack {
-				return err
-			}
-			if open.Action == actionPublish {
-				return refuse("the last release never became live, so nothing was taken back; another rollback takes back the one before it")
-			}
+		if open.Action == actionPublish && open.Deploy == current {
+			break // this one goes back now
+		}
+		if closed, err := a.close(open, current); err != nil || !closed || open.State == rolledBack {
+			return err
+		}
+		if open.Action == actionPublish {
+			return refuse("the last release never became live, so nothing was taken back; another rollback takes back the one before it")
 		}
 		if journal, err = a.journal(); err != nil {
 			return err
 		}
+	}
+	if journal, err = a.journal(); err != nil {
+		return err
 	}
 	for _, r := range slices.Backward(operations(journal)) {
 		if r.Tool != a.config.State.PageTool || r.Action != actionPublish || r.State == rolledBack || r.State == unclear && r.Deploy != current {
@@ -487,11 +512,11 @@ func (a *app) resolve(named string) error {
 		return refuse("%s is live, not %s", current, named)
 	}
 	own := a.config.State.PageTool
-	open, doubt := openEntry(journal, own), doubtful(journal, current)
-	if doubt != nil && doubt.Tool != own {
-		return refuse("%s belongs to %s; resolve it there", current, doubt.Tool)
-	}
-	if open == nil && doubt == nil {
+	open := openEntry(journal, own)
+	if open == nil && doubtful(journal, own) == nil {
+		if other := doubtful(journal, ""); other != nil {
+			return refuse("the site is in doubt since a %s of %s; resolve it there", other.Action, other.Tool)
+		}
 		return refuse("nothing is open or in doubt")
 	}
 	if open != nil {
@@ -556,7 +581,7 @@ func (a *app) readPages(base string, pages, all map[string]string) error {
 		if err != nil {
 			return err
 		}
-		found, err := references(tokens, s != nil)
+		found, err := a.config.references(tokens, s != nil)
 		if err != nil {
 			return err
 		}

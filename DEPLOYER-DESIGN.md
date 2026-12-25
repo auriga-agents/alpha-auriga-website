@@ -18,7 +18,7 @@ Both programs follow this section, and `TestStates` runs both through it on one 
 | `started` | on the disk before the first request that writes | open |
 | `created` | the ID of the new deploy is known, from a complete and correct answer | open |
 | `live` | the release is live, and its complete list was compared; `sitepub` has also read the pages back | good |
-| `rolled-back` | `previous` is live again | the release of `deploy` does not count any more |
+| `rolled-back` | `previous` is live again | the release of `deploy` does not count any more, also if it was open or in doubt |
 | `abandoned` | the request had no effect | nothing: whatever was true before is true again |
 | `failed` | only `tools/deploy.py`: the run ended before the first request that writes | nothing, as above |
 | `unclear` | another deploy is live than expected, or the right one with a wrong list or wrong pages | in doubt |
@@ -35,11 +35,11 @@ An open entry gets its result from the live deploy:
 | rollback | the deploy that should come back | `rolled-back` |
 | any | another deploy | `STOP`, alarm, `unclear` |
 
-`sitepub` reads this itself at the start of `publish`, `watch --publish` and `rollback`. In `tools/deploy.py` a person does it with `resolve` or `rollback`. The rules for both:
+`sitepub` reads this itself at the start of `publish`, `watch --publish` and `rollback`. `tools/deploy.py` reads it for its own open rollback at the start of `rollback`. Its open release is closed by a person: with `resolve` if the site is good, or with `rollback` if that release is live and wrong. The rules for both:
 
 1. **No request while the result of the last one is not clear**, also not from the other program.
-2. **Nothing builds on a site in doubt.** As long as the live deploy is `unclear`, `plan`, `publish`, `watch` and `check` of `sitepub` and `draft` and `publish` of `tools/deploy.py` refuse, also without `STOP` and with `--despite-stop`. `watch` raises an alarm.
-3. **There is always a way out.** `rollback` of the program that made the live deploy takes it back, also with an open or unclear release. `resolve --live DEPLOY` accepts it: a person names the deploy after looking at the site, and it must really be live. It sends nothing to Netlify, and `watch` never uses it. If a wrong deploy cannot be taken back, because Netlify does not keep the one before it or because that one belongs to the other program, accept it and publish a corrected release.
+2. **An `unclear` entry blocks until a person closes it.** It does not matter which program wrote it, whether it is a release or a rollback, and which deploy it names or is live now. `plan`, `publish`, `watch` and `check` of `sitepub` and `draft` and `publish` of `tools/deploy.py` refuse, also without `STOP` and with `--despite-stop`. `watch` raises an alarm. The entry is closed by `resolve` of the program that wrote it, or by a rollback that takes this release back.
+3. **There is always a way out.** `rollback` of the program that made the live deploy takes it back, also while an entry is open or unclear. `resolve --live DEPLOY` accepts the live deploy: a person names the deploy after looking at the site, and it must really be live. It sends nothing to Netlify, and `watch` never uses it. If a wrong deploy cannot be taken back, because Netlify does not keep the one before it or because that one belongs to the other program, accept it and publish a corrected release. If a deploy is live that neither program made, decide about it in the interface of Netlify first, and then use `resolve` with the deploy that is live.
 
 After the first request that writes, every error leaves the entry of a release or rollback open and sets `STOP`, also Ctrl-C. A crash leaves the open entry. Remove `STOP` after looking into the cause.
 
@@ -54,6 +54,7 @@ A release by hand in the interface of Netlify, at the moment when an answer with
 3. **No live shared file is replaced.** If all shared files of a page are live with the same bytes, the page uses them there. Otherwise all of them go into one new directory `/shared/<digest of the content>/`, with their relative places, and the page links to it. The program follows styles, fonts and module imports. For scripts that request files themselves, `scripts` in the configuration says which ones; a new script with a request is refused until it is listed. `/search.json` stays at its place.
 4. **No code of a page runs, and two walls make sure of it.** First, a QMD page has one metadata block with only the keys and values that the configuration lists (`pageMetadata`), no cells, no code blocks with options and no shortcodes. Files that are selected in the same run never replace a file of the released commit, and the render sees only pictures of them. Second, npm, the compiler and Quarto run in a sandbox (`sandbox-exec` of macOS): no network, no system services, no look at other processes, no file except the programs and a temporary directory. Only npm can also read its cache. The program refuses a host file that would let the sandbox read the home directory, the clone, the state, the packages, the token or the host file itself. npm works offline: if a package is missing, the run stops before any write. Only the process that talks to Netlify reads the token.
    **What a selected page could write is never trusted.** First, the released website is rendered with an empty page: this is the clean render. All shared files and the reference page come from it. Then each selected page gets a copy of its own, and its sandbox can write only there. The program reads each result once and uses these bytes for every check and for the upload, and it follows no link out of the directory. If a page brings a shared file that differs from the clean render, the run stops. A file that the clean render does not have is refused in a scope. For an ordinary page it is allowed, and the plan names it.
+   **A rendered page loads nothing from another host, and what the program does not understand is refused.** In a style, every `url(` and `@import` counts, also in a comment or a string, and must have a simple form without escaped characters. An embedded style sheet (`data:text/css`) is read in the same way and may load only what is embedded. In every attribute of a page a foreign address is refused, except the `href` of `<a>` and of canonical and alternate links, and the texts of `<meta>` with `name` or `property`. `<link>` has only the kinds in `linkKinds`; `<meta http-equiv>` and animations in a drawing are refused.
 5. **A write without a clear answer is never repeated.** See **States of the journal**.
 6. **A finished page is published byte for byte.** Its bytes are checked, never changed. The only exception is `omit`, see below.
 7. **No setting stands in the source**, and the program has no defaults. A missing or unknown field is refused with its name.
@@ -61,7 +62,7 @@ A release by hand in the interface of Netlify, at the moment when an answer with
 **Two ways for every page.** A page can come from a QMD source or be a finished HTML file with its assets. Both ways stay. `sources` in the configuration says which directory belongs to which address, for example `releases/NAME/events.html` to `/events.html`.
 
 - Every public page can be published as a finished file, also one that is not live yet. This includes the pages that Quarto alone does not make: the history page, the bibliography and the introductions come from the builders in `tools/`.
-- From QMD, the program publishes what Quarto renders without running code. It refuses a page with executable cells, filters or loads from a foreign host, and a source that is only a part of its page (`partialSources`). Publish the finished file of such a page.
+- From QMD, the program publishes what Quarto renders without running code. It refuses a page with executable cells, filters or loads from a foreign host, and a source that is only a part of its page (`partialSources`). Publish the finished file of such a page. The same is true for `survey-presentation`: its theme imports fonts from another host, and the render has no network to embed them.
 
 Rendered pages have the public address of the site where the source still names a former one. The chat is a setting (`chat.state`); at present it is closed, so rendered pages leave it out. Only the owner of the site changes that. A page without a translation has the mark `aa-error-page`, and its language menu leads to the home page. The site map and the search indexes only change when a manual release names them.
 
@@ -125,7 +126,7 @@ The packages are `chat.zip`, `submit_post.zip`, `submit_survey.zip` and `version
 
 ## Tests
 
-`go test ./cmd/sitepub` runs against a server on the loopback interface. `-short` leaves out the tests with the real website source, npm and Quarto, and some cases of `TestStates`. The complete run needs `-timeout 40m`. `TestNoSettingsInTheSource` finds settings in the source; `SITEPUB_SOURCE=DIR` points it at another version. For the browser:
+`go test ./cmd/sitepub` runs against a server on the loopback interface. `-short` leaves out the tests with the real website source, npm and Quarto, and most cases of `TestStates`. The complete run needs `-timeout 90m`. `SITEPUB_SEED` and `SITEPUB_SEQUENCES` choose other and more random sequences of `TestStatesTwoFaults`. `TestNoSettingsInTheSource` finds settings in the source; `SITEPUB_SOURCE=DIR` points it at another version. For the browser:
 
 ```sh
 SITEPUB_OUT=/tmp/site go test -count=1 -run TestRealSite ./cmd/sitepub   # SITEPUB_STYLE=website for the other look

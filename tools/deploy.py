@@ -304,8 +304,8 @@ def operations(entries):
 
     def take_back(back):
         for entry in result:
-            if entry['action'] == 'publish' and entry.get('deploy') == back.get('deploy'):
-                entry['state'] = 'rolled-back'
+            if entry.get('deploy') == back.get('deploy') and (entry['action'] == 'publish' or entry['state'] == 'unclear'):
+                entry['state'] = 'rolled-back'  # also a rollback of it that was in doubt
             elif entry['action'] == 'publish' and entry.get('deploy') == back.get('previous') and entry['state'] == 'rolled-back':
                 entry['state'] = 'live'  # it is back
 
@@ -341,10 +341,10 @@ def open_entry(entries, tool):
     return next((entry for entry in reversed(operations(entries)) if entry['tool'] == tool and entry['state'] in OPEN), None)
 
 
-def doubtful(entries, deploy):
-    """The release that made a deploy, if a person still has to look at it."""
+def doubtful(entries, tool=None):
+    """The last release or rollback that a person still has to look at, of one program or of both. What is live does not matter."""
     return next((entry for entry in reversed(operations(entries))
-                 if entry['action'] == 'publish' and entry.get('deploy') == deploy and entry['state'] == 'unclear'), None)
+                 if entry['state'] == 'unclear' and tool in (None, entry['tool'])), None)
 
 
 def maker(entries, deploy):
@@ -362,15 +362,16 @@ def claim(state, live):
 
 
 def check_state(state, despite_stop, live, mode):
-    """No release while another one has no result, on a deploy in doubt, or while watch is stopped and nobody has looked."""
+    """No release while another one has no result or is in doubt, or while watch is stopped and nobody has looked."""
     names, entries = SETTINGS['state'], journal(state)
     require(not open_entry(entries, names['pageTool']), f'The last release of {names["pageTool"]} has no result yet; resolve it there first')
-    own, doubt = open_entry(entries, names['overlayTool']), doubtful(entries, live)
+    own, doubt = open_entry(entries, names['overlayTool']), doubtful(entries)
     # The way back from an own release stays open. A request is never sent before the result of the last one is clear.
     back = mode == 'rollback' and own and own['action'] == 'publish' and own.get('deploy') == live
     require(not own or back, 'The last release of this tool has no result yet; look at the site, then run resolve, or rollback if it is live')
     require(not doubt or mode == 'rollback',
-            f'The live deploy {live} is in doubt; look at the site, then use rollback or resolve of {doubt and doubt["tool"]}')
+            f'The site is in doubt since a {doubt and doubt["action"]} of {doubt and doubt["tool"]}; {live} is live; '
+            f'look at the site, then use rollback or resolve of {doubt and doubt["tool"]}')
     require(despite_stop or not os.path.lexists(state / names['stop']),
             f'{names["stop"]} is set; look into the cause first, then remove it or add --despite-stop')
 
@@ -381,16 +382,37 @@ def seconds(text):
     return int(number) * {'ms': 0.001, 's': 1, 'm': 60, 'h': 3600}[unit]
 
 
+def wait_for_effect(entry):
+    """Refuse while a request without an effect can still have one."""
+    age = time.time() - calendar.timegm(time.strptime(entry['time'], '%Y-%m-%dT%H:%M:%SZ'))
+    require(age >= seconds(SETTINGS['times']['unclearWait']), 'The last request can still have an effect; try again later')
+
+
+def settle_rollback(state, live):
+    """Close an own open rollback by the table. True says that it worked, so there is nothing left to do."""
+    entry = open_entry(journal(state), SETTINGS['state']['overlayTool'])
+    if not entry or entry['action'] != 'rollback':
+        return False
+    if live == entry['deploy']:
+        wait_for_effect(entry)
+    result = {entry['deploy']: 'abandoned', entry['previous']: 'rolled-back'}.get(live, 'unclear')
+    if result == 'unclear':
+        stop(state, f'{entry["tool"]}: {live} is live after a rollback without a clear result')
+    note(state, 'rollback', result, deploy=entry['deploy'], previous=entry['previous'], note=f'found {live} live')
+    require(result != 'unclear', f'The last rollback has no good result: {live} is live; look at the site, then run resolve')
+    return result == 'rolled-back'
+
+
 def resolve(state, live, named):
     """Close what is open or in doubt with the word of a person, who names the live deploy after looking at the site."""
     require(live == named, f'{live} is live, not {named}')
     own, entries = SETTINGS['state']['overlayTool'], journal(state)
-    entry, doubt = open_entry(entries, own), doubtful(entries, live)
-    require(not doubt or doubt['tool'] == own, f'{live} belongs to {doubt and doubt["tool"]}; resolve it there')
-    require(entry or doubt, 'Nothing is open or in doubt')
+    entry, other = open_entry(entries, own), doubtful(entries)
+    if not entry and not doubtful(entries, own):
+        require(not other, f'The site is in doubt since a {other and other["action"]} of {other and other["tool"]}; resolve it there')
+        raise Refusal('Nothing is open or in doubt')
     if entry and live == entry.get('deploy' if entry['action'] == 'rollback' else 'previous'):
-        age = time.time() - calendar.timegm(time.strptime(entry['time'], '%Y-%m-%dT%H:%M:%SZ'))
-        require(age >= seconds(SETTINGS['times']['unclearWait']), 'The last request can still have an effect; try again later')
+        wait_for_effect(entry)
     claim(state, live)
     note(state, 'resolve', 'accepted', deploy=live, note='a person looked at the site and accepted this deploy')
     return {'live': live, 'status': 'accepted'}
@@ -1190,6 +1212,8 @@ def change(api, args, state):
     if args.mode == 'resolve':
         return resolve(state, live, args.live)
     if args.mode == 'rollback':
+        if settle_rollback(state, live):
+            return {'deploy': live, 'status': 'the earlier rollback worked; nothing was sent now'}
         claim(state, live)
     check_state(state, args.despite_stop, live, args.mode)
     if args.mode == 'rollback':

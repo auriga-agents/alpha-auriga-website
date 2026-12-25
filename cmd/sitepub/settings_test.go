@@ -19,7 +19,7 @@ import (
 // Values that also occur in the configuration or look like a setting, but belong to a protocol or a format.
 var exceptions = map[string]string{
 	"qmd": "name of a format that the code implements", "html": "name of a format that the code implements", "file": "name of a format that the code implements",
-	"class": "HTML attribute", "id": "HTML attribute", "href": "HTML attribute", "src": "HTML attribute", "type": "HTML attribute", "name": "HTML attribute", "style": "HTML element and attribute",
+	"class": "HTML attribute", "content": "HTML attribute", "canonical": "value of rel in HTML that loads nothing", "alternate": "value of rel in HTML that loads nothing", "id": "HTML attribute", "href": "HTML attribute", "src": "HTML attribute", "type": "HTML attribute", "name": "HTML attribute", "style": "HTML element and attribute",
 	"alt": "HTML attribute", "data": "HTML attribute", "script": "HTML element", "title": "HTML element and metadata field", "date": "metadata field of QMD", "description": "metadata field of QMD",
 	"figure": "HTML element", "img": "HTML element", "a": "HTML element", "li": "HTML element", "link": "HTML element", "meta": "HTML element", "button": "HTML element", "svg": "SVG element", "object": "HTML element and JSON Schema type",
 	"d": "field of a function in the Netlify API", "g": "field of a function in the Netlify API", "m": "field of a function in the Netlify API", "n": "field of a function in the Netlify API",

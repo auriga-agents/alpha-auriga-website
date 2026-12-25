@@ -112,7 +112,8 @@ func TestRealSite(t *testing.T) {
 	before := w.liveFiles()
 	// Every page that the program takes as QMD, in one plan: their styles, drawings and shared files pass all rules.
 	refused := map[string]string{"en/discussion.qmd": "is not allowed", "en/survey.qmd": "survey.js loads",
-		"en/events.qmd": "only a part", "de/meet.qmd": "only a part", "en/bibliography.qmd": "only a part", "en/survey-concept.qmd": "metadata"}
+		"en/events.qmd": "only a part", "de/meet.qmd": "only a part", "en/bibliography.qmd": "only a part", "en/survey-concept.qmd": "metadata",
+		"en/survey-presentation.qmd": "an embedded style loads"} // without a network, the import of a font stays in the theme
 	all := []string{"plan", "--commit", source}
 	for _, dir := range []string{"en", "de"} {
 		for _, file := range must(filepath.Glob(filepath.Join(w.work, dir, "*.qmd"))) {
@@ -122,7 +123,7 @@ func TestRealSite(t *testing.T) {
 		}
 	}
 	t.Logf("%d pages: %s", len(all)/2-1, w.expect(0, "Fingerprint", all...))
-	w.release("--commit", source, "--page", "en/about.qmd", "--page", "de/timeline.qmd", "--page", "en/index.qmd", "--page", "en/survey-presentation.qmd", "--page", "en/results.qmd", "--page", "de/results.qmd")
+	w.release("--commit", source, "--page", "en/about.qmd", "--page", "de/timeline.qmd", "--page", "en/index.qmd", "--page", "releases/2026-12-24-portraits/survey-presentation.html", "--page", "en/results.qmd", "--page", "de/results.qmd")
 	for _, name := range changed(before, w.liveFiles()) {
 		if name != "/about.html" && name != "/de/timeline.html" && name != "/index.html" && name != "/survey-presentation.html" && !strings.HasSuffix(name, "/results.html") && !settings.isShared(name) {
 			t.Errorf("%s changed", name)

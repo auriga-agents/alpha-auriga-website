@@ -603,20 +603,39 @@ class PlanTest(unittest.TestCase):
                     state = Path(tmp)
                     self.entry(state, tool, NEW, 'started')
                     self.entry(state, tool, NEW, 'unclear')
-                    d.check_state(state, despite, DEPLOY, mode)  # another deploy is live
+                    if not allowed:  # it does not matter which deploy is live
+                        with self.assertRaisesRegex(d.Refusal, 'is in doubt'):
+                            d.check_state(state, despite, DEPLOY, mode)
                     if allowed:
                         d.check_state(state, despite, NEW, mode)
                         if tool == 'pageTool':  # the next check refuses it, with the name of the other tool
                             with self.assertRaisesRegex(d.Refusal, 'use the rollback of sitepub'):
                                 d.check_owner(state, NEW, DEPLOY)
                         continue
-                    with self.assertRaisesRegex(d.Refusal, f'{NEW} is in doubt.* of ' + d.SETTINGS['state'][tool]):
+                    with self.assertRaisesRegex(d.Refusal, 'is in doubt since a publish of .* of ' + d.SETTINGS['state'][tool]):
                         d.check_state(state, despite, NEW, mode)
                     if tool == 'pageTool':
-                        with self.assertRaisesRegex(d.Refusal, f'{NEW} belongs to sitepub; resolve it there'):
+                        with self.assertRaisesRegex(d.Refusal, 'since a publish of sitepub; resolve it there'):
                             d.resolve(state, NEW, NEW)
                     self.entry(state, tool, NEW, 'accepted', 'resolve')
                     d.check_state(state, despite, NEW, mode)
+
+    def test_an_open_rollback_is_settled_first(self):
+        for live, wait, result, message in ((NEW, '1h', None, 'can still have an effect'), (NEW, '0s', 'abandoned', None),
+                                            (DEPLOY, '1h', 'rolled-back', None), ('c' * 24, '1h', 'unclear', 'c' * 24 + ' is live')):
+            with self.subTest(live=live, wait=wait), tempfile.TemporaryDirectory() as tmp, patch.dict(d.SETTINGS['times'], unclearWait=wait):
+                state = Path(tmp)
+                self.entry(state, 'overlayTool', NEW, 'created')
+                d.note(state, 'rollback', 'started', deploy=NEW, previous=DEPLOY)
+                if message:
+                    with self.assertRaisesRegex(d.Refusal, message):
+                        d.settle_rollback(state, live)
+                else:
+                    self.assertIs(d.settle_rollback(state, live), result == 'rolled-back')
+                self.assertEqual(d.journal(state)[-1]['state'], result or 'started')
+                self.assertEqual((state / d.SETTINGS['state']['stop']).exists(), result == 'unclear')
+                still_open = d.open_entry(d.journal(state), 'tools/deploy.py')
+                self.assertEqual(still_open and still_open['action'], {'abandoned': 'publish', 'unclear': 'publish', None: 'rollback'}.get(result))
 
     def test_private_files(self):
         with tempfile.TemporaryDirectory() as tmp:

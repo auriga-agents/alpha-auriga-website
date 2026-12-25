@@ -770,7 +770,7 @@ func (c *config) checkLinks(html, name string, files map[string]string, exact bo
 	if err != nil {
 		return err
 	}
-	found, err := references(tokens, exact)
+	found, err := c.references(tokens, exact)
 	if err != nil {
 		return err
 	}
@@ -807,7 +807,7 @@ func (c *config) checkOwnLinks(text, format string, s *scope) error {
 	}
 	for _, t := range tokens {
 		href, _ := t.attr("href")
-		if to, err := resolve(href, "/", c.Site.Domain); t.name == "a" && strings.HasPrefix(strings.ToLower(href), "http") && err == nil && !to.foreign {
+		if to, err := resolve(href, "/", c.Site.Domain); t.name == "a" && (strings.HasPrefix(strings.ToLower(href), "http") || strings.HasPrefix(href, "//")) && err == nil && !to.foreign {
 			return refuse("use a relative address for %q", href)
 		}
 	}

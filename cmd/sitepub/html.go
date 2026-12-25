@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"html"
 	"net/url"
 	"path"
@@ -8,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // A token is a tag, a comment or a piece of text. Start and end are byte positions in the page.
@@ -193,75 +195,150 @@ type reference struct {
 }
 
 var (
-	loadRels  = regexp.MustCompile(`(?i)(?:^|\s)(?:stylesheet|(?:\S+-)?icon|preload|modulepreload|prefetch|manifest)(?:\s|$)`)
-	cssURL    = regexp.MustCompile(`(?i)url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s"')]*))\s*\)|@import\s+(?:"([^"]*)"|'([^']*)')`)
+	loadRels = regexp.MustCompile(`(?i)(?:^|\s)(?:stylesheet|(?:\S+-)?icon|preload|modulepreload|prefetch|manifest)(?:\s|$)`)
+	// Every way of a style to name an address, and the simple forms of it that this program reads. An @import with url()
+	// is read at its url().
+	cssStart  = regexp.MustCompile(`(?i)url\(|@import`)
+	cssURL    = regexp.MustCompile(`(?i)^(?:@import\s*(?:"([^"\\\r\n\f]*)"|'([^'\\\r\n\f]*)')|url\(\s*(?:"([^"\\\r\n\f]*)"|'([^'\\\r\n\f]*)'|([^\s"'()\\]*))\s*\))`)
+	cssImport = regexp.MustCompile(`(?i)^@import\s*url\(`)
 	loadAttrs = map[string]bool{"src": true, "poster": true, "data-src": true, "data-background-image": true, "data-background-video": true}
 	// Elements that load, or whose content a browser reads by other rules than this program.
 	refusedTags = map[string]bool{"iframe": true, "frame": true, "object": true, "embed": true, "base": true, "applet": true, "portal": true,
-		"noscript": true, "xmp": true, "noembed": true, "noframes": true, "plaintext": true, "template": true}
-	// A string or an escaped character can contain the signs of a comment, so all three are read in one go.
-	cssParts  = regexp.MustCompile(`(?s)"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\\.|/\*.*?\*/`)
+		"noscript": true, "xmp": true, "noembed": true, "noframes": true, "plaintext": true, "template": true,
+		"set": true, "animate": true, "animatemotion": true, "animatetransform": true, "animatecolor": true, "discard": true}
 	cssEscape = regexp.MustCompile(`(?s)\\(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\r\n\f])?|(.))`)
-	// In url(a/*) no comment starts.
-	cssUnclear = regexp.MustCompile(`(?i)url\(\s*[^\s"'()]*/\*`)
-	cssOther   = regexp.MustCompile(`(?i)image-set\(|\bsrc\(|\bimage\(`)
+	cssOther  = regexp.MustCompile(`(?i)image-set\(|\bsrc\(|\bimage\(`)
+	// Bytes that stand in the page itself. Two slashes in them mean nothing.
+	embedded      = regexp.MustCompile(`(?i)data:[a-z0-9.+/;=-]*;base64,[a-z0-9+/=]*`)
+	embeddedStyle = regexp.MustCompile(`(?is)^\s*data:\s*text/css[^,]*?(;\s*base64\s*)?,(.*)$`)
+	// An address with a host, wherever it stands in a value.
+	withHost = regexp.MustCompile(`(?i)(?:\b(?:https?|wss?|ftp):|//)[^\s"'()<>,;]*`)
 )
 
-// blankComments writes spaces over the comments of a style, so that every position stays the same.
-func blankComments(css string) string {
-	return cssParts.ReplaceAllStringFunc(css, func(s string) string {
-		if !strings.HasPrefix(s, "/*") {
-			return s
+// withoutEscapes writes the escaped characters of a style as what they mean.
+func withoutEscapes(css string) string {
+	return cssEscape.ReplaceAllStringFunc(css, func(s string) string {
+		m := cssEscape.FindStringSubmatch(s)
+		if m[1] == "" {
+			return m[2]
 		}
-		return strings.Repeat(" ", len(s))
+		code, _ := strconv.ParseInt(m[1], 16, 32)
+		return string(rune(code))
 	})
 }
 
-// checkCSS refuses a style that loads in a form that this program does not follow, also one that is hidden behind
-// escaped characters: with and without them, the style must load the same addresses.
-func checkCSS(css string) error {
-	decode := func(css string) string {
-		return cssEscape.ReplaceAllStringFunc(css, func(s string) string {
-			m := cssEscape.FindStringSubmatch(s)
-			if m[1] == "" {
-				return m[2]
+// styleAddresses returns the positions of all addresses in a style, also of those in a comment or a string: this program
+// does not decide where a comment ends. With exact, it refuses everything that has not one of the simple forms, or that
+// looks different without its escaped characters.
+func styleAddresses(css string, exact bool) ([][2]int, error) {
+	read := func(css string) (found [][2]int, err error) {
+		for _, start := range cssStart.FindAllStringIndex(css, -1) {
+			rest := css[start[0]:]
+			m := cssURL.FindStringSubmatchIndex(rest)
+			if m == nil && exact && !cssImport.MatchString(rest) {
+				return nil, refuse("a style has an address in a form that is not supported")
 			}
-			code, _ := strconv.ParseInt(m[1], 16, 32)
-			return string(rune(code))
-		})
+			for group := 2; group < len(m); group += 2 {
+				if m[group] >= 0 {
+					found = append(found, [2]int{start[0] + m[group], start[0] + m[group+1]})
+				}
+			}
+		}
+		return found, nil
 	}
-	if cssUnclear.MatchString(css) || cssUnclear.MatchString(decode(css)) {
-		return refuse("a style has the start of a comment in an address")
+	found, err := read(css)
+	if err != nil || !exact {
+		return found, err
 	}
-	css = blankComments(css)
-	plain := decode(css)
-	if cssOther.MatchString(plain) {
-		return refuse("a style loads in a form that is not supported")
+	plain := withoutEscapes(css)
+	if !utf8.ValidString(css) || strings.ContainsRune(css, 0) || cssOther.MatchString(plain) {
+		return nil, refuse("a style loads in a form that is not supported")
 	}
-	if !slices.Equal(cssURL.FindAllString(css, -1), cssURL.FindAllString(plain, -1)) {
-		return refuse("a style loads an address with escaped characters")
+	other, err := read(plain)
+	if err != nil {
+		return nil, err
+	}
+	same := func(x, y [2]int) bool { return css[x[0]:x[1]] == plain[y[0]:y[1]] }
+	if !slices.EqualFunc(found, other, same) {
+		return nil, refuse("a style has an address with escaped characters")
+	}
+	return found, nil
+}
+
+// checkEmbedded reads a style sheet that stands in a data: address. It may load only what is embedded, too. Other content
+// of a data: address is a picture, a font or a script and loads no further file by itself.
+func checkEmbedded(address string) error {
+	parts := embeddedStyle.FindStringSubmatch(address)
+	if parts == nil {
+		return nil
+	}
+	css, err := url.PathUnescape(parts[2])
+	if err == nil && parts[1] != "" {
+		var data []byte
+		data, err = base64.StdEncoding.DecodeString(css)
+		css = string(data)
+	}
+	if err != nil {
+		return refuse("an embedded style that cannot be read")
+	}
+	addresses, err := styleAddresses(css, true)
+	for _, at := range addresses {
+		inner := css[at[0]:at[1]]
+		if embeddedStyle.MatchString(inner) || !strings.HasPrefix(inner, "data:") && !strings.HasPrefix(inner, "#") && inner != "" {
+			return refuse("an embedded style loads %.80q", inner)
+		}
+	}
+	return err
+}
+
+// foreignIn returns an address of another host in the value of any attribute, or "". It also reads the spellings that a
+// browser repairs, and those of a style, because some attributes of a drawing are styles.
+func (c *config) foreignIn(value string) string {
+	repaired := strings.NewReplacer("\t", "", "\n", "", "\r", "", `\`, "/")
+	for _, text := range []string{repaired.Replace(value), repaired.Replace(withoutEscapes(value))} {
+		for _, address := range withHost.FindAllString(embedded.ReplaceAllString(text, ""), -1) {
+			if t, err := resolve(address, "/", c.Site.Domain); err != nil || t.foreign {
+				return address
+			}
+		}
+	}
+	return ""
+}
+
+// checkAttribute refuses a foreign address in every place that is not known to load nothing: a link that a person has
+// to click, the address of the page itself or of another version of it, and texts for search engines.
+func (c *config) checkAttribute(t token, a attr) error {
+	rel, _ := t.attr("rel")
+	_, named := t.attr("name")
+	_, property := t.attr("property")
+	switch {
+	case t.name == "a" && a.name == "href", t.name == "link" && a.name == "href" && pointsOnly(rel), t.name == "meta" && a.name == "content" && (named || property),
+		a.name == "xmlns" || strings.HasPrefix(a.name, "xmlns:"): // the name of a format, never an address
+		return nil
+	}
+	if address := c.foreignIn(a.value); address != "" {
+		return refuse("the page names %.80q of a foreign host in the attribute %q of <%s>", address, a.name, t.name)
 	}
 	return nil
 }
 
+// pointsOnly says that a <link> loads nothing.
+func pointsOnly(rel string) bool {
+	kinds := strings.Fields(strings.ToLower(rel))
+	return len(kinds) > 0 && !slices.ContainsFunc(kinds, func(kind string) bool { return kind != "canonical" && kind != "alternate" })
+}
+
 // references lists every address that a page loads or links to, also in its styles.
-func references(tokens []token, exact bool) ([]reference, error) {
+func (c *config) references(tokens []token, exact bool) ([]reference, error) {
 	var found []reference
 	addStyle := func(css string, start int) error {
-		if exact {
-			if err := checkCSS(css); err != nil {
-				return err
+		addresses, err := styleAddresses(css, exact)
+		for _, at := range addresses {
+			if at[0] < at[1] {
+				found = append(found, reference{css[at[0]:at[1]], true, start + at[0], start + at[1]})
 			}
 		}
-		css = blankComments(css)
-		for _, m := range cssURL.FindAllStringSubmatchIndex(css, -1) {
-			for g := 2; g < len(m); g += 2 {
-				if m[g] >= 0 && m[g] < m[g+1] {
-					found = append(found, reference{html.UnescapeString(css[m[g]:m[g+1]]), true, start + m[g], start + m[g+1]})
-				}
-			}
-		}
-		return nil
+		return err
 	}
 	for _, t := range tokens {
 		if t.kind == raw && t.name == "style" {
@@ -272,8 +349,22 @@ func references(tokens []token, exact bool) ([]reference, error) {
 		if t.kind != startTag {
 			continue
 		}
-		if exact && refusedTags[t.name] {
-			return nil, refuse("a page may not contain <%s>", t.name)
+		rel, _ := t.attr("rel")
+		if exact {
+			_, header := t.attr("http-equiv")
+			if refusedTags[t.name] || header {
+				return nil, refuse("a page may not contain <%s>", map[bool]string{true: t.name + " http-equiv", false: t.name}[header])
+			}
+			for _, kind := range strings.Fields(strings.ToLower(rel)) {
+				if t.name == "link" && !slices.Contains(c.Shell.LinkKinds, kind) {
+					return nil, refuse("a page may not contain <link rel=%q>", rel)
+				}
+			}
+			for _, a := range t.attrs {
+				if err := c.checkAttribute(t, a); err != nil {
+					return nil, err
+				}
+			}
 		}
 		for _, a := range t.attrs {
 			switch {
@@ -289,13 +380,12 @@ func references(tokens []token, exact bool) ([]reference, error) {
 						found = append(found, reference{fields[0], true, a.start, a.end})
 					}
 				}
-			case a.name == "srcset" || a.name == "data-srcset" || a.name == "background" || a.name == "ping":
+			case a.name == "srcset" || a.name == "data-srcset" || a.name == "imagesrcset" || a.name == "background" || a.name == "ping":
 				return nil, refuse("attribute %q in <%s> is not supported", a.name, t.name)
 			case a.name == "href" || a.name == "xlink:href" || a.name == "action" || a.name == "formaction":
-				rel, _ := t.attr("rel")
 				switch t.name {
 				case "link":
-					if loadRels.MatchString(rel) {
+					if exact && !pointsOnly(rel) || !exact && loadRels.MatchString(rel) {
 						found = append(found, reference{a.value, true, a.start, a.end})
 					}
 				case "a", "area", "form", "button", "input":
@@ -304,6 +394,11 @@ func references(tokens []token, exact bool) ([]reference, error) {
 					found = append(found, reference{a.value, true, a.start, a.end})
 				}
 			}
+		}
+	}
+	for _, r := range found {
+		if err := checkEmbedded(r.url); exact && err != nil {
+			return nil, err
 		}
 	}
 	return found, nil

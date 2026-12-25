@@ -54,7 +54,7 @@ func TestReviewRawText(t *testing.T) {
 		// Also on a page that has no list of allowed elements.
 		if tokens, err := tokenize("<"+element+"></"+element+">", true); err != nil {
 			t.Error(err)
-		} else if _, err := references(tokens, true); err == nil {
+		} else if _, err := settings.references(tokens, true); err == nil {
 			t.Errorf("<%s> accepted in a rendered page", element)
 		}
 	}
@@ -189,7 +189,10 @@ func (w *world) journalRecord() (record, func(func(*record))) {
 }
 
 func (w *world) stopFile() string {
-	data, _ := os.ReadFile(filepath.Join(w.dir, "state", settings.State.Stop))
+	data, err := os.ReadFile(filepath.Join(w.dir, "state", settings.State.Stop))
+	if err == nil && len(data) == 0 {
+		return "empty" // the process ended before the text; the file still counts
+	}
 	return string(data)
 }
 

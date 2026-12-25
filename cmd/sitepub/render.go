@@ -504,13 +504,15 @@ func (b *bundle) add(rel string, module bool) error {
 	}
 	switch path.Ext(rel) {
 	case ".css":
-		if err := checkCSS(string(data)); err != nil {
+		addresses, err := styleAddresses(string(data), true)
+		if err != nil {
 			return fmt.Errorf("%s: %w", rel, err)
 		}
-		for _, m := range cssURL.FindAllStringSubmatch(blankComments(string(data)), -1) {
-			if address := strings.Join(m[1:], ""); address != "" {
-				if err := follow(address, false); err != nil {
-					return err
+		for _, at := range addresses {
+			if at[0] < at[1] {
+				address := string(data[at[0]:at[1]])
+				if err := errors.Join(checkEmbedded(address), follow(address, false)); err != nil {
+					return fmt.Errorf("%s: %w", rel, err)
 				}
 			}
 		}
@@ -574,7 +576,7 @@ func (s *site) relocate(p *page, live map[string]string, selected func(string) b
 			}
 		}
 	}
-	found, err := references(tokens, true)
+	found, err := s.config.references(tokens, true)
 	if err != nil {
 		return nil, nil, err
 	}

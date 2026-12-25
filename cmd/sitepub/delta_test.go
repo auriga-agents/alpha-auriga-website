@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
@@ -147,7 +148,14 @@ func TestOtherLoadsInStyles(t *testing.T) {
 		`a{background:\75rl("x.png")}`, `a{background:u\72 l(x.png)}`, `a{background:\55 RL(x.png)}`, `@\69mport "x.css";`, `a{background:im\61ge-set("x.png" 1x)}`, `a{background:url("https:\2f\2f example.org/x.png")}`,
 		`a{background:url(a/*)} b{background:url(https://example.org/x.png)} c{background:url(*/b)}`, `a{background:u\72l(a/*)} b{background:url(https://example.org/x.png)} c{background:url(*/b)}`}
 	hidden := []string{`a{content:"/*"} b{background:url(https://example.org/x.png)} c{content:"*/"}`, `a{content:'\'/*'} b{background:url(https://example.org/x.png)} c{content:"*/"}`, `a\/*{} b{background:url(https://example.org/x.png)} /**/`}
-	good := []string{`a::before{content:"\f123"}`, `.a\:b{color:red}`, `a{content:"\"/*"}`, `/* url(x.png) image-set( */`, `a{content:"\\"}`}
+	good := []string{`a::before{content:"\f123"}`, `.a\:b{color:red}`, `a{content:"\"/*"}`, `a{content:"\\"}`}
+	// The program does not decide where a comment or a string ends, so an address in one of them counts, too.
+	bad = append(bad, `/* url(https://example.org/x.png) */`, `/* image-set( */`, `a{content:"url(https://example.org/x.png)"}`,
+		`@import"https://example.org/x.css";`, `@import'https://example.org/x.css';`, `@import/**/"https://example.org/x.css";`, `@import/**/url(https://example.org/x.css);`,
+		`body{background:url("https://example.org/x.png#\"")}`, `body{background:url('https://example.org/x.png#\'')}`, `body{background:url(https://example.org/x.png#\")}`,
+		"a{content:\"\f\"/*\"} body{background:url(https://example.org/x.png)} /*\"*/", "a{content:\"\r\"/*\"} body{background:url(https://example.org/x.png)} /*\"*/",
+		`a{background:url(a /*)} body{background:url(https://example.org/x.png)} c{background:url(*/b)}`, "a{background:url(a\t/*)} body{background:url(https://example.org/x.png)} c{background:url(*/b)}",
+		`a{background:url(https://example.org/x.png`, `a{background:\75rl(https://example.org/x.png`, `a{background:\75rl(a b)}`, `a{background:url("x.png" x)}`, "a{color:red}\x00", "\xfe\xff\x00a")
 	inPage := func(css string) error {
 		return settings.checkLinks("<html><head><style>"+css+"</style></head></html>", "/x.html", map[string]string{"/x.html": "1"}, true)
 	}
@@ -184,13 +192,50 @@ func TestOtherLoadsInStyles(t *testing.T) {
 	for _, pattern := range []string{"../../*.css", "../../assets/*.css", "../../configuration/styles/*.css", "../../releases/*/*.css", "../../releases/*/assets/*.css"} {
 		for _, file := range must(filepath.Glob(pattern)) {
 			count++
-			if err := checkCSS(string(must(os.ReadFile(file)))); err != nil {
+			if _, err := styleAddresses(string(must(os.ReadFile(file))), true); err != nil {
 				t.Errorf("%s: %v", file, err)
 			}
 		}
 	}
 	if count < 5 {
 		t.Errorf("only %d styles found", count)
+	}
+}
+
+// A rendered page names a foreign host only where nothing loads it: in the link of a person, in the address of the page
+// or of another version of it, and in the texts for search engines.
+func TestForeignAddresses(t *testing.T) {
+	b64 := func(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }
+	read := func(html string) error {
+		return settings.checkLinks(html, "/x.html", map[string]string{"/x.html": "1", "/x.png": "1"}, true)
+	}
+	for _, bad := range []string{
+		`<link rel="preload" as="image" imagesrcset="https://example.org/x.png 1x">`, `<link rel="icon" href="/x.png" imagesrcset="/x.png 1x, //example.org/x.png 2x">`,
+		`<meta http-equiv="refresh" content="0;url=https://example.org/">`, `<meta http-equiv="refresh" name="x" content="0;url=/x.html">`, `<meta http-equiv="Content-Security-Policy" content="x">`,
+		`<svg><image width="1"><set attributeName="href" to="https://example.org/x.png"/></image></svg>`, `<svg><image><animate attributeName="href" values="/x.png;/x.png"/></image></svg>`,
+		`<svg><animateMotion/></svg>`, `<svg><animateTransform/></svg>`,
+		`<link rel="preconnect" href="https://example.org/">`, `<link rel="dns-prefetch" href="//example.org/">`, `<link rel="prerender" href="/x.html">`, `<link rel="preload" href="/x.png">`,
+		`<link rel="alternate stylesheet" href="https://example.org/x.css">`, `<link href="https://example.org/x.css">`, `<link rel="icon" href="https://example.org/x.png">`,
+		`<p data-x="https://example.org/">x</p>`, `<p data-x="HTTPS:example.org">x</p>`, `<p data-x="/\example.org">x</p>`, `<p data-x="/&#9;/example.org">x</p>`, `<p data-x="see wss://example.org">x</p>`,
+		`<link rel="stylesheet" href="data:text/css,@import%20%22https://example.org/x.css%22;">`, `<link rel="stylesheet" href="data:text/css;charset=utf-8;base64,` + b64(`@import "https://example.org/x.css";`) + `">`,
+		`<link rel="stylesheet" href="DATA:text/css;BASE64,` + b64(`a{background:url(x.png)}`) + `">`, `<link rel="stylesheet" href="data:text/css;base64,%%">`,
+		`<style>@import "data:text/css;base64,` + b64(`@import "https://example.org/x.css";`) + `";</style>`, `<link rel="stylesheet" href="data:text/css,@import 'data:text/css,a';">`,
+		`<p data-x="data:x;base64,ab https://example.org">x</p>`, `<p data-x="data:x;base64,ab, //example.org/x.png 1x">x</p>`,
+		`<svg><rect fill="url(https://example.org/x.svg#a)"/></svg>`, `<svg><rect filter='\75rl(\68ttps:\2f\2f example.org)'/></svg>`, `<meta content="https://example.org/">`, `<form action="https://example.org/"></form>`,
+	} {
+		if read(bad) == nil {
+			t.Errorf("accepted: %s", bad)
+		}
+	}
+	for _, good := range []string{
+		`<a href="https://example.org/">x</a>`, `<link rel="canonical" href="https://example.org/">`, `<link rel="alternate" hreflang="de" href="https://example.org/">`, `<meta name="x" content="https://example.org/">`,
+		`<meta property="og:url" content="https://example.org/">`, `<link rel="icon" href="/x.png">`, `<p data-x="https://alpha-auriga.com/x.html">x</p>`, `<p title="a: b/c, 1/2">x</p>`,
+		`<img src="data:image/png;base64,ab//cd//ef==">`, `<link rel="stylesheet" href="data:text/css;base64,` + b64(`@font-face{src:url(data:font/woff2;base64,ab//cd)} a{color:red}`) + `">`,
+		`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><path d="M0 0"/></svg>`,
+	} {
+		if err := read(good); err != nil {
+			t.Errorf("%s: %v", good, err)
+		}
 	}
 }
 
@@ -381,7 +426,7 @@ func TestHostFilePlace(t *testing.T) {
 			t.Error("a pipe counts as a private file")
 		}
 	})
-	for _, address := range []string{"HTTPS://Alpha-Auriga.Com.:443/results.html", "Https://alpha-auriga.com/", "https://alpha-auriga.com/"} {
+	for _, address := range []string{"HTTPS://Alpha-Auriga.Com.:443/results.html", "Https://alpha-auriga.com/", "https://alpha-auriga.com/", "//alpha-auriga.com/about.html"} {
 		if settings.checkOwnLinks(fmt.Sprintf(`<a href="%s">x</a>`, address), formatHTML, mip) == nil {
 			t.Errorf("accepted: %s", address)
 		}
@@ -432,7 +477,7 @@ func TestInDoubt(t *testing.T) {
 	w.netlify.deploys[other], w.netlify.live = w.netlify.deploys[own], other
 	add(`{"tool":"tools/deploy.py","action":"publish","state":"unclear","deploy":"` + other + `","previous":"` + own + `"}`)
 	blocked(w, commit)
-	w.expect(1, "belongs to tools/deploy.py; resolve it there", "resolve", "--live", other)
+	w.expect(1, "since a publish of tools/deploy.py; resolve it there", "resolve", "--live", other)
 
 	// The release fails its check, and the rollback does not even start.
 	w = newWorld(t)

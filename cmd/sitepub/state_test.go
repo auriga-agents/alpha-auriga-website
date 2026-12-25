@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"math/rand/v2"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -14,8 +15,10 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The table "States of the journal" in DEPLOYER-DESIGN.md, for both programs on one server and one journal: every
@@ -32,6 +35,7 @@ type fault struct {
 	late   bool // but only after the next commands
 	kill   bool // the process ends here
 	status int  // an answer with this status, otherwise none
+	other  bool // a deploy that neither program made gets live just before the request; the run goes on
 }
 
 var faults = []fault{
@@ -40,6 +44,12 @@ var faults = []fault{
 	{name: "process ends, effect", effect: true, kill: true}, {name: "process ends, no effect", kill: true},
 }
 
+var (
+	ends       = fault{name: "process ends", kill: true}
+	foreign    = fault{name: "another deploy appears", other: true}
+	foreignEnd = fault{name: "another deploy appears, process ends", other: true, kill: true}
+)
+
 type stateWorld struct {
 	*world
 	scenario
@@ -47,6 +57,7 @@ type stateWorld struct {
 	wait    string // unclearWait
 	child   *os.Process
 	overlay int
+	before  string // what was live before another deploy appeared
 }
 
 // journalLines reads the journal without the code under test.
@@ -77,6 +88,23 @@ func (w *stateWorld) pending() bool {
 
 func (w *stateWorld) wrong() bool { return w.netlify.bad[w.netlify.live] }
 
+// otherDeploy is the ID of a deploy that neither program made. appear makes it live, with another page than before. It
+// counts as wrong if an entry is open or in doubt: otherwise no program can know that somebody still has to look.
+var otherDeploy = strings.Repeat("e", 24)
+
+func (w *stateWorld) appear() {
+	d := *w.netlify.deploys[w.netlify.live]
+	other := []byte("Another program")
+	d.Files = maps.Clone(d.Files)
+	d.Files["/search.json"], w.netlify.bytes[fileDigest(other)] = fileDigest(other), other
+	if w.netlify.live != otherDeploy {
+		w.before = w.netlify.live
+	}
+	w.netlify.deploys[otherDeploy], w.netlify.live = &d, otherDeploy
+	lines := w.journalLines()
+	w.netlify.bad[otherDeploy] = len(lines) > 0 && slices.Contains([]any{"started", "created", "unclear"}, lines[len(lines)-1]["state"])
+}
+
 // start runs one of the programs. With kill it is a process of its own.
 func (w *stateWorld) start(tool string, args []string, child bool) (int, string) {
 	var cmd *exec.Cmd
@@ -84,7 +112,16 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 	if tool == settings.State.PageTool {
 		w.set("times", "unclearWait", w.wait)
 		if !child {
-			return w.run(args...)
+			// Another test can start a process at this moment. Until its program runs, it holds a copy of the lock.
+			code, out := w.run(args...)
+			for range 1000 {
+				if code != exitBusy {
+					break
+				}
+				time.Sleep(10 * time.Millisecond)
+				code, out = w.run(args...)
+			}
+			return code, out
 		}
 		w.write()
 		cmd = exec.Command(filepath.Join(w.dir, "bin/sitepub"), append([]string{args[0], "--config", w.file("publisher.json"), "--host", host}, args[1:]...)...)
@@ -113,10 +150,19 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 }
 
 // step runs a command and checks the first two rules.
-func (w *stateWorld) step(tool string, args ...string) (int, string) {
+func (w *stateWorld) step(tool string, args ...string) (code int, out string) {
+	w.t.Helper()
+	w.checked(tool, args, func() (func(), int, string) {
+		code, out = w.start(tool, args, false)
+		return nil, code, out
+	})
+	return code, out
+}
+
+func (w *stateWorld) checked(tool string, args []string, run func() (later func(), code int, out string)) func() {
 	w.t.Helper()
 	wrong, pending, before := w.wrong(), w.pending() && w.wait != "0s", w.writes()
-	code, out := w.start(tool, args, false)
+	later, code, out := run()
 	sent := w.writes()[len(before):]
 	complain := func(what string) {
 		w.t.Errorf("%s: %s %v: %s\n%s\nsent: %v\njournal: %v", w.name, tool, args, what, out, sent, w.journalLines())
@@ -130,7 +176,7 @@ func (w *stateWorld) step(tool string, args ...string) (int, string) {
 	if code == 0 && w.wrong() && args[0] != "rollback" && !strings.Contains(out, "Stopped: ") {
 		complain("called a wrong site good")
 	}
-	return code, out
+	return later
 }
 
 const (
@@ -161,20 +207,30 @@ var watchArgs = []string{"watch", "--scope", "mip", "--publish"}
 func (w *stateWorld) recover() {
 	w.t.Helper()
 	history := ""
-	for range 8 {
+	for range 12 {
 		if w.stopFile() != "" {
 			w.lift()
 		}
 		code, out := w.step(pageTool, watchArgs...)
 		history += fmt.Sprintf("watch: %d %s\n", code, out)
+		if w.stopFile() != "" {
+			w.lift()
+		}
 		live := w.netlify.live
-		if code == 0 && !w.wrong() && w.stopFile() == "" {
+		if code == 0 && !w.wrong() {
 			if code, out := w.step(overlayTool, w.publishOverlay()...); code != 0 || w.wrong() {
 				w.t.Errorf("%s: the other program is blocked: %s\n%s", w.name, out, history)
 			}
 			return
 		}
-		theirs := strings.Contains(out, overlayTool)
+		if live == otherDeploy && w.wrong() {
+			// Nobody builds on it. A person takes it back in the interface of the hosting service; the entry stays.
+			w.step(pageTool, "check")
+			w.step(overlayTool, append(w.publishOverlay(), "--despite-stop")...)
+			w.netlify.live = w.before
+			continue
+		}
+		theirs := strings.Contains(out, "of "+overlayTool)
 		tool, args := pageTool, []string{"rollback"}
 		switch {
 		case !w.wrong() && (theirs || strings.Contains(out, "doubt")):
@@ -184,10 +240,10 @@ func (w *stateWorld) recover() {
 			}
 		case !w.wrong():
 			continue // the next pass reads it again
-		case theirs:
-			lines, previous := w.journalLines(), ""
-			for _, line := range lines {
-				if line["action"] == "publish" && line["tool"] == overlayTool {
+		case maker(must((&app{config: must(loadWorld(w.world))}).journal()), live) != pageTool:
+			previous := ""
+			for _, line := range w.journalLines() {
+				if line["action"] == "publish" && line["tool"] == overlayTool && (line["deploy"] == live || line["deploy"] == nil) {
 					previous, _ = line["previous"].(string)
 				}
 			}
@@ -226,6 +282,21 @@ var scenarios = []scenario{
 		w.mustRun(pageTool, watchArgs...)
 		return []string{"rollback"}
 	}},
+	{"rollback of a wrong release", pageTool, "list", false, func(w *stateWorld) []string {
+		w.commit(finished())
+		w.netlify.damage = "list"
+		w.netlify.hook = func(rw http.ResponseWriter, r *http.Request, _ func()) bool { // the way back does not even start
+			if strings.HasSuffix(r.URL.Path, "/deploys/"+first) && w.netlify.live != first {
+				rw.WriteHeader(http.StatusBadGateway)
+				return true
+			}
+			return false
+		}
+		w.start(pageTool, watchArgs, false)
+		w.netlify.hook = nil
+		w.lift()
+		return []string{"rollback"}
+	}},
 	{"publish", overlayTool, "", false, func(w *stateWorld) []string { w.commit(finished()); return w.publishOverlay() }},
 	{"publish, other list", overlayTool, "list", false, func(w *stateWorld) []string { w.commit(finished()); return w.publishOverlay() }},
 	{"publish without uploads, other list", overlayTool, "list", true, func(w *stateWorld) []string { w.commit(finished()); return w.publishOverlay() }},
@@ -238,6 +309,12 @@ var scenarios = []scenario{
 		w.commit(finished())
 		w.mustRun(pageTool, watchArgs...)
 		return w.publishOverlay()
+	}},
+	{"rollback of a wrong release", overlayTool, "list", false, func(w *stateWorld) []string {
+		w.commit(finished())
+		w.netlify.damage = "list"
+		w.start(overlayTool, w.publishOverlay(), false)
+		return []string{"rollback", "--expect", w.netlify.live, "--to", first, "--despite-stop"}
 	}},
 	{"rollback", overlayTool, "", false, func(w *stateWorld) []string {
 		w.commit(finished())
@@ -268,6 +345,7 @@ func (w *stateWorld) mustRun(tool string, args ...string) {
 func newStateWorld(t *testing.T, s scenario, name string) (*stateWorld, []string) {
 	w := &stateWorld{world: newWorld(t), scenario: s, name: s.tool + " " + s.name + ", " + name, wait: "1h"}
 	private(filepath.Join(w.dir, "home/.openclaw/secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
+	w.set("times", "readBackWait", "0s") // one try, so that the number of requests does not depend on the clock
 	args := s.prepare(w)
 	w.netlify.damage, w.netlify.complete = s.damage, s.complete
 	return w, args
@@ -277,13 +355,19 @@ func newStateWorld(t *testing.T, s scenario, name string) (*stateWorld, []string
 type moment struct {
 	request string
 	writes  bool
-	entries int // lines in the journal when it arrives
+	entries int  // lines in the journal when it arrives
+	open    bool // an entry has no result yet
 }
 
 func (w *stateWorld) moments(tool string, args []string) (all []moment) {
 	w.netlify.hook = func(_ http.ResponseWriter, r *http.Request, _ func()) bool {
 		data, _ := os.ReadFile(filepath.Join(w.dir, "state", settings.State.Journal))
-		all = append(all, moment{r.Method + " " + r.URL.Path, r.Method != http.MethodGet, bytes.Count(data, []byte("\n"))})
+		lines, open := w.journalLines(), false
+		if len(lines) > 0 {
+			last := lines[len(lines)-1]["state"]
+			open = last == "started" || last == "created"
+		}
+		all = append(all, moment{r.Method + " " + r.URL.Path, r.Method != http.MethodGet, bytes.Count(data, []byte("\n")), open})
 		return false
 	}
 	w.start(tool, args, false)
@@ -291,13 +375,23 @@ func (w *stateWorld) moments(tool string, args []string) (all []moment) {
 	return all
 }
 
-func (w *stateWorld) hit(s scenario, args []string, at int, f fault) {
-	w.t.Helper()
+// strike starts a command and lets a fault hit one of its requests, or none if it has fewer. counts says which requests
+// count. later is the effect that is still to come.
+func (w *stateWorld) strike(tool string, args []string, at int, f fault, counts func(*http.Request) bool) (hit bool, later func(), code int, out string) {
 	count := 0
-	var later func()
 	w.netlify.hook = func(rw http.ResponseWriter, r *http.Request, done func()) bool {
+		if !counts(r) {
+			return false
+		}
 		if count++; count != at+1 {
 			return false
+		}
+		hit = true
+		if f.other {
+			w.appear()
+			if !f.kill {
+				return false
+			}
 		}
 		if f.late {
 			body := must(io.ReadAll(r.Body))
@@ -321,9 +415,32 @@ func (w *stateWorld) hit(s scenario, args []string, at int, f fault) {
 		}
 		panic(http.ErrAbortHandler)
 	}
-	w.start(s.tool, args, f.kill)
+	code, out = w.start(tool, args, f.kill)
 	w.netlify.hook = nil
-	if count <= at {
+	if lines := w.journalLines(); f.other && len(lines) > 0 && lines[len(lines)-1]["state"] == "failed" {
+		w.netlify.bad[otherDeploy] = false // the run saw that production moved, before it sent anything
+	}
+	return hit, later, code, out
+}
+
+// calm ends the damage of the hosting service: new deploys are good, the damaged ones stay wrong. Time has passed.
+func (w *stateWorld) calm() {
+	if w.netlify.damage == "pages" {
+		bad := w.netlify.bad
+		w.netlify.public = func(_ string, data []byte) []byte {
+			if bad[w.netlify.live] {
+				return append(slices.Clone(data), '!')
+			}
+			return data
+		}
+	}
+	w.netlify.damage, w.netlify.complete, w.wait = "", false, "0s"
+}
+
+func (w *stateWorld) hit(s scenario, args []string, at int, f fault) {
+	w.t.Helper()
+	hit, later, _, _ := w.strike(s.tool, args, at, f, func(*http.Request) bool { return true })
+	if !hit {
 		w.t.Fatalf("%s: the run ended before the request", w.name)
 	}
 	stopped := w.stopFile() != ""
@@ -353,44 +470,32 @@ func (w *stateWorld) hit(s scenario, args []string, at int, f fault) {
 	if later != nil {
 		later()
 	}
-	w.netlify.damage = map[bool]string{true: "pages"}[s.damage == "pages"]
-	w.netlify.complete = false
-	if s.damage == "pages" { // new deploys are good from now on; the damaged one stays wrong
-		damaged := w.netlify.bad
-		w.netlify.damage = ""
-		w.netlify.public = func(_ string, data []byte) []byte {
-			if damaged[w.netlify.live] {
-				return append(slices.Clone(data), '!')
-			}
-			return data
-		}
-	}
-	w.wait = "0s"
+	w.calm()
 	w.recover()
 }
 
-// With -short, only the first and the last of several uploads in a row are hit.
+// With -short, only every sixth case runs.
 func TestStates(t *testing.T) {
 	for _, s := range scenarios {
 		t.Run(strings.ReplaceAll(s.tool+" "+s.name, "/", "-"), func(t *testing.T) {
 			w, args := newStateWorld(t, s, "undisturbed")
 			all := w.moments(s.tool, args)
 			writes, cases := 0, 0
-			upload := func(at int) bool {
-				return at >= 0 && at < len(all) && strings.HasPrefix(all[at].request, http.MethodPut)
-			}
 			for at, m := range all {
 				var hits []fault
 				if m.writes {
 					writes++
-					if hits = faults; testing.Short() && upload(at-1) && upload(at) && upload(at+1) {
-						hits = nil
-					}
+					hits = faults
 				} else if at+1 < len(all) && all[at+1].entries != m.entries || at > 0 && all[at-1].entries != m.entries || at == len(all)-1 {
-					hits = faults[5:] // the process ends before or after a journal entry
+					hits = []fault{ends} // before or after a journal entry
+				}
+				if m.open {
+					hits = append(slices.Clone(hits), foreign, foreignEnd)
 				}
 				for _, f := range hits {
-					cases++
+					if cases++; testing.Short() && cases%6 != 0 {
+						continue
+					}
 					t.Run(fmt.Sprintf("%d %s", at, f.name), func(t *testing.T) {
 						t.Parallel()
 						w, args := newStateWorld(t, s, fmt.Sprintf("%d %s: %s", at, m.request, f.name))
@@ -400,5 +505,199 @@ func TestStates(t *testing.T) {
 			}
 			t.Logf("%d requests, %d of them write, %d cases", len(all), writes, cases)
 		})
+	}
+}
+
+// Several faults in a row, while a person or a schedule leads back from the first one. The sequences are random, but
+// always the same: SITEPUB_SEED and SITEPUB_SEQUENCES choose others and more of them.
+func TestStatesTwoFaults(t *testing.T) {
+	number := func(name string, fallback int) int {
+		if value := os.Getenv(name); value != "" {
+			return must(strconv.Atoi(value))
+		}
+		return fallback
+	}
+	seed, sequences := number("SITEPUB_SEED", 1), number("SITEPUB_SEQUENCES", map[bool]int{true: 20, false: 90}[testing.Short()])
+	for i := range sequences {
+		t.Run(strconv.Itoa(i), func(t *testing.T) {
+			t.Parallel()
+			random := rand.New(rand.NewPCG(uint64(seed), uint64(i)))
+			s := scenarios[random.IntN(len(scenarios))]
+			w, args := newStateWorld(t, s, "sequence "+strconv.Itoa(i))
+			w.wait = []string{"1h", "0s"}[random.IntN(2)]
+			tool, live := s.tool, ""
+			for range 2 + random.IntN(2) {
+				f := append(slices.Clone(faults), foreign, foreignEnd)[random.IntN(len(faults)+2)]
+				at, onlyWrites := random.IntN(6), random.IntN(3) > 0
+				w.name += fmt.Sprintf(" | %s %v, wait %s, %d %s", tool, args, w.wait, at, f.name)
+				later := w.checked(tool, args, func() (func(), int, string) {
+					_, later, code, out := w.strike(tool, args, at, f, func(r *http.Request) bool { return !onlyWrites || r.Method != http.MethodGet })
+					return later, code, out
+				})
+				if w.stopFile() != "" {
+					w.lift()
+				}
+				if later != nil { // it comes before the waiting time is over: that is what the time is for
+					later()
+				}
+				if later != nil || random.IntN(2) == 0 {
+					w.wait = "0s"
+				}
+				live = w.netlify.live
+				switch random.IntN(4) {
+				case 0:
+					tool, args = pageTool, watchArgs
+				case 1:
+					tool, args = pageTool, []string{"rollback"}
+				case 2:
+					if tool, args = []string{pageTool, overlayTool}[random.IntN(2)], []string{"resolve", "--live", live}; w.wrong() {
+						tool, args = pageTool, []string{"rollback"}
+					}
+				case 3:
+					tool, args = overlayTool, []string{"rollback", "--expect", live, "--to", first, "--despite-stop"}
+				}
+			}
+			w.calm()
+			w.recover()
+		})
+	}
+}
+
+// expects runs a command and compares its exit code and a part of its message.
+func (w *stateWorld) expects(code int, part, tool string, args ...string) {
+	w.t.Helper()
+	if got, out := w.start(tool, args, false); got != code || !strings.Contains(out, part) {
+		w.t.Fatalf("%s: %s %v: code %d, want %d with %q:\n%s\njournal: %v", w.name, tool, args, got, code, part, out, w.journalLines())
+	}
+	if w.stopFile() != "" {
+		w.lift()
+	}
+}
+
+// answer lets the first request that ends with a text fail with an error, with or without its effect.
+func (w *stateWorld) answer(end string, creates int, effect bool) {
+	w.netlify.hook = func(rw http.ResponseWriter, r *http.Request, done func()) bool {
+		if r.Method == http.MethodGet || !strings.HasSuffix(r.URL.Path, end) {
+			return false
+		}
+		if creates--; creates != 0 {
+			return false
+		}
+		if effect {
+			done()
+		}
+		rw.WriteHeader(http.StatusBadGateway)
+		return true
+	}
+}
+
+// An entry in doubt blocks both programs, whatever it names, until the program that wrote it closes it.
+func TestDoubtBlocks(t *testing.T) {
+	good := scenario{tool: pageTool, prepare: func(w *stateWorld) []string { w.commit(finished()); return nil }}
+	for name, begin := range map[string]func(w *stateWorld){
+		"release": func(w *stateWorld) {
+			w.answer("/submit_post", 2, false)
+			w.expects(3, "no clear result of the release", pageTool, watchArgs...)
+		},
+		"rollback": func(w *stateWorld) {
+			w.mustRun(pageTool, watchArgs...)
+			w.answer("/restore", 1, false)
+			w.expects(3, "rollback without a clear result", pageTool, "rollback")
+		},
+	} {
+		w, _ := newStateWorld(t, good, name)
+		begin(w)
+		w.netlify.hook = nil
+		w.appear()
+		w.expects(3, "has no good result", pageTool, watchArgs...)
+		count := len(w.writes())
+		for range 2 {
+			w.expects(1, "is in doubt since a "+map[string]string{"release": "publish", "rollback": "rollback"}[name]+" of sitepub", pageTool, "check")
+			w.expects(3, "is in doubt", pageTool, watchArgs...)
+			w.expects(1, "is in doubt", overlayTool, append(w.publishOverlay(), "--despite-stop")...)
+			w.expects(1, "resolve it there", overlayTool, "resolve", "--live", w.netlify.live)
+			w.netlify.live = w.before // the same when the good deploy is back
+		}
+		if len(w.writes()) != count {
+			t.Errorf("%s: a blocked run wrote: %v", name, w.writes()[count:])
+		}
+		w.expects(0, "Accepted", pageTool, "resolve", "--live", w.netlify.live)
+		w.mustRun(pageTool, watchArgs...)
+	}
+}
+
+// The answer with the ID is lost, and the pages are wrong: the release gets its ID before anything else, so that a
+// rollback closes it.
+func TestLostID(t *testing.T) {
+	bad := scenario{tool: pageTool, damage: "pages", complete: true, prepare: func(w *stateWorld) []string { w.commit(finished()); return nil }}
+	w, _ := newStateWorld(t, bad, "good way back")
+	w.answer("/deploys", 2, true)
+	w.expects(3, first+" is live again", pageTool, watchArgs...)
+	w.calm()
+	w.wait = "1h" // nothing is left to wait for
+	w.expects(0, "", overlayTool, w.publishOverlay()...)
+	w.expects(0, "Live: ", pageTool, watchArgs...)
+
+	w, _ = newStateWorld(t, bad, "lost way back")
+	w.answer("/deploys", 2, true)
+	inner := w.netlify.hook
+	w.netlify.hook = func(rw http.ResponseWriter, r *http.Request, done func()) bool {
+		if strings.HasSuffix(r.URL.Path, "/restore") {
+			rw.WriteHeader(http.StatusBadGateway)
+			return true
+		}
+		return inner(rw, r, done)
+	}
+	w.expects(3, "was not rolled back", pageTool, watchArgs...)
+	w.netlify.hook = nil
+	w.calm()
+	w.expects(0, "Live again: "+first, pageTool, "rollback")
+
+	// The ID cannot be written: an alarm, and no further request.
+	w, _ = newStateWorld(t, bad, "no journal")
+	w.answer("/deploys", 2, true)
+	inner = w.netlify.hook
+	journal := filepath.Join(w.dir, "state", settings.State.Journal)
+	w.netlify.hook = func(rw http.ResponseWriter, r *http.Request, done func()) bool {
+		hit := inner(rw, r, done)
+		if hit {
+			check(os.Chmod(journal, 0o400))
+		}
+		return hit
+	}
+	w.expects(3, "could not be written into the journal", pageTool, watchArgs...)
+	check(os.Chmod(journal, 0o600))
+	if sent := w.writes(); !strings.HasSuffix(sent[len(sent)-1], "/deploys") {
+		t.Errorf("a request after the lost entry: %v", sent)
+	}
+}
+
+// tools/deploy.py closes its own open rollback by the table, and then takes the wrong release back.
+func TestOverlayRollbackAgain(t *testing.T) {
+	bad := scenario{tool: overlayTool, damage: "list", prepare: func(w *stateWorld) []string { w.commit(finished()); return nil }}
+	for _, effect := range []bool{false, true} {
+		w, _ := newStateWorld(t, bad, fmt.Sprintf("effect %v", effect))
+		w.expects(1, "Refused", overlayTool, w.publishOverlay()...)
+		back := []string{"rollback", "--expect", w.netlify.live, "--to", first, "--despite-stop"}
+		w.answer("/restore", 1, effect)
+		w.expects(1, "Refused", overlayTool, back...)
+		w.netlify.hook = nil
+		count := len(w.writes())
+		if effect {
+			w.expects(0, "the earlier rollback worked", overlayTool, back...)
+		} else {
+			w.expects(1, "can still have an effect", overlayTool, back...)
+		}
+		if len(w.writes()) != count {
+			t.Errorf("%s: sent again: %v", w.name, w.writes()[count:])
+		}
+		w.calm()
+		if !effect {
+			w.expects(0, "rolled back", overlayTool, back...)
+		}
+		if w.netlify.live != first || slices.ContainsFunc(w.journalLines(), func(line map[string]any) bool { return line["state"] == "accepted" }) {
+			t.Errorf("%s: live %s, journal %v", w.name, w.netlify.live, w.journalLines())
+		}
+		w.expects(0, "Live: ", pageTool, watchArgs...)
 	}
 }

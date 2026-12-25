@@ -254,7 +254,13 @@
       ".yml",
       ".html"
     ],
-    "selectedFiles": "^images/[A-Za-z0-9_-]+\\.(?:webp|png|jpg)$"
+    "selectedFiles": "^images/[A-Za-z0-9_-]+\\.(?:webp|png|jpg)$",
+    "linkKinds": [
+      "stylesheet",
+      "icon",
+      "canonical",
+      "alternate"
+    ]
   },
   "chat": {
     "state": "closed",

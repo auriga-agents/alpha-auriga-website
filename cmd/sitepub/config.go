@@ -104,6 +104,7 @@ type config struct {
 		Reference         string
 		AddressFiles      []string
 		SelectedFiles     pattern
+		LinkKinds         []string // values of rel in <link>
 	}
 	Chat struct {
 		State string
