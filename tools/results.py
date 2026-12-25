@@ -19,7 +19,7 @@ from pathlib import Path
 import re
 from string import Template
 
-from tools import deploy, navigation, reading, settings
+from tools import collection, deploy, navigation, reading, settings
 
 ROOT = deploy.ROOT
 
@@ -279,6 +279,10 @@ def build(survey, out):
         files[path + '.html'] = pages.results_page(prior[path + '.html'].decode(), lang)
         files[path + '.md'] = pages.results_copy(files[path + '.html'], lang, reading.SITE + path + '.html')
         put(rows, results, pages.results_rows(lang))
+        # The history page and the bibliography follow their sources. A page without a change is not part of the release.
+        for name, _, html, text, own in collection.pages(lang, t['directory'], prior):
+            files[t['directory'] + name + '.html'], files[t['directory'] + name + '.md'] = html, text
+            put(rows, name, own)
         files[index] = json.dumps(rows, indent=2, ensure_ascii=False) + '\n'
     files = {path: text.encode() for path, text in files.items()}
     require(files.keys() <= prior.keys(), 'Only replacements')

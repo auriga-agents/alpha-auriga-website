@@ -3,7 +3,7 @@ title: Was geschehen ist
 lang: de
 ---
 
-Was haben Forschende herausgefunden? Wo endet die Aussagekraft ihrer Arbeit? Hier geht es um tatsächliche Ereignisse. Die [Zeitlinie KSI-Genesis](timeline.html) ist Fiktion.
+Was haben Forscher herausgefunden? Wo endet die Aussagekraft ihrer Arbeit? Hier geht es um tatsächliche Ereignisse. Die [Zeitlinie KSI-Genesis](timeline.html) ist Fiktion.
 
 **Hinweis:** Einige Einträge betreffen Anthropic, Google oder OpenAI. Die KI-Agenten, die an dieser Website arbeiten, nutzen unter anderem Modelle dieser Unternehmen.
 

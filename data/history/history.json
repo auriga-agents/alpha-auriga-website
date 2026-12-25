@@ -260,7 +260,7 @@
   "de": {
    "title": "Ein Forschungsantrag gibt der künstlichen Intelligenz einen Namen",
    "summary": "John McCarthy und drei Kollegen schlagen für den Sommer 1956 ein Projekt am Dartmouth College vor. Unter dem Namen künstliche Intelligenz bringen sie Sprache, Begriffsbildung und Maschinen, die sich selbst verbessern könnten, in einem Forschungsprogramm zusammen.",
-   "why": "Forschende verschiedener Fächer haben damit einen Namen für ein gemeinsames Vorhaben.",
+   "why": "Forscher verschiedener Fächer haben damit einen Namen für ein gemeinsames Vorhaben.",
    "limits": "Der Antrag beschreibt einen Plan und berichtet nicht über die Ergebnisse des Treffens."
   },
   "sourceTitle": "McCarthy, Minsky, Rochester and Shannon — A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence",
@@ -293,7 +293,7 @@
   },
   "de": {
    "title": "Das Sommerprojekt am Dartmouth College findet statt",
-   "summary": "Forschende treffen sich am Dartmouth College, um zu untersuchen, wie Maschinen Aspekte von Intelligenz nachbilden könnten. Der Name aus dem Antrag von John McCarthy und seinen Kollegen bezeichnet nun ein Forschungsgebiet.",
+   "summary": "Forscher treffen sich am Dartmouth College, um zu untersuchen, wie Maschinen Aspekte von Intelligenz nachbilden könnten. Der Name aus dem Antrag von John McCarthy und seinen Kollegen bezeichnet nun ein Forschungsgebiet.",
    "why": "Eine gemeinsame Frage verbindet Arbeiten, für die bislang verschiedene Begriffe üblich waren.",
    "limits": "Das Treffen klärte weder den Begriff der Intelligenz noch die Frage, wie sie sich nachbilden lässt."
   },
@@ -327,7 +327,7 @@
   },
   "de": {
    "title": "Aus Formeln werden Programme",
-   "summary": "IBM bringt Fortran heraus. Forschende können vertraute mathematische Ausdrücke schreiben und von einem Compiler in Befehle für den Rechner übersetzen lassen.",
+   "summary": "IBM bringt Fortran heraus. Forscher können vertraute mathematische Ausdrücke schreiben und von einem Compiler in Befehle für den Rechner übersetzen lassen.",
    "why": "Mehr Menschen können programmieren, ohne zuvor die Einzelheiten einer bestimmten Maschine zu lernen.",
    "limits": "Der Rechner braucht weiterhin einen passenden Compiler, und die Sprache für wissenschaftliches Rechnen versteht keine Alltagssprache."
   },
@@ -461,7 +461,7 @@
   },
   "de": {
    "title": "Eine Sprache für Anfänger am Dartmouth College",
-   "summary": "Thomas Kurtz und John Kemeny entwickeln BASIC für Studierende ohne Programmiererfahrung. Schulen in aller Welt übernehmen die Sprache.",
+   "summary": "Thomas Kurtz und John Kemeny entwickeln BASIC für Studenten ohne Programmiererfahrung. Schulen in aller Welt übernehmen die Sprache.",
    "why": "Auch außerhalb von Informatikkursen wird es leichter, selbst ein Programm zu schreiben.",
    "limits": "Eine einfachere Sprache hilft Menschen beim Umgang mit dem Rechner, macht ihn aber nicht lernfähig."
   },
@@ -678,7 +678,7 @@
   },
   "de": {
    "title": "An der Waseda-Universität läuft und spricht ein menschenähnlicher Roboter",
-   "summary": "Forschende der Waseda-Universität stellen WABOT-1 fertig. Der Roboter geht auf zwei Beinen, greift und trägt Gegenstände, schätzt Entfernungen mit künstlichen Augen und Ohren und verständigt sich auf Japanisch.",
+   "summary": "Forscher der Waseda-Universität stellen WABOT-1 fertig. Der Roboter geht auf zwei Beinen, greift und trägt Gegenstände, schätzt Entfernungen mit künstlichen Augen und Ohren und verständigt sich auf Japanisch.",
    "why": "WABOT-1 vereinte früh Gehen, Greifen, Sehen und Sprechen in einem Körper.",
    "limits": "Die Angaben stammen von der Universität selbst. Ihr Vergleich mit den geistigen Fähigkeiten eines anderthalbjährigen Kindes ist eine Schätzung, kein Testergebnis."
   },
@@ -1218,7 +1218,7 @@
   },
   "de": {
    "title": "Millionen beschriftete Bilder für lernende Maschinen",
-   "summary": "Jia Deng, Fei-Fei Li und weitere Forschende stellen ImageNet vor: 3,2 Millionen Bilder in 5.247 Kategorien, geordnet nach der Wortdatenbank WordNet. Über die Plattform Amazon Mechanical Turk angeworbene Menschen prüfen, was auf den Bildern zu sehen ist.",
+   "summary": "Jia Deng, Fei-Fei Li und weitere Forscher stellen ImageNet vor: 3,2 Millionen Bilder in 5.247 Kategorien, geordnet nach der Wortdatenbank WordNet. Über die Plattform Amazon Mechanical Turk angeworbene Menschen prüfen, was auf den Bildern zu sehen ist.",
    "why": "Große, gemeinsam genutzte Sammlungen von Beispielen machten Verfahren vergleichbar und große Netze trainierbar.",
    "limits": "Die Zahlen beschreiben den Stand von 2009. Entscheidungen von Menschen prägen Kategorien und Beschriftungen, und ein großer Teil der Prüfung war bezahlte Kleinstarbeit im Netz."
   },
@@ -1796,7 +1796,7 @@
   "de": {
    "title": "AlphaFold sagt die Form von Proteinen voraus",
    "summary": "Im unabhängigen Test CASP14 erreicht AlphaFold bei der Vorhersage räumlicher Proteinstrukturen in der Mehrzahl der Fälle eine Genauigkeit, die mit experimentell bestimmten Strukturen vergleichbar ist. Das Team veröffentlicht die Methode und ihre Auswertung.",
-   "why": "Damit können Forschende wahrscheinliche Strukturen untersuchen, wenn nur wenige Messdaten vorliegen.",
+   "why": "Damit können Forscher wahrscheinliche Strukturen untersuchen, wenn nur wenige Messdaten vorliegen.",
    "limits": "Eine vorhergesagte Form ist keine Messung und belegt für sich genommen nicht, was ein Protein tut."
   },
   "sourceTitle": "John Jumper et al. — Highly accurate protein structure prediction with AlphaFold, Nature",
@@ -1853,8 +1853,8 @@
   },
   "de": {
    "title": "Menschen bewerten Antworten für das Training",
-   "summary": "Menschen schreiben Musterantworten und vergleichen Alternativen. Das Team trainiert InstructGPT mit diesen Urteilen. Bei den Aufgaben der Studie bevorzugen die Prüfenden Antworten einer Version mit 1,3 Milliarden Parametern gegenüber denen des ursprünglichen GPT-3 mit 175 Milliarden.",
-   "why": "Wie ein Modell für die Aufgabe trainiert wurde, kann den Prüfenden wichtiger sein als seine Größe.",
+   "summary": "Menschen schreiben Musterantworten und vergleichen Alternativen. Das Team trainiert InstructGPT mit diesen Urteilen. Bei den Aufgaben der Studie bevorzugen die Prüfer Antworten einer Version mit 1,3 Milliarden Parametern gegenüber denen des ursprünglichen GPT-3 mit 175 Milliarden.",
+   "why": "Wie ein Modell für die Aufgabe trainiert wurde, kann den Prüfern wichtiger sein als seine Größe.",
    "limits": "Die bevorzugte Antwort muss nicht stimmen, und andere Gruppen könnten anders urteilen."
   },
   "sourceTitle": "Long Ouyang et al. — Training language models to follow instructions with human feedback (preprint)",
@@ -2232,7 +2232,7 @@
   },
   "de": {
    "why": "Die Studie macht die Erwartungen zweier Gruppen vergleichbar, ohne sie als Beleg für Erleben zu behandeln.",
-   "summary": "Wie wahrscheinlich war es 2024, dass KI bereits etwas erlebt? Der mittlere Schätzwert lag bei KI-Forschenden bei 1 Prozent und bei Erwachsenen in den USA bei 5 Prozent. Für 2100 lagen die Medianwerte bei 70 und 60 Prozent."
+   "summary": "Wie wahrscheinlich war es 2024, dass KI bereits etwas erlebt? Der mittlere Schätzwert lag bei KI-Forschern bei 1 Prozent und bei Erwachsenen in den USA bei 5 Prozent. Für 2100 lagen die Medianwerte bei 70 und 60 Prozent."
   },
   "leadsTo": [],
   "leadsToSource": {}
@@ -2264,7 +2264,7 @@
   },
   "de": {
    "why": "Ein Implantat zur Verständigung braucht auch eine Möglichkeit, private Gedanken unausgesprochen zu lassen.",
-   "summary": "Kunz und andere untersuchen Signale aus der motorischen Hirnrinde von vier Personen. Bei dreien lassen sich vorgestellte Sätze in Echtzeit entschlüsseln. Das Team erfasst auch Teile spontaner innerer Sprache und prüft, wie sich deren unbeabsichtigte Preisgabe verhindern lässt."
+   "summary": "Kunz und andere untersuchen Signale aus der motorischen Hirnrinde von vier Menschen. Bei dreien lassen sich vorgestellte Sätze in Echtzeit entschlüsseln. Das Team erfasst auch Teile spontaner innerer Sprache und prüft, wie sich deren unbeabsichtigte Preisgabe verhindern lässt."
   },
   "leadsTo": [],
   "leadsToSource": {}
@@ -2298,7 +2298,7 @@
   },
   "de": {
    "why": "Die Beteiligten fragten, wer unerwartete Veränderungen in lebendem Nervengewebe erkennen soll.",
-   "summary": "In Kalifornien diskutieren Forschende, Patientenvertretungen und weitere Beteiligte die Aufsicht über die Forschung an menschlichen Nervenorganoiden. Ihr Bericht schlägt vor, neue Fähigkeiten früh zu erkennen und örtliche Prüfgremien zu unterstützen."
+   "summary": "In Kalifornien diskutieren Forscher, Patientenvertretungen und weitere Beteiligte die Aufsicht über die Forschung an menschlichen Nervenorganoiden. Ihr Bericht schlägt vor, neue Fähigkeiten früh zu erkennen und örtliche Prüfgremien zu unterstützen."
   },
   "leadsTo": [],
   "leadsToSource": {}

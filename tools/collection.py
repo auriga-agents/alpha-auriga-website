@@ -152,29 +152,35 @@ def entries(name, title, rows):
         yield dict(objectID=href, href=href, title=title, section=' '.join(section.split()), text=' '.join(text.split()))
 
 
+def pages(lang, prefix, prior):
+    """The two pages of one language: name, label, page, text copy and search entries."""
+    home = (navigation.SETTINGS / prefix / 'index.html').read_text()  # the header before `menu` adds its groups
+    for name, root, (title, article, info, own) in (
+            ('events', 'aa-history', history(lang)),
+            ('bibliography', 'aa-library', library(lang, earlier(prior[prefix + 'bibliography.html'].decode())))):
+        path = prefix + name
+        info = {'@context': 'https://schema.org', '@type': 'WebPage', 'url': f'{reading.SITE}{path}.html', 'name': title,
+                'inLanguage': lang, 'genre': 'Nonfiction', **info}
+        label, text = reading.companion(reading.document(name, lang, escape(title), info, f'<main>{plain(article, lang)}</main>'), path)
+        yield name, label, shell(name, lang, title, info, article, root, home), text, list(entries(name, title, own))
+
+
 def build(out):
     prior = published()
     files = {'assets/' + f: (ROOT / 'assets' / f).read_bytes() for f in ('history.js', 'library.css', 'library.js')}
     files['assets/history.css'] = history_page.stylesheet().encode()
     listing = prior['llms.txt'].decode()
     for lang, prefix in LANGUAGES:
-        home = (navigation.SETTINGS / prefix / 'index.html').read_text()  # the header before `menu` adds its groups
         rows = json.loads(prior[prefix + 'search.json'])
-        for name, root, (title, article, info, own) in (
-                ('events', 'aa-history', history(lang)),
-                ('bibliography', 'aa-library', library(lang, earlier(prior[prefix + 'bibliography.html'].decode())))):
+        for name, label, html, text, own in pages(lang, prefix, prior):
             path = prefix + name
-            info = {'@context': 'https://schema.org', '@type': 'WebPage', 'url': f'{reading.SITE}{path}.html', 'name': title,
-                    'inLanguage': lang, 'genre': 'Nonfiction', **info}
-            files[path + '.html'] = shell(name, lang, title, info, article, root, home).encode()
-            label, text = reading.companion(reading.document(name, lang, escape(title), info, f'<main>{plain(article, lang)}</main>'), path)
-            files[path + '.md'] = text.encode()
+            files[path + '.html'], files[path + '.md'] = html.encode(), text.encode()
             listing = navigation.replace(r'- \[[^]\n]+\]\(' + re.escape(f'{reading.SITE}{path}.md') + r'\)',
                                          f'- [{label}]({reading.SITE}{path}.md)', listing)
             # New entries take the place of the old ones of the same page.
             place = next(i for i, row in enumerate(rows) if row['href'].split('#')[0] == name + '.html')
             rows = [row for row in rows if row['href'].split('#')[0] != name + '.html']
-            rows[place:place] = entries(name, title, own)
+            rows[place:place] = own
         files[prefix + 'search.json'] = (json.dumps(rows, indent=2, ensure_ascii=False) + '\n').encode()
     files['llms.txt'] = listing.encode()
     changed = {'/' + p: data for p, data in files.items() if prior.get(p) != data}

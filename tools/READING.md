@@ -35,7 +35,7 @@ For each reading page, `READING_SHELL` pins the markup outside the JSON-LD and a
 
 ```sh
 python3 -m tools.collection ../history-overlay
-diff -qr releases/2026-12-25-history-library ../history-overlay
+# differs from releases/2026-12-25-history-library in the German words for people
 python3 -m unittest tests.test_collection
 python3 -m tests.test_foreign ../history-overlay
 node tools/collection-browser.cjs SNAPSHOT ../history-overlay SCREENSHOTS
@@ -51,7 +51,9 @@ The browser suite runs in Chromium; a fourth argument names another installed Pl
 - **Links.** Only `https`, no UUID in an address (it looks like a visitor ID and is refused), no copies on course pages. Prefer the DOI, the publisher or a repository.
 - **Quarto sources.** `bibliography.qmd` holds only the title and a place for the article. `events.qmd` is unchanged, because the older releases are rebuilt from it. The planner refuses a plain render of both pages.
 
-The corrected sentence on inner speech is in `data/reading/events.json`. The rebuild tests of the older releases put the published sentence back first.
+The corrected sentence on inner speech is in `data/reading/events.json`. The rebuild tests of the older releases put the published sentence back first. They also put back the German words for people that were used until 25 December 2026 (`tests/earlier_words.py`).
+
+`tools.results build` renders both pages again and adds each one that differs from the published page to the release. Shorter words can make a graphic lower, because its lines break in other places.
 
 ## Survey results
 

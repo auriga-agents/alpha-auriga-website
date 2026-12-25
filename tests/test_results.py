@@ -280,7 +280,7 @@ class ReleaseTest(unittest.TestCase):
         return Path(tmp.name)
 
     def test_only_replacements_on_the_release_before(self):
-        for release, count, earlier in ((BARS, 21, SURVEY.release['earlier'][:-1]), (RELEASE, 6, SURVEY.release['earlier'])):
+        for release, count, earlier in ((BARS, 21, SURVEY.release['earlier'][:-1]), (RELEASE, 10, SURVEY.release['earlier'])):
             with self.subTest(release=release.name):
                 files, info = d.overlay(release, spec(release)['baseDeploy'], live(release))
                 self.assertEqual((len(files), info['delete'], 'add' in info), (count, {}, False))
@@ -291,17 +291,23 @@ class ReleaseTest(unittest.TestCase):
                 self.assertEqual(scan(release, [f for f in release.rglob('*') if f.suffix == '.html']), {})
         self.assertIn(BASE, d.SAFE_ROLLBACKS)  # a recorded release
 
-    def test_nothing_changes_but_the_charts(self):
+    def test_nothing_changes_but_the_charts_and_the_german_words(self):
+        """tests/test_collection.py shows that the German pages were the same with the earlier words."""
         prior, new = r.published(SURVEY.release), navigation.contents(RELEASE)
-        self.assertEqual(new.keys(), {prefix + name for prefix in LANGUAGES.values() for name in ('results.html', 'results.md', 'search.json')})
+        self.assertEqual(new.keys(), {prefix + name for prefix in LANGUAGES.values() for name in ('results.html', 'results.md', 'search.json')}
+                         | {'de/events.html', 'de/events.md', 'de/bibliography.html', 'de/bibliography.md'})
         for prefix in LANGUAGES.values():
             old, now = (re.split('<main .*</main>', files[prefix + 'results.html'].decode(), flags=re.S) for files in (prior, new))
             self.assertEqual(old, now)
-            old, now = ([row for row in json.loads(files[prefix + 'search.json']) if not row['href'].startswith('results.html')] for files in (prior, new))
-            self.assertEqual(old, now)
+            changed = ('results.html', 'events.html', 'bibliography.html') if prefix else ('results.html',)
+            old, now = (json.loads(files[prefix + 'search.json']) for files in (prior, new))
+            self.assertEqual([row['href'] for row in old], [row['href'] for row in now])
+            for before, after in zip(old, now):
+                if not before['href'].startswith(changed):
+                    self.assertEqual(before, after)
 
     def test_without_the_approval_or_with_one_changed_byte_it_is_refused(self):
-        for release, names in ((BARS, ('results.html', 'about.html', 'index.html')), (RELEASE, ('results.html',))):
+        for release, names in ((BARS, ('results.html', 'about.html', 'index.html')), (RELEASE, ('results.html', 'events.html', 'bibliography.html'))):
             base = spec(release)['baseDeploy']
             with patch.dict(d.REVIEWED_FILES):
                 del d.REVIEWED_FILES[base]
@@ -311,8 +317,10 @@ class ReleaseTest(unittest.TestCase):
             for path in names:
                 for prefix in LANGUAGES.values():
                     file = root / prefix / path
+                    if not file.exists():  # only the German page is part of the release
+                        continue
                     data = file.read_bytes()
-                    file.write_bytes(data + b'\n')
+                    file.write_bytes(data.replace(b'</main>', b'<p>Single answer</p></main>'))
                     with self.subTest(path=prefix + path), self.assertRaisesRegex(d.Refusal, 'Unreviewed HTML'):
                         d.overlay(root, base, live(release))
                     file.write_bytes(data)

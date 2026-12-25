@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from tests import earlier_words
 from tests.test_foreign import scan
 from tools import deploy as d, navigation as n, reading as r
 
@@ -55,10 +56,8 @@ class RebuildTest(unittest.TestCase):
     def published_events(self):
         """The reading sources with the events and the history of the website as they were published."""
         root = self.tmp / 'sources'
+        earlier_words.restore(root)
         for lang in ('en', 'de'):
-            (root / lang).mkdir(parents=True)
-            for name in r.PAGES:
-                shutil.copyfile(d.ROOT / lang / (name + '.qmd'), root / lang / (name + '.qmd'))
             file = root / lang / 'development.qmd'
             text, count = re.subn(r'(?m)^## [^\n]+ \{#closed\}\n\n[^\n]+$', lambda m: EARLIER[lang], file.read_text())
             self.assertEqual(count, 1)
@@ -67,8 +66,7 @@ class RebuildTest(unittest.TestCase):
         sources = patch.object(r, 'ROOT', root)
         sources.start()
         self.addCleanup(sources.stop)
-        source = self.tmp / 'published'
-        shutil.copytree(r.DATA, source)
+        source = root / 'data/reading'
         text = (source / 'events.json').read_text()
         for new, old in CORRECTED.items():
             self.assertEqual(text.count(new), 1)

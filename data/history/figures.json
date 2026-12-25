@@ -380,13 +380,13 @@
   "de": {
    "title": "Wer ist die Maschine?",
    "labels": {
-    "q": "Fragende Person",
+    "q": "Fragesteller",
     "h": "Mensch, nicht zu sehen",
     "m": "Maschine, nicht zu sehen",
     "l": "Zwischen ihnen gehen nur schriftliche Nachrichten hin und her"
    },
    "note": "In seiner Prognose nennt Turing {min} Minuten Befragung: ein Vorschlag, kein Ergebnis",
-   "alt": "Eine fragende Person tauscht nur schriftliche Nachrichten mit einem Menschen und einer Maschine aus, sieht beide nicht und soll sie unterscheiden."
+   "alt": "Ein Fragesteller tauscht nur schriftliche Nachrichten mit einem Menschen und einer Maschine aus, sieht beide nicht und soll sie unterscheiden."
   },
   "keyNumbers": [
    "min"
@@ -438,10 +438,10 @@
    "title": "Erst der Name, dann das Treffen",
    "labels": {
     "a": "{doc|date}: Antrag mit dem Namen „künstliche Intelligenz“",
-    "b": "Sommer {mt|year}, geplant: {months} Monate, {people} Personen"
+    "b": "Sommer {mt|year}, geplant: {months} Monate, {people} Menschen"
    },
    "note": "Gestrichelt: ein Plan, Lage im Sommer ungefähr",
-   "alt": "Der Antrag vom August 1955 nennt die künstliche Intelligenz beim Namen und plant für den Sommer 1956 {months} Monate Arbeit mit {people} Personen."
+   "alt": "Der Antrag vom August 1955 nennt die künstliche Intelligenz beim Namen und plant für den Sommer 1956 {months} Monate Arbeit mit {people} Menschen."
   },
   "keyNumbers": [
    "months",
@@ -493,7 +493,7 @@
     "a": "Antrag {y1|year}",
     "a1": "„Künstliche Intelligenz“ ist der Titel eines Vorhabens",
     "b": "Treffen {y2|year}",
-    "b1": "Forschende aus mehreren Fächern arbeiten daran",
+    "b1": "Forscher aus mehreren Fächern arbeiten daran",
     "f": "Der Name steht nun für ein Forschungsgebiet"
    },
    "note": "Auch danach offen: Was ist Intelligenz?",
@@ -759,7 +759,7 @@
     "k": "Thomas Kurtz",
     "j": "John Kemeny",
     "b": "BASIC, Dartmouth College, {y|year}",
-    "s": "Studierende ohne Programmier­erfahrung",
+    "s": "Studenten ohne Programmier­erfahrung",
     "w": "Schulen in aller Welt"
    },
    "note": "Wie viele Schulen, sagt die Quelle nicht",
@@ -1320,13 +1320,13 @@
    "labels": {
     "h": "Anteil der Urteile „annehmbar“",
     "a": "MYCIN",
-    "b": "{f} Lehrende",
+    "b": "{f} Dozenten",
     "bv": "{b|pct} bis {c|pct}",
     "d": "Assistenzarzt oder -ärztin",
-    "e": "Studierende Person"
+    "e": "Student"
    },
-   "note": "{k} schwierige Fälle, {j} Prüfende. Umrandeter Teil des Balkens: Spanne unter den Lehrenden.",
-   "alt": "Von den Urteilen der Fachleute, die die Urheber nicht kannten, lauteten bei MYCIN {a|pct} „annehmbar“, bei {f} Lehrenden {b|pct} bis {c|pct}."
+   "note": "{k} schwierige Fälle, {j} Prüfer. Umrandeter Teil des Balkens: Spanne unter den Dozenten.",
+   "alt": "Von den Urteilen der Fachleute, die die Urheber nicht kannten, lauteten bei MYCIN {a|pct} „annehmbar“, bei {f} Dozenten {b|pct} bis {c|pct}."
   },
   "keyNumbers": [
    "a",
@@ -2404,13 +2404,13 @@
    "alt": "Both participants could reach and grasp with the robotic arm, and {one} of the {m} used it to drink coffee."
   },
   "de": {
-   "title": "{two} Menschen steuern, {one} Person trinkt",
+   "title": "{two} Menschen steuern, {one} Mensch trinkt",
    "labels": {
-    "a": "Mit dem Roboterarm greifen: {two} von {m} Personen",
-    "b": "Flasche anheben und Kaffee trinken: {one} von {m} Personen"
+    "a": "Mit dem Roboterarm greifen: {two} von {m} Menschen",
+    "b": "Flasche anheben und Kaffee trinken: {one} von {m} Menschen"
    },
    "note": "Der Arm war langsamer und ungenauer als ein Arm ohne Lähmung",
-   "alt": "Beide Personen konnten mit dem Roboterarm greifen, und {one} von {m} trank damit Kaffee."
+   "alt": "Beide Menschen konnten mit dem Roboterarm greifen, und {one} von {m} trank damit Kaffee."
   },
   "keyNumbers": [
    "two",
@@ -3325,11 +3325,11 @@
    "title": "Das kleine Modell wird bevorzugt",
    "labels": {
     "h": "Parameter in Milliarden",
-    "a": "InstructGPT: von den Prüfenden bevorzugt",
+    "a": "InstructGPT: von den Prüfern bevorzugt",
     "b": "GPT-3"
    },
    "note": "Bevorzugt heißt nicht wahr. Gilt für die Aufgaben der Studie.",
-   "alt": "Die Prüfenden bevorzugten Antworten von InstructGPT mit {a} Milliarden Parametern gegenüber denen von GPT-3 mit {b} Milliarden."
+   "alt": "Die Prüfer bevorzugten Antworten von InstructGPT mit {a} Milliarden Parametern gegenüber denen von GPT-3 mit {b} Milliarden."
   },
   "keyNumbers": [
    "a",
@@ -4298,11 +4298,11 @@
    "labels": {
     "h": "Erleben schon {y|year}?",
     "k": "Erleben im Jahr {f|year}?",
-    "r": "KI-Forschende ({n1})",
+    "r": "KI-Forscher ({n1})",
     "u": "Erwachsene in den USA ({n2})"
    },
    "note": "Median der geschätzten Wahrscheinlichkeiten, kein Anteil der Befragten und kein Beleg",
-   "alt": "{y|year} lag die mittlere Schätzung (Median), dass KI bereits etwas erlebt, bei Forschenden bei {a|pct} und bei Erwachsenen in den USA bei {b|pct}; für {f|year} waren es {c|pct} und {d|pct}."
+   "alt": "{y|year} lag die mittlere Schätzung (Median), dass KI bereits etwas erlebt, bei Forschern bei {a|pct} und bei Erwachsenen in den USA bei {b|pct}; für {f|year} waren es {c|pct} und {d|pct}."
   },
   "keyNumbers": [
    "a",
@@ -4410,13 +4410,13 @@
    "title": "Nur teilweise lesbar",
    "labels": {
     "a": "Auf Bitte vorgestellt",
-    "a1": "Sätze in Echtzeit entschlüsselt, bei {k} von {n} Personen",
+    "a1": "Sätze in Echtzeit entschlüsselt, bei {k} von {n} Menschen",
     "b": "Spontanes inneres Sprechen",
     "b1": "Nur Teile werden erfasst, etwa beim Zählen",
     "f": "Nötig: Schutz vor versehentlicher Preisgabe"
    },
    "note": "Elektroden im Gehirn und gestellte Aufgaben; kein Gedankenlesen",
-   "alt": "Bei {k} von {n} Personen ließen sich vorgestellte Sätze in Echtzeit entschlüsseln, spontanes inneres Sprechen nur in Teilen; deshalb prüft das Team Schutz vor versehentlicher Preisgabe."
+   "alt": "Bei {k} von {n} Menschen ließen sich vorgestellte Sätze in Echtzeit entschlüsseln, spontanes inneres Sprechen nur in Teilen; deshalb prüft das Team Schutz vor versehentlicher Preisgabe."
   },
   "keyNumbers": [
    "k",
@@ -5134,7 +5134,7 @@
     "a": "Leerer Punkt: geplante Person mit ALS. Ergebnisse bisher: {z}"
    },
    "note": "Hauptfrage: sicher und wirksam in den ersten {d} Tagen? Ohne Vergleichsgruppe.",
-   "alt": "Der Registereintrag plant bis zu {m} Personen mit ALS und fragt nach Sicherheit und Wirksamkeit in den ersten {d} Tagen; Ergebnisse gibt es noch nicht."
+   "alt": "Der Registereintrag plant bis zu {m} Menschen mit ALS und fragt nach Sicherheit und Wirksamkeit in den ersten {d} Tagen; Ergebnisse gibt es noch nicht."
   },
   "keyNumbers": [
    "m",
@@ -5414,7 +5414,7 @@
     "a": "erkennen nach {min} Minuten richtig, wer wer ist",
     "b": "irren sich, oder mehr"
    },
-   "note": "{late} Jahre nach dem Zieljahr hielten Prüfende GPT-4.5 in {r|pct} der Fälle für den Menschen. Das stützt die Möglichkeit, nicht den Zeitpunkt.",
+   "note": "{late} Jahre nach dem Zieljahr hielten Prüfer GPT-4.5 in {r|pct} der Fälle für den Menschen. Das stützt die Möglichkeit, nicht den Zeitpunkt.",
    "alt": "Alan Turing erwartet, dass in etwa {span} Jahren ein durchschnittlicher Fragesteller nach {min} Minuten in höchstens {a|pct} der Fälle richtig liegt"
   },
   "keyNumbers": [
@@ -6434,10 +6434,10 @@
   "de": {
    "title": "Kurzweil: Ein Computer geht bis 2029 als Mensch durch",
    "labels": {
-    "a": "{j} Prüfende (Zeilen) befragen {c} Kandidaten (Spalten), darunter ein Computer, je {h} Stunden"
+    "a": "{j} Prüfer (Zeilen) befragen {c} Kandidaten (Spalten), darunter ein Computer, je {h} Stunden"
    },
    "note": "Zusammen {t} Stunden Gespräch: weit mehr als ein kurzer Chat",
-   "alt": "Ray Kurzweil wettet, dass ein Computer einen Turingtest besteht, bei dem {j} Prüfende {c} Kandidaten je {h} Stunden befragen, zusammen {t} Stunden"
+   "alt": "Ray Kurzweil wettet, dass ein Computer einen Turingtest besteht, bei dem {j} Prüfer {c} Kandidaten je {h} Stunden befragen, zusammen {t} Stunden"
   },
   "keyNumbers": [
    "j",
@@ -8526,7 +8526,7 @@
    "title": "Kokotajlo: Was würde eine KI-Firma wählen?",
    "labels": {
     "a": "Spitzenteam",
-    "a1": "die besten Forschenden, ohne KI",
+    "a1": "die besten Forscher, ohne KI",
     "b": "Nur KI",
     "b1": "automatisierte Forschung",
     "f": "{p|pct} bis {t|month}: KI ist die bessere Wahl"

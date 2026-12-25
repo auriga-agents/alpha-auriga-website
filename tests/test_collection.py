@@ -11,11 +11,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from tests import earlier_words
 from tests.test_foreign import scan
 from tests.test_gate import inventory as before
 from tools import collection as c, deploy as d, history_page as h, library_page as l, reading
 
 RELEASE = d.ROOT / 'releases/2026-12-25-history-library'
+NEWER = d.ROOT / 'releases/2026-12-26-rings'  # the German pages with other words
 PORTRAITS = d.ROOT / 'releases/2026-12-24-portraits'
 NAVIGATION = d.ROOT / 'releases/2026-12-24-navigation'
 PAGES = {'events': 'aa-history', 'bibliography': 'aa-library'}
@@ -24,6 +26,11 @@ LANGUAGES = {'en': '', 'de': 'de/'}
 
 def tree(root):
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob('*') if p.is_file()}
+
+
+def newest(path):
+    """A file of these pages as it was published last."""
+    return next(root / path for root in (NEWER, RELEASE) if (root / path).exists())
 
 
 def spec(root):
@@ -61,7 +68,7 @@ class Reader(HTMLParser):
 class ContentTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.html = {(name, lang): (RELEASE / f'{prefix}{name}.html').read_text() for name in PAGES for lang, prefix in LANGUAGES.items()}
+        cls.html = {(name, lang): newest(f'{prefix}{name}.html').read_text() for name in PAGES for lang, prefix in LANGUAGES.items()}
         cls.main = {key: re.search('<main .*</main>', html, re.S)[0] for key, html in cls.html.items()}
         cls.read = {key: Reader(html) for key, html in cls.main.items()}
         cls.pages = {lang: h.Page(lang) for lang in LANGUAGES}
@@ -69,6 +76,12 @@ class ContentTest(unittest.TestCase):
 
     def test_same_sources_same_bytes_as_the_release(self):
         with tempfile.TemporaryDirectory() as tmp:
+            earlier_words.restore(Path(tmp) / 'sources')
+            data = Path(tmp) / 'sources/data'
+            for module, name, path in ((h, 'DATA', 'history'), (h, 'EVENTS', 'reading/events.json'), (h.figures, 'DATA', 'history'), (l, 'DATA', 'library')):
+                patched = patch.object(module, name, data / path)
+                patched.start()
+                self.addCleanup(patched.stop)
             for name in ('one', 'two'):
                 c.build(Path(tmp) / name)
                 built = tree(Path(tmp) / name)
@@ -133,11 +146,11 @@ class ContentTest(unittest.TestCase):
                 self.assertRegex(self.main['events', lang], f'<div class="inside" id="e-{key}"><span id="{key}"></span>')
 
     def test_three_of_four_people_in_every_copy(self):
-        wrong = r'(?:Sentences that the participants only imagined could|Sätze, die sich die Teilnehmenden nur vorstellten, ließen)'
+        wrong = r'(?:Sentences that the participants only imagined could|Sätze, die sich die Teilnehme(?:nden|r) nur vorstellten, ließen)'
         for lang, prefix in LANGUAGES.items():
             right = 'Bei dreien lassen sich vorgestellte Sätze in Echtzeit' if lang == 'de' else 'In three of them, imagined sentences are decoded in real time'
             for name in ('events.html', 'events.md', 'search.json'):
-                text = (RELEASE / prefix / name).read_text()
+                text = newest(prefix + name).read_text()
                 self.assertIn(right, text, name)
                 self.assertNotRegex(text, wrong)
         self.assertNotRegex((reading.DATA / 'events.json').read_text(), wrong)
@@ -266,7 +279,7 @@ class ContentTest(unittest.TestCase):
 
     def test_text_copies_and_search_entries(self):
         for lang, prefix in LANGUAGES.items():
-            rows = json.loads((RELEASE / prefix / 'search.json').read_text())
+            rows, before = (json.loads((root / prefix / 'search.json').read_text()) for root in (NEWER, RELEASE))
             older = json.loads((NAVIGATION / prefix / 'search.json').read_text())
             for name in PAGES:
                 own = [r for r in rows if r['href'].split('#')[0] == name + '.html']
@@ -277,13 +290,13 @@ class ContentTest(unittest.TestCase):
                 self.assertIn(f'<link rel="alternate" type="text/markdown" href="/{prefix}{name}.md">', html)
                 self.assertIn(f'<a href="/{prefix}{name}.md">Markdown</a>', html)
             rest = lambda rows: [r for r in rows if r['href'].split('#')[0] not in ('events.html', 'bibliography.html')]
-            self.assertEqual(rest(rows), rest(older))
+            self.assertEqual(rest(before), rest(older))
             squeeze = lambda text: re.sub(r'[\s\\*_]', '', text)
-            text = squeeze((RELEASE / prefix / 'events.md').read_text())
+            text = squeeze(newest(prefix + 'events.md').read_text())
             for e in self.pages[lang].events:
                 for k in ('title', 'summary', 'why', 'limits'):
                     self.assertIn(squeeze(unescape(self.pages[lang].h(e['text'][k]))), text)
-            text = squeeze((RELEASE / prefix / 'bibliography.md').read_text())
+            text = squeeze(newest(prefix + 'bibliography.md').read_text())
             for w in self.works:
                 for value in (w[lang]['significance'], w[lang]['limits'], *w[lang]['core']):
                     self.assertIn(squeeze(value), text, w['id'])

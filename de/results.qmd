@@ -2,9 +2,9 @@
 title: "Ergebnisse der Umfrage"
 ---
 
-2025 · 16 Teilnehmende
+2025 · 16 Teilnehmer
 
-# So haben die Teilnehmenden auf „Kann KI bewusst sein?“ geantwortet
+# So haben die Teilnehmer auf „Kann KI bewusst sein?“ geantwortet
 
 ```{=html}
 <style>

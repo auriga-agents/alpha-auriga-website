@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "German words for people that the site does not use",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "sources": {
+      "description": "Files with German texts, as patterns from the root of the repository.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:.+)$"
+      }
+    },
+    "published": {
+      "description": "Files with German texts in the newest state of the published pages.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:.+)$"
+      }
+    },
+    "words": {
+      "description": "Nouns made from present participles, with the common word instead. The test also finds their other endings.",
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:.+)$"
+      }
+    },
+    "patterns": {
+      "description": "Other forms that the site does not use.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "instead": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "required": [
+          "pattern",
+          "instead"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "exceptions": {
+      "description": "Passages that stay on purpose. One that does not occur any more is refused.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "description": "A pattern for the path.",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "text": {
+            "description": "The passage that stays.",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "required": [
+          "files",
+          "text",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "sources",
+    "published",
+    "words",
+    "patterns",
+    "exceptions"
+  ],
+  "additionalProperties": false
+}

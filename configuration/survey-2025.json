@@ -129,10 +129,10 @@
     "de": {
       "directory": "de/",
       "title": "Ergebnisse der Umfrage",
-      "people": "Teilnehmende",
+      "people": "Teilnehmer",
       "counted": "Menschen",
       "share": "{n} von {all}",
-      "question": "So haben die Teilnehmenden auf „Kann KI bewusst sein?“ geantwortet",
+      "question": "So haben die Teilnehmer auf „Kann KI bewusst sein?“ geantwortet",
       "charts": {
         "overall": "…Gesamtverteilung der Antworten",
         "sex": "…nach Geschlecht",

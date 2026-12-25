@@ -292,7 +292,7 @@
    "significance": "In dem 1886 als Buch erschienenen Roman baut Thomas Edison eine künstliche Frau namens Hadaly als Ersatz für eine lebende. Im japanischen Animationsfilm lebt die Figur fort: „Ghost in the Shell 2: Innocence“ (2004) beginnt mit einem Zitat aus dem Buch, und die Androiden des Films gehören zum Typ „Hadaly“.",
    "core": [
     "Der Erfinder Edison hält seinem Freund vor, er liebe gar nicht die wirkliche Frau, sondern ein Bild, das sein eigenes Begehren geschaffen habe. Die künstliche Frau soll diesem Bild einen Körper geben.",
-    "Das Gespräch mit der Maschine gelingt, obwohl ihre Worte vorab aufgezeichnet sind, denn den Sinn steuert der Zuhörer bei. Ein vages Wort passt auf fast jede Frage, wenn der Fragende es so will.",
+    "Das Gespräch mit der Maschine gelingt, obwohl ihre Worte vorab aufgezeichnet sind, denn den Sinn steuert der Zuhörer bei. Ein vages Wort passt auf fast jede Frage, wenn der Fragesteller es so will.",
     "Der Freund wendet ein, er müsse dann für immer Komödie spielen. Edison entgegnet, das tue er bei der lebenden Frau längst, und verwischt so die Grenze zwischen höflicher Verstellung und mechanischer Nachahmung."
    ],
    "limits": "Kritisiert wird die tiefe Frauenverachtung des Romans: Männer urteilen über eine lebende Frau und wollen sie ersetzen, weil ihnen ihr Geist nicht gefällt. Die technischen Beschreibungen sind kein Bauplan, und der Edison des Buches ist nach Auskunft des Autors eine Legendenfigur, nicht der wirkliche Erfinder."
@@ -366,7 +366,7 @@
    "significance": "Forster antwortete 1909 auf den vernünftig geordneten Weltstaat, den H. G. Wells in „A Modern Utopia“ entworfen hatte: mit einer Welt, in der die Menschen allein in Zellen leben und in allem von einer Maschine abhängen. Im Lockdown von 2020 las Will Gompertz von der BBC die Erzählung und fand darin den damaligen Alltag verblüffend genau beschrieben.",
    "core": [
     "Die Menschen leben allein in unterirdischen Räumen und kennen Tausende andere nur über Bildschirme. Ein Sohn sagt seiner Mutter, er sehe auf der Scheibe etwas, das ihr gleiche, aber nicht sie selbst, und bittet sie um einen Besuch.",
-    "Wissen aus zweiter Hand verdrängt die Erfahrung. Vortragende warnen vor eigenen Eindrücken und loben Gedanken, die durch möglichst viele Vermittler gegangen sind.",
+    "Wissen aus zweiter Hand verdrängt die Erfahrung. Redner warnen vor eigenen Eindrücken und loben Gedanken, die durch möglichst viele Vermittler gegangen sind.",
     "Niemand versteht mehr das ganze System. Jeder Fachmann beherrscht nur einen Teil, während die Nutzer die Maschine zu verehren beginnen und ihre Fehler schönreden."
    ],
    "limits": "Die Erzählung zeigt eine vollständige Abhängigkeit, erklärt aber kaum, wie sie entstanden ist und wem sie nützt. Die Ähnlichkeit mit Videogesprächen und dem Leben im Netz fiel erst im Nachhinein auf; der Text ist eine erzählte Warnung und keine technische Vorhersage."
@@ -771,7 +771,7 @@
    "significance": "Turing ersetzte die unscharfe Frage, ob Maschinen denken können, durch ein Spiel, das sich tatsächlich spielen lässt: Kann jemand allein an schriftlichen Antworten erkennen, welcher von zwei Gesprächspartnern die Maschine ist? Als Turing-Test hat die Idee philosophische Debatten geprägt und Wettbewerbe wie den Loebner-Preis angeregt. Der Aufsatz sammelt außerdem Einwände gegen denkende Maschinen, über die noch immer diskutiert wird.",
    "core": [
     "Turing schlägt vor, Maschinen nach ihrem Gesprächsverhalten zu beurteilen, statt über die Definition des Denkens zu streiten. Wer Maschine und Mensch nicht zuverlässig unterscheiden kann, hat aus seiner Sicht keinen guten Grund, der Maschine abzusprechen, was wir anderen Menschen zugestehen.",
-    "Er erwartete, dass Computer das Spiel in etwa fünfzig Jahren so gut beherrschen, dass durchschnittliche Fragende sie nach fünf Minuten mit höchstens 70 Prozent Wahrscheinlichkeit richtig erkennen. Er kennzeichnet das als seine Überzeugung und als Vermutung, nicht als Ergebnis.",
+    "Er erwartete, dass Computer das Spiel in etwa fünfzig Jahren so gut beherrschen, dass durchschnittliche Fragesteller sie nach fünf Minuten mit höchstens 70 Prozent Wahrscheinlichkeit richtig erkennen. Er kennzeichnet das als seine Überzeugung und als Vermutung, nicht als Ergebnis.",
     "Statt den Verstand eines Erwachsenen zu programmieren, will Turing eine einfache, kindähnliche Maschine bauen und sie unterrichten. Er berichtet von einem kleinen eigenen Versuch, wertet ihn aber nicht als wirklich gelungen."
    ],
    "limits": "Turing sagt offen, dass er keine sehr überzeugenden Argumente für seine Ansicht hat. Kritiker wenden ein, der Test messe nur ein gelungenes Gespräch, und das könne zu wenig oder das Falsche sein; Programme am Ende des 20. Jahrhunderts waren von seiner Prognose weit entfernt."
@@ -899,9 +899,9 @@
    "core": [
     "Jedes Merkmal von Intelligenz lässt sich grundsätzlich so genau beschreiben, dass eine Maschine es nachahmen kann. Die Autoren nennen das ausdrücklich eine Vermutung und machen sie zur Grundlage ihres Vorhabens.",
     "Das Haupthindernis ist nach Ansicht der Autoren nicht die Leistung der Computer, sondern unser Unvermögen, Programme zu schreiben, die sie voll ausnutzen.",
-    "Eine sorgfältig ausgewählte Gruppe könnte in einem einzigen Sommer bei einem oder mehreren der Probleme deutlich vorankommen. Geplant waren dafür zwei Monate mit zehn Personen und 13.500 Dollar."
+    "Eine sorgfältig ausgewählte Gruppe könnte in einem einzigen Sommer bei einem oder mehreren der Probleme deutlich vorankommen. Geplant waren dafür zwei Monate mit zehn Menschen und 13.500 Dollar."
    ],
-   "limits": "Der Text ist ein Antrag und enthält deshalb Pläne und Vermutungen, aber keine Ergebnisse. Der Workshop verlief lockerer als geplant: Die Teilnehmenden kamen zu verschiedenen Zeiten. Nach Notizen, die Grace Solomonoff ausgewertet hat, blieben nur McCarthy, Minsky und Ray Solomonoff die vollen acht Wochen."
+   "limits": "Der Text ist ein Antrag und enthält deshalb Pläne und Vermutungen, aber keine Ergebnisse. Der Workshop verlief lockerer als geplant: Die Teilnehmer kamen zu verschiedenen Zeiten. Nach Notizen, die Grace Solomonoff ausgewertet hat, blieben nur McCarthy, Minsky und Ray Solomonoff die vollen acht Wochen."
   },
   "readBasis": "full-text",
   "link": "https://doi.org/10.1609/aimag.v27i4.1904",
@@ -1170,7 +1170,7 @@
    "limits": "The paper describes a system and its theory but does not measure how well it performs; for the recovery of memory it only notes that a run takes several seconds. The planned second part with applications never appeared, and McCarthy later called some notational decisions unfortunate."
   },
   "de": {
-   "significance": "Der Aufsatz gab Programmierenden eine Sprache, mit der sich Symbole und verschachtelte Listen statt nur Zahlen verarbeiten lassen. In seiner späteren Geschichte der Sprache erinnert sich McCarthy, dass sein Kollege S. R. Russell in einer Funktion dieser Theorie einen möglichen Interpreter erkannte und sie von Hand programmierte: Aus einer mathematischen Definition war eine benutzbare Programmiersprache geworden.",
+   "significance": "Der Aufsatz gab Programmierern eine Sprache, mit der sich Symbole und verschachtelte Listen statt nur Zahlen verarbeiten lassen. In seiner späteren Geschichte der Sprache erinnert sich McCarthy, dass sein Kollege S. R. Russell in einer Funktion dieser Theorie einen möglichen Interpreter erkannte und sie von Hand programmierte: Aus einer mathematischen Definition war eine benutzbare Programmiersprache geworden.",
    "core": [
     "Funktionen lassen sich durch Bedingungen und durch den Rückgriff auf sich selbst definieren. Bedingte Ausdrücke der Form „wenn dies gilt, dann jener Wert“ sind nach McCarthys Angabe neu und machen solche Definitionen bequem.",
     "Programme lassen sich in derselben Listenform schreiben wie die Daten, die sie verarbeiten. Dadurch kann man eine universelle Funktion angeben, die die Beschreibung jeder anderen Funktion entgegennimmt und sie ausführt, ähnlich wie Turings universelle Maschine.",
@@ -1396,7 +1396,7 @@
     "Die Gesprächsregeln stehen in einem eigenen Skript, sodass dasselbe Programm verschiedene Rollen spielen kann. Das bekannteste Skript ahmt eine Psychotherapie nach, eine Lage, in der Unwissen über die Welt nicht auffällt.",
     "Weizenbaum wollte dem Programm den Zauber nehmen, indem er es erklärte. Er schlägt vor, damit in Versuchen zu prüfen, wann und warum Menschen glauben, eine Maschine verstehe sie."
    ],
-   "limits": "Der Aufsatz beschreibt ein Programm und gibt Eindrücke wieder, er ist keine kontrollierte Untersuchung der Nutzenden. Die Regeln formen nur die Oberfläche von Sätzen um, und Weizenbaum selbst weist darauf hin, dass sich das nicht beliebig ausbauen lässt."
+   "limits": "Der Aufsatz beschreibt ein Programm und gibt Eindrücke wieder, er ist keine kontrollierte Untersuchung der Nutzer. Die Regeln formen nur die Oberfläche von Sätzen um, und Weizenbaum selbst weist darauf hin, dass sich das nicht beliebig ausbauen lässt."
   },
   "readBasis": "abstract",
   "link": "https://doi.org/10.1145/365153.365168",
@@ -2117,7 +2117,7 @@
    "limits": "The analogy between logical self-reference and consciousness is an interpretation, not a tested theory of the brain. Hofstadter himself regretted that many readers missed the central idea and returned to it in 2007 in “I Am a Strange Loop”."
   },
   "de": {
-   "significance": "Das Buch brachte mathematische Logik, Rekursion und Fragen nach dem Geist einem großen Publikum nahe; es erhielt den Pulitzer-Preis und einen National Book Award. Nach Angaben des Verlags regte es Generationen von Studierenden an, sich mit Kognitionswissenschaft zu beschäftigen. Am MIT widmete sich 2007 ein ganzes Seminar dem Buch, samt Rätseln und Bach-Stücken.",
+   "significance": "Das Buch brachte mathematische Logik, Rekursion und Fragen nach dem Geist einem großen Publikum nahe; es erhielt den Pulitzer-Preis und einen National Book Award. Nach Angaben des Verlags regte es Generationen von Studenten an, sich mit Kognitionswissenschaft zu beschäftigen. Am MIT widmete sich 2007 ein ganzes Seminar dem Buch, samt Rätseln und Bach-Stücken.",
    "core": [
     "Hofstadter sucht den Ursprung des Ichs in „seltsamen Schleifen“: in Systemen, deren Ebenen auf sich selbst zurückverweisen, sodass ein Symbolsystem über sich selbst sprechen kann.",
     "Als Vorbild dient ihm der Satz von Gödel. In einem hinreichend ausdrucksstarken formalen System lässt sich eine Aussage bilden, die von sich selbst sagt, dass sie nicht beweisbar ist.",
@@ -2171,7 +2171,7 @@
    "limits": "The argument rests on an intuition about an imagined case. Many critics reply that the whole system of person, rules and notes might understand, or that a robot in contact with the world could; Searle rejected these replies, and the dispute has not been settled."
   },
   "de": {
-   "significance": "Mit dem chinesischen Zimmer gab Searle der Kritik an künstlicher Intelligenz ein Argument, auf das das ganze Fach antworten musste. Die Stanford Encyclopedia of Philosophy hält es für das wohl meistdiskutierte philosophische Argument der Kognitionswissenschaft seit dem Turing-Test; die Zeitschrift druckte es zusammen mit 27 Kommentaren anderer Forschender.",
+   "significance": "Mit dem chinesischen Zimmer gab Searle der Kritik an künstlicher Intelligenz ein Argument, auf das das ganze Fach antworten musste. Die Stanford Encyclopedia of Philosophy hält es für das wohl meistdiskutierte philosophische Argument der Kognitionswissenschaft seit dem Turing-Test; die Zeitschrift druckte es zusammen mit 27 Kommentaren anderer Forscher.",
    "core": [
     "Jemand ohne Chinesischkenntnisse sitzt in einem Zimmer und befolgt Regeln für den Umgang mit chinesischen Zeichen so gut, dass die Antworten wie die eines Muttersprachlers aussehen. Nach Searles Auffassung versteht diese Person trotzdem nichts, also genügt das Ausführen eines Programms nicht für Verstehen.",
     "Was fehlt, heißt in der Philosophie Intentionalität: dass Gedanken von etwas handeln. Searle nimmt an, dass Gehirne sie durch ihre ursächlichen Kräfte hervorbringen, und folgert, dass eine Maschine gleichwertige Kräfte bräuchte und nicht nur das richtige Programm.",
@@ -3687,7 +3687,7 @@
    "limits": "The book chooses one perspective; the authors themselves say that some subfields are harder to recognize as a result. The fourth edition appeared in 2020, so it does not cover the spread of chatbots based on large language models."
   },
   "de": {
-   "significance": "Viele Studierende lernen die künstliche Intelligenz durch dieses Buch kennen: Nach Angaben seiner Website haben es mehr als 1.500 Hochschulen und Schulen eingesetzt. Es ordnet ein zersplittertes Fach um einen gemeinsamen Gedanken, den handelnden Agenten. Die vierte Auflage hält zudem fest, wie stark das maschinelle Lernen das Fach verändert hat.",
+   "significance": "Viele Studenten lernen die künstliche Intelligenz durch dieses Buch kennen: Nach Angaben seiner Website haben es mehr als 1.500 Hochschulen und Schulen eingesetzt. Es ordnet ein zersplittertes Fach um einen gemeinsamen Gedanken, den handelnden Agenten. Die vierte Auflage hält zudem fest, wie stark das maschinelle Lernen das Fach verändert hat.",
    "core": [
     "Die Autoren bestimmen künstliche Intelligenz als Lehre von Agenten, also von Systemen, die ihre Umgebung wahrnehmen und in ihr handeln. Suche, Logik, Planung und Lernen erscheinen als verschiedene Wege, solche Agenten zu bauen.",
     "Die vierte Auflage gewichtet maschinelles Lernen stärker als von Hand eingegebenes Wissen, weil mehr Daten, mehr Rechenleistung und neue Verfahren zur Verfügung stehen.",
@@ -3944,7 +3944,7 @@
     "In der Simulation eines Farbwort-Tests, bei dem die Druckfarbe zu nennen ist, obwohl das Wort eine andere Farbe bezeichnet, wird der Arbeitsraum beim Lernen der Regel, bei Anstrengung und nach Fehlern aktiv. Mit der Übung lässt seine Aktivität nach.",
     "Daraus leiten sie Vorhersagen für Hirnbilder ab: Bereiche mit vielen weitreichenden Verbindungen, vor allem im Stirnhirn, sollten bei anstrengenden Aufgaben aktiv sein und weniger, sobald die Aufgabe zur Routine geworden ist."
    ],
-   "limits": "Die Simulation umfasst eine einzige Aufgabe und soll, wie die Autoren selbst sagen, einen bewussten Arbeitsraum nicht vollständig beschreiben. Eine große Vergleichsstudie mit 256 Teilnehmenden bestätigte 2025 einige Vorhersagen der später ausgebauten Theorie, stellte aber zentrale infrage, etwa das erwartete erneute Aufflammen der Aktivität beim Verschwinden eines Bildes."
+   "limits": "Die Simulation umfasst eine einzige Aufgabe und soll, wie die Autoren selbst sagen, einen bewussten Arbeitsraum nicht vollständig beschreiben. Eine große Vergleichsstudie mit 256 Teilnehmern bestätigte 2025 einige Vorhersagen der später ausgebauten Theorie, stellte aber zentrale infrage, etwa das erwartete erneute Aufflammen der Aktivität beim Verschwinden eines Bildes."
   },
   "readBasis": "full-text",
   "link": "https://doi.org/10.1073/pnas.95.24.14529",
@@ -4113,7 +4113,7 @@
     "Der bekannteste Fall ist Otto, der an Alzheimer erkrankt ist und immer ein Notizbuch bei sich trägt. Der Eintrag mit der Adresse eines Museums erfüllt für ihn nach Ansicht der Autoren dieselbe Aufgabe wie für andere eine Erinnerung und soll deshalb als seine Überzeugung zählen.",
     "Nicht jedes Hilfsmittel erfüllt die Bedingungen. Es muss ständig zur Hand und leicht zu benutzen sein, und seinen Angaben muss man ohne weitere Prüfung vertrauen; das Internet als Ganzes würde daran nach ihrer Einschätzung von 1998 meist scheitern."
    ],
-   "limits": "Das Argument ist philosophisch und stützt sich auf Gedankenexperimente sowie auf eine Untersuchung mit Tetris-Spielenden. Kritiker wie Frederick Adams und Kenneth Aizawa wenden ein, dass ein mit dem Denken verbundenes Werkzeug dadurch noch kein Teil des Denkens ist."
+   "limits": "Das Argument ist philosophisch und stützt sich auf Gedankenexperimente sowie auf eine Untersuchung mit Tetris-Spielern. Kritiker wie Frederick Adams und Kenneth Aizawa wenden ein, dass ein mit dem Denken verbundenes Werkzeug dadurch noch kein Teil des Denkens ist."
   },
   "readBasis": "full-text",
   "link": "https://doi.org/10.1093/analys/58.1.7",
@@ -4514,10 +4514,10 @@
    "significance": "ImageNet gab der Bilderkennung Millionen Bilder in guter Auflösung, deren Zuordnung zu Kategorien Menschen geprüft hatten. Ein jährlicher Wettbewerb mit einem Teil der Bilder machte Verfahren vergleichbar. Die Veranstalter beschreiben 2012 als Wendepunkt, als ein großes neuronales Netz klar gewann.",
    "core": [
     "Fortschritte in der Bilderkennung brauchen eine große, sorgfältig geordnete Bildsammlung. Ihre Kategorien übernehmen die Autorinnen und Autoren aus WordNet, einem Wörterbuch, das Begriffe nach Bedeutung ordnet.",
-    "Eine solche Sammlung lässt sich mit Suchmaschinen und vielen bezahlten Helfenden im Internet aufbauen. Mehrere Personen prüfen jedes Bild, und schwierige Begriffe verlangen mehr Übereinstimmung als leichte.",
+    "Eine solche Sammlung lässt sich mit Suchmaschinen und vielen bezahlten Helfern im Internet aufbauen. Mehrere Menschen prüfen jedes Bild, und schwierige Begriffe verlangen mehr Übereinstimmung als leichte.",
     "Im Jahr 2009 umfasste die Sammlung 3,2 Millionen Bilder in 5.247 Kategorien. In einer Stichprobe von 80 Kategorien waren im Schnitt 99,7 Prozent der Bilder richtig zugeordnet."
    ],
-   "limits": "Die Arbeit beschreibt eine unfertige Sammlung mit 12 Bereichen; die geplanten 50 Millionen Bilder waren ein Ziel. Eine spätere Studie, an der auch Forschende von ImageNet beteiligt waren, fand Probleme bei den Kategorien für Menschen, darunter veraltete Begriffe und ungleiche Darstellung."
+   "limits": "Die Arbeit beschreibt eine unfertige Sammlung mit 12 Bereichen; die geplanten 50 Millionen Bilder waren ein Ziel. Eine spätere Studie, an der auch Forscher von ImageNet beteiligt waren, fand Probleme bei den Kategorien für Menschen, darunter veraltete Begriffe und ungleiche Darstellung."
   },
   "readBasis": "full-text",
   "link": "https://doi.org/10.1109/cvpr.2009.5206848",
@@ -6014,7 +6014,7 @@
    "limits": "The article is a survey and a plea by authors who work in this very field; it selects successful examples and does not measure how much brain research has contributed overall. It dates from 2017 and so does not cover the later development of large language models."
   },
   "de": {
-   "significance": "Diese Übersicht von Forschenden bei DeepMind sowie an Universitäten in London und Oxford zeigt, wie viele Verfahren der KI auf die Hirnforschung zurückgehen. Sie wirbt dafür, die auseinandergedrifteten Fächer wieder enger ins Gespräch zu bringen.",
+   "significance": "Diese Übersicht von Forschern bei DeepMind sowie an Universitäten in London und Oxford zeigt, wie viele Verfahren der KI auf die Hirnforschung zurückgehen. Sie wirbt dafür, die auseinandergedrifteten Fächer wieder enger ins Gespräch zu bringen.",
    "core": [
     "Die Hirnforschung kann der KI auf zwei Arten helfen: Sie liefert Ideen für neue Verfahren, und sie kann bestätigen, dass ein vorhandenes Verfahren auf dem richtigen Weg ist, wenn sich Ähnliches im Gehirn findet.",
     "Wichtige Grundlagen der heutigen KI haben solche Wurzeln. Genannt werden neuronale Netze, das Lernen durch Belohnung, das von Versuchen zum Verhalten von Tieren angeregt wurde, und das Wiederabspielen gespeicherter Erfahrungen nach dem Vorbild des Hippocampus, einer für das Gedächtnis wichtigen Hirnregion.",
@@ -6326,11 +6326,11 @@
   "de": {
    "significance": "Noble zeigt, wie die Rangfolge von Suchergebnissen Rassismus wiederholen kann. Am Anfang der Forschung stand ein Schock: Eine Suche nach „black girls“ lieferte 2009 Pornografie, und 2011 war es noch immer so. Nach einem Artikel von Noble aus dem Jahr 2012 passte Google die Treffer an. Für Noble blieb die Frage, wer für solche Ranglisten verantwortlich ist.",
    "core": [
-    "Suchmaschinen sind keine neutralen Auskunftsstellen. In ihre Ergebnisse fließen auch Werbeinteressen und gesellschaftliche Vorurteile ein, sie erscheinen den Nutzenden aber wie sachliche Antworten.",
+    "Suchmaschinen sind keine neutralen Auskunftsstellen. In ihre Ergebnisse fließen auch Werbeinteressen und gesellschaftliche Vorurteile ein, sie erscheinen den Nutzern aber wie sachliche Antworten.",
     "Wer bei Google „black girls“ eingab, bekam jahrelang Pornografie, obwohl kein solches Wort in der Suche stand. Noble dokumentiert diese Trefferseiten und spricht von „algorithmischer Unterdrückung“: keine Panne, sondern ein Teil davon, wie das Netz funktioniert.",
     "Noble zieht eine politische Folgerung: Große Technikmonopole wie Google sollen zerschlagen und reguliert werden. Ihre Macht über Informationen sei eine Bedrohung für die Demokratie."
    ],
-   "limits": "Suchergebnisse ändern sich ständig; die Beispiele sind daher Momentaufnahmen und keine repräsentative Messung. Von außen lässt sich kaum erkennen, welchen Anteil Algorithmus, Werbung und das Verhalten der Nutzenden jeweils an einem Ergebnis haben."
+   "limits": "Suchergebnisse ändern sich ständig; die Beispiele sind daher Momentaufnahmen und keine repräsentative Messung. Von außen lässt sich kaum erkennen, welchen Anteil Algorithmus, Werbung und das Verhalten der Nutzer jeweils an einem Ergebnis haben."
   },
   "readBasis": "secondary",
   "link": "https://nyupress.org/9781479837243/algorithms-of-oppression/",
@@ -6451,7 +6451,7 @@
    "core": [
     "Das Autorenteam schlägt vor, jedem Datensatz ein Dokument über Zweck, Inhalt, Erhebung, Aufbereitung, zulässige Verwendung und Pflege beizulegen. Dafür liefert es einen Fragenkatalog.",
     "Das Dokument soll zwei Gruppen dienen. Wer Daten erstellt, soll über Risiken und Annahmen nachdenken; wer sie nutzt, soll beurteilen können, ob sie für einen neuen Zweck taugen.",
-    "Vom automatischen Ausfüllen rät das Team bewusst ab, weil das Nachdenken selbst ein Teil des Nutzens ist. Die Fragen wurden rund zwei Jahre lang mit Produktteams, Fachleuten für Recht und anderen Forschenden überarbeitet."
+    "Vom automatischen Ausfüllen rät das Team bewusst ab, weil das Nachdenken selbst ein Teil des Nutzens ist. Die Fragen wurden rund zwei Jahre lang mit Produktteams, Fachleuten für Recht und anderen Forschern überarbeitet."
    ],
    "limits": "Der Aufsatz berichtet, wer die Idee aufgegriffen hat, misst aber nicht, ob Datenblätter Schaden verhindern. Das Team sagt selbst, dass sie Zeit kosten, sich für ständig veränderte Daten schlecht eignen und nicht jede spätere Verwendung vorhersehen können."
   },
@@ -6567,7 +6567,7 @@
    "significance": "Gerichte in den USA nutzen Software, die einschätzt, ob Angeklagte erneut straffällig werden. Die Studie stellte eine Frage, die im Streit um Fairness untergegangen war: Sagt die Software das besser voraus als gewöhnliche Menschen? Ein späteres Forschungsteam wiederholte den Versuch, bestätigte das Ergebnis unter gleichen Bedingungen und prüfte davon ausgehend, wo Algorithmen doch im Vorteil sind.",
    "core": [
     "Online angeworbene Laien, die nur eine kurze Beschreibung der Angeklagten erhielten, sagten Rückfälle etwa so treffsicher voraus wie das kommerzielle Programm COMPAS. Ihre zusammengefassten Antworten trafen in 67 Prozent der Fälle zu, die des Programms in 65 Prozent.",
-    "Beide machten ähnlich ungleiche Fehler. Schwarze Angeklagte, die nicht rückfällig wurden, galten häufiger zu Unrecht als Risiko als weiße, obwohl den Teilnehmenden die Hautfarbe nicht genannt wurde.",
+    "Beide machten ähnlich ungleiche Fehler. Schwarze Angeklagte, die nicht rückfällig wurden, galten häufiger zu Unrecht als Risiko als weiße, obwohl den Teilnehmern die Hautfarbe nicht genannt wurde.",
     "Eine einfache Formel, die nur das Alter und die Zahl der Vorstrafen nutzt, war so genau wie das Programm, das bis zu 137 Angaben heranzieht. Das Autorenteam folgert, dass solche Software vor Gericht weit mehr Skepsis verdient."
    ],
    "limits": "Die Daten stammen aus einem einzigen Bezirk in Florida und werten eine erneute Festnahme als Rückfall, was nicht dasselbe ist. Eine größere Folgestudie fand, dass Algorithmen in drei weiteren Datensätzen besser abschnitten als Menschen, vor allem wenn diese nicht nach jeder Antwort erfuhren, ob sie richtig lagen."
@@ -6625,11 +6625,11 @@
   "de": {
    "significance": "Das Projekt machte aus einer Frage des Ethikseminars eine weltweite Umfrage: Wen soll ein selbstfahrendes Auto verschonen, wenn es nicht alle retten kann? Über ein Onlinespiel kamen fast 40 Millionen Entscheidungen zusammen, die das Team mit amtlichen Regeln verglich, etwa mit den deutschen Ethikleitlinien von 2017. Daraus entstand ein in derselben Zeitschrift ausgetragener Streit darüber, ob und wie sich Wünsche der Bevölkerung für diesen Zweck messen lassen.",
    "core": [
-    "Weltweit waren bei den Teilnehmenden drei Vorlieben am stärksten: Menschen eher zu verschonen als Tiere, viele eher als wenige und Junge eher als Alte.",
+    "Weltweit waren bei den Teilnehmern drei Vorlieben am stärksten: Menschen eher zu verschonen als Tiere, viele eher als wenige und Junge eher als Alte.",
     "Wie stark diese Vorlieben ausfallen, unterscheidet sich zwischen den Ländern, die sich in drei große Gruppen ordnen lassen. So war der Wunsch, Junge zu verschonen, in der Gruppe mit vielen ostasiatischen und islamisch geprägten Ländern deutlich schwächer.",
     "Das Autorenteam meint, die Politik solle solche Vorlieben kennen, weil die Akzeptanz der Fahrzeuge davon abhängt. Es behauptet ausdrücklich nicht, dass die Mehrheitsmeinung darüber entscheiden soll, was ethisch richtig ist."
    ],
-   "limits": "Die Teilnehmenden haben sich selbst gemeldet und bilden keine repräsentative Stichprobe. Sie konnten außerdem nicht direkt angeben, dass ein Merkmal wie das Alter keine Rolle spielen soll; als Yochanan Bigman und Kurt Gray diese Möglichkeit anboten, war Gleichbehandlung bei fast allen Fragen die häufigste Antwort."
+   "limits": "Die Teilnehmer haben sich selbst gemeldet und bilden keine repräsentative Stichprobe. Sie konnten außerdem nicht direkt angeben, dass ein Merkmal wie das Alter keine Rolle spielen soll; als Yochanan Bigman und Kurt Gray diese Möglichkeit anboten, war Gleichbehandlung bei fast allen Fragen die häufigste Antwort."
   },
   "readBasis": "full-text",
   "link": "https://doi.org/10.1038/s41586-018-0637-6",
@@ -6735,7 +6735,7 @@
     "Die Ursache sieht das Autorenteam in der Zielgröße der Vorhersage. Das Programm schätzte künftige Kosten statt Krankheit, und für Schwarze Patienten wird bei gleichem Gesundheitszustand weniger Geld ausgegeben.",
     "Daraus folgt für das Team, dass die Wahl dessen, was ein System vorhersagen soll, eine wichtige Quelle von Verzerrung ist und sich korrigieren lässt. In einem gemeinsamen Versuch mit dem Hersteller senkte eine Zielgröße aus Gesundheit und Kosten die gemessene Verzerrung um 84 Prozent."
    ],
-   "limits": "Die Patientendaten stammen aus einer einzigen großen Universitätsklinik, und verglichen wurden nur Personen, die sich selbst als Schwarz oder weiß bezeichneten. Die Zahl von 46,5 Prozent beruht auf einer Simulation, und ob es den Patienten nach einer Korrektur besser ging, zeigt die Studie nicht."
+   "limits": "Die Patientendaten stammen aus einer einzigen großen Universitätsklinik, und verglichen wurden nur Menschen, die sich selbst als Schwarz oder weiß bezeichneten. Die Zahl von 46,5 Prozent beruht auf einer Simulation, und ob es den Patienten nach einer Korrektur besser ging, zeigt die Studie nicht."
   },
   "readBasis": "full-text",
   "link": "https://doi.org/10.1126/science.aax2342",
@@ -6785,13 +6785,13 @@
    "limits": "The famous figure for the automated search was far too high. Google researchers calculated in 2021 that the actual emissions were 88 times smaller, partly because the search had used a much smaller test model and partly because of more efficient hardware and data centers."
   },
   "de": {
-   "significance": "Der Aufsatz brachte Strom und Geld auf die Tagesordnung der Sprachforschung, die bis dahin vor allem Genauigkeit verglichen hatte. Eine spätere Studie zum Energiebedarf künstlicher Intelligenz nennt ihn als die Arbeit, nach der die Forschung zum Thema in Gang kam. Er löste auch eine ausführliche Korrektur durch Forschende bei Google aus, die ihrerseits forderten, den Energieverbrauch regelmäßig anzugeben.",
+   "significance": "Der Aufsatz brachte Strom und Geld auf die Tagesordnung der Sprachforschung, die bis dahin vor allem Genauigkeit verglichen hatte. Eine spätere Studie zum Energiebedarf künstlicher Intelligenz nennt ihn als die Arbeit, nach der die Forschung zum Thema in Gang kam. Er löste auch eine ausführliche Korrektur durch Forscher bei Google aus, die ihrerseits forderten, den Energieverbrauch regelmäßig anzugeben.",
    "core": [
     "Ein Modell einmal zu trainieren, kostet unter Umständen wenig, seine Entwicklung aber das Tausendfache. Für ein eigenes Projekt zählte das Autorenteam 4.789 Trainingsläufe in etwa sechs Monaten.",
     "Für den teuersten untersuchten Fall, die automatische Suche nach einem besseren Modellaufbau, schätzte das Team rund 284 Tonnen CO₂-Äquivalent, etwa das Fünffache dessen, was ein durchschnittliches Auto samt Kraftstoff über seine Lebensdauer verursacht. Eine spätere Analyse kam für dieselbe Suche nur auf rund 3,2 Tonnen.",
-    "Solche Kosten schließen nach Ansicht des Teams Forschende ohne finanzstarke Geldgeber aus. Es fordert, Trainingszeiten zu veröffentlichen, öffentlich finanzierte Rechenzentren aufzubauen und sparsamere Verfahren zu entwickeln."
+    "Solche Kosten schließen nach Ansicht des Teams Forscher ohne finanzstarke Geldgeber aus. Es fordert, Trainingszeiten zu veröffentlichen, öffentlich finanzierte Rechenzentren aufzubauen und sparsamere Verfahren zu entwickeln."
    ],
-   "limits": "Die berühmt gewordene Zahl für die automatische Suche war weit zu hoch. Forschende bei Google errechneten 2021, dass die tatsächlichen Emissionen 88-mal kleiner waren, unter anderem weil die Suche mit einem viel kleineren Testmodell lief und Hardware und Rechenzentrum sparsamer arbeiteten."
+   "limits": "Die berühmt gewordene Zahl für die automatische Suche war weit zu hoch. Forscher bei Google errechneten 2021, dass die tatsächlichen Emissionen 88-mal kleiner waren, unter anderem weil die Suche mit einem viel kleineren Testmodell lief und Hardware und Rechenzentrum sparsamer arbeiteten."
   },
   "readBasis": "full-text",
   "link": "https://doi.org/10.18653/v1/p19-1355",
@@ -6934,7 +6934,7 @@
     "Das Team beschreibt fünf Fallen: das System zu eng abzugrenzen, eine Lösung in ein anderes Umfeld zu übertragen, Fairness auf eine Formel zu verkürzen, veränderte Verhaltensweisen zu übersehen und Technik von vornherein für die Antwort zu halten.",
     "Es empfiehlt, zuerst zu fragen, ob ein technisches System überhaupt angemessen ist, und die beteiligten Menschen und Institutionen in den Entwurf einzubeziehen. Manchmal sei es richtig, gar nichts zu bauen."
    ],
-   "limits": "Der Aufsatz argumentiert mit Beispielen und mit Erkenntnissen der Technikforschung; ob Projekte, die die Fallen meiden, zu gerechteren Ergebnissen führen, prüft er nicht. Das Team räumt selbst ein, dass nicht alle Forschenden Gelegenheit zu enger Zusammenarbeit mit Fachleuten des jeweiligen Gebiets haben."
+   "limits": "Der Aufsatz argumentiert mit Beispielen und mit Erkenntnissen der Technikforschung; ob Projekte, die die Fallen meiden, zu gerechteren Ergebnissen führen, prüft er nicht. Das Team räumt selbst ein, dass nicht alle Forscher Gelegenheit zu enger Zusammenarbeit mit Fachleuten des jeweiligen Gebiets haben."
   },
   "readBasis": "full-text",
   "link": "https://doi.org/10.1145/3287560.3287598",
@@ -8045,7 +8045,7 @@
     "Riesige Sammlungen von Internettexten sind nach seiner Darstellung nicht automatisch vielfältig. Sie geben vorherrschenden Ansichten zu viel Raum und sind zu groß, um ordentlich geprüft und dokumentiert zu werden.",
     "Ein Sprachmodell füge Wortformen nach Wahrscheinlichkeit aneinander, ohne Bezug zur Bedeutung. Weil Menschen in flüssige Texte Sinn hineinlesen, könnten sie sich davon täuschen lassen."
    ],
-   "limits": "Der Aufsatz ist eine argumentierende Übersicht und kein Experiment; ein Kritiker bemängelte, dass er Nutzen und Schaden nicht gegeneinander abwäge. Ob die Modelle wirklich keinen Zugang zu Bedeutung haben, ist umstritten: Andere Forschende meinen, dass sie wichtige Seiten davon erfassen."
+   "limits": "Der Aufsatz ist eine argumentierende Übersicht und kein Experiment; ein Kritiker bemängelte, dass er Nutzen und Schaden nicht gegeneinander abwäge. Ob die Modelle wirklich keinen Zugang zu Bedeutung haben, ist umstritten: Andere Forscher meinen, dass sie wichtige Seiten davon erfassen."
   },
   "readBasis": "full-text",
   "link": "https://doi.org/10.1145/3442188.3445922",
@@ -8105,7 +8105,7 @@
    "limits": "The findings rest on conversations with 36 experts and on documents, not on a survey of those affected or on measurements of individual systems. Many of those interviewed worked in activism or research, and a third of them did not live in India."
   },
   "de": {
-   "significance": "Die Forschung zu fairen Algorithmen hatte sich vor allem mit Kategorien und Gesetzen aus den USA befasst. Diese Studie von Forschenden bei Google fragte, was davon in Indien trägt, wo etwa Kaste und Religion darüber mitbestimmen, wer benachteiligt wird. Ein späteres Projekt baute auf ihrem Forschungsprogramm auf und entwickelte Testdaten, mit denen sich solche Vorurteile in Sprachtechnik aufspüren lassen.",
+   "significance": "Die Forschung zu fairen Algorithmen hatte sich vor allem mit Kategorien und Gesetzen aus den USA befasst. Diese Studie von Forschern bei Google fragte, was davon in Indien trägt, wo etwa Kaste und Religion darüber mitbestimmen, wer benachteiligt wird. Ein späteres Projekt baute auf ihrem Forschungsprogramm auf und entwickelte Testdaten, mit denen sich solche Vorurteile in Sprachtechnik aufspüren lassen.",
    "core": [
     "Anhand von Interviews zeigt das Autorenteam, dass Daten in Indien Menschen oft falsch oder gar nicht abbilden. Die Hälfte der Bevölkerung hatte damals keinen Zugang zum Internet.",
     "Die Befragten schilderten doppelte Maßstäbe: Menschen in Indien dienten als Versuchspersonen für unausgereifte Systeme und könnten sich kaum beschweren. Zugleich begegneten Staat und Medien der Technik mit großem Vertrauen.",
@@ -8280,7 +8280,7 @@
    "limits": "The article sorts and compares, and it does not decide which theory is right. How difficult a decision is was shown by another study of 412 experiments: which theory an experiment supported could be predicted from the choice of methods alone."
   },
   "de": {
-   "significance": "Der Übersichtsartikel gibt Forschenden und Neulingen eine gemeinsame Karte eines Fachs, in dem viele Theorien mit wenig Berührung nebeneinanderstehen. Er ist zu einem verbreiteten Bezugspunkt geworden: Im Dezember 2026 verzeichnete die Datenbank OpenAlex mehr als 1.700 Arbeiten, die ihn zitieren.",
+   "significance": "Der Übersichtsartikel gibt Forschern und Neulingen eine gemeinsame Karte eines Fachs, in dem viele Theorien mit wenig Berührung nebeneinanderstehen. Er ist zu einem verbreiteten Bezugspunkt geworden: Im Dezember 2026 verzeichnete die Datenbank OpenAlex mehr als 1.700 Arbeiten, die ihn zitieren.",
    "core": [
     "Die Autoren vergleichen vier Gruppen von Theorien. Diese erklären Bewusstsein durch übergeordnete Vorstellungen von eigenen Zuständen, durch einen globalen Arbeitsraum, durch Rückmeldung und Vorhersage im Gehirn oder durch integrierte Information.",
     "Nicht alle Theorien wollen dasselbe erklären. Die Autoren fragen deshalb bei jeder Gruppe, welche Seiten des Bewusstseins sie behandelt, was sie über das Gehirn annimmt und welche Befunde für sie angeführt werden.",
@@ -8364,7 +8364,7 @@
     "Modellgröße und Textmenge sollten im Gleichschritt wachsen: Wird das eine verdoppelt, sollte auch das andere verdoppelt werden. Das leiten die Autoren aus mehr als 400 Trainingsläufen ab und widersprechen damit einer früheren Empfehlung von Kaplan und Kollegen.",
     "Zur Probe trainierten sie Chinchilla, ein Modell mit 70 Milliarden Parametern, mit demselben Rechenbudget wie das viermal so große Gopher und mit etwa viermal so viel Text. In fast allen untersuchten Aufgaben schnitt es besser ab."
    ],
-   "limits": "In voller Größe ließen sich nur zwei Modelle vergleichen, wie die Autoren selbst anmerken. Epoch AI fand später Fehler in einer der drei Schätzungen, bestätigte aber die Grundregel; andere Forschende weisen darauf hin, dass die Regel die Kosten für den Betrieb nach dem Training außer Acht lässt."
+   "limits": "In voller Größe ließen sich nur zwei Modelle vergleichen, wie die Autoren selbst anmerken. Epoch AI fand später Fehler in einer der drei Schätzungen, bestätigte aber die Grundregel; andere Forscher weisen darauf hin, dass die Regel die Kosten für den Betrieb nach dem Training außer Acht lässt."
   },
   "readBasis": "full-text",
   "link": "https://arxiv.org/abs/2203.15556",
@@ -8648,7 +8648,7 @@
    "core": [
     "Gehirne brauchen zum Lernen viel weniger Energie und viel weniger Beispiele als Computer. Darin sehen die Autorinnen und Autoren einen Grund, lebende Hirnzellen neben Silizium als Rechenmedium zu nutzen.",
     "Heutige Zellverbände sind dafür zu klein und zu schlecht mit Nährstoffen versorgt. Der Artikel beschreibt, was nötig wäre: größere Kulturen mit einem Versorgungssystem, Elektroden, die sie umschließen, und ein Training mit Signalen und Rückmeldung.",
-    "Ethik soll von Anfang an zur Forschung gehören. Fachleute für Ethik, Forschende und die Öffentlichkeit sollen gemeinsam erörtern, ob solche Kulturen etwas empfinden könnten und welche Rechte die Menschen haben, von denen die Zellen stammen."
+    "Ethik soll von Anfang an zur Forschung gehören. Fachleute für Ethik, Forscher und die Öffentlichkeit sollen gemeinsam erörtern, ob solche Kulturen etwas empfinden könnten und welche Rechte die Menschen haben, von denen die Zellen stammen."
    ],
    "limits": "Es handelt sich um einen Plan und nicht um ein Ergebnis: Eine Studie, in der Hirnorganoide als lernende Systeme dienten, war den Verfassern nicht bekannt. Ihr Energievergleich stellt, wie sie einräumen, sehr verschiedene Aufgaben nebeneinander, und mehrere Beteiligte halten Patente oder haben Firmeninteressen auf dem Gebiet."
   },
@@ -8859,7 +8859,7 @@
   "theme": "education",
   "entry": false,
   "whyEn": "The classroom experiment distinguishes success with an AI tutor from what pupils can still do without it.",
-  "whyDe": "Das Unterrichtsexperiment unterscheidet den Erfolg mit einem KI-Tutor von dem, was die Lernenden anschließend ohne ihn leisten können.",
+  "whyDe": "Das Unterrichtsexperiment unterscheidet den Erfolg mit einem KI-Tutor von dem, was die Schüler anschließend ohne ihn leisten können.",
   "en": {
    "significance": "The experiment separated two things that are easily confused in the classroom: solving a task with help and having learned something. The OECD, an organization of mainly wealthy countries, cites it at the start of its 2026 report on digital education as an example of how better results during practice can go together with worse results afterwards. From this the report concludes that such systems have to be designed specifically for learning.",
    "core": [
@@ -8872,9 +8872,9 @@
   "de": {
    "significance": "Das Experiment trennte zwei Dinge, die im Unterricht leicht verwechselt werden: eine Aufgabe mit Hilfe zu lösen und etwas gelernt zu haben. Die OECD, eine Organisation vor allem wohlhabender Staaten, führt es am Anfang ihres Berichts zur digitalen Bildung von 2026 als Beispiel dafür an, dass bessere Ergebnisse beim Üben mit schlechteren danach einhergehen können. Der Bericht folgert daraus, dass solche Systeme eigens für das Lernen gestaltet sein müssen.",
    "core": [
-    "Wer mit einem gewöhnlichen Chatprogramm auf der Grundlage von GPT-4 übte, löste die Aufgaben um 48 Prozent besser als die Vergleichsgruppe. In der anschließenden Prüfung ohne Hilfsmittel schnitten diese Lernenden aber um 17 Prozent schlechter ab.",
+    "Wer mit einem gewöhnlichen Chatprogramm auf der Grundlage von GPT-4 übte, löste die Aufgaben um 48 Prozent besser als die Vergleichsgruppe. In der anschließenden Prüfung ohne Hilfsmittel schnitten diese Schüler aber um 17 Prozent schlechter ab.",
     "Eine Fassung, die Hinweise von Lehrkräften statt Lösungen gab, verbesserte die Übungsergebnisse um 127 Prozent. Sie vermied den späteren Nachteil weitgehend, führte aber auch nicht zu besseren Prüfungen.",
-    "Den Schaden erklärt das Autorenteam damit, dass die Lernenden das Programm als Krücke benutzten und Antworten abschrieben. Dass sie weniger gelernt hatten, bemerkten sie selbst nicht."
+    "Den Schaden erklärt das Autorenteam damit, dass die Schüler das Programm als Krücke benutzten und Antworten abschrieben. Dass sie weniger gelernt hatten, bemerkten sie selbst nicht."
    ],
    "limits": "Die Studie umfasst vier Unterrichtseinheiten in Mathematik an einer einzigen Schule in der Türkei im Herbst 2023 und misst das Gelernte nur kurz danach. Das Team betont, dass langfristige Wirkungen, andere Fächer und neuere Modelle noch zu untersuchen sind."
   },

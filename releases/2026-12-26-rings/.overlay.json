@@ -2,6 +2,10 @@
   "baseDeploy": "6b2e991ae88cafd8dd05f511",
   "delete": {},
   "replace": {
+    "/de/bibliography.html": "a8184dcc2fd3c0f74f82eb6dad42af97698e500f",
+    "/de/bibliography.md": "ccde6aa65cf309f0079a0e409fa03816848d3614",
+    "/de/events.html": "b9151e353a4f3d833d6b46e7b2d5fbcf494bb4ed",
+    "/de/events.md": "b392b6f8e4c6d1fb5559fb979e727444985a5434",
     "/de/results.html": "1d731b07dc38f537516200a2227adfe93c75b4ca",
     "/de/results.md": "d18606700b1b08bcd045bcaa498c604042410cc1",
     "/de/search.json": "b7ea89b2e6664acd444730f58247596978e5d2b3",

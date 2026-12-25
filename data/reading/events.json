@@ -75,7 +75,7 @@
       "de": {
         "title": "Menschliche Hirnorganoide füllen die Lücke in der Hirnrinde von Mäusen weitgehend aus",
         "summary": "Kaganovsky und andere züchten Mäuse, denen der größte Teil der Hirnrinde fehlt. Kurz nach der Geburt setzen sie aus menschlichen Stammzellen gezüchtete Hirnorganoide in die Lücke. Das menschliche Gewebe füllt sie weitgehend aus, verbindet sich mit dem Nervensystem der Maus und zeigt geordnete Aktivität.",
-        "limits": "Die Aktivität ähnelt der von Nervenverbindungen in der Entwicklung, nicht der eines ausgereiften menschlichen Gehirns. Die Studie weist weder im Gewebe noch bei den Tieren Erleben nach. Die Forschenden fordern frühzeitig ethische Leitlinien, bevor weiter ausgereifte Transplantate entstehen."
+        "limits": "Die Aktivität ähnelt der von Nervenverbindungen in der Entwicklung, nicht der eines ausgereiften menschlichen Gehirns. Die Studie weist weder im Gewebe noch bei den Tieren Erleben nach. Die Forscher fordern frühzeitig ethische Leitlinien, bevor weiter ausgereifte Transplantate entstehen."
       }
     },
     {
@@ -113,7 +113,7 @@
       "de": {
         "title": "Chirurgen entfernen mit menschenähnlichen Robotern Gallenblasen bei lebenden Schweinen",
         "summary": "Liang und andere untersuchen, ob sich vielseitig einsetzbare menschenähnliche Roboter für die Schlüssellochchirurgie eignen. Chirurgen steuern die Roboter aus der Ferne bei Prüfstandversuchen, bei Übungen und bei der Entfernung der Gallenblase an lebenden Schweinen.",
-        "limits": "Die Roboter operierten nicht selbstständig. Menschen steuerten sie. Es wurden keine Menschen behandelt. Die Forschenden nennen technische Probleme, die vor einem klinischen Einsatz zu lösen sind."
+        "limits": "Die Roboter operierten nicht selbstständig. Menschen steuerten sie. Es wurden keine Menschen behandelt. Die Forscher nennen technische Probleme, die vor einem klinischen Einsatz zu lösen sind."
       }
     },
     {
@@ -283,7 +283,7 @@
       },
       "de": {
         "title": "Hirnimplantate erfassen Teile des inneren Sprechens",
-        "summary": "Kunz und andere nutzen Aufzeichnungen aus der motorischen Hirnrinde von vier Personen. Bei dreien ließen sich Sätze, die sie sich nur vorstellten, in Echtzeit entschlüsseln. Bei Gedächtnis- und Zählaufgaben gelang dies auch für Teile spontanen inneren Sprechens. Die Forschenden zeigen, wie sich verhindern lässt, dass ein Implantat private Selbstgespräche versehentlich entschlüsselt.",
+        "summary": "Kunz und andere nutzen Aufzeichnungen aus der motorischen Hirnrinde von vier Menschen. Bei dreien ließen sich Sätze, die sie sich nur vorstellten, in Echtzeit entschlüsseln. Bei Gedächtnis- und Zählaufgaben gelang dies auch für Teile spontanen inneren Sprechens. Die Forscher zeigen, wie sich verhindern lässt, dass ein Implantat private Selbstgespräche versehentlich entschlüsselt.",
         "limits": "Vier Menschen, Elektroden im Gehirn und vorgegebene Aufgaben: Daraus folgt nicht, dass sich Gedanken allgemein lesen lassen."
       }
     },
@@ -320,8 +320,8 @@
         "limits": "These are opinions and forecasts, not evidence of experience. The authors note that answers may depend on how subjective experience is described, and that such forecasts say more about present attitudes than about the future."
       },
       "de": {
-        "title": "KI-Forschende und Bevölkerung schätzen ein, ob KI etwas erlebt",
-        "summary": "Dreksler und andere veröffentlichen eine Befragung von 582 KI-Forschenden und 838 Erwachsenen aus den USA. Die Fassung von 2026 berücksichtigt 825 dieser Erwachsenen. Gefragt wurde 2024, wie wahrscheinlich es ist, dass KI-Systeme bereits subjektives Erleben haben. Der Median lag bei den Forschenden bei 1 %, in der Bevölkerung bei 5 %. Für 2100 waren es 70 % und 60 %.",
+        "title": "KI-Forscher und Bevölkerung schätzen ein, ob KI etwas erlebt",
+        "summary": "Dreksler und andere veröffentlichen eine Befragung von 582 KI-Forschern und 838 Erwachsenen aus den USA. Die Fassung von 2026 berücksichtigt 825 dieser Erwachsenen. Gefragt wurde 2024, wie wahrscheinlich es ist, dass KI-Systeme bereits subjektives Erleben haben. Der Median lag bei den Forschern bei 1 %, in der Bevölkerung bei 5 %. Für 2100 waren es 70 % und 60 %.",
         "limits": "Das sind Meinungen und Prognosen, keine Belege für Erleben. Die Antworten könnten laut der Studie von der Beschreibung subjektiven Erlebens abhängen. Solche Vorhersagen sagen mehr über heutige Einstellungen aus als über die Zukunft."
       }
     },
@@ -359,7 +359,7 @@
       },
       "de": {
         "title": "Zwei Theorien des Bewusstseins im direkten Vergleich",
-        "summary": "Vertreter der Theorie der integrierten Information und der Theorie des globalen neuronalen Arbeitsraums einigen sich vor dem Experiment auf gegensätzliche Vorhersagen. Ein Forschungsverbund prüft sie an 256 Personen mit drei Verfahren zur Messung der Hirnaktivität. Einige Vorhersagen treffen zu, doch die Ergebnisse stellen zentrale Aussagen beider Theorien infrage.",
+        "summary": "Vertreter der Theorie der integrierten Information und der Theorie des globalen neuronalen Arbeitsraums einigen sich vor dem Experiment auf gegensätzliche Vorhersagen. Ein Forschungsverbund prüft sie an 256 Menschen mit drei Verfahren zur Messung der Hirnaktivität. Einige Vorhersagen treffen zu, doch die Ergebnisse stellen zentrale Aussagen beider Theorien infrage.",
         "limits": "Es geht um menschliches Sehen, nicht um Maschinen. Die Studie entscheidet nicht, welche Theorie stimmt, und liefert keinen Test für KI."
       }
     },
@@ -379,7 +379,7 @@
       "de": {
         "title": "Wie lange Aufgaben kann eine KI bewältigen?",
         "summary": "Kwa und andere bewerten KI-Modelle danach, wie lange Fachleute für dieselbe Aufgabe brauchen. Nach ihrer Schätzung gelingen den besten Modellen von Anfang 2025 Aufgaben, für die Fachleute etwa 50 Minuten brauchen, in der Hälfte der Fälle. Diese Zeitspanne hatte sich seit 2019 ungefähr alle sieben Monate verdoppelt.",
-        "limits": "Es ging vor allem um Softwareaufgaben. Die geschätzte Erfolgsquote beträgt nur die Hälfte. Die Forschenden erörtern, wie gut sich die Ergebnisse auf den Arbeitsalltag übertragen lassen. Ein bisheriger Trend muss sich nicht fortsetzen."
+        "limits": "Es ging vor allem um Softwareaufgaben. Die geschätzte Erfolgsquote beträgt nur die Hälfte. Die Forscher erörtern, wie gut sich die Ergebnisse auf den Arbeitsalltag übertragen lassen. Ein bisheriger Trend muss sich nicht fortsetzen."
       }
     },
     {
@@ -434,7 +434,7 @@
         "limits": "A preprint that proposes a method. The indicators depend on theories that are themselves disputed; meeting them would not prove consciousness."
       },
       "de": {
-        "title": "Forschende schlagen eine Prüfliste für Bewusstsein bei KI vor",
+        "title": "Forscher schlagen eine Prüfliste für Bewusstsein bei KI vor",
         "summary": "Butlin, Long und ihr Team leiten aus mehreren wissenschaftlichen Theorien des Bewusstseins Merkmale ab, die auf Bewusstsein hindeuten könnten, und prüfen neuere KI-Systeme darauf. Ihre Analyse legt nahe, dass keines der damaligen KI-Systeme bewusst war. Sie sehen auch kein offensichtliches technisches Hindernis, Systeme mit diesen Merkmalen zu bauen.",
         "limits": "Ein Vorabdruck mit einem methodischen Vorschlag. Die Merkmale hängen von Theorien ab, die selbst umstritten sind. Auch ein System mit diesen Merkmalen hätte damit nicht nachweislich Bewusstsein."
       }
@@ -455,7 +455,7 @@
       "de": {
         "title": "Nervenzellen in einer Kulturschale werden in einem einfachen Videospiel besser",
         "summary": "Kagan und andere verbinden Kulturen aus menschlichen Nervenzellen oder solchen von Nagetieren mit einem simulierten Spiel, das Pong ähnelt. Mit strukturierten Rückmeldungen zu ihren Handlungen verbessern sich die Kulturen innerhalb von fünf Minuten. Ohne Rückmeldung gelingt dies nicht.",
-        "limits": "Die Verbesserung betrifft ein einziges einfaches Spiel. Die Forschenden verwenden das Wort „Empfindungsvermögen“. Andere Neurowissenschaftler widersprachen im März 2023 in einem Brief an dieselbe Fachzeitschrift. Die Studie weist kein Erleben nach."
+        "limits": "Die Verbesserung betrifft ein einziges einfaches Spiel. Die Forscher verwenden das Wort „Empfindungsvermögen“. Andere Neurowissenschaftler widersprachen im März 2023 in einem Brief an dieselbe Fachzeitschrift. Die Studie weist kein Erleben nach."
       }
     },
     {

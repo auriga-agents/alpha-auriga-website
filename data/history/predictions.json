@@ -108,7 +108,7 @@
    "subject": "Fünf Minuten, um die Maschine zu erkennen",
    "summary": "Turing erwartet, dass in etwa 50 Jahren ein durchschnittlicher Fragesteller nach fünf Minuten schriftlichem Gespräch die Beteiligten mit höchstens 70 Prozent Wahrscheinlichkeit richtig zuordnet.",
    "limits": "Die Jahreszahl ist ungefähr. Es geht um die Beurteilung eines Gesprächs, nicht um einen Beweis für Denken oder Bewusstsein.",
-   "statusReason": "Der hier angeführte Beleg kommt 25 Jahre nach Turings Termin. In einem Vorabdruck von 2025 hielten die Prüfenden GPT-4.5 mit einer bestimmten Anweisung in 73 Prozent der Fälle für den Menschen. Das stützt die Möglichkeit, nicht den Zeitpunkt oder alle Einzelheiten von Turings Versuch."
+   "statusReason": "Der hier angeführte Beleg kommt 25 Jahre nach Turings Termin. In einem Vorabdruck von 2025 hielten die Prüfer GPT-4.5 mit einer bestimmten Anweisung in 73 Prozent der Fälle für den Menschen. Das stützt die Möglichkeit, nicht den Zeitpunkt oder alle Einzelheiten von Turings Versuch."
   }
  },
  {
@@ -804,7 +804,7 @@
    "statusReason": "Whether something can have rights is not decided by a measurement. The paper names no future discovery that would change its answer."
   },
   "de": {
-   "role": "Forschende aus Informatik und Design",
+   "role": "Forscher aus Informatik und Design",
    "subject": "Kann ein Roboter Rechte haben?",
    "summary": "Birhane und van Dijk lehnen die Debatte über Roboterrechte ab. Roboter seien keine Wesen, die Rechte haben können, sondern Werkzeuge, mit denen Menschen ihr Leben gestalten. Dringlicher sei der Schaden, den KI Menschen zufügt, vor allem denen mit der geringsten Macht.",
    "limits": "Das ist ein philosophisches Argument, keine Vorhersage mit Datum.",
@@ -1003,10 +1003,10 @@
    "statusReason": "Both dates still lie ahead. The percentages describe uncertainty, not deadlines or the share of researchers who agreed on a year."
   },
   "de": {
-   "role": "Forschungsteam, das eine Umfrage unter KI-Forschenden auswertete",
+   "role": "Forschungsteam, das eine Umfrage unter KI-Forschern auswertete",
    "subject": "Wann könnten Maschinen jede Aufgabe besser und günstiger erledigen?",
    "summary": "Grace und das Team bündelten 1.714 Antworten. Bleiben größere Störungen der Forschung aus, ergibt sich eine Wahrscheinlichkeit von 10 % bis 2027 und 50 % bis 2047. Die Umfrage von 2016 ergab für die 50-Prozent-Marke das Jahr 2061, die von 2022 das Jahr 2060.",
-   "limits": "Die Umfrage fand 2023 statt. Gefragt war, was Maschinen ohne Hilfe leisten könnten, nicht ob Arbeitgeber Menschen ersetzen würden. Die Befragungen erreichten nicht unbedingt dieselben Personen.",
+   "limits": "Die Umfrage fand 2023 statt. Gefragt war, was Maschinen ohne Hilfe leisten könnten, nicht ob Arbeitgeber Menschen ersetzen würden. Die Befragungen erreichten nicht unbedingt dieselben Menschen.",
    "statusReason": "Beide Zeitpunkte liegen noch in der Zukunft. Die Prozentwerte beschreiben Unsicherheit. Sie sind weder Fristen noch der Anteil der Befragten, die sich auf ein Jahr einigten."
   },
   "sourceTitle": "Thousands of AI Authors on the Future of AI (arXiv, v1)",

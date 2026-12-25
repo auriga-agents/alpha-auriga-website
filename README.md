@@ -2,6 +2,8 @@
 
 The bilingual website explores artificial superintelligence and machine consciousness. Quarto renders English (`en/`) at `/` and German (`de/`) at `/de/`. Edit browser modules in `ts/`, not generated `js/`. `ts-types/` declares CDN imports; `data/`, `images/`, and `styles.css` are shared. `assets/` has the styles and scripts of the history page and the bibliography, which `python3 -m tools.collection` builds from `data/history/` and `data/library/` (see `tools/READING.md`). `tools/results.py` draws the survey results from `data/survey-2025.json` with the settings in `configuration/survey-2025.json` and writes the style and script in `assets/rings.*` into the page (see `tools/READING.md`). `netlify/functions/` contains four Go handlers and their shared code.
 
+**German words for people.** The German texts use the common word, not a noun made from a present participle: Forscher, not Forschende. Counted people are Menschen, not Personen. `configuration/german-words.json` lists the words and the passages that stay; `tests/test_german_words.py` checks the sources and the published pages. Quotations, titles of works, the privacy notice and legal terms stay as they are.
+
 ## Build and test
 
 With Git, Node.js 22+ and npm, Quarto, Python 3 and Go (see `go.mod`), run from the checkout root:

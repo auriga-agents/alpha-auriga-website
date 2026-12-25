@@ -46,7 +46,7 @@
     "href": "results.html",
     "title": "Ergebnisse der Umfrage",
     "section": "",
-    "text": "2025 · 16 Teilnehmende\nSo haben die Teilnehmenden auf „Kann KI bewusst sein?“ geantwortet"
+    "text": "2025 · 16 Teilnehmer\nSo haben die Teilnehmer auf „Kann KI bewusst sein?“ geantwortet"
   },
   {
     "objectID": "results.html#overall",
@@ -228,7 +228,7 @@
     "href": "bibliography.html#w-lisp",
     "title": "Bibliographie",
     "section": "Recursive functions of symbolic expressions and their computation by machine, Part I",
-    "text": "John McCarthy, 1960. McCarthy gab der KI-Forschung eine Sprache, in der Programme und die von ihnen verarbeiteten Symbole dieselbe Darstellungsform haben können. Der Aufsatz gab Programmierenden eine Sprache, mit der sich Symbole und verschachtelte Listen statt nur Zahlen verarbeiten lassen. In seiner späteren Geschichte der Sprache erinnert sich McCarthy, dass sein Kollege S. R. Russell in einer Funktion dieser Theorie einen möglichen Interpreter erkannte und sie von Hand programmierte: Aus einer mathematischen Definition war eine benutzbare Programmiersprache geworden."
+    "text": "John McCarthy, 1960. McCarthy gab der KI-Forschung eine Sprache, in der Programme und die von ihnen verarbeiteten Symbole dieselbe Darstellungsform haben können. Der Aufsatz gab Programmierern eine Sprache, mit der sich Symbole und verschachtelte Listen statt nur Zahlen verarbeiten lassen. In seiner späteren Geschichte der Sprache erinnert sich McCarthy, dass sein Kollege S. R. Russell in einer Funktion dieser Theorie einen möglichen Interpreter erkannte und sie von Hand programmierte: Aus einer mathematischen Definition war eine benutzbare Programmiersprache geworden."
   },
   {
     "objectID": "bibliography.html#w-lem-summa-2000",
@@ -333,14 +333,14 @@
     "href": "bibliography.html#w-hofstadter-geb-1999",
     "title": "Bibliographie",
     "section": "Gödel, Escher, Bach: Ein endloses geflochtenes Band",
-    "text": "Douglas R. Hofstadter, 1979. Gödel, Escher, Bach: An Eternal Golden Braid. Hofstadter fragt anhand von Selbstbezügen in Logik, Kunst und Musik, wie in einem Symbolsystem ein Ich entstehen könnte. Das Buch brachte mathematische Logik, Rekursion und Fragen nach dem Geist einem großen Publikum nahe; es erhielt den Pulitzer-Preis und einen National Book Award. Nach Angaben des Verlags regte es Generationen von Studierenden an, sich mit Kognitionswissenschaft zu beschäftigen. Am MIT widmete sich 2007 ein ganzes Seminar dem Buch, samt Rätseln und Bach-Stücken."
+    "text": "Douglas R. Hofstadter, 1979. Gödel, Escher, Bach: An Eternal Golden Braid. Hofstadter fragt anhand von Selbstbezügen in Logik, Kunst und Musik, wie in einem Symbolsystem ein Ich entstehen könnte. Das Buch brachte mathematische Logik, Rekursion und Fragen nach dem Geist einem großen Publikum nahe; es erhielt den Pulitzer-Preis und einen National Book Award. Nach Angaben des Verlags regte es Generationen von Studenten an, sich mit Kognitionswissenschaft zu beschäftigen. Am MIT widmete sich 2007 ein ganzes Seminar dem Buch, samt Rätseln und Bach-Stücken."
   },
   {
     "objectID": "bibliography.html#w-room",
     "href": "bibliography.html#w-room",
     "title": "Bibliographie",
     "section": "Minds, brains, and programs",
-    "text": "John R. Searle, 1980. Searles chinesisches Zimmer stellt den Schluss vom korrekten Umgang mit Symbolen auf Verständnis infrage. Mit dem chinesischen Zimmer gab Searle der Kritik an künstlicher Intelligenz ein Argument, auf das das ganze Fach antworten musste. Die Stanford Encyclopedia of Philosophy hält es für das wohl meistdiskutierte philosophische Argument der Kognitionswissenschaft seit dem Turing-Test; die Zeitschrift druckte es zusammen mit 27 Kommentaren anderer Forschender."
+    "text": "John R. Searle, 1980. Searles chinesisches Zimmer stellt den Schluss vom korrekten Umgang mit Symbolen auf Verständnis infrage. Mit dem chinesischen Zimmer gab Searle der Kritik an künstlicher Intelligenz ein Argument, auf das das ganze Fach antworten musste. Die Stanford Encyclopedia of Philosophy hält es für das wohl meistdiskutierte philosophische Argument der Kognitionswissenschaft seit dem Turing-Test; die Zeitschrift druckte es zusammen mit 27 Kommentaren anderer Forscher."
   },
   {
     "objectID": "bibliography.html#w-papert-mindstorms-2020",
@@ -508,7 +508,7 @@
     "href": "bibliography.html#w-russell-norvig-modern-approach-2021",
     "title": "Bibliographie",
     "section": "Künstliche Intelligenz: Ein moderner Ansatz",
-    "text": "Stuart Russell, Peter Norvig, 1995. Artificial Intelligence: A Modern Approach. Das Lehrbuch verbindet am Beispiel intelligenter Agenten die Suche nach Lösungen mit dem Schließen unter Unsicherheit, dem Planen und dem Lernen. Viele Studierende lernen die künstliche Intelligenz durch dieses Buch kennen: Nach Angaben seiner Website haben es mehr als 1.500 Hochschulen und Schulen eingesetzt. Es ordnet ein zersplittertes Fach um einen gemeinsamen Gedanken, den handelnden Agenten. Die vierte Auflage hält zudem fest, wie stark das maschinelle Lernen das Fach verändert hat."
+    "text": "Stuart Russell, Peter Norvig, 1995. Artificial Intelligence: A Modern Approach. Das Lehrbuch verbindet am Beispiel intelligenter Agenten die Suche nach Lösungen mit dem Schließen unter Unsicherheit, dem Planen und dem Lernen. Viele Studenten lernen die künstliche Intelligenz durch dieses Buch kennen: Nach Angaben seiner Website haben es mehr als 1.500 Hochschulen und Schulen eingesetzt. Es ordnet ein zersplittertes Fach um einen gemeinsamen Gedanken, den handelnden Agenten. Die vierte Auflage hält zudem fest, wie stark das maschinelle Lernen das Fach verändert hat."
   },
   {
     "objectID": "bibliography.html#w-access",
@@ -774,7 +774,7 @@
     "href": "bibliography.html#w-hassabis",
     "title": "Bibliographie",
     "section": "Neuroscience-Inspired Artificial Intelligence",
-    "text": "Demis Hassabis u. a., 2017. Die Autoren zeigen, wie die Erforschung von Gedächtnis und Aufmerksamkeit den KI-Entwurf leitet und wie Modelle umgekehrt Annahmen über das Gehirn prüfen können. Diese Übersicht von Forschenden bei DeepMind sowie an Universitäten in London und Oxford zeigt, wie viele Verfahren der KI auf die Hirnforschung zurückgehen. Sie wirbt dafür, die auseinandergedrifteten Fächer wieder enger ins Gespräch zu bringen."
+    "text": "Demis Hassabis u. a., 2017. Die Autoren zeigen, wie die Erforschung von Gedächtnis und Aufmerksamkeit den KI-Entwurf leitet und wie Modelle umgekehrt Annahmen über das Gehirn prüfen können. Diese Übersicht von Forschern bei DeepMind sowie an Universitäten in London und Oxford zeigt, wie viele Verfahren der KI auf die Hirnforschung zurückgehen. Sie wirbt dafür, die auseinandergedrifteten Fächer wieder enger ins Gespräch zu bringen."
   },
   {
     "objectID": "bibliography.html#w-kling-qualityland",
@@ -865,7 +865,7 @@
     "href": "bibliography.html#w-environment",
     "title": "Bibliographie",
     "section": "Energy and Policy Considerations for Deep Learning in NLP",
-    "text": "Emma Strubell, Ananya Ganesh, Andrew McCallum, 2019. Die Autoren verknüpfen den Energieaufwand für das Training von Sprachmodellen mit der Frage, wer sich die Forschung daran leisten kann. Der Aufsatz brachte Strom und Geld auf die Tagesordnung der Sprachforschung, die bis dahin vor allem Genauigkeit verglichen hatte. Eine spätere Studie zum Energiebedarf künstlicher Intelligenz nennt ihn als die Arbeit, nach der die Forschung zum Thema in Gang kam. Er löste auch eine ausführliche Korrektur durch Forschende bei Google aus, die ihrerseits forderten, den Energieverbrauch regelmäßig anzugeben."
+    "text": "Emma Strubell, Ananya Ganesh, Andrew McCallum, 2019. Die Autoren verknüpfen den Energieaufwand für das Training von Sprachmodellen mit der Frage, wer sich die Forschung daran leisten kann. Der Aufsatz brachte Strom und Geld auf die Tagesordnung der Sprachforschung, die bis dahin vor allem Genauigkeit verglichen hatte. Eine spätere Studie zum Energiebedarf künstlicher Intelligenz nennt ihn als die Arbeit, nach der die Forschung zum Thema in Gang kam. Er löste auch eine ausführliche Korrektur durch Forscher bei Google aus, die ihrerseits forderten, den Energieverbrauch regelmäßig anzugeben."
   },
   {
     "objectID": "bibliography.html#w-chiang-exhalation",
@@ -998,7 +998,7 @@
     "href": "bibliography.html#w-south",
     "title": "Bibliographie",
     "section": "Re-imagining Algorithmic Fairness in India and Beyond",
-    "text": "Nithya Sambasivan u. a., 2021. Das Beispiel Indien zeigt, warum sich Annahmen über Identität und Benachteiligung nicht einfach von einem Land auf ein anderes übertragen lassen. Die Forschung zu fairen Algorithmen hatte sich vor allem mit Kategorien und Gesetzen aus den USA befasst. Diese Studie von Forschenden bei Google fragte, was davon in Indien trägt, wo etwa Kaste und Religion darüber mitbestimmen, wer benachteiligt wird. Ein späteres Projekt baute auf ihrem Forschungsprogramm auf und entwickelte Testdaten, mit denen sich solche Vorurteile in Sprachtechnik aufspüren lassen."
+    "text": "Nithya Sambasivan u. a., 2021. Das Beispiel Indien zeigt, warum sich Annahmen über Identität und Benachteiligung nicht einfach von einem Land auf ein anderes übertragen lassen. Die Forschung zu fairen Algorithmen hatte sich vor allem mit Kategorien und Gesetzen aus den USA befasst. Diese Studie von Forschern bei Google fragte, was davon in Indien trägt, wo etwa Kaste und Religion darüber mitbestimmen, wer benachteiligt wird. Ein späteres Projekt baute auf ihrem Forschungsprogramm auf und entwickelte Testdaten, mit denen sich solche Vorurteile in Sprachtechnik aufspüren lassen."
   },
   {
     "objectID": "bibliography.html#w-reason",
@@ -1019,7 +1019,7 @@
     "href": "bibliography.html#w-theories",
     "title": "Bibliographie",
     "section": "Theories of consciousness",
-    "text": "Anil K. Seth, Tim Bayne, 2022. Der Vergleich konkurrierender Bewusstseinstheorien zeigt, wie stark ein vorgeschlagener Maschinentest von seinen theoretischen Voraussetzungen abhängt. Der Übersichtsartikel gibt Forschenden und Neulingen eine gemeinsame Karte eines Fachs, in dem viele Theorien mit wenig Berührung nebeneinanderstehen. Er ist zu einem verbreiteten Bezugspunkt geworden: Im Dezember 2026 verzeichnete die Datenbank OpenAlex mehr als 1.700 Arbeiten, die ihn zitieren."
+    "text": "Anil K. Seth, Tim Bayne, 2022. Der Vergleich konkurrierender Bewusstseinstheorien zeigt, wie stark ein vorgeschlagener Maschinentest von seinen theoretischen Voraussetzungen abhängt. Der Übersichtsartikel gibt Forschern und Neulingen eine gemeinsame Karte eines Fachs, in dem viele Theorien mit wenig Berührung nebeneinanderstehen. Er ist zu einem verbreiteten Bezugspunkt geworden: Im Dezember 2026 verzeichnete die Datenbank OpenAlex mehr als 1.700 Arbeiten, die ihn zitieren."
   },
   {
     "objectID": "bibliography.html#w-chinchilla",
@@ -1082,7 +1082,7 @@
     "href": "bibliography.html#w-education",
     "title": "Bibliographie",
     "section": "Generative AI without guardrails can harm learning: Evidence from high school mathematics",
-    "text": "Hamsa Bastani u. a., 2024. Das Unterrichtsexperiment unterscheidet den Erfolg mit einem KI-Tutor von dem, was die Lernenden anschließend ohne ihn leisten können. Das Experiment trennte zwei Dinge, die im Unterricht leicht verwechselt werden: eine Aufgabe mit Hilfe zu lösen und etwas gelernt zu haben. Die OECD, eine Organisation vor allem wohlhabender Staaten, führt es am Anfang ihres Berichts zur digitalen Bildung von 2026 als Beispiel dafür an, dass bessere Ergebnisse beim Üben mit schlechteren danach einhergehen können. Der Bericht folgert daraus, dass solche Systeme eigens für das Lernen gestaltet sein müssen."
+    "text": "Hamsa Bastani u. a., 2024. Das Unterrichtsexperiment unterscheidet den Erfolg mit einem KI-Tutor von dem, was die Schüler anschließend ohne ihn leisten können. Das Experiment trennte zwei Dinge, die im Unterricht leicht verwechselt werden: eine Aufgabe mit Hilfe zu lösen und etwas gelernt zu haben. Die OECD, eine Organisation vor allem wohlhabender Staaten, führt es am Anfang ihres Berichts zur digitalen Bildung von 2026 als Beispiel dafür an, dass bessere Ergebnisse beim Üben mit schlechteren danach einhergehen können. Der Bericht folgert daraus, dass solche Systeme eigens für das Lernen gestaltet sein müssen."
   },
   {
     "objectID": "bibliography.html#w-okorafor-death-of-the-author",
@@ -1201,7 +1201,7 @@
     "href": "events.html#forecasts",
     "title": "Was geschehen ist",
     "section": "Was wurde vorhergesagt?",
-    "text": "58 Aussagen von 43 Personen und Gruppen. Jede Zeile beginnt am Tag der Aussage und endet im Zieljahr. Öffnen Sie eine Zeile für Wortlaut, Grafik und Stand der Dinge."
+    "text": "58 Aussagen von 43 Menschen und Gruppen. Jede Zeile beginnt am Tag der Aussage und endet im Zieljahr. Öffnen Sie eine Zeile für Wortlaut, Grafik und Stand der Dinge."
   },
   {
     "objectID": "events.html#entries",
@@ -1278,21 +1278,21 @@
     "href": "events.html#e-dartmouth",
     "title": "Was geschehen ist",
     "section": "Ein Forschungsantrag gibt der künstlichen Intelligenz einen Namen",
-    "text": "31. August 1955. John McCarthy und drei Kollegen schlagen für den Sommer 1956 ein Projekt am Dartmouth College vor. Unter dem Namen künstliche Intelligenz bringen sie Sprache, Begriffsbildung und Maschinen, die sich selbst verbessern könnten, in einem Forschungsprogramm zusammen. Forschende verschiedener Fächer haben damit einen Namen für ein gemeinsames Vorhaben."
+    "text": "31. August 1955. John McCarthy und drei Kollegen schlagen für den Sommer 1956 ein Projekt am Dartmouth College vor. Unter dem Namen künstliche Intelligenz bringen sie Sprache, Begriffsbildung und Maschinen, die sich selbst verbessern könnten, in einem Forschungsprogramm zusammen. Forscher verschiedener Fächer haben damit einen Namen für ein gemeinsames Vorhaben."
   },
   {
     "objectID": "events.html#e-dartmouth-meeting",
     "href": "events.html#e-dartmouth-meeting",
     "title": "Was geschehen ist",
     "section": "Das Sommerprojekt am Dartmouth College findet statt",
-    "text": "1956. Forschende treffen sich am Dartmouth College, um zu untersuchen, wie Maschinen Aspekte von Intelligenz nachbilden könnten. Der Name aus dem Antrag von John McCarthy und seinen Kollegen bezeichnet nun ein Forschungsgebiet. Eine gemeinsame Frage verbindet Arbeiten, für die bislang verschiedene Begriffe üblich waren."
+    "text": "1956. Forscher treffen sich am Dartmouth College, um zu untersuchen, wie Maschinen Aspekte von Intelligenz nachbilden könnten. Der Name aus dem Antrag von John McCarthy und seinen Kollegen bezeichnet nun ein Forschungsgebiet. Eine gemeinsame Frage verbindet Arbeiten, für die bislang verschiedene Begriffe üblich waren."
   },
   {
     "objectID": "events.html#e-fortran",
     "href": "events.html#e-fortran",
     "title": "Was geschehen ist",
     "section": "Aus Formeln werden Programme",
-    "text": "1957. IBM bringt Fortran heraus. Forschende können vertraute mathematische Ausdrücke schreiben und von einem Compiler in Befehle für den Rechner übersetzen lassen. Mehr Menschen können programmieren, ohne zuvor die Einzelheiten einer bestimmten Maschine zu lernen."
+    "text": "1957. IBM bringt Fortran heraus. Forscher können vertraute mathematische Ausdrücke schreiben und von einem Compiler in Befehle für den Rechner übersetzen lassen. Mehr Menschen können programmieren, ohne zuvor die Einzelheiten einer bestimmten Maschine zu lernen."
   },
   {
     "objectID": "events.html#e-perceptron",
@@ -1320,7 +1320,7 @@
     "href": "events.html#e-basic",
     "title": "Was geschehen ist",
     "section": "Eine Sprache für Anfänger am Dartmouth College",
-    "text": "1964. Thomas Kurtz und John Kemeny entwickeln BASIC für Studierende ohne Programmiererfahrung. Schulen in aller Welt übernehmen die Sprache. Auch außerhalb von Informatikkursen wird es leichter, selbst ein Programm zu schreiben."
+    "text": "1964. Thomas Kurtz und John Kemeny entwickeln BASIC für Studenten ohne Programmiererfahrung. Schulen in aller Welt übernehmen die Sprache. Auch außerhalb von Informatikkursen wird es leichter, selbst ein Programm zu schreiben."
   },
   {
     "objectID": "events.html#e-moore-law",
@@ -1376,7 +1376,7 @@
     "href": "events.html#e-wabot-one",
     "title": "Was geschehen ist",
     "section": "An der Waseda-Universität läuft und spricht ein menschenähnlicher Roboter",
-    "text": "1973. Forschende der Waseda-Universität stellen WABOT-1 fertig. Der Roboter geht auf zwei Beinen, greift und trägt Gegenstände, schätzt Entfernungen mit künstlichen Augen und Ohren und verständigt sich auf Japanisch. WABOT-1 vereinte früh Gehen, Greifen, Sehen und Sprechen in einem Körper."
+    "text": "1973. Forscher der Waseda-Universität stellen WABOT-1 fertig. Der Roboter geht auf zwei Beinen, greift und trägt Gegenstände, schätzt Entfernungen mit künstlichen Augen und Ohren und verständigt sich auf Japanisch. WABOT-1 vereinte früh Gehen, Greifen, Sehen und Sprechen in einem Körper."
   },
   {
     "objectID": "events.html#e-winter-one",
@@ -1495,7 +1495,7 @@
     "href": "events.html#e-imagenet",
     "title": "Was geschehen ist",
     "section": "Millionen beschriftete Bilder für lernende Maschinen",
-    "text": "2009. Jia Deng, Fei-Fei Li und weitere Forschende stellen ImageNet vor: 3,2 Millionen Bilder in 5.247 Kategorien, geordnet nach der Wortdatenbank WordNet. Über die Plattform Amazon Mechanical Turk angeworbene Menschen prüfen, was auf den Bildern zu sehen ist. Große, gemeinsam genutzte Sammlungen von Beispielen machten Verfahren vergleichbar und große Netze trainierbar."
+    "text": "2009. Jia Deng, Fei-Fei Li und weitere Forscher stellen ImageNet vor: 3,2 Millionen Bilder in 5.247 Kategorien, geordnet nach der Wortdatenbank WordNet. Über die Plattform Amazon Mechanical Turk angeworbene Menschen prüfen, was auf den Bildern zu sehen ist. Große, gemeinsam genutzte Sammlungen von Beispielen machten Verfahren vergleichbar und große Netze trainierbar."
   },
   {
     "objectID": "events.html#e-watson",
@@ -1614,7 +1614,7 @@
     "href": "events.html#e-alphafold",
     "title": "Was geschehen ist",
     "section": "AlphaFold sagt die Form von Proteinen voraus",
-    "text": "15. Juli 2021. Im unabhängigen Test CASP14 erreicht AlphaFold bei der Vorhersage räumlicher Proteinstrukturen in der Mehrzahl der Fälle eine Genauigkeit, die mit experimentell bestimmten Strukturen vergleichbar ist. Das Team veröffentlicht die Methode und ihre Auswertung. Damit können Forschende wahrscheinliche Strukturen untersuchen, wenn nur wenige Messdaten vorliegen."
+    "text": "15. Juli 2021. Im unabhängigen Test CASP14 erreicht AlphaFold bei der Vorhersage räumlicher Proteinstrukturen in der Mehrzahl der Fälle eine Genauigkeit, die mit experimentell bestimmten Strukturen vergleichbar ist. Das Team veröffentlicht die Methode und ihre Auswertung. Damit können Forscher wahrscheinliche Strukturen untersuchen, wenn nur wenige Messdaten vorliegen."
   },
   {
     "objectID": "events.html#e-latent-diffusion",
@@ -1628,7 +1628,7 @@
     "href": "events.html#e-instructgpt",
     "title": "Was geschehen ist",
     "section": "Menschen bewerten Antworten für das Training",
-    "text": "4. März 2022. Menschen schreiben Musterantworten und vergleichen Alternativen. Das Team trainiert InstructGPT mit diesen Urteilen. Bei den Aufgaben der Studie bevorzugen die Prüfenden Antworten einer Version mit 1,3 Milliarden Parametern gegenüber denen des ursprünglichen GPT-3 mit 175 Milliarden. Wie ein Modell für die Aufgabe trainiert wurde, kann den Prüfenden wichtiger sein als seine Größe."
+    "text": "4. März 2022. Menschen schreiben Musterantworten und vergleichen Alternativen. Das Team trainiert InstructGPT mit diesen Urteilen. Bei den Aufgaben der Studie bevorzugen die Prüfer Antworten einer Version mit 1,3 Milliarden Parametern gegenüber denen des ursprünglichen GPT-3 mit 175 Milliarden. Wie ein Modell für die Aufgabe trainiert wurde, kann den Prüfern wichtiger sein als seine Größe."
   },
   {
     "objectID": "events.html#e-chinchilla",
@@ -1662,7 +1662,7 @@
     "objectID": "events.html#e-consciousness-indicators",
     "href": "events.html#e-consciousness-indicators",
     "title": "Was geschehen ist",
-    "section": "Forschende schlagen eine Prüfliste für Bewusstsein bei KI vor",
+    "section": "Forscher schlagen eine Prüfliste für Bewusstsein bei KI vor",
     "text": "17. August 2023. Butlin, Long und ihr Team leiten aus mehreren Theorien Anzeichen für Bewusstsein ab. Ihre Analyse legt nahe, dass keines der damaligen KI-Systeme bewusst war. Ein offensichtliches technisches Hindernis, die Kriterien zu erfüllen, sehen sie aber nicht. Der Vorschlag übersetzt konkurrierende Theorien in Fragen, die sich an den Aufbau eines KI-Systems stellen lassen."
   },
   {
@@ -1732,8 +1732,8 @@
     "objectID": "events.html#e-ai-experience-forecast",
     "href": "events.html#e-ai-experience-forecast",
     "title": "Was geschehen ist",
-    "section": "KI-Forschende und Bevölkerung schätzen ein, ob KI etwas erlebt",
-    "text": "13. Juni 2025. Wie wahrscheinlich war es 2024, dass KI bereits etwas erlebt? Der mittlere Schätzwert lag bei KI-Forschenden bei 1 Prozent und bei Erwachsenen in den USA bei 5 Prozent. Für 2100 lagen die Medianwerte bei 70 und 60 Prozent. Die Studie macht die Erwartungen zweier Gruppen vergleichbar, ohne sie als Beleg für Erleben zu behandeln."
+    "section": "KI-Forscher und Bevölkerung schätzen ein, ob KI etwas erlebt",
+    "text": "13. Juni 2025. Wie wahrscheinlich war es 2024, dass KI bereits etwas erlebt? Der mittlere Schätzwert lag bei KI-Forschern bei 1 Prozent und bei Erwachsenen in den USA bei 5 Prozent. Für 2100 lagen die Medianwerte bei 70 und 60 Prozent. Die Studie macht die Erwartungen zweier Gruppen vergleichbar, ohne sie als Beleg für Erleben zu behandeln."
   },
   {
     "objectID": "events.html#e-robot-surgery",
@@ -1747,7 +1747,7 @@
     "href": "events.html#e-inner-speech",
     "title": "Was geschehen ist",
     "section": "Hirnimplantate erfassen Teile des inneren Sprechens",
-    "text": "14. August 2025. Kunz und andere untersuchen Signale aus der motorischen Hirnrinde von vier Personen. Bei dreien lassen sich vorgestellte Sätze in Echtzeit entschlüsseln. Das Team erfasst auch Teile spontaner innerer Sprache und prüft, wie sich deren unbeabsichtigte Preisgabe verhindern lässt. Ein Implantat zur Verständigung braucht auch eine Möglichkeit, private Gedanken unausgesprochen zu lassen."
+    "text": "14. August 2025. Kunz und andere untersuchen Signale aus der motorischen Hirnrinde von vier Menschen. Bei dreien lassen sich vorgestellte Sätze in Echtzeit entschlüsseln. Das Team erfasst auch Teile spontaner innerer Sprache und prüft, wie sich deren unbeabsichtigte Preisgabe verhindern lässt. Ein Implantat zur Verständigung braucht auch eine Möglichkeit, private Gedanken unausgesprochen zu lassen."
   },
   {
     "objectID": "events.html#e-model-introspection",
@@ -1761,7 +1761,7 @@
     "href": "events.html#e-asilomar-organoids",
     "title": "Was geschehen ist",
     "section": "Fachleute beraten in Asilomar über die Aufsicht über Hirnorganoide",
-    "text": "10. November 2025. In Kalifornien diskutieren Forschende, Patientenvertretungen und weitere Beteiligte die Aufsicht über die Forschung an menschlichen Nervenorganoiden. Ihr Bericht schlägt vor, neue Fähigkeiten früh zu erkennen und örtliche Prüfgremien zu unterstützen. Die Beteiligten fragten, wer unerwartete Veränderungen in lebendem Nervengewebe erkennen soll."
+    "text": "10. November 2025. In Kalifornien diskutieren Forscher, Patientenvertretungen und weitere Beteiligte die Aufsicht über die Forschung an menschlichen Nervenorganoiden. Ihr Bericht schlägt vor, neue Fähigkeiten früh zu erkennen und örtliche Prüfgremien zu unterstützen. Die Beteiligten fragten, wer unerwartete Veränderungen in lebendem Nervengewebe erkennen soll."
   },
   {
     "objectID": "events.html#e-unesco-neurotechnology",

@@ -1,0 +1,66 @@
+{
+  "$schema": "./german-words.schema.json",
+  "sources": [
+    "de/*.qmd",
+    "data/*.de.json",
+    "data/history/*.json",
+    "data/library/*.json",
+    "data/reading/*",
+    "configuration/survey-2025.json",
+    "ts/*.ts",
+    "assets/*",
+    "tools/*.py",
+    "netlify/functions/**/*.go",
+    "netlify/functions/**/*.txt"
+  ],
+  "published": [
+    "de/*.html",
+    "de/*.md",
+    "de/search.json"
+  ],
+  "words": {
+    "Teilnehmende": "Teilnehmer",
+    "Studierende": "Studenten",
+    "Forschende": "Forscher",
+    "Nutzende": "Nutzer",
+    "Helfende": "Helfer",
+    "Prüfende": "Prüfer",
+    "Lehrende": "Lehrer, Dozenten",
+    "Lernende": "Schüler, Studenten",
+    "Programmierende": "Programmierer",
+    "Tetris-Spielende": "Tetris-Spieler",
+    "Fragende": "Fragesteller",
+    "Vortragende": "Redner"
+  },
+  "patterns": [
+    {
+      "pattern": "[a-zäöüß](?:[:*]in|[:*_]innen)(?![a-zäöüß])",
+      "instead": "the common word without a sign inside"
+    },
+    {
+      "pattern": "[a-zäöüß]Innen(?![a-zäöüß])",
+      "instead": "the common word without a capital inside"
+    },
+    {
+      "pattern": "(?:\\d|\\}|[Zz]wei|[Dd]rei|[Vv]ier|[Ff]ünf|[Zz]ehn)\\s+Personen(?![a-zäöüß-])",
+      "instead": "Menschen, for counted people"
+    }
+  ],
+  "exceptions": [
+    {
+      "files": "*",
+      "text": "Lernende Maschinen waren",
+      "reason": "A participle in front of a noun, not a word for people."
+    },
+    {
+      "files": "netlify/functions/shared/ai_site_context.txt",
+      "text": "# So haben die Teilnehmenden auf",
+      "reason": "Generated from an older state of the pages. It is made anew before the chat opens again."
+    },
+    {
+      "files": "netlify/functions/shared/ai_site_context.txt",
+      "text": "## …wenn Teilnehmende",
+      "reason": "Generated from an older state of the pages. It is made anew before the chat opens again."
+    }
+  ]
+}

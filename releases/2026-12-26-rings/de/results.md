@@ -1,8 +1,8 @@
 # [Ergebnisse der Umfrage](https://alpha-auriga.com/de/results.html)
 
-2025 · 16 Teilnehmende
+2025 · 16 Teilnehmer
 
-# So haben die Teilnehmenden auf „Kann KI bewusst sein?“ geantwortet
+# So haben die Teilnehmer auf „Kann KI bewusst sein?“ geantwortet
 
 ## …Gesamtverteilung der Antworten
 
