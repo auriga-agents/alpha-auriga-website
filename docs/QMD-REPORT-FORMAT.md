@@ -29,7 +29,9 @@ This is the HTML that IDAO writes. The rules only make sure that it cannot run o
 
 - complete tags, no comments, no element or attribute outside the list `rules.report.finished`, no event handlers, forms or frames,
 - no script except the two known ones of the old pages, which are allowed by their digest,
-- no load except the figures of the page, also not in its `<style>`,
+- no load except the figures of the page,
+- in `<style>` no comment, no backslash, only `@media`, and only the functions `calc clamp min minmax not repeat rgba var`,
+- no control characters except line ends and tabs,
 - `<link>` only as `rel="canonical"` with the address of the page itself,
 - the two markers `idao-assembly-digest` and `idao-claim-ledger-count`, and as many `class="claim-card"` as the count says. The landing page and the two reports from July 2026 are listed as pages without markers.
 - A figure is an `<img>` with its file as `src`. `data-asset-digest` stands in the `<img>` or in the `<figure>` around it. The rules for the drawing are below under Figures.
@@ -87,7 +89,7 @@ Links go to `https://…`, `http://…`, a place on the same page (`#…`, which
 | `<` before a letter, `/`, `!` or `?` | `\<`; in a data block `\u003c` |
 | `{{`, also escaped or as `&#123;` | Nothing. Quarto runs commands in it. In a data block write `\u007b` for both braces. |
 | A code block with a language or options, `` `{ `` , `{=` | A code block without a language |
-| A line with only `---` or `...` | `***` |
+| A line that ends with a separate `---`, or has only `...` | `***`; a table row ends with `\|` |
 | `:::` except for claim cards | |
 | Pictures except the figures below | |
 | Formulas, footnotes, citations, task lists | `$`, `@` and `[^1]` are plain text |
@@ -127,7 +129,7 @@ One line for each figure, with an empty line before and after:
 
 - Numbers start at 1 and have no gaps. The digest is the SHA-256 of the file and is the same in the name and in the attribute.
 - In the caption, escape Markdown characters with a backslash, also `$`, `<`, `[` and `]`. In `fig-alt`, escape only `"` and `\`. The page then has the texts as IDAO searches for them: `Figure 1: …` with `&amp; &lt; &gt;`, and `alt="…"` also with `&quot;` and `&#39;`. If a text comes out differently, the run stops.
-- The figure is an SVG drawing with the elements `svg title desc metadata defs g rect line polyline polygon path circle ellipse text tspan`. It has no script, style, link, comment, `url(…)` or DOCTYPE. The renderer `idao-svg-line-chart/v1` meets this.
+- The figure is an SVG drawing with the elements `svg title desc metadata defs g rect line polyline polygon path circle ellipse text tspan`. It has only the attributes under `rules.report.figure.attributes`, each with the listed form of values: plain numbers, `none` or a color such as `#315fba`, simple transforms, and free text only in `data-…` and `aria-label`. It has no script, style, link, comment or DOCTYPE. The renderer `idao-svg-line-chart/v1` meets this.
 
 ## Landing page
 
@@ -144,7 +146,7 @@ The configuration can leave out single old reports (`omit`). They are not publis
 
 ## Limits
 
-A rendered page has at most 1 MiB (1,048,576 bytes), a figure at most 512 KiB. The frame of the page takes about 30 KiB of that. Both limits are in the configuration, but the read-back of IDAO has the same ones.
+A rendered page has at most 1 MiB (1,048,576 bytes), a figure at most 512 KiB, another file next to a report at most 1 MiB. The frame of the page takes about 30 KiB of that. The limits are in the configuration, but the read-back of IDAO has the same ones.
 
 ## Check a file
 

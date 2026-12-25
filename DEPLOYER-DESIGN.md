@@ -16,9 +16,8 @@ Both take the same lock and write to the same journal in the state directory tha
 1. **Only the selection changes.** The manifest starts as a copy of the live one. A last check compares both: nothing disappears, no other path changes, and the four function digests stay as published. Netlify can ask for the function packages again, so the approved packages are in a private directory outside Git. Each one must have the published digest, otherwise there is no plan.
 2. **The source is a pushed commit**, never the working tree. The selected sources come from the named commit. Menu, styles and scripts come from the last released website commit (`shellCommit`). All other pages are only stubs during the render, so their changes cannot reach the output. A link to a page that is neither live nor selected is refused.
 3. **No live shared file is replaced.** If all shared files of a page are live with the same bytes, the page uses them there. Otherwise all of them go into one new directory `/shared/<digest of the content>/`, with their relative places, and the page links to it. The program follows styles, fonts and module imports. For scripts that request files themselves, `scripts` in the configuration says which ones; a new script with a request is refused until it is listed. `/search.json` stays at its place.
-4. **No code of a page runs.** Quarto renders with `--no-execute`. Cells, shortcodes and metadata that load filters or run code are refused, also for ordinary pages. The render gets a new home directory and a fixed list of environment variables. Only the process that talks to Netlify reads the token. npm works offline from its cache: if a package is missing, the run stops before any write.
-5. **A write without a clear answer is never repeated.** The program reads the live deploy instead. If that does not help, the next run reads it again first.
-
+4. **No code of a page runs, and two walls make sure of it.** First, a QMD page has one metadata block with only the keys and values that the configuration lists (`pageMetadata`), no cells, no code blocks with options and no shortcodes. Files that are selected in the same run never replace a file of the released commit, and the render sees only pictures of them. Second, npm, the compiler and Quarto run in a sandbox (`sandbox-exec` of macOS): no network, no system services, no file except the programs, the npm cache and a temporary directory. The program refuses a host file that would let the sandbox read the home directory, the clone, the state, the packages or the token. It follows no link out of the temporary directory. npm works offline: if a package is missing, the run stops before any write. Only the process that talks to Netlify reads the token.
+5. **A write without a clear answer is never repeated.** The journal has an open entry before each release and each rollback. The next run reads what is live. It closes a release as good only if the whole list of files and functions equals the plan and the pages read back. Otherwise it writes `STOP` and raises an alarm. An entry without effect is closed after `unclearWait`.
 6. **A finished page is published byte for byte.** Its bytes are checked, never changed. The only exception is `omit`, see below.
 7. **No setting stands in the source**, and the program has no defaults. A missing or unknown field is refused with its name.
 
@@ -54,8 +53,8 @@ sitepub watch    --scope NAME [--publish]
 - `plan` writes nothing. It shows new, replaced and unchanged counts, every changed path and the fingerprint.
 - `publish` makes the plan again and needs the same fingerprint. It creates a draft, compares its complete inventory, reads the changed files from the draft address, checks that production has not moved, creates a **new production deploy** of the same files, compares it, and reads the public pages. A draft is never promoted, because its functions have other variables.
 - `check` opens the files of the last release, or of all releases, and compares status, bytes, markers and local links.
-- `rollback` restores the deploy that the last release of this program replaced, only if that release is live. If another deploy is live, it names the tool that made it. It also stops `watch`.
-- `watch` is one pass of the automatic path. It fetches the branch, compares it with the last published commit, and only shows the plan. With `--publish` it publishes. No job is installed by this repository.
+- `rollback` restores the deploy that the last release of this program replaced, only if that release is live. It also takes back a release that never got a clear result. `STOP` and the journal entry are on the disk before the request. If another deploy is live, it names the tool that made it. It also stops `watch`.
+- `watch` is one pass of the automatic path. It fetches the branch and first checks every release that touched the scope: its commit must still be in the branch, and its files must still be live. Then it compares the branch with the last published state and only shows the plan. With `--publish` it publishes. No job is installed by this repository.
 
 If the public read-back fails, the program restores the replaced deploy, only if its own is live, and raises an alarm. After any failure behind the first write it creates the file `STOP`. As long as `STOP` exists in the state directory, `watch` does nothing; a run that is already making its draft does not go live. A person can create the file at any time, and removes it after looking into the cause. The alarm and every stopped pass name the file.
 
@@ -69,12 +68,17 @@ If the public read-back fails, the program restores the replaced deploy, only if
 
 A scheduler should report every code except 0. It should report 75 only if it stays.
 
+## Limits of the method
+
+- **One computer, and no release by hand in the interface of Netlify while this runs.** The lock works on one computer. Netlify has no request that publishes only if nothing has changed, so a release from somewhere else in the seconds between the last check and the end of the upload would be overwritten.
+- **An automatic run uses a reviewed copy of the configuration**, not the one in the branch that it publishes. Otherwise a push could change the rules that check it. Keep the copy with its schemas and styles outside the clone and update it by hand after a review. The host file names the only address that may receive the token (`secret.address`), so that a changed configuration alone cannot send it elsewhere.
+
 ## Configuration
 
 Two JSON files, each with a schema in the form of `tools/settings.py`. All fields are required.
 
 - `configuration/publisher.json` is committed and holds everything that belongs to the site: IDs, addresses, functions, branch, languages, sources, scopes, rules, styles, times and limits. `configuration/publisher.schema.json` explains each field. After each website release, set `repository.shellCommit` to its commit.
-- The host file is private and holds only what belongs to the computer: the clone, the state directory, the approved packages, the place of the token, the programs and the npm cache. It cannot override the committed file. `configuration/host.example.json` shows it. Use a clone of its own, because the program fetches there. State, packages and token must be outside the clone.
+- The host file is private and holds only what belongs to the computer: the clone, the state directory, the approved packages, the place of the token, the programs and the npm cache. It cannot override the committed file. The host file and the token file must be regular files that only their owner can read (`chmod 600`), no links. `sandbox.read` lists the directories of the system, of Quarto and of node that the render needs, on a Mac with Homebrew also `/opt/homebrew/bin`, `lib`, `opt`, `Cellar` and `etc/openssl@4`. `configuration/host.example.json` shows it. Use a clone of its own, because the program fetches there. State, packages and token must be outside the clone.
 
 The packages are `chat.zip`, `submit_post.zip`, `submit_survey.zip` and `version.zip`.
 
@@ -91,7 +95,7 @@ node tools/publisher-browser.cjs configuration/publisher-test.json /tmp/site /tm
 
 ## What the tool does
 
-Run `python3 -I tools/deploy.py plan` from the website checkout. `draft`, `publish` and `rollback` also need `--host HOST_FILE`, the private file of `sitepub`, for the lock and the journal. It reads only Netlify control-plane metadata (GET).
+Run `python3 -I tools/deploy.py plan` from the website checkout. `draft`, `publish` and `rollback` also need `--host HOST_FILE`, the private file of `sitepub`, for the lock and the journal. They refuse while a release of either program has no result, and while `STOP` is set; `--despite-stop` says that a person has looked into the cause. `rollback` refuses to go back across a release of `sitepub`. After a crash, look at the site and run `python3 -I tools/deploy.py resolve --host HOST_FILE`: it closes the open entry and names the live deploy. It reads only Netlify control-plane metadata (GET).
 
 The tool reads `netlify.pat` from `~/.openclaw/secrets.json` inside the process. Never put it in a command, environment variable, artifact, report or trace. HTTPS goes only to `api.netlify.com`; no redirects or response-body logging. `DEPLOY_TIMEOUT_SECONDS` defaults to 300, because the limit covers the whole upload of a function package. The plan JSON contains the previous deploy ID, Git revision, source, full proposed digest manifest, counts and review fingerprint, not credentials. The new-vs-live digest count is **not** an upload count.
 
