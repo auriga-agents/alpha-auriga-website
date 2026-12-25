@@ -18,6 +18,14 @@ NAMES = ('dione', 'inanna', 'nisaba')
 LINK = b'<a class="dropdown-item" href="./de/?aaLang=de">'
 
 
+# The correction of 25 December 2026 to the published events. The releases before it have the old sentences.
+CORRECTED = {
+    'In three of them, sentences that they only imagined could be decoded in real time.':
+        'Sentences that the participants only imagined could be decoded in real time.',
+    'Bei dreien ließen sich Sätze, die sie sich nur vorstellten, in Echtzeit entschlüsseln.':
+        'Sätze, die sich die Teilnehmenden nur vorstellten, ließen sich in Echtzeit entschlüsseln.'}
+
+
 def tree(root):
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob('*') if p.is_file()}
 
@@ -34,13 +42,26 @@ class RebuildTest(unittest.TestCase):
             n.build(self.tmp / name, **options)
         return tree(self.tmp / name)
 
+    def published_events(self):
+        """The reading sources with the events as they were published."""
+        source = self.tmp / 'published'
+        shutil.copytree(r.DATA, source)
+        text = (source / 'events.json').read_text()
+        for new, old in CORRECTED.items():
+            self.assertEqual(text.count(new), 1)
+            text = text.replace(new, old)
+        (source / 'events.json').write_text(text)
+        return patch.object(r, 'DATA', source)
+
     def test_rebuild_is_the_portrait_release_byte_for_byte(self):
-        self.assertEqual(self.build('now').keys(), tree(PORTRAITS).keys())
+        with self.published_events():
+            self.assertEqual(self.build('now').keys(), tree(PORTRAITS).keys())
         for path, data in tree(PORTRAITS).items():
             self.assertTrue((self.tmp / 'now' / path).read_bytes() == data, path)
 
     def test_older_release_stays_reproducible(self):
-        self.assertTrue(self.build('before', portraits=False) == tree(NAVIGATION))
+        with self.published_events():
+            self.assertTrue(self.build('before', portraits=False) == tree(NAVIGATION))
 
     def test_news_in_the_events_do_not_touch_the_portraits(self):
         data = json.loads((r.DATA / 'events.json').read_bytes())

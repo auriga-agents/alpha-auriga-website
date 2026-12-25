@@ -57,9 +57,11 @@ class GateTest(unittest.TestCase):
 
     def test_every_release_is_valid_for_its_own_base_only(self):
         releases = sorted(p.parent for p in RELEASES.glob('*/' + d.OVERLAY_METADATA))
-        self.assertEqual(len(releases), 7)
+        self.assertEqual(len(releases), 8)
         for release in releases:
             info = spec(release)
+            if '/assets/history.js' in info.get('add', {}):
+                continue  # needs the portraits in its inventory; see test_collection.py
             with self.subTest(release=release.name):
                 files, _ = d.overlay(release, info['baseDeploy'], inventory(release))
                 self.assertEqual(files.keys(), info['replace'].keys() | info.get('add', {}).keys())
@@ -72,6 +74,8 @@ class GateTest(unittest.TestCase):
 
     def test_one_changed_byte_in_any_other_file_is_refused(self):
         for release in sorted(p.parent for p in RELEASES.glob('*/' + d.OVERLAY_METADATA)):
+            if '/assets/history.js' in spec(release).get('add', {}):
+                continue  # see test_collection.py
             base, live = spec(release)['baseDeploy'], inventory(release)
             root = self.folder(release)
             for file in sorted(root.rglob('*')):

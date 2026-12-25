@@ -1,0 +1,560 @@
+{
+ "width": 1360,
+ "height": 1118,
+ "anchors": [
+  [
+   1843,
+   140
+  ],
+  [
+   1936,
+   196
+  ],
+  [
+   1943,
+   232
+  ],
+  [
+   1950,
+   306
+  ],
+  [
+   1955,
+   352
+  ],
+  [
+   1960,
+   424
+  ],
+  [
+   1970,
+   512
+  ],
+  [
+   1980,
+   584
+  ],
+  [
+   1990,
+   678
+  ],
+  [
+   2000,
+   734
+  ],
+  [
+   2010,
+   806
+  ],
+  [
+   2015,
+   916
+  ],
+  [
+   2020,
+   1010
+  ],
+  [
+   2023,
+   1080
+  ],
+  [
+   2025,
+   1144
+  ],
+  [
+   2026,
+   1234
+  ],
+  [
+   2027,
+   1330
+  ]
+ ],
+ "small": 8,
+ "large": 19,
+ "bands": {
+  "theory": [
+   46,
+   146
+  ],
+  "hardware": [
+   154,
+   246
+  ],
+  "software": [
+   254,
+   338
+  ],
+  "algorithms": [
+   346,
+   560
+  ],
+  "systems": [
+   568,
+   758
+  ],
+  "neuroscience": [
+   766,
+   908
+  ],
+  "society": [
+   916,
+   1106
+  ]
+ },
+ "nodes": {
+  "lovelace": {
+   "x": 140.3,
+   "y": 74,
+   "side": "below"
+  },
+  "turing-machine": {
+   "x": 198.6,
+   "y": 102,
+   "side": "below"
+  },
+  "logical-neurons": {
+   "x": 237.3,
+   "y": 56,
+   "side": "right"
+  },
+  "eniac": {
+   "x": 269.0,
+   "y": 164,
+   "side": "right"
+  },
+  "transistor": {
+   "x": 284.4,
+   "y": 200,
+   "side": "left"
+  },
+  "baby": {
+   "x": 289.8,
+   "y": 236,
+   "side": "right"
+  },
+  "bits": {
+   "x": 290.6,
+   "y": 136,
+   "side": "right"
+  },
+  "imitation": {
+   "x": 310.6,
+   "y": 99,
+   "side": "right"
+  },
+  "dartmouth": {
+   "x": 361.6,
+   "y": 962,
+   "side": "below"
+  },
+  "dartmouth-meeting": {
+   "x": 373.6,
+   "y": 926,
+   "side": "right"
+  },
+  "fortran": {
+   "x": 388.0,
+   "y": 278,
+   "side": "below"
+  },
+  "perceptron": {
+   "x": 403.0,
+   "y": 452,
+   "side": "below"
+  },
+  "integrated-circuit": {
+   "x": 405.2,
+   "y": 167,
+   "side": "below"
+  },
+  "lisp": {
+   "x": 426.6,
+   "y": 277,
+   "side": "right"
+  },
+  "basic": {
+   "x": 463.6,
+   "y": 305,
+   "side": "below"
+  },
+  "moore-law": {
+   "x": 470.6,
+   "y": 164,
+   "side": "right"
+  },
+  "eliza": {
+   "x": 481.2,
+   "y": 711,
+   "side": "below"
+  },
+  "shakey": {
+   "x": 481.2,
+   "y": 578,
+   "side": "below"
+  },
+  "perceptrons-book": {
+   "x": 507.6,
+   "y": 112,
+   "side": "below"
+  },
+  "intel-4004": {
+   "x": 522.8,
+   "y": 236,
+   "side": "right"
+  },
+  "prolog": {
+   "x": 530.0,
+   "y": 309,
+   "side": "below"
+  },
+  "lighthill": {
+   "x": 537.2,
+   "y": 994,
+   "side": "below"
+  },
+  "wabot-one": {
+   "x": 537.2,
+   "y": 603,
+   "side": "below"
+  },
+  "winter-one": {
+   "x": 551.6,
+   "y": 1069,
+   "side": "below"
+  },
+  "mycin": {
+   "x": 580.4,
+   "y": 691,
+   "side": "below"
+  },
+  "neocognitron": {
+   "x": 588.7,
+   "y": 373,
+   "side": "below"
+  },
+  "visual-cortex": {
+   "x": 598.1,
+   "y": 776,
+   "side": "below"
+  },
+  "hopfield-memory": {
+   "x": 605.5,
+   "y": 56,
+   "side": "below"
+  },
+  "backprop": {
+   "x": 647.7,
+   "y": 511,
+   "side": "above"
+  },
+  "winter-two": {
+   "x": 673.3,
+   "y": 964,
+   "side": "below"
+  },
+  "zip-codes": {
+   "x": 673.3,
+   "y": 399,
+   "side": "below"
+  },
+  "web-proposal": {
+   "x": 670.5,
+   "y": 264,
+   "side": "below"
+  },
+  "python": {
+   "x": 677.6,
+   "y": 307,
+   "side": "below"
+  },
+  "td-gammon": {
+   "x": 707.2,
+   "y": 446,
+   "side": "right"
+  },
+  "deep-blue": {
+   "x": 719.3,
+   "y": 683,
+   "side": "below"
+  },
+  "lstm": {
+   "x": 722.1,
+   "y": 525,
+   "side": "below"
+  },
+  "deep-belief": {
+   "x": 780.8,
+   "y": 472,
+   "side": "below"
+  },
+  "neural-cursor": {
+   "x": 781.1,
+   "y": 833,
+   "side": "below"
+  },
+  "cuda": {
+   "x": 783.3,
+   "y": 214,
+   "side": "below"
+  },
+  "imagenet": {
+   "x": 802.4,
+   "y": 382,
+   "side": "below"
+  },
+  "watson": {
+   "x": 830.7,
+   "y": 592,
+   "side": "below"
+  },
+  "alexnet": {
+   "x": 861.0,
+   "y": 395,
+   "side": "below"
+  },
+  "robotic-reach": {
+   "x": 858.2,
+   "y": 793,
+   "side": "below"
+  },
+  "word2vec": {
+   "x": 872.9,
+   "y": 550,
+   "side": "right"
+  },
+  "atari": {
+   "x": 893.2,
+   "y": 452,
+   "side": "right"
+  },
+  "gan": {
+   "x": 903.7,
+   "y": 356,
+   "side": "below"
+  },
+  "attention": {
+   "x": 908.7,
+   "y": 518,
+   "side": "left"
+  },
+  "tpu": {
+   "x": 925.4,
+   "y": 164,
+   "side": "below"
+  },
+  "alphago": {
+   "x": 930.5,
+   "y": 689,
+   "side": "below"
+  },
+  "resnet": {
+   "x": 933.7,
+   "y": 406,
+   "side": "below"
+  },
+  "transformer": {
+   "x": 962.0,
+   "y": 514,
+   "side": "above"
+  },
+  "gender-shades": {
+   "x": 981.8,
+   "y": 1076,
+   "side": "below"
+  },
+  "bert": {
+   "x": 987.0,
+   "y": 359,
+   "side": "left"
+  },
+  "scaling": {
+   "x": 1011.4,
+   "y": 531,
+   "side": "below"
+  },
+  "gpt-three": {
+   "x": 1019.5,
+   "y": 626,
+   "side": "above"
+  },
+  "masakhane": {
+   "x": 1027.8,
+   "y": 952,
+   "side": "below"
+  },
+  "alphafold": {
+   "x": 1045.9,
+   "y": 658,
+   "side": "below"
+  },
+  "latent-diffusion": {
+   "x": 1055.9,
+   "y": 361,
+   "side": "below"
+  },
+  "instructgpt": {
+   "x": 1060.7,
+   "y": 424,
+   "side": "right"
+  },
+  "chinchilla": {
+   "x": 1062.3,
+   "y": 507,
+   "side": "below"
+  },
+  "neuron-game": {
+   "x": 1074.9,
+   "y": 819,
+   "side": "below"
+  },
+  "chatgpt": {
+   "x": 1077.9,
+   "y": 731,
+   "side": "right"
+  },
+  "gpt-four": {
+   "x": 1086.5,
+   "y": 647,
+   "side": "right"
+  },
+  "consciousness-indicators": {
+   "x": 1100.0,
+   "y": 56,
+   "side": "below"
+  },
+  "attributions": {
+   "x": 1121.0,
+   "y": 926,
+   "side": "left"
+  },
+  "coding-agents": {
+   "x": 1123.1,
+   "y": 579,
+   "side": "left"
+  },
+  "eu-ai-act": {
+   "x": 1130.7,
+   "y": 1078,
+   "side": "above"
+  },
+  "nobel-2024": {
+   "x": 1136.6,
+   "y": 993,
+   "side": "below"
+  },
+  "deepseek-r1": {
+   "x": 1149.1,
+   "y": 602,
+   "side": "below"
+  },
+  "task-duration": {
+   "x": 1163.1,
+   "y": 504,
+   "side": "below"
+  },
+  "imitation-trial": {
+   "x": 1166.3,
+   "y": 578,
+   "side": "right"
+  },
+  "consciousness-theories": {
+   "x": 1173.5,
+   "y": 898,
+   "side": "left"
+  },
+  "als-voice": {
+   "x": 1184.2,
+   "y": 865,
+   "side": "left"
+  },
+  "ai-experience-forecast": {
+   "x": 1184.4,
+   "y": 950,
+   "side": "below"
+  },
+  "robot-surgery": {
+   "x": 1190.9,
+   "y": 746,
+   "side": "right"
+  },
+  "inner-speech": {
+   "x": 1199.6,
+   "y": 776,
+   "side": "left"
+  },
+  "model-introspection": {
+   "x": 1218.3,
+   "y": 129,
+   "side": "right"
+  },
+  "asilomar-organoids": {
+   "x": 1221.2,
+   "y": 1076,
+   "side": "below"
+  },
+  "unesco-neurotechnology": {
+   "x": 1221.4,
+   "y": 994,
+   "side": "below"
+  },
+  "alphaproof": {
+   "x": 1221.7,
+   "y": 629,
+   "side": "below"
+  },
+  "organoid-balance": {
+   "x": 1246.6,
+   "y": 848,
+   "side": "above"
+  },
+  "china-implant": {
+   "x": 1253.1,
+   "y": 875,
+   "side": "below"
+  },
+  "tennessee-person": {
+   "x": 1263.7,
+   "y": 1066,
+   "side": "right"
+  },
+  "un-ai-panel": {
+   "x": 1282.0,
+   "y": 1020,
+   "side": "below"
+  },
+  "humanoid-surgery": {
+   "x": 1283.8,
+   "y": 696,
+   "side": "below"
+  },
+  "eu-high-risk": {
+   "x": 1288.7,
+   "y": 992,
+   "side": "above"
+  },
+  "organoid-grafts": {
+   "x": 1301.9,
+   "y": 801,
+   "side": "left"
+  },
+  "false-gains": {
+   "x": 1321.5,
+   "y": 426,
+   "side": "left"
+  },
+  "neuralink-als": {
+   "x": 1325.4,
+   "y": 776,
+   "side": "left"
+  },
+  "claude-constitution": {
+   "x": 1327.2,
+   "y": 927,
+   "side": "left"
+  }
+ },
+ "seed": 5,
+ "rounds": 160000
+}

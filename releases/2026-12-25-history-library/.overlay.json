@@ -1,0 +1,23 @@
+{
+  "add": {
+    "/assets/history.css": "57e774229f48b1946964ddecd1a3eafb2d92ed5d",
+    "/assets/history.js": "a13c84e6ff86cc7407c06835b56813ebf4ad72d6",
+    "/assets/library.css": "1c66365eb07adcf68eedea6a850182a516ce7b4b",
+    "/assets/library.js": "37c3539ad28f8f0fd4f5fb4874ae5dfaa6a8678c"
+  },
+  "baseDeploy": "6b2e59797e89a3fd5f5d4f02",
+  "delete": {},
+  "replace": {
+    "/bibliography.html": "dac91184c6c6e05a486989b74eadc9fb30093b59",
+    "/bibliography.md": "eff0685bed56a9884b43f470ccbe70ff21471e68",
+    "/de/bibliography.html": "f08ca537157a7e53640eb219437606b02e4fb978",
+    "/de/bibliography.md": "22727f0b13813753016178201579f47456e441e5",
+    "/de/events.html": "c1d79f2336f82dc285093139a949df7b1c461ddf",
+    "/de/events.md": "77243db4a9bb86d5f00d3a08d4c791dbc21552f1",
+    "/de/search.json": "15119f0fbc71d29c4683a0f63982de29abd90222",
+    "/events.html": "b3a64a5a87eb61fe0a21d26494ea063056de02a5",
+    "/events.md": "3cf445a63b93dd7affb3a44e8c2d4c4641cda452",
+    "/llms.txt": "80e44be941e9bba9748a91cf6b6796c2274590be",
+    "/search.json": "8ea4f4c3b957d37b130eb4887819fc8332759923"
+  }
+}

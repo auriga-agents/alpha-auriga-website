@@ -1,0 +1,1624 @@
+{
+ "checkedOn": "2026-12-24",
+ "en": {
+  "title": "How much computing power, how much work?",
+  "definition": "Choose one series at a time. Each step up the vertical scale multiplies the value by ten. A straight rising line would mean constant exponential growth.",
+  "limits": "These series do not show steady exponential growth. The historical estimates and measured TOP500 results use different units and must be read separately. No series measures intelligence.",
+  "languages": "Programming languages have a history, but no common unit of progress. The dates mark specific events."
+ },
+ "de": {
+  "title": "Wie viel Rechenleistung, wie viel Rechenaufwand?",
+  "definition": "Wählen Sie jeweils eine Datenreihe aus. Mit jedem Schritt nach oben auf der Skala verzehnfacht sich der Wert. Eine ansteigende Gerade würde gleichmäßiges exponentielles Wachstum bedeuten.",
+  "limits": "Die Reihen zeigen kein gleichmäßiges exponentielles Wachstum. Die historischen Schätzungen und die TOP500-Messwerte verwenden unterschiedliche Einheiten und müssen getrennt gelesen werden. Keine Reihe misst Intelligenz.",
+  "languages": "Programmiersprachen haben eine Geschichte, aber für ihren Fortschritt gibt es keine gemeinsame Maßeinheit. Die Jahreszahlen stehen für einzelne Ereignisse."
+ },
+ "series": [
+  {
+   "id": "hardware-nordhaus",
+   "kind": "estimate",
+   "unit": "MSOPS",
+   "sourceTitle": "William D. Nordhaus, The Progress of Computing, version 4.4, Appendix Table 2, pp. 50–52",
+   "sourceUrl": "https://web.archive.org/web/20160222082744/http://www.econ.yale.edu/~nordhaus/homepage/prog_083001a.pdf",
+   "dataUrl": "https://web.archive.org/web/20160222082744/http://www.econ.yale.edu/~nordhaus/homepage/prog_083001a.pdf",
+   "definitionUrl": "https://web.archive.org/web/20160222082744/http://www.econ.yale.edu/~nordhaus/homepage/prog_083001a.pdf",
+   "sourceDate": "2001-08-30",
+   "checkedOn": "2026-12-24",
+   "license": null,
+   "licenseUrl": "https://web.archive.org/web/20160222082744/http://www.econ.yale.edu/~nordhaus/homepage/prog_083001a.pdf",
+   "relatedPublicationUrl": "https://www.cambridge.org/core/journals/journal-of-economic-history/article/two-centuries-of-productivity-growth-in-computing/856EC5947A5857296D3328FA154BA3A3",
+   "points": [
+    {
+     "year": 1946,
+     "label": "ENIAC",
+     "position": -2.53
+    },
+    {
+     "year": 1948,
+     "label": "IBM SSEC",
+     "position": -3.19
+    },
+    {
+     "year": 1949,
+     "label": "EDSAC",
+     "position": -2.57
+    },
+    {
+     "year": 1951,
+     "label": "Univac I",
+     "position": -2.34
+    },
+    {
+     "year": 1953,
+     "label": "IBM 701",
+     "position": -1.65
+    },
+    {
+     "year": 1959,
+     "label": "IBM 7090",
+     "position": -0.46
+    },
+    {
+     "year": 1960,
+     "label": "DEC PDP-1",
+     "position": -0.89
+    },
+    {
+     "year": 1964,
+     "label": "CDC 6600",
+     "position": 0.96
+    },
+    {
+     "year": 1966,
+     "label": "IBM 360/75",
+     "position": 0.37
+    },
+    {
+     "year": 1969,
+     "label": "CDC 7600",
+     "position": 1.43
+    },
+    {
+     "year": 1976,
+     "label": "Cray-1",
+     "position": 2.2
+    },
+    {
+     "year": 1977,
+     "label": "Apple II",
+     "position": -1.1
+    },
+    {
+     "year": 1978,
+     "label": "DEC VAX 11/780",
+     "position": 0.0
+    },
+    {
+     "year": 1985,
+     "label": "Cray-2",
+     "position": 2.94
+    },
+    {
+     "year": 1990,
+     "label": "Dell 320LX",
+     "position": 1.1
+    },
+    {
+     "year": 1992,
+     "label": "IBM PS/2 90",
+     "position": 1.35
+    }
+   ],
+   "en": {
+    "title": "How fast were early computers?",
+    "definition": "William Nordhaus estimated the computing power of different machines on a common scale. One MSOPS means one million standardized operations per second. His measure combines evidence from arithmetic speeds, memory and different performance tests.",
+    "limits": "The selection includes large machines and personal computers, not annual records. Years and estimates follow the 2001 study. No single test ran on every machine. These standardized operations cannot be converted into TOP500 benchmark results."
+   },
+   "de": {
+    "title": "Wie schnell waren frühe Computer?",
+    "definition": "William Nordhaus schätzte die Rechenleistung verschiedener Maschinen auf einer gemeinsamen Skala. Ein MSOPS entspricht einer Million standardisierter Operationen pro Sekunde. Sein Maß beruht auf Angaben zu Rechengeschwindigkeit und Speicher sowie auf verschiedenen Leistungstests.",
+    "limits": "Die Auswahl umfasst Großrechner und PCs, keine Jahresrekorde. Die Jahreszahlen und Schätzungen stammen aus der Studie von 2001. Kein einzelner Test lief auf allen Maschinen. Die standardisierten Operationen lassen sich nicht in TOP500-Testergebnisse umrechnen."
+   },
+   "valuesWithheld": true
+  },
+  {
+   "id": "hardware-top500",
+   "kind": "measurement",
+   "unit": "FLOP/s",
+   "sourceTitle": "TOP500, June and November lists, rank 1, Rmax",
+   "sourceUrl": "https://www.top500.org/lists/top500/",
+   "dataUrl": "https://www.top500.org/lists/top500/",
+   "definitionUrl": "https://www.top500.org/project/linpack/",
+   "sourceDate": "2026-11",
+   "checkedOn": "2026-12-24",
+   "license": null,
+   "licenseUrl": "https://www.top500.org/imprint/",
+   "points": [
+    {
+     "year": 1993,
+     "label": "Numerical Wind Tunnel",
+     "position": 11.09
+    },
+    {
+     "year": 1994,
+     "label": "Numerical Wind Tunnel",
+     "position": 11.23
+    },
+    {
+     "year": 1995,
+     "label": "Numerical Wind Tunnel",
+     "position": 11.23
+    },
+    {
+     "year": 1996,
+     "label": "CP-PACS",
+     "position": 11.57
+    },
+    {
+     "year": 1997,
+     "label": "ASCI Red",
+     "position": 12.13
+    },
+    {
+     "year": 1998,
+     "label": "ASCI Red",
+     "position": 12.13
+    },
+    {
+     "year": 1999,
+     "label": "ASCI Red",
+     "position": 12.38
+    },
+    {
+     "year": 2000,
+     "label": "ASCI White",
+     "position": 12.69
+    },
+    {
+     "year": 2001,
+     "label": "ASCI White",
+     "position": 12.86
+    },
+    {
+     "year": 2002,
+     "label": "Earth-Simulator",
+     "position": 13.55
+    },
+    {
+     "year": 2003,
+     "label": "Earth-Simulator",
+     "position": 13.55
+    },
+    {
+     "year": 2004,
+     "label": "BlueGene/L",
+     "position": 13.85
+    },
+    {
+     "year": 2005,
+     "label": "BlueGene/L",
+     "position": 14.45
+    },
+    {
+     "year": 2006,
+     "label": "BlueGene/L",
+     "position": 14.45
+    },
+    {
+     "year": 2007,
+     "label": "BlueGene/L",
+     "position": 14.68
+    },
+    {
+     "year": 2008,
+     "label": "Roadrunner",
+     "position": 15.04
+    },
+    {
+     "year": 2009,
+     "label": "Jaguar",
+     "position": 15.25
+    },
+    {
+     "year": 2010,
+     "label": "Tianhe-1A",
+     "position": 15.41
+    },
+    {
+     "year": 2011,
+     "label": "K computer",
+     "position": 16.02
+    },
+    {
+     "year": 2012,
+     "label": "Titan",
+     "position": 16.25
+    },
+    {
+     "year": 2013,
+     "label": "Tianhe-2A",
+     "position": 16.53
+    },
+    {
+     "year": 2014,
+     "label": "Tianhe-2A",
+     "position": 16.53
+    },
+    {
+     "year": 2015,
+     "label": "Tianhe-2A",
+     "position": 16.53
+    },
+    {
+     "year": 2016,
+     "label": "Sunway TaihuLight",
+     "position": 16.97
+    },
+    {
+     "year": 2017,
+     "label": "Sunway TaihuLight",
+     "position": 16.97
+    },
+    {
+     "year": 2018,
+     "label": "Summit",
+     "position": 17.16
+    },
+    {
+     "year": 2019,
+     "label": "Summit",
+     "position": 17.17
+    },
+    {
+     "year": 2020,
+     "label": "Supercomputer Fugaku",
+     "position": 17.65
+    },
+    {
+     "year": 2021,
+     "label": "Supercomputer Fugaku",
+     "position": 17.65
+    },
+    {
+     "year": 2022,
+     "label": "Frontier",
+     "position": 18.04
+    },
+    {
+     "year": 2023,
+     "label": "Frontier",
+     "position": 18.08
+    },
+    {
+     "year": 2024,
+     "label": "El Capitan",
+     "position": 18.24
+    },
+    {
+     "year": 2025,
+     "label": "El Capitan",
+     "position": 18.26
+    },
+    {
+     "year": 2026,
+     "label": "LineShine",
+     "position": 18.34
+    }
+   ],
+   "en": {
+    "title": "How fast was the leading TOP500 supercomputer?",
+    "definition": "For each year we take the higher of the June and November winners’ LINPACK results. Rmax counts floating-point operations per second achieved while solving a dense system of linear equations. A tie is shown with the November result.",
+    "limits": "This is measured performance on one task for a whole system, not its theoretical peak or its speed at training AI. The results are rounded as published and sometimes unchanged for years. They cannot be joined to the historical Nordhaus estimates or to single-chip ratings."
+   },
+   "de": {
+    "title": "Wie schnell war der Spitzenrechner der TOP500?",
+    "definition": "Für jedes Jahr nehmen wir den höheren LINPACK-Wert der beiden Erstplatzierten im Juni und November. Rmax zählt die erreichten Gleitkommaoperationen pro Sekunde beim Lösen eines dicht besetzten linearen Gleichungssystems. Bei Gleichstand steht der Novemberwert.",
+    "limits": "Gemessen wird das Gesamtsystem bei einer Aufgabe, nicht sein theoretischer Spitzenwert oder seine Geschwindigkeit beim KI-Training. Die veröffentlichten Werte sind gerundet und bleiben mitunter über Jahre gleich. Sie sind weder mit den Schätzungen von Nordhaus noch mit den Angaben zu einzelnen Chips vergleichbar."
+   },
+   "ratio": {
+    "from": 1993,
+    "to": 2026,
+    "millions": 17.7,
+    "days": 205
+   },
+   "valuesWithheld": true
+  },
+  {
+   "id": "hardware",
+   "unit": "FLOP/s",
+   "sourceTitle": "Epoch AI, Data on machine learning hardware",
+   "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+   "sourceDate": "2026-12-11",
+   "checkedOn": "2026-12-24",
+   "dataUrl": "https://epoch.ai/data/ml_hardware.csv",
+   "definitionUrl": "https://epoch.ai/data/machine-learning-hardware-documentation/records",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "en": {
+    "title": "How fast can one graphics processor calculate?",
+    "definition": "These are the rated speeds of selected NVIDIA graphics processors in their release years. Each value counts 32-bit floating-point operations per second (FP32), excluding specialized tensor operations.",
+    "limits": "These are specifications, not measured training speeds or world records. The H100 and H200 shown here have the same FP32 rating. Performance does not double at regular intervals."
+   },
+   "de": {
+    "title": "Wie schnell kann ein Grafikprozessor rechnen?",
+    "definition": "Die Werte zeigen die angegebene Rechenleistung ausgewählter NVIDIA-Grafikprozessoren im Erscheinungsjahr. Sie zählen Gleitkommaoperationen mit 32 Bit pro Sekunde (FP32), ohne spezielle Tensoroperationen.",
+    "limits": "Das sind technische Angaben, keine gemessenen Trainingsgeschwindigkeiten oder Weltrekorde. Die hier gezeigten Modelle H100 und H200 haben denselben FP32-Wert. Die Leistung verdoppelt sich nicht in festen Abständen."
+   },
+   "sourceField": "FP32 (single precision) performance (FLOP/s)",
+   "kind": "specification",
+   "points": [
+    {
+     "year": 2008,
+     "label": "NVIDIA GeForce GTX 280",
+     "value": 622100000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2010,
+     "label": "NVIDIA GeForce GTX 580",
+     "value": 1581000000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2012,
+     "label": "NVIDIA Tesla K20X",
+     "value": 3935000000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2013,
+     "label": "NVIDIA Tesla K40s",
+     "value": 5046000000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2014,
+     "label": "NVIDIA GeForce GTX 980",
+     "value": 4981000000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2015,
+     "label": "NVIDIA GeForce GTX TITAN X",
+     "value": 6691000000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2016,
+     "label": "NVIDIA Tesla P100 SXM2",
+     "value": 10610000000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2017,
+     "label": "NVIDIA Tesla V100 SXM2 16 GB",
+     "value": 15670000000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2019,
+     "label": "NVIDIA Tesla V100S PCIe 32 GB",
+     "value": 16350000000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2020,
+     "label": "NVIDIA A100 SXM4 40 GB",
+     "value": 19490000000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2022,
+     "label": "NVIDIA H100 SXM5 80GB",
+     "value": 66910000000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2024,
+     "label": "NVIDIA H200 SXM",
+     "value": 66910000000000,
+     "unit": "FLOP/s",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    }
+   ]
+  },
+  {
+   "id": "training",
+   "unit": "FLOP",
+   "sourceTitle": "Epoch AI, Data on AI models",
+   "sourceUrl": "https://epoch.ai/data/ai-models",
+   "sourceDate": "2026-12-21",
+   "checkedOn": "2026-12-24",
+   "dataUrl": "https://epoch.ai/data/notable_ai_models.csv",
+   "definitionUrl": "https://epoch.ai/data/ai-models-documentation/records",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "en": {
+    "title": "How much computation went into training one model?",
+    "definition": "Each dot shows the estimated total number of floating-point operations used to train one notable model. The year is when the model became public. Values are rounded to two significant digits.",
+    "limits": "Epoch AI rates these estimates as “Confident,” which still allows a factor of three in either direction. The models solve different tasks. A later model can take less work to train. These are not annual records."
+   },
+   "de": {
+    "title": "Wie viel Rechenaufwand steckte im Training eines Modells?",
+    "definition": "Jeder Punkt zeigt die geschätzte Gesamtzahl der Gleitkommaoperationen für das Training eines bedeutenden Modells. Das Jahr gibt an, wann das Modell öffentlich bekannt wurde. Die Werte sind auf zwei signifikante Stellen gerundet.",
+    "limits": "Epoch AI stuft diese Schätzungen als „Confident“ ein. Selbst dann kann der tatsächliche Aufwand dreimal so hoch oder nur ein Drittel so hoch sein. Die Aufgaben unterscheiden sich. Neuere Modelle können mit weniger Aufwand auskommen. Die Punkte sind keine Jahresrekorde."
+   },
+   "kind": "estimate",
+   "sourceField": "Training compute (FLOP)",
+   "estimationUrl": "https://epoch.ai/data/ai-models-documentation/estimation",
+   "points": [
+    {
+     "year": 1960,
+     "label": "ADALINE",
+     "value": 6600.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 1975,
+     "label": "Cognitron",
+     "value": 5200000.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 1980,
+     "label": "Neocognitron",
+     "value": 270000000.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 1986,
+     "label": "MLP with back-propagation",
+     "value": 670000000.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 1987,
+     "label": "NetTalk (dictionary)",
+     "value": 28000000000.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 1989,
+     "label": "Zip CNN",
+     "value": 1500000000000.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 1997,
+     "label": "LSTM",
+     "value": 32000000000000.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 1998,
+     "label": "LeNet-5",
+     "value": 2800000000000.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2000,
+     "label": "Neural LM",
+     "value": 6300000000000000.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2005,
+     "label": "RankNet",
+     "value": 3500000000000.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2009,
+     "label": "GPU DBNs",
+     "value": 1000000000000000.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2012,
+     "label": "AlexNet",
+     "value": 4.7e+17,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2013,
+     "label": "DQN",
+     "value": 2800000000000000.0,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2014,
+     "label": "Seq2Seq LSTM",
+     "value": 5.6e+19,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2015,
+     "label": "ResNet-152 (ImageNet)",
+     "value": 1e+19,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2017,
+     "label": "Transformer",
+     "value": 7.4e+18,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2018,
+     "label": "BERT-Large",
+     "value": 2.9e+20,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2019,
+     "label": "T5-11B",
+     "value": 3.3e+22,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2020,
+     "label": "GPT-3 175B (davinci)",
+     "value": 3.1e+23,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2022,
+     "label": "PaLM (540B)",
+     "value": 2.5e+24,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2023,
+     "label": "Llama 2-70B",
+     "value": 8.1e+23,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2024,
+     "label": "Llama 3.1-405B",
+     "value": 3.8e+25,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2025,
+     "label": "Kimi K2",
+     "value": 3e+24,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    },
+    {
+     "year": 2026,
+     "label": "MAI-Base-2",
+     "value": 2.4e+25,
+     "unit": "FLOP",
+     "sourceTitle": "Epoch AI, Data on AI models",
+     "sourceUrl": "https://epoch.ai/data/ai-models",
+     "sourceDate": "2026-12-21",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "confidence": "Confident",
+     "dataUrl": "https://epoch.ai/data/notable_ai_models.csv"
+    }
+   ],
+   "significantDigits": 2
+  },
+  {
+   "id": "algorithms",
+   "unit": "×",
+   "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+   "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+   "sourceDate": "2024-11-05",
+   "checkedOn": "2026-12-24",
+   "license": "BSD-3-Clause",
+   "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+   "en": {
+    "title": "How much computation can a new design save?",
+    "definition": "Each network correctly labels at least 70% of the ImageNet validation images on its first guess. We divide the operation count for VGG16 by that of each network for one image. A factor of 10 means one-tenth the work.",
+    "limits": "The year dates the first paper, not the test. The figures come from later TorchVision implementations. Accuracy varies above the cutoff. The gains are uneven and concern image classification, not training time or the speed of a particular computer."
+   },
+   "de": {
+    "title": "Wie viel Rechenaufwand kann ein neuer Entwurf sparen?",
+    "definition": "Jedes Netz ordnet mindestens 70 % der Prüfbilder von ImageNet auf Anhieb richtig zu. Wir teilen die Zahl der Rechenoperationen von VGG16 pro Bild durch die des jeweiligen Netzes. Faktor 10 bedeutet ein Zehntel des Aufwands.",
+    "limits": "Das Jahr bezieht sich auf die erste Veröffentlichung, nicht auf den Test. Die Werte stammen aus späteren Implementierungen von TorchVision. Oberhalb der Schwelle unterscheiden sich die Trefferquoten. Die Gewinne fallen unterschiedlich aus und betreffen die Bildklassifikation, nicht die Trainingszeit oder die Geschwindigkeit eines bestimmten Rechners."
+   },
+   "kind": "derived",
+   "releaseUrl": "https://github.com/pytorch/vision/releases/tag/v0.20.1",
+   "licenseNotice": "BSD 3-Clause License\n\nCopyright (c) Soumith Chintala 2016, \nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice, this\n  list of conditions and the following disclaimer.\n\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n\n* Neither the name of the copyright holder nor the names of its\n  contributors may be used to endorse or promote products derived from\n  this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n",
+   "sourceField": "IMAGENET1K_V1: _ops, _metrics.ImageNet-1K.acc@1",
+   "counterUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/test/common_extended_utils.py",
+   "formula": "15.47 / gigaOpsPerImage",
+   "significantDigits": 3,
+   "points": [
+    {
+     "year": 2014,
+     "label": "VGG16",
+     "value": 1.0,
+     "unit": "×",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "gigaOpsPerImage": 15.47,
+     "top1Percent": 71.592,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/vgg.py",
+     "weights": "VGG16_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/1409.1556",
+     "firstPreprint": "2014-09-04"
+    },
+    {
+     "year": 2015,
+     "label": "ResNet34",
+     "value": 4.22,
+     "unit": "×",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "gigaOpsPerImage": 3.664,
+     "top1Percent": 73.314,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/resnet.py",
+     "weights": "ResNet34_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/1512.03385",
+     "firstPreprint": "2015-12-10"
+    },
+    {
+     "year": 2016,
+     "label": "DenseNet121",
+     "value": 5.46,
+     "unit": "×",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "gigaOpsPerImage": 2.834,
+     "top1Percent": 74.434,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/densenet.py",
+     "weights": "DenseNet121_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/1608.06993",
+     "firstPreprint": "2016-08-25"
+    },
+    {
+     "year": 2018,
+     "label": "MobileNet V2",
+     "value": 51.4,
+     "unit": "×",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "gigaOpsPerImage": 0.301,
+     "top1Percent": 71.878,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/mobilenetv2.py",
+     "weights": "MobileNet_V2_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/1801.04381",
+     "firstPreprint": "2018-01-13"
+    },
+    {
+     "year": 2019,
+     "label": "MobileNet V3 Large",
+     "value": 71.3,
+     "unit": "×",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "gigaOpsPerImage": 0.217,
+     "top1Percent": 74.042,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/mobilenetv3.py",
+     "weights": "MobileNet_V3_Large_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/1905.02244",
+     "firstPreprint": "2019-05-06"
+    },
+    {
+     "year": 2020,
+     "label": "RegNet Y 400MF",
+     "value": 38.5,
+     "unit": "×",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "gigaOpsPerImage": 0.402,
+     "top1Percent": 74.046,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/regnet.py",
+     "weights": "RegNet_Y_400MF_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/2003.13678",
+     "firstPreprint": "2020-03-30"
+    }
+   ]
+  },
+  {
+   "id": "hardware-tensor",
+   "unit": "FLOP/s (Tensor FP16/BF16)",
+   "sourceTitle": "Epoch AI, Data on machine learning hardware",
+   "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+   "sourceDate": "2026-12-11",
+   "checkedOn": "2026-12-24",
+   "dataUrl": "https://epoch.ai/data/ml_hardware.csv",
+   "definitionUrl": "https://epoch.ai/data/machine-learning-hardware-documentation/records",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "en": {
+    "title": "How fast can one graphics processor multiply matrices?",
+    "definition": "Each point shows the peak number of floating-point operations per second for one NVIDIA chip in its release year. Specialized circuits process arrays of numbers, for example when multiplying matrices. Each input number uses 16 bits (FP16 or BF16).",
+    "limits": "These are specifications, not measured training speeds. The B200 and B300 have the same rating. For the VR200, 2026 marks early access. These figures are not comparable with the historical Nordhaus estimates or the separate 32-bit graphics processor figures."
+   },
+   "de": {
+    "title": "Wie schnell kann ein Grafikprozessor Matrizen multiplizieren?",
+    "definition": "Jeder Punkt zeigt, wie viele Gleitkommaoperationen pro Sekunde ein NVIDIA-Chip im Erscheinungsjahr maximal schafft. Spezielle Schaltungen verarbeiten Zahlenfelder, etwa beim Multiplizieren von Matrizen. Jede eingegebene Zahl belegt 16 Bit (FP16 oder BF16).",
+    "limits": "Das sind technische Angaben, keine gemessenen Trainingsgeschwindigkeiten. B200 und B300 haben denselben Wert. Beim VR200 steht 2026 für den ersten begrenzten Zugang. Die Zahlen sind weder mit den historischen Schätzungen von Nordhaus noch mit den gesonderten 32-Bit-Werten für Grafikprozessoren vergleichbar."
+   },
+   "sourceField": "Tensor-FP16/BF16 performance (FLOP/s)",
+   "kind": "specification",
+   "points": [
+    {
+     "year": 2017,
+     "label": "NVIDIA Tesla V100 SXM2 16 GB",
+     "value": 125000000000000,
+     "unit": "FLOP/s (Tensor FP16/BF16)",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2018,
+     "label": "NVIDIA Tesla V100 SXM2 32 GB",
+     "value": 125000000000000,
+     "unit": "FLOP/s (Tensor FP16/BF16)",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2019,
+     "label": "NVIDIA Tesla V100S PCIe 32 GB",
+     "value": 130000000000000,
+     "unit": "FLOP/s (Tensor FP16/BF16)",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2020,
+     "label": "NVIDIA A100 SXM4 40 GB",
+     "value": 312000000000000,
+     "unit": "FLOP/s (Tensor FP16/BF16)",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2022,
+     "label": "NVIDIA H100 SXM5 80GB",
+     "value": 989500000000000,
+     "unit": "FLOP/s (Tensor FP16/BF16)",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2024,
+     "label": "NVIDIA B200",
+     "value": 2250000000000000,
+     "unit": "FLOP/s (Tensor FP16/BF16)",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2024,
+     "label": "NVIDIA H200 SXM",
+     "value": 989500000000000,
+     "unit": "FLOP/s (Tensor FP16/BF16)",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2025,
+     "label": "NVIDIA B300 (Blackwell Ultra)",
+     "value": 2250000000000000,
+     "unit": "FLOP/s (Tensor FP16/BF16)",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    },
+    {
+     "year": 2026,
+     "label": "NVIDIA VR200 (Vera Rubin)",
+     "value": 4000000000000000,
+     "unit": "FLOP/s (Tensor FP16/BF16)",
+     "sourceTitle": "Epoch AI, Data on machine learning hardware",
+     "sourceUrl": "https://epoch.ai/data/machine-learning-hardware",
+     "sourceDate": "2026-12-11",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://epoch.ai/data/ml_hardware.csv"
+    }
+   ]
+  },
+  {
+   "id": "algorithm-parameter-efficiency",
+   "unit": "%/M-Params",
+   "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+   "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+   "sourceDate": "2024-11-05",
+   "checkedOn": "2026-12-24",
+   "license": "BSD-3-Clause",
+   "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+   "en": {
+    "title": "How much accuracy does a network get per million parameters?",
+    "definition": "For each network, we divide the percentage of ImageNet images it labels correctly on its first guess by its number of learned parameters in millions. SqueezeNet labels slightly more images correctly than AlexNet with about one fiftieth as many parameters.",
+    "limits": "The years refer to the designs, not the later tests in TorchVision. This ratio favors small networks. A larger network can get more answers right and still score lower. These are selected examples, not annual records or measures of speed."
+   },
+   "de": {
+    "title": "Wie hoch ist die Trefferquote pro Million Parameter?",
+    "definition": "Für jedes Netz teilen wir den Prozentsatz der auf Anhieb richtig zugeordneten ImageNet-Bilder durch die Zahl seiner gelernten Parameter in Millionen. SqueezeNet ordnet etwas mehr Bilder richtig zu als AlexNet. Dabei hat es nur etwa ein Fünfzigstel der Parameter von AlexNet.",
+    "limits": "Die Jahre beziehen sich auf die Entwürfe, nicht auf die späteren Tests in TorchVision. Das Verhältnis begünstigt kleine Netze. Ein größeres Netz kann mehr Bilder richtig zuordnen und trotzdem einen niedrigeren Wert erreichen. Die Beispiele zeigen weder Jahresrekorde noch Rechengeschwindigkeit."
+   },
+   "kind": "derived",
+   "releaseUrl": "https://github.com/pytorch/vision/releases/tag/v0.20.1",
+   "licenseNotice": "BSD 3-Clause License\n\nCopyright (c) Soumith Chintala 2016, \nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice, this\n  list of conditions and the following disclaimer.\n\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n\n* Neither the name of the copyright holder nor the names of its\n  contributors may be used to endorse or promote products derived from\n  this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n",
+   "definitionUrl": "https://arxiv.org/pdf/1605.07678v4",
+   "definitionTitle": "Canziani, Paszke and Culurciello, An Analysis of Deep Neural Network Models for Practical Applications, Figure 10 (top-1 accuracy density)",
+   "sourceField": "IMAGENET1K_V1: _metrics.ImageNet-1K.acc@1, num_params",
+   "formula": "top1Percent * 1000000 / parameters",
+   "significantDigits": 3,
+   "points": [
+    {
+     "year": 2012,
+     "label": "AlexNet",
+     "value": 0.925,
+     "unit": "%/M-Params",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "parameters": 61100840,
+     "top1Percent": 56.522,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/alexnet.py",
+     "weights": "AlexNet_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://proceedings.neurips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html"
+    },
+    {
+     "year": 2014,
+     "label": "GoogLeNet",
+     "value": 10.5,
+     "unit": "%/M-Params",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "parameters": 6624904,
+     "top1Percent": 69.778,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/googlenet.py",
+     "weights": "GoogLeNet_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/1409.4842",
+     "firstPreprint": "2014-09-17"
+    },
+    {
+     "year": 2015,
+     "label": "ResNet-18",
+     "value": 5.97,
+     "unit": "%/M-Params",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "parameters": 11689512,
+     "top1Percent": 69.758,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/resnet.py",
+     "weights": "ResNet18_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/1512.03385",
+     "firstPreprint": "2015-12-10"
+    },
+    {
+     "year": 2016,
+     "label": "SqueezeNet 1.0",
+     "value": 46.5,
+     "unit": "%/M-Params",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "parameters": 1248424,
+     "top1Percent": 58.092,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/squeezenet.py",
+     "weights": "SqueezeNet1_0_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/1602.07360",
+     "firstPreprint": "2016-02-24"
+    },
+    {
+     "year": 2018,
+     "label": "ShuffleNet V2 0.5×",
+     "value": 44.3,
+     "unit": "%/M-Params",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "parameters": 1366792,
+     "top1Percent": 60.552,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/shufflenetv2.py",
+     "weights": "ShuffleNet_V2_X0_5_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/1807.11164",
+     "firstPreprint": "2018-07-30"
+    },
+    {
+     "year": 2019,
+     "label": "MobileNet V3 Small",
+     "value": 26.6,
+     "unit": "%/M-Params",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "parameters": 2542856,
+     "top1Percent": 67.668,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/mobilenetv3.py",
+     "weights": "MobileNet_V3_Small_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/1905.02244",
+     "firstPreprint": "2019-05-06"
+    },
+    {
+     "year": 2020,
+     "label": "RegNet Y 400MF",
+     "value": 17.0,
+     "unit": "%/M-Params",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "parameters": 4344144,
+     "top1Percent": 74.046,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/regnet.py",
+     "weights": "RegNet_Y_400MF_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/2003.13678",
+     "firstPreprint": "2020-03-30"
+    },
+    {
+     "year": 2021,
+     "label": "EfficientNet V2 S",
+     "value": 3.93,
+     "unit": "%/M-Params",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "parameters": 21458488,
+     "top1Percent": 84.228,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/efficientnet.py",
+     "weights": "EfficientNet_V2_S_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/2104.00298",
+     "firstPreprint": "2021-04-01"
+    },
+    {
+     "year": 2022,
+     "label": "ConvNeXt Tiny",
+     "value": 2.89,
+     "unit": "%/M-Params",
+     "sourceTitle": "TorchVision 0.20.1, ImageNet-1K classification models (V1 weights)",
+     "sourceUrl": "https://docs.pytorch.org/vision/0.20/models.html",
+     "sourceDate": "2024-11-05",
+     "checkedOn": "2026-12-24",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/LICENSE",
+     "parameters": 28589128,
+     "top1Percent": 82.52,
+     "dataUrl": "https://raw.githubusercontent.com/pytorch/vision/v0.20.1/torchvision/models/convnext.py",
+     "weights": "ConvNeXt_Tiny_Weights.IMAGENET1K_V1",
+     "dateSourceUrl": "https://arxiv.org/abs/2201.03545",
+     "firstPreprint": "2022-01-10"
+    }
+   ]
+  },
+  {
+   "id": "algorithm-share-imagenet",
+   "unit": "%",
+   "sourceTitle": "Ege Erdil and Tamay Besiroglu, Algorithmic progress in computer vision, Table 2 (p. 6)",
+   "sourceUrl": "https://arxiv.org/abs/2212.05153v4",
+   "sourceDate": "2023-08-24",
+   "checkedOn": "2026-12-24",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "dataUrl": "https://arxiv.org/pdf/2212.05153v4#page=6",
+   "en": {
+    "title": "How much of the gain in image recognition came from better algorithms?",
+    "definition": "Each dot compares one network with AlexNet (2012). The researchers estimated how much of the improvement in first-guess accuracy on ImageNet came from better algorithms rather than more training data or computation. For ResNet-50 they put that share at about 65%.",
+    "limits": "These are estimates, not direct measurements. The study uses the year as a proxy for changes in algorithms, so other changes over time can count too. The percentages show shares of the improvement, not accuracy or time saved."
+   },
+   "de": {
+    "title": "Wie viel vom Fortschritt in der Bilderkennung geht auf bessere Algorithmen zurück?",
+    "definition": "Jeder Punkt vergleicht ein Netz mit AlexNet (2012). Die Forscher untersuchten, wie oft das Netz ein ImageNet-Bild auf Anhieb richtig zuordnet. Sie schätzten, wie viel der Verbesserung auf bessere Algorithmen statt auf mehr Trainingsdaten oder Rechenaufwand zurückging. Bei ResNet-50 lag der Anteil der Algorithmen bei rund 65 %.",
+    "limits": "Das sind Schätzungen, keine direkten Messungen. Die Studie verwendet das Jahr als Anhaltspunkt für Veränderungen der Algorithmen. So können auch andere Veränderungen im Laufe der Zeit einfließen. Die Prozentwerte zeigen Anteile am Fortschritt, keine Trefferquoten oder Zeitersparnisse."
+   },
+   "kind": "estimate",
+   "definitionUrl": "https://arxiv.org/pdf/2212.05153v4#page=5",
+   "estimationUrl": "https://epoch.ai/publications/revisiting-algorithmic-progress",
+   "sourceField": "Section 5.2, Table 2: Algorithmic progress (AlexNet baseline, Shapley decomposition in accuracy space)",
+   "licenseNotice": "Ege Erdil and Tamay Besiroglu, Algorithmic progress in computer vision, arXiv:2212.05153v4, Table 2. CC BY 4.0. Selected the five AlexNet comparisons, added publication years and standardized model labels. Estimates unchanged.",
+   "points": [
+    {
+     "year": 2015,
+     "label": "ResNet-50",
+     "value": 64.9,
+     "unit": "%",
+     "sourceTitle": "Ege Erdil and Tamay Besiroglu, Algorithmic progress in computer vision, Table 2 (p. 6)",
+     "sourceUrl": "https://arxiv.org/abs/2212.05153v4",
+     "sourceDate": "2023-08-24",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://arxiv.org/pdf/2212.05153v4#page=6",
+     "dateSourceUrl": "https://arxiv.org/abs/1512.03385",
+     "firstPreprint": "2015-12-10"
+    },
+    {
+     "year": 2016,
+     "label": "ResNeXt-101",
+     "value": 70.6,
+     "unit": "%",
+     "sourceTitle": "Ege Erdil and Tamay Besiroglu, Algorithmic progress in computer vision, Table 2 (p. 6)",
+     "sourceUrl": "https://arxiv.org/abs/2212.05153v4",
+     "sourceDate": "2023-08-24",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://arxiv.org/pdf/2212.05153v4#page=6",
+     "dateSourceUrl": "https://arxiv.org/abs/1611.05431",
+     "firstPreprint": "2016-11-16"
+    },
+    {
+     "year": 2019,
+     "label": "BiT-L",
+     "value": 40.8,
+     "unit": "%",
+     "sourceTitle": "Ege Erdil and Tamay Besiroglu, Algorithmic progress in computer vision, Table 2 (p. 6)",
+     "sourceUrl": "https://arxiv.org/abs/2212.05153v4",
+     "sourceDate": "2023-08-24",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://arxiv.org/pdf/2212.05153v4#page=6",
+     "dateSourceUrl": "https://arxiv.org/abs/1912.11370",
+     "firstPreprint": "2019-12-24"
+    },
+    {
+     "year": 2020,
+     "label": "ViT-H/14",
+     "value": 43.7,
+     "unit": "%",
+     "sourceTitle": "Ege Erdil and Tamay Besiroglu, Algorithmic progress in computer vision, Table 2 (p. 6)",
+     "sourceUrl": "https://arxiv.org/abs/2212.05153v4",
+     "sourceDate": "2023-08-24",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://arxiv.org/pdf/2212.05153v4#page=6",
+     "dateSourceUrl": "https://arxiv.org/abs/2010.11929",
+     "firstPreprint": "2020-10-22"
+    },
+    {
+     "year": 2022,
+     "label": "ViT-e",
+     "value": 41.6,
+     "unit": "%",
+     "sourceTitle": "Ege Erdil and Tamay Besiroglu, Algorithmic progress in computer vision, Table 2 (p. 6)",
+     "sourceUrl": "https://arxiv.org/abs/2212.05153v4",
+     "sourceDate": "2023-08-24",
+     "checkedOn": "2026-12-24",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+     "dataUrl": "https://arxiv.org/pdf/2212.05153v4#page=6",
+     "dateSourceUrl": "https://arxiv.org/abs/2209.06794",
+     "firstPreprint": "2022-09-14"
+    }
+   ],
+   "chart": {
+    "scale": "linear",
+    "min": 0,
+    "max": 100,
+    "note": "overrides chart.scale"
+   }
+  }
+ ],
+ "languages": [
+  {
+   "year": 1957,
+   "date": "1957",
+   "language": "Fortran",
+   "sourceTitle": "IBM, Fortran",
+   "sourceUrl": "https://www.ibm.com/history/fortran",
+   "sourceDate": "2025-11-10",
+   "checkedOn": "2026-12-24",
+   "en": {
+    "title": "Fortran",
+    "summary": "IBM releases Fortran commercially. Scientists can write formulas that a compiler translates into machine instructions."
+   },
+   "de": {
+    "title": "Fortran",
+    "summary": "IBM bringt Fortran auf den Markt. Forschende können Formeln schreiben, die ein Compiler in Maschinenbefehle übersetzt."
+   }
+  },
+  {
+   "year": 1958,
+   "date": "1958",
+   "language": "Lisp",
+   "sourceTitle": "John McCarthy, History of Lisp: The implementation of LISP",
+   "sourceUrl": "https://www-formal.stanford.edu/jmc/history/lisp/node3.html",
+   "sourceDate": "1979-02-12",
+   "checkedOn": "2026-12-24",
+   "en": {
+    "title": "Lisp",
+    "summary": "Work begins at MIT on implementing Lisp. The team finds a way to write functions as lists that other programs can process."
+   },
+   "de": {
+    "title": "Lisp",
+    "summary": "Am MIT beginnt die Arbeit an der Umsetzung von Lisp. Das Team findet einen Weg, Funktionen als Listen zu schreiben, die andere Programme verarbeiten können."
+   }
+  },
+  {
+   "year": 1964,
+   "date": "1964-05-01",
+   "language": "BASIC",
+   "sourceTitle": "Dartmouth College, BASIC Begins at Dartmouth",
+   "sourceUrl": "https://www.dartmouth.edu/basicfifty/basic.html",
+   "sourceDate": "2018-07-25",
+   "checkedOn": "2026-12-24",
+   "en": {
+    "title": "BASIC",
+    "summary": "At Dartmouth, two people run BASIC programs at the same time from neighboring terminals. They share one computer."
+   },
+   "de": {
+    "title": "BASIC",
+    "summary": "Am Dartmouth College starten zwei Personen an benachbarten Terminals gleichzeitig BASIC-Programme. Sie teilen sich einen Rechner."
+   }
+  },
+  {
+   "year": 1972,
+   "date": "1972",
+   "language": "C",
+   "sourceTitle": "Computer History Museum, Timeline of Computer History: Software & Languages",
+   "sourceUrl": "https://www.computerhistory.org/timeline/software-languages/",
+   "sourceDate": null,
+   "checkedOn": "2026-12-24",
+   "en": {
+    "title": "C",
+    "summary": "C appears. Dennis Ritchie and his colleagues soon rewrite Unix in C, making the operating system easier to move to other computers."
+   },
+   "de": {
+    "title": "C",
+    "summary": "C erscheint. Dennis Ritchie und sein Team schreiben Unix bald darauf in C neu. So lässt sich das Betriebssystem leichter auf andere Rechner übertragen."
+   }
+  },
+  {
+   "year": 1972,
+   "date": "1972",
+   "language": "Prolog",
+   "sourceTitle": "Paul McJones (ed.), Prolog and Logic Programming Historical Sources Archive: Preliminary Prolog",
+   "sourceUrl": "https://softwarepreservation.computerhistory.org/prolog/",
+   "sourceDate": "2026-11-29",
+   "checkedOn": "2026-12-24",
+   "en": {
+    "title": "Prolog",
+    "summary": "A team in Marseille develops an early version of Prolog to combine language processing with logical reasoning."
+   },
+   "de": {
+    "title": "Prolog",
+    "summary": "Ein Team in Marseille entwickelt eine frühe Version von Prolog, um Sprachverarbeitung mit logischem Schließen zu verbinden."
+   }
+  },
+  {
+   "year": 1985,
+   "date": "1985-10",
+   "language": "C++",
+   "sourceTitle": "Bjarne Stroustrup, FAQ: C++ history",
+   "sourceUrl": "https://www.stroustrup.com/bs_faq.html",
+   "sourceDate": null,
+   "checkedOn": "2026-12-24",
+   "en": {
+    "title": "C++",
+    "summary": "The first commercial implementation of C++ appears alongside the first edition of Bjarne Stroustrup’s book on the language."
+   },
+   "de": {
+    "title": "C++",
+    "summary": "Zusammen mit der ersten kommerziellen Umsetzung von C++ erscheint die erste Auflage von Bjarne Stroustrups Buch über die Sprache."
+   }
+  },
+  {
+   "year": 1991,
+   "date": "1991-02-20",
+   "language": "Python",
+   "sourceTitle": "Guido van Rossum, A Brief Timeline of Python",
+   "sourceUrl": "https://python-history.blogspot.com/2009/01/brief-timeline-of-python.html",
+   "sourceDate": "2009-01-20",
+   "checkedOn": "2026-12-24",
+   "en": {
+    "title": "Python",
+    "summary": "After internal releases at the Dutch research institute CWI, Guido van Rossum shares Python 0.9.0 in the newsgroup alt.sources."
+   },
+   "de": {
+    "title": "Python",
+    "summary": "Nach internen Versionen am niederländischen Forschungsinstitut CWI veröffentlicht Guido van Rossum Python 0.9.0 in der Newsgroup alt.sources."
+   }
+  },
+  {
+   "year": 1997,
+   "date": "1997-06",
+   "language": "ECMAScript",
+   "sourceTitle": "Ecma International, ECMA-262, first edition",
+   "sourceUrl": "https://ecma-international.org/wp-content/uploads/ECMA-262_1st_edition_june_1997.pdf",
+   "sourceDate": "1997-06",
+   "checkedOn": "2026-12-24",
+   "en": {
+    "title": "ECMAScript",
+    "summary": "The first ECMAScript standard draws on JavaScript and other languages. It describes a common language for different computer platforms."
+   },
+   "de": {
+    "title": "ECMAScript",
+    "summary": "Der erste ECMAScript-Standard baut auf JavaScript und anderen Sprachen auf. Er beschreibt eine gemeinsame Sprache für verschiedene Rechnerplattformen."
+   }
+  },
+  {
+   "year": 2012,
+   "date": "2012-02-14",
+   "language": "Julia",
+   "sourceTitle": "Jeff Bezanson et al., Why We Created Julia",
+   "sourceUrl": "https://julialang.org/blog/2012/02/why-we-created-julia/",
+   "sourceDate": "2012-02-14",
+   "checkedOn": "2026-12-24",
+   "en": {
+    "title": "Julia",
+    "summary": "The creators of Julia explain their goal: a language for scientific computing that combines the speed of C with the flexibility of Ruby."
+   },
+   "de": {
+    "title": "Julia",
+    "summary": "Das Julia-Team beschreibt sein Ziel: eine Sprache für wissenschaftliches Rechnen, die das Tempo von C mit der Flexibilität von Ruby verbindet."
+   }
+  },
+  {
+   "year": 2015,
+   "date": "2015-05-15",
+   "language": "Rust",
+   "sourceTitle": "The Rust Core Team, Announcing Rust 1.0",
+   "sourceUrl": "https://blog.rust-lang.org/2015/05/15/Rust-1.0/",
+   "sourceDate": "2015-05-15",
+   "checkedOn": "2026-12-24",
+   "en": {
+    "title": "Rust",
+    "summary": "The Rust team releases version 1.0. Its aim is to make it easier to write reliable, efficient systems software."
+   },
+   "de": {
+    "title": "Rust",
+    "summary": "Das Rust-Team veröffentlicht Version 1.0. Die Sprache soll es erleichtern, zuverlässige und effiziente Systemsoftware zu schreiben."
+   }
+  }
+ ]
+}

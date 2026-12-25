@@ -1,0 +1,50 @@
+{
+ "computing": {
+  "de": "Rechnen und Lernen",
+  "en": "Computing and learning"
+ },
+ "mind": {
+  "de": "Geist und Bewusstsein",
+  "en": "Mind and consciousness"
+ },
+ "power": {
+  "de": "Macht und Verantwortung",
+  "en": "Power and accountability"
+ },
+ "agency": {
+  "de": "Eigenständigkeit und Kontrolle",
+  "en": "Autonomy and control"
+ },
+ "bias": {
+  "de": "Vorurteile und Fairness",
+  "en": "Bias and fairness"
+ },
+ "embodiment": {
+  "de": "Denken mit Körper",
+  "en": "Thinking with a body"
+ },
+ "futures": {
+  "de": "Blick in die Zukunft",
+  "en": "Visions of the future"
+ },
+ "work": {
+  "de": "Arbeit",
+  "en": "Work"
+ },
+ "law": {
+  "de": "Regeln und Recht",
+  "en": "Rules and law"
+ },
+ "education": {
+  "de": "Bildung und Erziehung",
+  "en": "Education"
+ },
+ "environment": {
+  "de": "Energie und Umwelt",
+  "en": "Energy and environment"
+ },
+ "war": {
+  "de": "Krieg und Waffen",
+  "en": "War and weapons"
+ }
+}

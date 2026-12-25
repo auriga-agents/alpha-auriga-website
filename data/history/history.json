@@ -1,0 +1,2496 @@
+[
+ {
+  "id": "lovelace",
+  "date": "1843",
+  "track": "theory",
+  "weight": "large",
+  "en": {
+   "title": "Could a calculating engine compose music?",
+   "summary": "Ada Lovelace explains how Charles Babbage’s proposed engine could work with more than quantities. If the relationships between musical notes could be expressed as rules, she suggests, the engine might compose music.",
+   "why": "She separates what a machine manipulates from what the symbols mean to us.",
+   "limits": "This is a conditional example, not a report of a performance."
+  },
+  "de": {
+   "title": "Kann eine Rechenmaschine komponieren?",
+   "summary": "Ada Lovelace erklärt, wie Charles Babbages geplante Maschine mehr als nur Zahlen verarbeiten könnte. Ließen sich die Beziehungen zwischen Tönen als Regeln ausdrücken, könnte die Maschine ihrer Ansicht nach Musik komponieren.",
+   "why": "Sie unterscheidet zwischen den Zeichen, die eine Maschine verarbeitet, und ihrer Bedeutung für uns.",
+   "limits": "Das ist ein Gedankenexperiment, kein Bericht über eine Aufführung."
+  },
+  "sourceTitle": "Ada Lovelace, notes to Menabrea’s Sketch of the Analytical Engine (especially A and G)",
+  "sourceUrl": "https://doi.org/10.1093/owc/9780199554652.003.0008",
+  "sourceDate": "1843",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "imitation"
+  ],
+  "leadsToSource": {
+   "imitation": "https://doi.org/10.1093/mind/LIX.236.433"
+  },
+  "dateSource": "https://www.computerhistory.org/babbage/adalovelace/",
+  "leadsToEvidence": {
+   "imitation": "§6, Lady Lovelace’s Objection, quotes and discusses her Note G."
+  },
+  "leadsToKind": {
+   "imitation": "discussion"
+  }
+ },
+ {
+  "id": "turing-machine",
+  "date": "1936",
+  "track": "theory",
+  "weight": "large",
+  "en": {
+   "title": "One machine reads the description of another",
+   "summary": "Alan Turing describes a machine that can simulate any machine of his kind if it receives the right description on a tape. He also shows that some questions about these machines have no general decision procedure.",
+   "why": "He gives a precise meaning to a general-purpose computer before there is an electronic one.",
+   "limits": "The model assumes as much tape as needed and says nothing about practical speed."
+  },
+  "de": {
+   "title": "Eine Maschine liest die Beschreibung einer anderen",
+   "summary": "Alan Turing beschreibt eine Maschine, die jede Maschine seines Typs nachahmen kann, wenn sie die passende Beschreibung auf einem Band erhält. Er zeigt auch, dass es für manche Fragen über diese Maschinen kein allgemeines Entscheidungsverfahren gibt.",
+   "why": "Damit beschreibt er präzise, was einen Universalrechner ausmacht, noch bevor es einen elektronischen gibt.",
+   "limits": "Das Modell setzt beliebig viel Band voraus und sagt nichts über die praktische Geschwindigkeit aus."
+  },
+  "sourceTitle": "Alan Turing — On Computable Numbers, with an Application to the Entscheidungsproblem (§6; received May 28, read November 12)",
+  "sourceUrl": "https://doi.org/10.1112/plms/s2-42.1.230",
+  "sourceDate": "1937",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "imitation"
+  ],
+  "leadsToSource": {
+   "imitation": "https://doi.org/10.1093/mind/LIX.236.433"
+  },
+  "leadsToEvidence": {
+   "imitation": "§§5–6 discuss universality and cite Turing’s earlier paper under its 1937 publication date."
+  },
+  "leadsToKind": {
+   "imitation": "development"
+  }
+ },
+ {
+  "id": "logical-neurons",
+  "date": "1943",
+  "track": "theory",
+  "weight": "small",
+  "en": {
+   "title": "Nerve signals become a problem in logic",
+   "summary": "Warren McCulloch and Walter Pitts model a neuron as either firing or silent. They show how networks of such units can express logical relationships.",
+   "why": "A question about nerve cells could now also be asked as a question about computation.",
+   "limits": "The units are idealizations, and the paper does not train a network from examples."
+  },
+  "de": {
+   "title": "Nervensignale als Aufgabe der Logik",
+   "summary": "Warren McCulloch und Walter Pitts modellieren eine Nervenzelle mit zwei Zuständen: Sie feuert oder bleibt stumm. Sie zeigen, wie Netze aus solchen Einheiten logische Beziehungen ausdrücken können.",
+   "why": "Eine Frage über Nervenzellen lässt sich damit auch als Frage über Rechenvorgänge stellen.",
+   "limits": "Die Einheiten sind stark vereinfacht, und die Autoren trainieren kein Netz anhand von Beispielen."
+  },
+  "sourceTitle": "Warren McCulloch and Walter Pitts — A Logical Calculus of the Ideas Immanent in Nervous Activity",
+  "sourceUrl": "https://doi.org/10.1007/BF02478259",
+  "sourceDate": "1943",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "dartmouth",
+   "perceptron"
+  ],
+  "leadsToSource": {
+   "dartmouth": "https://www-formal.stanford.edu/jmc/history/dartmouth/dartmouth.html",
+   "perceptron": "https://www.ibm.com/think/topics/neural-networks"
+  },
+  "leadsToEvidence": {
+   "dartmouth": "Topic 3 on neuron nets names Pitts and McCulloch.",
+   "perceptron": "IBM traces the history of the artificial neuron model from McCulloch and Pitts to Rosenblatt’s perceptron."
+  },
+  "leadsToKind": {
+   "dartmouth": "discussion",
+   "perceptron": "inspiration"
+  }
+ },
+ {
+  "id": "eniac",
+  "date": "1946",
+  "track": "hardware",
+  "weight": "small",
+  "en": {
+   "title": "ENIAC goes on public display",
+   "summary": "The University of Pennsylvania unveils an electronic computer with about 18,000 vacuum tubes. To program ENIAC, people set switches and connect panels with wires.",
+   "why": "Electronic circuits let the machine calculate much faster than electromechanical computers.",
+   "limits": "Changing the problem still required physical work on the machine."
+  },
+  "de": {
+   "title": "ENIAC wird öffentlich vorgestellt",
+   "summary": "Die Universität von Pennsylvania stellt einen elektronischen Rechner mit rund 18.000 Röhren vor. Um ENIAC zu programmieren, stellen Menschen Schalter ein und verbinden Schalttafeln mit Kabeln.",
+   "why": "Elektronische Schaltungen lassen die Maschine viel schneller rechnen als elektromechanische Rechner.",
+   "limits": "Für eine neue Aufgabe bleibt Handarbeit an der Maschine nötig."
+  },
+  "sourceTitle": "Computer History Museum — Timeline of Computer History: 1946",
+  "sourceUrl": "https://www.computerhistory.org/timeline/1946/",
+  "sourceDate": null,
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "transistor",
+  "date": "1947-12",
+  "track": "hardware",
+  "weight": "large",
+  "en": {
+   "title": "Two gold contacts amplify a signal",
+   "summary": "At Bell Labs, John Bardeen and Walter Brattain put two gold contacts close together on germanium. A voltage at one contact controls the current at the other.",
+   "why": "They show that a solid material can amplify an electrical signal.",
+   "limits": "This experimental device is a single component, not an integrated circuit."
+  },
+  "de": {
+   "title": "Zwei Goldkontakte verstärken ein Signal",
+   "summary": "John Bardeen und Walter Brattain setzen in den Bell Labs zwei Goldkontakte dicht nebeneinander auf Germanium. Eine Spannung am einen Kontakt steuert den Strom am anderen.",
+   "why": "Sie zeigen, dass sich ein elektrisches Signal mit einem Festkörper verstärken lässt.",
+   "limits": "Der Versuch zeigt ein einzelnes Bauteil, noch keinen integrierten Schaltkreis."
+  },
+  "sourceTitle": "Computer History Museum — Invention of the Point-Contact Transistor",
+  "sourceUrl": "https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/",
+  "sourceDate": null,
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "intel-4004"
+  ],
+  "leadsToSource": {
+   "intel-4004": "https://www.computerhistory.org/siliconengine/microprocessor-integrates-cpu-function-onto-a-single-chip/"
+  },
+  "leadsToEvidence": {
+   "intel-4004": "The integrated processor used thousands of transistors, not the original point-contact design; this is component lineage, not identity of devices."
+  },
+  "leadsToKind": {
+   "intel-4004": "development"
+  }
+ },
+ {
+  "id": "baby",
+  "date": "1948-06-21",
+  "track": "hardware",
+  "weight": "small",
+  "en": {
+   "title": "Manchester’s Baby runs a program from memory",
+   "summary": "Tom Kilburn’s 17 instructions run on a small experimental computer built to test electronic memory. The Manchester team stores the program in the machine itself.",
+   "why": "The instructions can be held electronically rather than fixed by a pattern of wires.",
+   "limits": "The Baby is a test machine, not a computer for everyday use."
+  },
+  "de": {
+   "title": "Das Manchester Baby führt ein Programm aus dem Speicher aus",
+   "summary": "Tom Kilburns 17 Befehle laufen auf einem kleinen Versuchsrechner, der einen elektronischen Speicher erproben soll. Das Team in Manchester speichert das Programm im Rechner selbst.",
+   "why": "Der Rechner kann die Befehle elektronisch vorhalten, statt sie durch eine feste Verkabelung vorzugeben.",
+   "limits": "Das Baby ist ein Versuchsgerät, kein Rechner für den Alltag."
+  },
+  "sourceTitle": "Computer History Museum — Timeline of Computer History: 1948",
+  "sourceUrl": "https://www.computerhistory.org/timeline/1948/",
+  "sourceDate": null,
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "bits",
+  "date": "1948-07",
+  "track": "theory",
+  "weight": "small",
+  "en": {
+   "title": "How much information fits in a message?",
+   "summary": "Claude Shannon measures the information in a choice among possible messages. With logarithms to base two, the unit is the bit. One switch with two stable positions can store one bit.",
+   "why": "The same unit can describe messages sent over very different channels.",
+   "limits": "The measure does not tell us how meaningful a message is."
+  },
+  "de": {
+   "title": "Wie viel Information steckt in einer Nachricht?",
+   "summary": "Claude Shannon misst den Informationsgehalt einer Auswahl unter möglichen Nachrichten. Mit Logarithmen zur Basis zwei erhält er die Einheit Bit. Ein Schalter mit zwei stabilen Stellungen kann ein Bit speichern.",
+   "why": "Damit lassen sich Nachrichten auf ganz verschiedenen Übertragungswegen in derselben Einheit beschreiben.",
+   "limits": "Das Maß sagt nichts darüber aus, wie bedeutungsvoll eine Nachricht ist."
+  },
+  "sourceTitle": "Claude Shannon — A Mathematical Theory of Communication, Bell System Technical Journal (July and October)",
+  "sourceUrl": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
+  "sourceDate": "1948",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "imitation",
+  "date": "1950",
+  "track": "theory",
+  "weight": "large",
+  "en": {
+   "title": "Turing changes the question",
+   "summary": "Instead of defining thinking, Alan Turing asks how well an interrogator can tell a machine from a person by exchanging written messages. He also considers objections, including Ada Lovelace’s argument about originality.",
+   "why": "An abstract dispute becomes a proposal for an experiment with observable answers.",
+   "limits": "Mistaking a machine for a person would not by itself establish consciousness."
+  },
+  "de": {
+   "title": "Turing stellt die Frage anders",
+   "summary": "Statt Denken zu definieren, fragt Alan Turing, wie gut jemand im schriftlichen Austausch eine Maschine von einem Menschen unterscheiden kann. Er prüft auch Einwände, darunter Ada Lovelaces Argument zur Originalität.",
+   "why": "Aus einem abstrakten Streit wird ein Versuchsvorschlag mit beobachtbaren Antworten.",
+   "limits": "Wer eine Maschine für einen Menschen hält, weist damit noch kein Bewusstsein nach."
+  },
+  "sourceTitle": "Alan Turing — Computing Machinery and Intelligence, Mind (§§1, 5–6)",
+  "sourceUrl": "https://doi.org/10.1093/mind/LIX.236.433",
+  "sourceDate": "1950-10-01",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "imitation-trial"
+  ],
+  "leadsToSource": {
+   "imitation-trial": "https://arxiv.org/pdf/2503.23674"
+  },
+  "leadsToEvidence": {
+   "imitation-trial": "The two preregistered tests implement a variant of the imitation game, explicitly citing Turing’s 1950 paper."
+  },
+  "leadsToKind": {
+   "imitation-trial": "development"
+  }
+ },
+ {
+  "id": "dartmouth",
+  "date": "1955-08-31",
+  "track": "society",
+  "weight": "large",
+  "en": {
+   "title": "A research proposal names artificial intelligence",
+   "summary": "John McCarthy and three colleagues propose a summer project at Dartmouth for 1956. Under the name artificial intelligence, they put language, concepts and machines that might improve themselves on a shared agenda.",
+   "why": "Researchers from different fields now have a name for a common project.",
+   "limits": "The authors propose a study; the document does not record what the meeting achieved."
+  },
+  "de": {
+   "title": "Ein Forschungsantrag gibt der künstlichen Intelligenz einen Namen",
+   "summary": "John McCarthy und drei Kollegen schlagen für den Sommer 1956 ein Projekt am Dartmouth College vor. Unter dem Namen künstliche Intelligenz bringen sie Sprache, Begriffsbildung und Maschinen, die sich selbst verbessern könnten, in einem Forschungsprogramm zusammen.",
+   "why": "Forschende verschiedener Fächer haben damit einen Namen für ein gemeinsames Vorhaben.",
+   "limits": "Der Antrag beschreibt einen Plan und berichtet nicht über die Ergebnisse des Treffens."
+  },
+  "sourceTitle": "McCarthy, Minsky, Rochester and Shannon — A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence",
+  "sourceUrl": "https://www-formal.stanford.edu/jmc/history/dartmouth/dartmouth.html",
+  "sourceDate": "1955-08-31",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "dartmouth-meeting"
+  ],
+  "leadsToSource": {
+   "dartmouth-meeting": "https://ai100.stanford.edu/2016-report/appendix-i-short-history-ai"
+  },
+  "leadsToEvidence": {
+   "dartmouth-meeting": "The 2016 AI100 history identifies the 1956 Dartmouth Summer Research Project organized by McCarthy."
+  },
+  "leadsToKind": {
+   "dartmouth-meeting": "development"
+  }
+ },
+ {
+  "id": "dartmouth-meeting",
+  "date": "1956",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "title": "The Dartmouth summer project takes place",
+   "summary": "Researchers meet at Dartmouth to investigate how machines might simulate aspects of intelligence. The name that John McCarthy and his colleagues used in their proposal now identifies a field of research.",
+   "why": "A shared question brings together work previously described in different terms.",
+   "limits": "A meeting did not settle what intelligence means or how to build it."
+  },
+  "de": {
+   "title": "Das Sommerprojekt am Dartmouth College findet statt",
+   "summary": "Forschende treffen sich am Dartmouth College, um zu untersuchen, wie Maschinen Aspekte von Intelligenz nachbilden könnten. Der Name aus dem Antrag von John McCarthy und seinen Kollegen bezeichnet nun ein Forschungsgebiet.",
+   "why": "Eine gemeinsame Frage verbindet Arbeiten, für die bislang verschiedene Begriffe üblich waren.",
+   "limits": "Das Treffen klärte weder den Begriff der Intelligenz noch die Frage, wie sie sich nachbilden lässt."
+  },
+  "sourceTitle": "Stanford AI100 — A Short History of AI, Appendix I to the 2016 report",
+  "sourceUrl": "https://ai100.stanford.edu/2016-report/appendix-i-short-history-ai",
+  "sourceDate": "2016",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "lisp"
+  ],
+  "leadsToSource": {
+   "lisp": "https://www-formal.stanford.edu/jmc/history/lisp/node2.html"
+  },
+  "leadsToEvidence": {
+   "lisp": "McCarthy traces his interest in an AI language on the IBM 704 directly to the 1956 meeting and its IPL discussion."
+  },
+  "leadsToKind": {
+   "lisp": "development"
+  }
+ },
+ {
+  "id": "fortran",
+  "date": "1957",
+  "track": "software",
+  "weight": "small",
+  "en": {
+   "title": "Formulas become programs",
+   "summary": "IBM releases Fortran. Scientists can write familiar mathematical expressions and let a compiler translate them into instructions for the computer.",
+   "why": "More people can program without first learning the details of a particular machine.",
+   "limits": "A computer still needs a suitable compiler, and the scientific language does not interpret everyday speech."
+  },
+  "de": {
+   "title": "Aus Formeln werden Programme",
+   "summary": "IBM bringt Fortran heraus. Forschende können vertraute mathematische Ausdrücke schreiben und von einem Compiler in Befehle für den Rechner übersetzen lassen.",
+   "why": "Mehr Menschen können programmieren, ohne zuvor die Einzelheiten einer bestimmten Maschine zu lernen.",
+   "limits": "Der Rechner braucht weiterhin einen passenden Compiler, und die Sprache für wissenschaftliches Rechnen versteht keine Alltagssprache."
+  },
+  "sourceTitle": "IBM History — Fortran",
+  "sourceUrl": "https://www.ibm.com/history/fortran",
+  "sourceDate": "2025-11-10",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "lisp"
+  ],
+  "leadsToSource": {
+   "lisp": "https://www-formal.stanford.edu/jmc/history/lisp/node3.html"
+  },
+  "leadsToEvidence": {
+   "lisp": "McCarthy’s history explains which features of the original proposed M-expression notation were patterned on Fortran."
+  },
+  "leadsToKind": {
+   "lisp": "inspiration"
+  }
+ },
+ {
+  "id": "perceptron",
+  "date": "1958-07",
+  "track": "algorithms",
+  "weight": "large",
+  "en": {
+   "title": "A perceptron learns left from right",
+   "summary": "In a demonstration of Frank Rosenblatt’s perceptron on an IBM 704, the computer learns to distinguish cards marked on the left from cards marked on the right. Cornell’s account puts the exercise at 50 trials.",
+   "why": "No one programs a rule for telling the cards apart; the program picks up the distinction through practice.",
+   "limits": "This is a choice between two patterns, not general vision."
+  },
+  "de": {
+   "title": "Ein Perzeptron lernt, links und rechts zu unterscheiden",
+   "summary": "Bei einer Vorführung von Frank Rosenblatts Perzeptron lernt ein IBM 704, Karten mit einer Markierung links von solchen mit einer Markierung rechts zu unterscheiden. Cornell berichtet von 50 Versuchen.",
+   "why": "Niemand gibt dem Programm eine Regel zur Unterscheidung vor; es lernt den Unterschied durch Übung.",
+   "limits": "Es geht um zwei Muster, nicht um allgemeines Sehvermögen."
+  },
+  "sourceTitle": "Melanie Lefkowitz, Cornell Chronicle — Professor’s perceptron paved the way for AI – 60 years too soon",
+  "sourceUrl": "https://news.cornell.edu/stories/2019/09/professors-perceptron-paved-way-ai-60-years-too-soon",
+  "sourceDate": "2019-09-25",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "backprop",
+   "perceptrons-book"
+  ],
+  "leadsToSource": {
+   "backprop": "https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf",
+   "perceptrons-book": "https://leon.bottou.org/publications/pdf/perceptrons-2017.pdf"
+  },
+  "leadsToEvidence": {
+   "backprop": "The opening paragraph contrasts learned features with the earlier perceptron convergence procedure.",
+   "perceptrons-book": "The foreword explains the book’s analysis of perceptrons and cites Rosenblatt’s original paper."
+  },
+  "leadsToKind": {
+   "backprop": "comparison",
+   "perceptrons-book": "discussion"
+  }
+ },
+ {
+  "id": "integrated-circuit",
+  "date": "1958-09-12",
+  "track": "hardware",
+  "weight": "small",
+  "en": {
+   "title": "Several components share one piece of semiconductor",
+   "summary": "Jack Kilby builds a circuit whose transistor, capacitor and resistors are all made of germanium. Fine gold wires still connect the parts. In July 1959 Robert Noyce files a patent that places the connections on the chip itself.",
+   "why": "Parts of a circuit no longer have to be made one by one and wired together by hand.",
+   "limits": "Kilby’s version was not practical for mass production. The first working chips following Noyce’s idea came in May 1960."
+  },
+  "de": {
+   "title": "Mehrere Bauteile teilen sich ein Stück Halbleiter",
+   "summary": "Jack Kilby baut eine Schaltung, deren Transistor, Kondensator und Widerstände alle aus Germanium bestehen. Feine Golddrähte verbinden die Teile noch. Im Juli 1959 meldet Robert Noyce ein Patent an, das die Verbindungen direkt auf den Chip legt.",
+   "why": "Die Teile einer Schaltung müssen nicht mehr einzeln hergestellt und von Hand verdrahtet werden.",
+   "limits": "Kilbys Fassung eignete sich nicht für die Massenfertigung. Die ersten funktionierenden Chips nach Noyces Idee entstanden im Mai 1960."
+  },
+  "sourceTitle": "Computer History Museum — All Semiconductor “Solid Circuit” is Demonstrated",
+  "sourceUrl": "https://www.computerhistory.org/siliconengine/all-semiconductor-solid-circuit-is-demonstrated/",
+  "sourceDate": null,
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "moore-law"
+  ],
+  "leadsToSource": {
+   "moore-law": "https://doi.org/10.1109/n-ssc.2006.4785860"
+  },
+  "leadsToEvidence": {
+   "moore-law": "The whole paper is about the future of integrated circuits and the number of components on them."
+  },
+  "leadsToKind": {
+   "moore-law": "discussion"
+  },
+  "additionalSources": [
+   "https://www.computerhistory.org/siliconengine/practical-monolithic-integrated-circuit-concept-patented/",
+   "https://patents.google.com/patent/US2981877A/en"
+  ]
+ },
+ {
+  "id": "lisp",
+  "date": "1960-04",
+  "track": "software",
+  "weight": "small",
+  "en": {
+   "title": "Lisp makes symbols easy to combine",
+   "summary": "John McCarthy describes Lisp, a programming system his group has developed at MIT. A small set of operations can build lists of symbols or take them apart, and a function can call itself.",
+   "why": "The same notation can express both a program and the symbolic data it handles.",
+   "limits": "A language for writing rules does not decide which rules are useful."
+  },
+  "de": {
+   "title": "Lisp macht Zeichen leicht kombinierbar",
+   "summary": "John McCarthy beschreibt Lisp, ein Programmiersystem seiner Gruppe am MIT. Mit wenigen Operationen kann man Listen aus Symbolen aufbauen oder zerlegen. Eine Funktion kann sich selbst aufrufen.",
+   "why": "Dieselbe Schreibweise kann ein Programm und die von ihm verarbeiteten symbolischen Daten ausdrücken.",
+   "limits": "Eine Sprache für Regeln entscheidet nicht, welche Regeln nützlich sind."
+  },
+  "sourceTitle": "John McCarthy — Recursive Functions of Symbolic Expressions and Their Computation by Machine, Part I",
+  "sourceUrl": "https://www-formal.stanford.edu/jmc/recursive.pdf",
+  "sourceDate": "1960-04",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "basic",
+  "date": "1964",
+  "track": "software",
+  "weight": "small",
+  "en": {
+   "title": "Dartmouth students get a language for beginners",
+   "summary": "Thomas Kurtz and John Kemeny create BASIC for students who have never programmed. Schools around the world take it up.",
+   "why": "Learning to write a program becomes a realistic goal outside specialist computer courses.",
+   "limits": "A simpler language helps people use a computer but does not make it learn."
+  },
+  "de": {
+   "title": "Eine Sprache für Anfänger am Dartmouth College",
+   "summary": "Thomas Kurtz und John Kemeny entwickeln BASIC für Studierende ohne Programmiererfahrung. Schulen in aller Welt übernehmen die Sprache.",
+   "why": "Auch außerhalb von Informatikkursen wird es leichter, selbst ein Programm zu schreiben.",
+   "limits": "Eine einfachere Sprache hilft Menschen beim Umgang mit dem Rechner, macht ihn aber nicht lernfähig."
+  },
+  "sourceTitle": "Computer History Museum — Timeline of Computer History: 1964",
+  "sourceUrl": "https://www.computerhistory.org/timeline/1964/",
+  "sourceDate": null,
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "moore-law",
+  "date": "1965-04-19",
+  "track": "hardware",
+  "weight": "small",
+  "en": {
+   "title": "Twice as many components every year",
+   "summary": "Gordon Moore observes that the most economical number of components on a chip has doubled about every year. Moore expects this to continue for at least ten years and to reach 65,000 components by 1975.",
+   "why": "The observation became a yardstick for how fast computers were expected to improve.",
+   "limits": "It describes components and cost, not intelligence. It is an extrapolation from a few years, not a law of nature."
+  },
+  "de": {
+   "title": "Jedes Jahr doppelt so viele Bauteile",
+   "summary": "Gordon Moore stellt fest, dass sich die wirtschaftlichste Zahl von Bauteilen auf einem Chip etwa jedes Jahr verdoppelt hat. Moore erwartet, dass das mindestens zehn Jahre so weitergeht und 1975 rund 65.000 Bauteile erreicht sind.",
+   "why": "Die Beobachtung wurde zum Maßstab dafür, wie schnell Computer besser werden sollten.",
+   "limits": "Sie beschreibt Bauteile und Kosten, nicht Intelligenz. Sie schreibt wenige Jahre fort und ist kein Naturgesetz."
+  },
+  "sourceTitle": "Gordon E. Moore — Cramming More Components onto Integrated Circuits (reprint)",
+  "sourceUrl": "https://doi.org/10.1109/n-ssc.2006.4785860",
+  "sourceDate": "1965-04-19",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "leadsToEvidence": {},
+  "leadsToKind": {}
+ },
+ {
+  "id": "eliza",
+  "date": "1966",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "title": "ELIZA turns a remark into a question",
+   "summary": "Joseph Weizenbaum’s ELIZA can play the part of a therapist. Its DOCTOR script picks up words from what someone types and puts them into prepared questions or phrases.",
+   "why": "Some users felt they were talking to a person even with these simple rules.",
+   "limits": "Beyond the script’s range, the replies can make little sense."
+  },
+  "de": {
+   "title": "ELIZA macht aus einer Aussage eine Frage",
+   "summary": "Joseph Weizenbaums ELIZA kann die Rolle eines Therapeuten spielen. Das Skript DOCTOR greift Wörter aus der Eingabe auf und setzt sie in vorgefertigte Fragen oder Wendungen ein.",
+   "why": "Schon diese einfachen Regeln geben manchen Menschen das Gefühl, mit einem Gegenüber aus Fleisch und Blut zu sprechen.",
+   "limits": "Außerhalb des vorgesehenen Gesprächsverlaufs ergeben die Antworten oft wenig Sinn."
+  },
+  "sourceTitle": "Computer History Museum — Timeline of Computer History: 1966",
+  "sourceUrl": "https://www.computerhistory.org/timeline/1966/",
+  "sourceDate": null,
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "imitation-trial"
+  ],
+  "leadsToSource": {
+   "imitation-trial": "https://arxiv.org/pdf/2503.23674"
+  },
+  "leadsToEvidence": {
+   "imitation-trial": "ELIZA serves as a historical baseline in the two modern tests."
+  },
+  "leadsToKind": {
+   "imitation-trial": "comparison"
+  }
+ },
+ {
+  "id": "shakey",
+  "date": "1966",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "title": "A robot plans a route",
+   "summary": "SRI begins the Shakey project. Over the next six years the team builds a mobile robot that uses information about its surroundings to plan a route and rearrange simple objects.",
+   "why": "A plan has to work in a physical space, not just as a sequence of instructions on paper.",
+   "limits": "The project does not show that the robot could cope with an unfamiliar street."
+  },
+  "de": {
+   "title": "Ein Roboter plant einen Weg",
+   "summary": "Am SRI beginnt das Projekt Shakey. In den folgenden sechs Jahren entwickelt das Team einen mobilen Roboter, der anhand von Informationen über seine Umgebung Wege plant und einfache Gegenstände umstellt.",
+   "why": "Ein Plan muss im Raum funktionieren, nicht nur als Folge von Anweisungen auf Papier.",
+   "limits": "Das Projekt zeigt nicht, dass der Roboter auf einer fremden Straße zurechtkäme."
+  },
+  "sourceTitle": "SRI — Shakey the Robot",
+  "sourceUrl": "https://www.sri.com/hoi/shakey-the-robot/",
+  "sourceDate": "1966-11-15",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "perceptrons-book",
+  "date": "1969",
+  "track": "theory",
+  "weight": "small",
+  "en": {
+   "title": "A book measures the limits of the perceptron",
+   "summary": "Marvin Minsky and Seymour Papert examine mathematically what simple perceptrons can compute. Some tasks are out of practical reach, for example deciding whether a figure is connected. Afterward, research on such learning machines remains unfashionable until the mid-1980s.",
+   "why": "The book replaced vague hopes with proofs and influenced which research seemed worthwhile.",
+   "limits": "The proofs concern simple perceptrons, not networks whose hidden layers learn. The source describes the order of events; it does not prove that the book caused the decline."
+  },
+  "de": {
+   "title": "Ein Buch vermisst die Grenzen des Perzeptrons",
+   "summary": "Marvin Minsky und Seymour Papert untersuchen mathematisch, was einfache Perzeptrons berechnen können. Manche Aufgaben sind praktisch unerreichbar, etwa zu entscheiden, ob eine Figur zusammenhängt. Danach bleibt die Forschung an solchen lernenden Maschinen bis Mitte der 1980er-Jahre aus der Mode.",
+   "why": "Das Buch setzte Beweise an die Stelle vager Hoffnungen und beeinflusste, welche Forschung sich zu lohnen schien.",
+   "limits": "Die Beweise gelten für einfache Perzeptrons, nicht für Netze mit lernenden verborgenen Schichten. Die Quelle beschreibt die zeitliche Abfolge, sie beweist nicht, dass das Buch den Rückgang verursachte."
+  },
+  "sourceTitle": "Léon Bottou — Foreword to the 2017 reissue of Perceptrons",
+  "sourceUrl": "https://leon.bottou.org/publications/pdf/perceptrons-2017.pdf",
+  "sourceDate": "2017",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "backprop"
+  ],
+  "leadsToSource": {
+   "backprop": "https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf"
+  },
+  "leadsToEvidence": {
+   "backprop": "The 1986 paper cites Perceptrons (reference 2) and contrasts its learned hidden units with the hand-fixed features of perceptrons."
+  },
+  "leadsToKind": {
+   "backprop": "discussion"
+  }
+ },
+ {
+  "id": "intel-4004",
+  "date": "1971",
+  "track": "hardware",
+  "weight": "small",
+  "en": {
+   "title": "A processor for a calculator fits on a chip",
+   "summary": "Intel advertises the 4004, a microprocessor developed for the Japanese calculator maker Busicom. It handles four bits at a time.",
+   "why": "A processor can now be supplied as a single component for another company’s product.",
+   "limits": "An operation on four bits is not comparable to a modern floating-point operation."
+  },
+  "de": {
+   "title": "Ein Prozessor für Rechenmaschinen passt auf einen Chip",
+   "summary": "Intel wirbt für den 4004, einen Mikroprozessor für den japanischen Rechenmaschinenhersteller Busicom. Er verarbeitet jeweils vier Bit.",
+   "why": "Ein Prozessor lässt sich nun als einzelnes Bauteil für das Produkt eines anderen Herstellers liefern.",
+   "limits": "Eine Operation mit vier Bit entspricht keiner heutigen Gleitkommaoperation."
+  },
+  "sourceTitle": "Computer History Museum — Timeline of Computer History: 1971",
+  "sourceUrl": "https://www.computerhistory.org/timeline/1971/",
+  "sourceDate": null,
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "prolog",
+  "date": "1972",
+  "track": "software",
+  "weight": "small",
+  "en": {
+   "title": "A language for logic is born in Marseille",
+   "summary": "Alain Colmerauer, Philippe Roussel and colleagues want to talk with a computer in French. For this they create Prolog: the programmer states facts and rules, and the system searches for an answer that follows from them.",
+   "why": "Prolog showed that drawing logical conclusions can itself be a way to program.",
+   "limits": "The original aim, conversation in natural language, was achieved only for a narrow setting. The source is a history written by two of the creators."
+  },
+  "de": {
+   "title": "In Marseille entsteht eine Sprache für Logik",
+   "summary": "Alain Colmerauer, Philippe Roussel und ihr Team wollen sich mit einem Computer auf Französisch unterhalten. Dafür schaffen sie Prolog: Man gibt Tatsachen und Regeln an, und das System sucht eine Antwort, die daraus folgt.",
+   "why": "Prolog zeigte, dass logisches Schließen selbst eine Art zu programmieren sein kann.",
+   "limits": "Das ursprüngliche Ziel, ein Gespräch in natürlicher Sprache, gelang nur in einem engen Rahmen. Die Quelle ist eine Darstellung von zwei der Erfinder."
+  },
+  "sourceTitle": "Alain Colmerauer and Philippe Roussel — The birth of Prolog",
+  "sourceUrl": "https://web.archive.org/web/20261206150950/http://alain.colmerauer.free.fr/alcol/ArchivesPublications/PrologHistory/19november92.pdf",
+  "sourceDate": "1992-11",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "leadsToEvidence": {},
+  "leadsToKind": {}
+ },
+ {
+  "id": "lighthill",
+  "date": "1973",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "title": "Lighthill questions the leap from games to real problems",
+   "summary": "James Lighthill asks what happens when researchers take a method beyond a chessboard or a table of blocks. The number of possibilities can grow so quickly that checking them is no longer practical.",
+   "why": "The British review puts the difficulty of scaling up at the center of the debate about support for AI.",
+   "limits": "The report is one assessment and distinguishes useful automation from more speculative goals."
+  },
+  "de": {
+   "title": "Lighthill bezweifelt den Sprung vom Spiel zur Praxis",
+   "summary": "James Lighthill fragt, was geschieht, wenn eine Methode jenseits eines Schachbretts oder eines Tischs mit Bauklötzen funktionieren soll. Die Zahl der Möglichkeiten kann so schnell wachsen, dass sich nicht mehr alle prüfen lassen.",
+   "why": "Die britische Untersuchung rückt die Grenzen der Übertragbarkeit in den Mittelpunkt der Debatte über die Förderung von KI.",
+   "limits": "Das ist ein einzelnes Urteil, das zwischen nützlicher Automatisierung und spekulativeren Zielen unterscheidet."
+  },
+  "sourceTitle": "James Lighthill (dated July 1972; published 1973) — Artificial Intelligence: A General Survey, Part I of the Science Research Council symposium",
+  "sourceUrl": "https://www.chilton-computing.org.uk/inf/literature/reports/lighthill_report/p001.htm",
+  "sourceDate": "1973",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "dateSource": "https://www.chilton-computing.org.uk/inf/literature/reports/lighthill_report/contents.htm"
+ },
+ {
+  "id": "wabot-one",
+  "date": "1973",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "title": "A humanoid robot walks and talks at Waseda University",
+   "summary": "Researchers at Waseda University complete WABOT-1. The robot walks on two legs, grips and carries objects, judges distances with artificial eyes and ears, and communicates in Japanese.",
+   "why": "Early on, WABOT-1 combined walking, grasping, seeing and speaking in one body.",
+   "limits": "The information comes from the university itself. Its comparison with the mental ability of a child of one and a half is an estimate, not a test result."
+  },
+  "de": {
+   "title": "An der Waseda-Universität läuft und spricht ein menschenähnlicher Roboter",
+   "summary": "Forschende der Waseda-Universität stellen WABOT-1 fertig. Der Roboter geht auf zwei Beinen, greift und trägt Gegenstände, schätzt Entfernungen mit künstlichen Augen und Ohren und verständigt sich auf Japanisch.",
+   "why": "WABOT-1 vereinte früh Gehen, Greifen, Sehen und Sprechen in einem Körper.",
+   "limits": "Die Angaben stammen von der Universität selbst. Ihr Vergleich mit den geistigen Fähigkeiten eines anderthalbjährigen Kindes ist eine Schätzung, kein Testergebnis."
+  },
+  "sourceTitle": "Humanoid Robotics Institute, Waseda University — Humanoid History: WABOT",
+  "sourceUrl": "https://www.humanoid.waseda.ac.jp/booklet/kato_2.html",
+  "sourceDate": null,
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "leadsToEvidence": {},
+  "leadsToKind": {}
+ },
+ {
+  "id": "winter-one",
+  "date": "1975",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "title": "The first AI winter",
+   "summary": "From the mid-1970s into the early 1980s, AI research faced funding cuts. In Britain support fell after the 1973 Lighthill report. In the US, the defense research agency scaled back AI projects that had fallen short of expectations.",
+   "why": "Sponsors had expected more from the early demonstrations than the projects delivered.",
+   "limits": "The date is a guide. Funding did not stop everywhere at once."
+  },
+  "de": {
+   "title": "Der erste KI-Winter",
+   "summary": "Von Mitte der 1970er- bis Anfang der 1980er-Jahre wurde die Förderung der KI-Forschung gekürzt. In Großbritannien sank sie nach dem Lighthill-Bericht von 1973. In den USA kürzte die Forschungsbehörde des Verteidigungsministeriums KI-Projekte, die hinter den Erwartungen zurückblieben.",
+   "why": "Die Geldgeber hatten sich von den frühen Vorführungen mehr versprochen, als die Projekte einlösten.",
+   "limits": "Das Jahr dient zur Orientierung. Die Förderung endete nicht überall zugleich."
+  },
+  "sourceTitle": "Jonathan Grudin — AI and HCI: Two Fields Divided by a Common Focus, AI Magazine 30(4)",
+  "sourceUrl": "https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/download/2271/2113",
+  "sourceDate": "2009",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "additionalSources": [
+   "https://www.chilton-computing.org.uk/inf/literature/reports/lighthill_report/p001.htm"
+  ]
+ },
+ {
+  "id": "mycin",
+  "date": "1979",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "title": "An expert system competes with doctors",
+   "summary": "MYCIN suggests drugs for ten difficult cases of meningitis. Eight specialists judge the suggestions without knowing that one author is a program. For MYCIN, 52 of 80 ratings (65%) are acceptable, compared with 42.5% to 62.5% for five faculty members.",
+   "why": "The blinded test showed that written rules can capture expert knowledge in a narrow field.",
+   "limits": "There were only ten cases, chosen from patient files. The result says nothing about everyday use in a hospital."
+  },
+  "de": {
+   "title": "Ein Expertensystem misst sich mit Ärzten",
+   "summary": "MYCIN schlägt Medikamente für zehn schwierige Fälle von Hirnhautentzündung vor. Acht Fachleute beurteilen die Vorschläge, ohne zu wissen, dass einer von einem Programm stammt. 52 von 80 Urteilen über MYCIN (65 Prozent) lauten „annehmbar“, bei fünf Dozenten sind es 42,5 bis 62,5 Prozent.",
+   "why": "Der verblindete Test zeigte, dass aufgeschriebene Regeln Fachwissen in einem engen Gebiet erfassen können.",
+   "limits": "Es waren nur zehn Fälle, ausgewählt aus Krankenakten. Über den Alltag in einer Klinik sagt das Ergebnis nichts."
+  },
+  "sourceTitle": "Victor L. Yu et al. — An Evaluation of MYCIN’s Advice (chapter 31 of Rule-Based Expert Systems)",
+  "sourceUrl": "https://people.dbmi.columbia.edu/~ehs7001/Buchanan-Shortliffe-1984/Chapter-31.pdf",
+  "sourceDate": "1984",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "leadsToEvidence": {},
+  "leadsToKind": {}
+ },
+ {
+  "id": "neocognitron",
+  "date": "1980",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "A network recognizes shapes wherever they appear",
+   "summary": "In Tokyo, Kunihiko Fukushima simulates a layered network modeled on the visual system. It learns to tell patterns apart without being given the answers, and shifting a pattern hardly affects the result.",
+   "why": "Layers that look for the same feature everywhere became a basic idea of later image recognition.",
+   "limits": "The network was a computer simulation with a few simple patterns, not a system for photographs."
+  },
+  "de": {
+   "title": "Ein Netz erkennt Formen, wo immer sie stehen",
+   "summary": "In Tokio simuliert Kunihiko Fukushima ein geschichtetes Netz nach dem Vorbild des Sehsystems. Es lernt, Muster zu unterscheiden, ohne dass man ihm die Lösung nennt. Eine Verschiebung des Musters stört dabei kaum.",
+   "why": "Schichten, die überall nach demselben Merkmal suchen, wurden zu einer Grundidee der späteren Bilderkennung.",
+   "limits": "Das Netz war eine Computersimulation mit wenigen einfachen Mustern, kein System für Fotos."
+  },
+  "sourceTitle": "Kunihiko Fukushima — Neocognitron, Biological Cybernetics 36",
+  "sourceUrl": "https://www.cs.princeton.edu/courses/archive/spr08/cos598B/Readings/Fukushima1980.pdf",
+  "sourceDate": "1980",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "zip-codes"
+  ],
+  "leadsToSource": {
+   "zip-codes": "https://web.archive.org/web/20261126145026/http://yann.lecun.com/exdb/publis/pdf/lecun-89e.pdf"
+  },
+  "leadsToEvidence": {
+   "zip-codes": "The 1989 paper cites Fukushima 1980 when explaining why the exact position of a feature may be blurred."
+  },
+  "leadsToKind": {
+   "zip-codes": "development"
+  }
+ },
+ {
+  "id": "visual-cortex",
+  "date": "1981",
+  "track": "neuroscience",
+  "weight": "small",
+  "en": {
+   "title": "How the brain picks out parts of a picture",
+   "summary": "David Hubel and Torsten Wiesel share half the Nobel Prize in medicine for studies of vision. Recording nerve impulses in different layers of the visual cortex, they find that different cells respond to different details of an image.",
+   "why": "Their work connects the analysis of a visual scene to the activity of individual nerve cells.",
+   "limits": "The year marks the award, not the start of the experiments; these are biological findings, not a computer model."
+  },
+  "de": {
+   "title": "Wie das Gehirn Einzelheiten aus einem Bild herausliest",
+   "summary": "David Hubel und Torsten Wiesel erhalten gemeinsam die Hälfte des Medizin-Nobelpreises für ihre Arbeiten zum Sehen. Sie messen Nervenimpulse in verschiedenen Schichten der Sehrinde und zeigen, dass unterschiedliche Zellen auf unterschiedliche Bilddetails reagieren.",
+   "why": "Ihre Arbeit verbindet die Analyse eines Bildes mit der Aktivität einzelner Nervenzellen.",
+   "limits": "Das Jahr bezeichnet die Auszeichnung, nicht den Beginn der Versuche; es geht um biologische Befunde, nicht um ein Computermodell."
+  },
+  "sourceTitle": "Nobel Assembly at Karolinska Institutet — The Nobel Prize in Physiology or Medicine 1981, press release",
+  "sourceUrl": "https://www.nobelprize.org/prizes/medicine/1981/press-release/",
+  "sourceDate": "1981",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "alexnet"
+  ],
+  "leadsToSource": {
+   "alexnet": "https://www.cs.toronto.edu/~hinton/absps/NatureDeepReview.pdf"
+  },
+  "leadsToEvidence": {
+   "alexnet": "The review traces convolutional architectures to the simple and complex cells of Hubel and Wiesel (ref. 43) and discusses their 2012 ImageNet application."
+  },
+  "leadsToKind": {
+   "alexnet": "inspiration"
+  }
+ },
+ {
+  "id": "hopfield-memory",
+  "date": "1982-04",
+  "track": "theory",
+  "weight": "small",
+  "en": {
+   "title": "A network completes a memory from a fragment",
+   "summary": "John Hopfield describes a network of many simple units that stores patterns together. Given a large enough part of a stored pattern, it settles step by step into the complete one.",
+   "why": "Hopfield linked memory with ideas from physics, work that was honored with a Nobel Prize in 2024.",
+   "limits": "This is a mathematical model inspired by neurobiology, not proof that the brain stores memories this way."
+  },
+  "de": {
+   "title": "Ein Netz ergänzt eine Erinnerung aus einem Bruchstück",
+   "summary": "John Hopfield beschreibt ein Netz aus vielen einfachen Einheiten, das Muster gemeinsam speichert. Bekommt es einen ausreichend großen Teil eines gespeicherten Musters, findet es Schritt für Schritt zum vollständigen.",
+   "why": "Hopfield verband Gedächtnis mit Ideen aus der Physik, eine Arbeit, die 2024 mit einem Nobelpreis gewürdigt wurde.",
+   "limits": "Das ist ein mathematisches Modell nach Anregungen aus der Neurobiologie, kein Beweis, dass das Gehirn Erinnerungen so speichert."
+  },
+  "sourceTitle": "J. J. Hopfield — Neural networks and physical systems with emergent collective computational abilities, PNAS 79 (abstract)",
+  "sourceUrl": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC346238/",
+  "sourceDate": "1982-04",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "nobel-2024"
+  ],
+  "leadsToSource": {
+   "nobel-2024": "https://www.nobelprize.org/prizes/physics/2024/press-release/"
+  },
+  "leadsToEvidence": {
+   "nobel-2024": "The press release names Hopfield’s associative memory as the reason for the award."
+  },
+  "leadsToKind": {
+   "nobel-2024": "discussion"
+  }
+ },
+ {
+  "id": "backprop",
+  "date": "1986-10-09",
+  "track": "algorithms",
+  "weight": "large",
+  "en": {
+   "title": "A network learns what to look for",
+   "summary": "A team shows how to adjust connections inside a network by working backward from the difference between its answer and the desired one. Hidden units learn to respond to useful features.",
+   "why": "Programmers need not specify every intermediate feature by hand.",
+   "limits": "The method needs a measure of error; it does not decide what a good answer should be."
+  },
+  "de": {
+   "title": "Ein Netz lernt, worauf es achten soll",
+   "summary": "Ein Team zeigt, wie man Verbindungen im Netz anpasst, indem man vom Unterschied zwischen tatsächlicher und gewünschter Antwort rückwärts rechnet. Verborgene Einheiten lernen, auf nützliche Merkmale zu reagieren.",
+   "why": "Die Programmierer müssen nicht mehr jedes Zwischenmerkmal von Hand vorgeben.",
+   "limits": "Das Verfahren braucht ein Fehlermaß; es entscheidet nicht selbst, was eine gute Antwort ist."
+  },
+  "sourceTitle": "David Rumelhart, Geoffrey Hinton and Ronald Williams — Learning representations by back-propagating errors",
+  "sourceUrl": "https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf",
+  "sourceDate": "1986-10-09",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "lstm",
+   "alexnet",
+   "zip-codes"
+  ],
+  "leadsToSource": {
+   "lstm": "https://europepmc.org/article/MED/9377276",
+   "alexnet": "https://www.cs.toronto.edu/~hinton/absps/imagenet.pdf",
+   "zip-codes": "https://web.archive.org/web/20261126145026/http://yann.lecun.com/exdb/publis/pdf/lecun-89e.pdf"
+  },
+  "leadsToEvidence": {
+   "lstm": "The abstract explicitly addresses decaying error flow in recurrent backpropagation.",
+   "alexnet": "The training method uses backpropagation, notably in §4.2 on dropout.",
+   "zip-codes": "The paper trains its network with backpropagation, as the title says."
+  },
+  "leadsToKind": {
+   "lstm": "development",
+   "alexnet": "development",
+   "zip-codes": "development"
+  }
+ },
+ {
+  "id": "winter-two",
+  "date": "1989",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "title": "A second AI winter sets in",
+   "summary": "In the late 1980s, US defense research projects fell short of ambitious goals. Products for understanding language struggled to find buyers. Funding fell, and the downturn continued into the 1990s.",
+   "why": "Both public research funding and commercial demand mattered to the field.",
+   "limits": "The year marks a gradual change, not a single event."
+  },
+  "de": {
+   "title": "Ein zweiter KI-Winter beginnt",
+   "summary": "Ende der 1980er-Jahre verfehlten US-Verteidigungsprojekte ehrgeizige Forschungsziele. Produkte für das Sprachverstehen fanden kaum Käufer. Die Förderung sank, und der Abschwung reichte bis in die 1990er-Jahre.",
+   "why": "Für das Fach waren sowohl öffentliche Forschungsgelder als auch die Nachfrage am Markt wichtig.",
+   "limits": "Das Jahr steht für einen allmählichen Wandel, nicht für ein einzelnes Ereignis."
+  },
+  "sourceTitle": "Jonathan Grudin — AI and HCI: Two Fields Divided by a Common Focus, AI Magazine 30(4)",
+  "sourceUrl": "https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/download/2271/2113",
+  "sourceDate": "2009",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "additionalSources": [
+   "https://ai100.stanford.edu/2016-report/appendix-i-short-history-ai"
+  ]
+ },
+ {
+  "id": "zip-codes",
+  "date": "1989",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "A network reads individual digits from handwritten ZIP codes",
+   "summary": "Yann LeCun and colleagues train a network on 7,291 digits from US mail. Its layers look for the same small features across the whole picture. On 2,007 new digits it gets about 5% wrong.",
+   "why": "Backpropagation proved useful on real data from everyday life.",
+   "limits": "Other systems had already located and separated the digits. For an error rate of 1%, about 12% of the digits had to be set aside."
+  },
+  "de": {
+   "title": "Ein Netz liest einzelne Ziffern aus handgeschriebenen Postleitzahlen",
+   "summary": "Yann LeCun und andere trainieren ein Netz mit 7.291 Ziffern aus US-Briefen. Seine Schichten suchen im ganzen Bild nach denselben kleinen Merkmalen. Bei 2.007 neuen Ziffern liegt es in etwa 5 Prozent der Fälle falsch.",
+   "why": "Backpropagation bewährte sich an echten Daten aus dem Alltag.",
+   "limits": "Andere Systeme hatten die Ziffern bereits gefunden und getrennt. Für eine Fehlerquote von 1 Prozent mussten etwa 12 Prozent der Ziffern aussortiert werden."
+  },
+  "sourceTitle": "Y. LeCun et al. — Backpropagation Applied to Handwritten Zip Code Recognition",
+  "sourceUrl": "https://web.archive.org/web/20261126145026/http://yann.lecun.com/exdb/publis/pdf/lecun-89e.pdf",
+  "sourceDate": "1989",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "alexnet"
+  ],
+  "leadsToSource": {
+   "alexnet": "https://proceedings.neurips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf"
+  },
+  "leadsToEvidence": {
+   "alexnet": "The AlexNet paper cites a follow-up by the same group, “Handwritten digit recognition with a back-propagation network” (reference 15)."
+  },
+  "leadsToKind": {
+   "alexnet": "discussion"
+  }
+ },
+ {
+  "id": "web-proposal",
+  "date": "1989-03",
+  "track": "software",
+  "weight": "small",
+  "en": {
+   "title": "A proposal to link documents at CERN",
+   "summary": "Tim Berners-Lee describes how knowledge at the research center CERN gets lost when people leave. The solution proposed is a network of linked documents on different computers. In 1990 it is named the World Wide Web.",
+   "why": "The Web later became a main source of the text and pictures from which AI systems learn.",
+   "limits": "The proposal was about managing information, not about AI. Our sentence on training data looks back from today."
+  },
+  "de": {
+   "title": "Ein Vorschlag, Dokumente am CERN zu verknüpfen",
+   "summary": "Tim Berners-Lee beschreibt, wie am Forschungszentrum CERN Wissen verloren geht, wenn Leute gehen. Die vorgeschlagene Lösung ist ein Netz verknüpfter Dokumente auf verschiedenen Rechnern. 1990 bekommt es den Namen World Wide Web.",
+   "why": "Das Web wurde später zu einer Hauptquelle der Texte und Bilder, aus denen KI-Systeme lernen.",
+   "limits": "Der Vorschlag betraf die Verwaltung von Informationen, nicht KI. Unser Satz über Trainingsdaten blickt von heute zurück."
+  },
+  "sourceTitle": "Tim Berners-Lee — Information Management: A Proposal",
+  "sourceUrl": "https://www.w3.org/History/1989/proposal.html",
+  "sourceDate": "1989-03",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "leadsToEvidence": {},
+  "leadsToKind": {},
+  "additionalSources": [
+   "https://arxiv.org/pdf/2005.14165"
+  ]
+ },
+ {
+  "id": "python",
+  "date": "1989-12",
+  "track": "software",
+  "weight": "small",
+  "en": {
+   "title": "Python starts as a holiday project",
+   "summary": "In Amsterdam, Guido van Rossum decides to write an interpreter for a scripting language over the Christmas break. He wants to bring ideas from the language ABC to people who work with Unix and C.",
+   "why": "Python offers another way to write programs without expressing every step in low-level instructions.",
+   "limits": "This dates the start of the project, not the public release or adoption by AI researchers."
+  },
+  "de": {
+   "title": "Python beginnt als Ferienprojekt",
+   "summary": "In Amsterdam beschließt Guido van Rossum, über Weihnachten einen Interpreter für eine Skriptsprache zu schreiben. Ideen aus der Sprache ABC möchte er für Menschen zugänglich machen, die mit Unix und C arbeiten.",
+   "why": "Python bietet einen weiteren Weg, Programme zu schreiben, ohne jeden Schritt in maschinennahen Befehlen auszudrücken.",
+   "limits": "Das Datum bezeichnet den Projektbeginn, nicht die Veröffentlichung oder die Übernahme durch die KI-Forschung."
+  },
+  "sourceTitle": "Guido van Rossum — Foreword for Programming Python, first edition",
+  "sourceUrl": "https://www.python.org/doc/essays/foreword/",
+  "sourceDate": "1996-05",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "td-gammon",
+  "date": "1995-03",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "A program learns backgammon by playing itself",
+   "summary": "Gerald Tesauro’s TD-Gammon improves by playing against itself and learning from the change between successive predictions. Version 2.1 loses a series of 40 games against former world champion Bill Robertie by a single point.",
+   "why": "It showed that a network can reach a master’s level through its own experience.",
+   "limits": "Dice help the program meet many different positions. The same approach did not transfer easily to other games."
+  },
+  "de": {
+   "title": "Ein Programm lernt Backgammon gegen sich selbst",
+   "summary": "TD-Gammon von Gerald Tesauro verbessert sich, indem es gegen sich selbst spielt und aus der Änderung aufeinanderfolgender Vorhersagen lernt. Version 2.1 verliert eine Serie von 40 Spielen gegen den früheren Weltmeister Bill Robertie mit nur einem Punkt.",
+   "why": "Es zeigte, dass ein Netz durch eigene Erfahrung Meisterniveau erreichen kann.",
+   "limits": "Die Würfel helfen dem Programm, viele verschiedene Stellungen kennenzulernen. Auf andere Spiele ließ sich der Ansatz nicht ohne Weiteres übertragen."
+  },
+  "sourceTitle": "Gerald Tesauro — Temporal Difference Learning and TD-Gammon, Communications of the ACM 38(3)",
+  "sourceUrl": "https://bkgm.com/articles/tesauro/tdl.html",
+  "sourceDate": "1995-03",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "atari"
+  ],
+  "leadsToSource": {
+   "atari": "https://arxiv.org/pdf/1312.5602"
+  },
+  "leadsToEvidence": {
+   "atari": "Section 3 discusses TD-Gammon as a precedent for combining neural networks and reinforcement learning."
+  },
+  "leadsToKind": {
+   "atari": "discussion"
+  },
+  "additionalSources": [
+   "https://arxiv.org/pdf/1312.5602"
+  ]
+ },
+ {
+  "id": "deep-blue",
+  "date": "1997-05",
+  "track": "systems",
+  "weight": "large",
+  "en": {
+   "title": "Deep Blue beats the world chess champion in a match",
+   "summary": "Garry Kasparov loses his rematch against IBM’s Deep Blue in New York. The machine can evaluate 200 million chess positions per second. It also draws on improved ways of judging positions and on endgame databases.",
+   "why": "A machine wins a match against the reigning champion under tournament time limits.",
+   "limits": "Expertise at chess does not show that the system can learn another game."
+  },
+  "de": {
+   "title": "Deep Blue gewinnt einen Wettkampf gegen den Schachweltmeister",
+   "summary": "Garri Kasparow verliert die Revanche gegen IBMs Deep Blue in New York. Der Rechner kann 200 Millionen Schachstellungen pro Sekunde bewerten. Er nutzt auch verbesserte Verfahren zur Stellungsbewertung und Datenbanken für Endspiele.",
+   "why": "Eine Maschine gewinnt unter Turnierbedingungen einen Wettkampf gegen den amtierenden Weltmeister.",
+   "limits": "Schachstärke zeigt nicht, dass das System ein anderes Spiel lernen kann."
+  },
+  "sourceTitle": "IBM History — Deep Blue",
+  "sourceUrl": "https://www.ibm.com/history/deep-blue",
+  "sourceDate": "2025-11-10",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "alphago"
+  ],
+  "leadsToSource": {
+   "alphago": "https://storage.googleapis.com/deepmind-media/alphago/AlphaGoNaturePaper.pdf"
+  },
+  "leadsToEvidence": {
+   "alphago": "The match analysis explicitly contrasts AlphaGo’s search and learned evaluations with Deep Blue’s position count and handcrafted evaluation."
+  },
+  "leadsToKind": {
+   "alphago": "comparison"
+  }
+ },
+ {
+  "id": "lstm",
+  "date": "1997-11",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "A network learns when to remember",
+   "summary": "In networks that process a sequence, the signal used for learning can fade as it travels backward. Sepp Hochreiter and Jürgen Schmidhuber introduce LSTM, with gates that learn when to allow access to stored information.",
+   "why": "The network can connect an early cue to an answer needed much later.",
+   "limits": "The long delays reported here are from artificial tasks, not tests of human memory."
+  },
+  "de": {
+   "title": "Ein Netz lernt, wann es sich etwas merken soll",
+   "summary": "In Netzen, die eine Folge verarbeiten, kann das Lernsignal auf dem Rückweg verblassen. Sepp Hochreiter und Jürgen Schmidhuber stellen LSTM vor. Darin lernen Schalter, wann sie den Zugriff auf gespeicherte Information zulassen.",
+   "why": "So kann das Netz einen frühen Hinweis mit einer erst viel später benötigten Antwort verbinden.",
+   "limits": "Die langen Abstände stammen aus künstlichen Aufgaben, nicht aus Tests des menschlichen Gedächtnisses."
+  },
+  "sourceTitle": "Sepp Hochreiter and Jürgen Schmidhuber — Long Short-Term Memory, Neural Computation (abstract via Europe PMC)",
+  "sourceUrl": "https://europepmc.org/article/MED/9377276",
+  "sourceDate": "1997-11",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "attention"
+  ],
+  "leadsToSource": {
+   "attention": "https://arxiv.org/pdf/1409.0473"
+  },
+  "leadsToEvidence": {
+   "attention": "§2 describes the previous LSTM encoder-decoder as an example of the fixed-length bottleneck addressed by the new attention method."
+  },
+  "leadsToKind": {
+   "attention": "comparison"
+  }
+ },
+ {
+  "id": "deep-belief",
+  "date": "2006",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "Deep networks learn one layer at a time",
+   "summary": "Geoffrey Hinton, Simon Osindero and Yee-Whye Teh train a network with several hidden layers step by step, starting from the bottom. Afterward, the whole network is fine-tuned. On handwritten digits it makes 1.25% errors.",
+   "why": "The work showed a fast way to train networks with many layers.",
+   "limits": "The test used small images of handwritten digits."
+  },
+  "de": {
+   "title": "Tiefe Netze lernen Schicht für Schicht",
+   "summary": "Geoffrey Hinton, Simon Osindero und Yee-Whye Teh trainieren ein Netz mit mehreren verborgenen Schichten schrittweise von unten nach oben. Danach wird das ganze Netz fein abgestimmt. Bei handgeschriebenen Ziffern macht es 1,25 Prozent Fehler.",
+   "why": "Die Arbeit zeigte einen schnellen Weg, Netze mit vielen Schichten zu trainieren.",
+   "limits": "Der Test verwendete kleine Bilder handgeschriebener Ziffern."
+  },
+  "sourceTitle": "Geoffrey E. Hinton, Simon Osindero, Yee-Whye Teh — A fast learning algorithm for deep belief nets",
+  "sourceUrl": "https://www.cs.toronto.edu/~hinton/absps/fastnc.pdf",
+  "sourceDate": "2006",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "leadsToEvidence": {},
+  "leadsToKind": {}
+ },
+ {
+  "id": "neural-cursor",
+  "date": "2006-07",
+  "track": "neuroscience",
+  "weight": "large",
+  "en": {
+   "title": "Intended hand movements steer a cursor",
+   "summary": "Three years after a spinal cord injury, a participant with paralysis uses signals from his motor cortex to move a cursor and operate devices. He can also open and close a prosthetic hand.",
+   "why": "Signals for intended movement can still reach a device even when they no longer reach a limb.",
+   "limits": "These are early results from one person with an implant, not a way to read thoughts in general."
+  },
+  "de": {
+   "title": "Eine beabsichtigte Handbewegung steuert den Mauszeiger",
+   "summary": "Drei Jahre nach einer Rückenmarksverletzung bewegt ein gelähmter Teilnehmer mit Signalen aus seiner motorischen Hirnrinde einen Mauszeiger und bedient Geräte. Er kann auch eine Handprothese öffnen und schließen.",
+   "why": "Signale für eine beabsichtigte Bewegung können noch ein Gerät erreichen, auch wenn sie die Gliedmaßen nicht mehr erreichen.",
+   "limits": "Das sind erste Ergebnisse bei einem Menschen mit Implantat, kein Verfahren zum allgemeinen Gedankenlesen."
+  },
+  "sourceTitle": "Leigh Hochberg et al. — Neuronal ensemble control of prosthetic devices by a human with tetraplegia, Nature (abstract via Europe PMC)",
+  "sourceUrl": "https://europepmc.org/article/MED/16838014",
+  "sourceDate": "2006-07",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "robotic-reach",
+   "inner-speech"
+  ],
+  "leadsToSource": {
+   "robotic-reach": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3640850/",
+   "inner-speech": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12360486/"
+  },
+  "leadsToEvidence": {
+   "robotic-reach": "The introduction describes the earlier cursor work and cites Hochberg et al. 2006, reference 6.",
+   "inner-speech": "The paper identifies earlier cursor control as a foundation for implanted brain interfaces, citing Hochberg et al. (2006)."
+  },
+  "leadsToKind": {
+   "robotic-reach": "development",
+   "inner-speech": "development"
+  }
+ },
+ {
+  "id": "cuda",
+  "date": "2006-11-08",
+  "track": "hardware",
+  "weight": "small",
+  "en": {
+   "title": "Graphics chips open up for general computing",
+   "summary": "Nvidia introduces CUDA and a compiler for the programming language C. Developers can now use the many processor cores of a graphics chip for scientific calculations, not only for pictures.",
+   "why": "Training neural networks consists largely of calculations that such chips can do side by side.",
+   "limits": "The company’s claim of up to 100 times the speed applies to selected problems. CUDA runs on Nvidia chips."
+  },
+  "de": {
+   "title": "Grafikchips öffnen sich für allgemeine Berechnungen",
+   "summary": "Nvidia stellt CUDA und einen Compiler für die Programmiersprache C vor. Entwickler können die vielen Rechenkerne eines Grafikchips nun für wissenschaftliche Berechnungen nutzen, nicht nur für Bilder.",
+   "why": "Das Training neuronaler Netze besteht zum großen Teil aus Rechnungen, die solche Chips nebeneinander ausführen können.",
+   "limits": "Die Angabe des Unternehmens, bis zu 100-mal so schnell zu sein, gilt für ausgewählte Aufgaben. CUDA läuft auf Chips von Nvidia."
+  },
+  "sourceTitle": "NVIDIA — NVIDIA Unveils CUDA: The GPU Computing Revolution Begins (archived press release)",
+  "sourceUrl": "https://web.archive.org/web/20081004035104/http://www.nvidia.com/object/IO_37226.html",
+  "sourceDate": "2006-11-08",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "alexnet"
+  ],
+  "leadsToSource": {
+   "alexnet": "https://proceedings.neurips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf"
+  },
+  "leadsToEvidence": {
+   "alexnet": "The authors trained on two Nvidia GTX 580 cards and published their code under the name “cuda-convnet”."
+  },
+  "leadsToKind": {
+   "alexnet": "development"
+  }
+ },
+ {
+  "id": "imagenet",
+  "date": "2009",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "Millions of labeled pictures for learning machines",
+   "summary": "Jia Deng, Fei-Fei Li and colleagues present ImageNet: 3.2 million pictures in 5,247 categories, sorted by the word database WordNet. People recruited through the online platform Amazon Mechanical Turk check what the pictures show.",
+   "why": "Large, shared collections of examples made methods comparable and large networks trainable.",
+   "limits": "The numbers describe the state in 2009. People’s choices shape the categories and labels, and much of the checking was paid online piecework."
+  },
+  "de": {
+   "title": "Millionen beschriftete Bilder für lernende Maschinen",
+   "summary": "Jia Deng, Fei-Fei Li und weitere Forschende stellen ImageNet vor: 3,2 Millionen Bilder in 5.247 Kategorien, geordnet nach der Wortdatenbank WordNet. Über die Plattform Amazon Mechanical Turk angeworbene Menschen prüfen, was auf den Bildern zu sehen ist.",
+   "why": "Große, gemeinsam genutzte Sammlungen von Beispielen machten Verfahren vergleichbar und große Netze trainierbar.",
+   "limits": "Die Zahlen beschreiben den Stand von 2009. Entscheidungen von Menschen prägen Kategorien und Beschriftungen, und ein großer Teil der Prüfung war bezahlte Kleinstarbeit im Netz."
+  },
+  "sourceTitle": "Jia Deng et al. — ImageNet: A Large-Scale Hierarchical Image Database, CVPR 2009",
+  "sourceUrl": "https://vision.stanford.edu/pdf/ImageNet_CVPR2009.pdf",
+  "sourceDate": "2009",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "alexnet"
+  ],
+  "leadsToSource": {
+   "alexnet": "https://proceedings.neurips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf"
+  },
+  "leadsToEvidence": {
+   "alexnet": "AlexNet was trained on 1.2 million pictures from ImageNet."
+  },
+  "leadsToKind": {
+   "alexnet": "development"
+  }
+ },
+ {
+  "id": "watson",
+  "date": "2011-02",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "title": "Watson wins a television quiz",
+   "summary": "IBM’s Watson beats Ken Jennings and Brad Rutter on the US quiz show “Jeopardy!”. The final scores are $77,147 for Watson, $24,000 for Jennings and $21,600 for Rutter.",
+   "why": "Millions of viewers saw a computer handle questions full of wordplay.",
+   "limits": "A quiz has short questions with a known answer. Asked for a US city, Watson replied “Toronto” with five question marks."
+  },
+  "de": {
+   "title": "Watson gewinnt ein Fernsehquiz",
+   "summary": "Watson von IBM schlägt Ken Jennings und Brad Rutter in der US-Quizshow „Jeopardy!“. Der Endstand: 77.147 Dollar für Watson, 24.000 für Jennings und 21.600 für Rutter.",
+   "why": "Millionen sahen einem Computer dabei zu, wie er mit Fragen voller Wortspiele zurechtkam.",
+   "limits": "Ein Quiz hat kurze Fragen mit bekannter Antwort. Auf die Frage nach einer US-Stadt antwortete Watson „Toronto“ mit fünf Fragezeichen."
+  },
+  "sourceTitle": "IBM — Watson, ‘Jeopardy!’ champion",
+  "sourceUrl": "https://www.ibm.com/history/watson-jeopardy",
+  "sourceDate": null,
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "leadsToEvidence": {},
+  "leadsToKind": {}
+ },
+ {
+  "id": "alexnet",
+  "date": "2012",
+  "track": "algorithms",
+  "weight": "large",
+  "en": {
+   "title": "A neural network sorts photographs into a thousand classes",
+   "summary": "A team trains a deep network on 1.2 million ImageNet pictures, splitting the work across two graphics processors. The network learns to distinguish 1,000 classes and makes fewer classification errors than earlier systems on the test.",
+   "why": "The experiment shows how a large labeled collection and parallel computing can work together to improve recognition.",
+   "limits": "Choosing among known labels is not the same as explaining a photograph."
+  },
+  "de": {
+   "title": "Ein neuronales Netz sortiert Fotos in tausend Klassen",
+   "summary": "Ein Team trainiert ein tiefes Netz mit 1,2 Millionen ImageNet-Bildern und verteilt die Arbeit auf zwei Grafikprozessoren. Das Netz lernt, 1.000 Klassen zu unterscheiden, und macht im Test weniger Zuordnungsfehler als frühere Systeme.",
+   "why": "Der Versuch zeigt, wie eine große Sammlung beschrifteter Bilder und paralleles Rechnen gemeinsam die Erkennung verbessern können.",
+   "limits": "Zwischen bekannten Begriffen zu wählen ist etwas anderes, als ein Foto zu erklären."
+  },
+  "sourceTitle": "Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton — ImageNet Classification with Deep Convolutional Neural Networks",
+  "sourceUrl": "https://www.cs.toronto.edu/~hinton/absps/imagenet.pdf",
+  "sourceDate": "2012",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "atari",
+   "alphago",
+   "resnet"
+  ],
+  "leadsToSource": {
+   "atari": "https://arxiv.org/pdf/1312.5602",
+   "alphago": "https://storage.googleapis.com/deepmind-media/alphago/AlphaGoNaturePaper.pdf",
+   "resnet": "https://arxiv.org/pdf/1512.03385v1"
+  },
+  "leadsToEvidence": {
+   "atari": "The Atari paper uses the GPU implementation of convolutions from Krizhevsky et al., reference 11.",
+   "alphago": "The paper cites the 2012 classifier as reference 17 and adopts a similar convolutional architecture for the Go board.",
+   "resnet": "The ImageNet experiments explicitly use the color augmentation and ten-crop testing procedure of reference 21."
+  },
+  "leadsToKind": {
+   "atari": "development",
+   "alphago": "development",
+   "resnet": "development"
+  }
+ },
+ {
+  "id": "robotic-reach",
+  "date": "2012-05-16",
+  "track": "neuroscience",
+  "weight": "small",
+  "en": {
+   "title": "A robotic arm brings a drink within reach",
+   "summary": "Two people with paralysis use signals from their motor cortex to guide a robotic arm in three dimensions. One participant uses the arm to lift a bottle and drink coffee.",
+   "why": "The researchers move beyond controlling a cursor to reaching for and handling physical objects.",
+   "limits": "The arm is slower and less accurate than an unimpaired human arm, and only two people took part."
+  },
+  "de": {
+   "title": "Ein Roboterarm bringt ein Getränk in Reichweite",
+   "summary": "Zwei Menschen mit Lähmungen steuern einen Roboterarm mit Signalen aus ihrer motorischen Hirnrinde in drei Dimensionen. Eine Teilnehmerin hebt damit eine Flasche an und trinkt Kaffee.",
+   "why": "Über die Steuerung eines Mauszeigers hinaus gelingt es, nach Gegenständen zu greifen und sie zu bewegen.",
+   "limits": "Der Roboterarm ist langsamer und ungenauer als ein gesunder menschlicher Arm, und nur zwei Menschen nahmen teil."
+  },
+  "sourceTitle": "Leigh Hochberg et al. — Reach and grasp by people with tetraplegia using a neurally controlled robotic arm, Nature",
+  "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3640850/",
+  "sourceDate": "2012-05-16",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "inner-speech"
+  ],
+  "leadsToSource": {
+   "inner-speech": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12360486/"
+  },
+  "leadsToEvidence": {
+   "inner-speech": "The BrainGate2 work extends implanted motor-cortex decoding from cursor and arm control to imagined speech; the introduction cites the 2012 study."
+  },
+  "leadsToKind": {
+   "inner-speech": "development"
+  }
+ },
+ {
+  "id": "word2vec",
+  "date": "2013-01-16",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "Words become points on a map of meaning",
+   "summary": "Tomas Mikolov and colleagues at Google turn words into lists of numbers learned from their neighbors in 1.6 billion words of text. Calculating with them works surprisingly often: king minus man plus woman leads near queen.",
+   "why": "Machines could now work with similarity of meaning at low cost.",
+   "limits": "Each word gets only one list, even if it has several meanings. The paper takes the king example from another study."
+  },
+  "de": {
+   "title": "Wörter werden zu Punkten auf einer Karte der Bedeutung",
+   "summary": "Tomas Mikolov und andere bei Google verwandeln Wörter in Zahlenlisten, gelernt aus ihren Nachbarn in Texten mit 1,6 Milliarden Wörtern. Damit lässt sich erstaunlich oft rechnen: König minus Mann plus Frau führt in die Nähe von Königin.",
+   "why": "Maschinen konnten nun mit wenig Aufwand mit der Ähnlichkeit von Bedeutungen arbeiten.",
+   "limits": "Jedes Wort bekommt nur eine Liste, auch wenn es mehrere Bedeutungen hat. Das Beispiel mit dem König übernimmt die Arbeit aus einer anderen Studie."
+  },
+  "sourceTitle": "Tomas Mikolov et al. — Efficient Estimation of Word Representations in Vector Space",
+  "sourceUrl": "https://arxiv.org/pdf/1301.3781",
+  "sourceDate": "2013-01-16",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "bert"
+  ],
+  "leadsToSource": {
+   "bert": "https://arxiv.org/pdf/1810.04805"
+  },
+  "leadsToEvidence": {
+   "bert": "BERT discusses pre-trained word embeddings, citing a different 2013 paper by Mikolov et al., Distributed Representations of Words and Phrases and their Compositionality."
+  },
+  "leadsToKind": {
+   "bert": "discussion"
+  }
+ },
+ {
+  "id": "atari",
+  "date": "2013-12-19",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "Learning to play from pixels and rewards",
+   "summary": "A network uses images from an Atari game to estimate how much reward different actions will bring. Researchers try the same architecture and learning method on seven games. On three it scores higher than a human expert.",
+   "why": "The method works across several games without a new design for each one.",
+   "limits": "This does not show that one trained player can switch freely between unfamiliar games."
+  },
+  "de": {
+   "title": "Aus Bildpunkten und Belohnungen spielen lernen",
+   "summary": "Ein Netz schätzt anhand von Atari-Spielbildern, wie viel Belohnung verschiedene Aktionen bringen. Das Team erprobt denselben Aufbau und dasselbe Lernverfahren bei sieben Spielen. Bei dreien übertrifft der Punktestand den eines menschlichen Experten.",
+   "why": "Das Verfahren funktioniert bei mehreren Spielen, ohne dass für jedes ein neuer Entwurf nötig ist.",
+   "limits": "Damit ist nicht gezeigt, dass ein trainiertes System frei zwischen unbekannten Spielen wechseln kann."
+  },
+  "sourceTitle": "Volodymyr Mnih et al. — Playing Atari with Deep Reinforcement Learning (preprint)",
+  "sourceUrl": "https://arxiv.org/abs/1312.5602",
+  "sourceDate": "2013-12-19",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "gan",
+  "date": "2014-06-10",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "One network learns to fool another",
+   "summary": "A generator produces examples. A second model tries to tell these apart from the training data. As each improves at its task, the generator gets a more demanding critic.",
+   "why": "The generator can learn from a changing opponent rather than a fixed list of rules for what looks convincing.",
+   "limits": "Fooling this opponent does not guarantee that the results are accurate or original."
+  },
+  "de": {
+   "title": "Ein Netz lernt, ein anderes zu täuschen",
+   "summary": "Ein Generator erzeugt Beispiele. Ein zweites Modell versucht, sie von den Trainingsdaten zu unterscheiden. Je besser beide ihre Aufgabe lösen, desto anspruchsvoller wird der Prüfer für den Generator.",
+   "why": "Der Generator kann von einem Gegner lernen, der sich verändert, statt festen Regeln für überzeugende Ergebnisse zu folgen.",
+   "limits": "Dass der Prüfer sich täuschen lässt, garantiert weder Richtigkeit noch Originalität."
+  },
+  "sourceTitle": "Ian Goodfellow et al. — Generative Adversarial Networks (preprint)",
+  "sourceUrl": "https://arxiv.org/abs/1406.2661",
+  "sourceDate": "2014-06-10",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "latent-diffusion"
+  ],
+  "leadsToSource": {
+   "latent-diffusion": "https://arxiv.org/pdf/2112.10752v1"
+  },
+  "leadsToEvidence": {
+   "latent-diffusion": "The first-stage compression model is trained with a patch-based adversarial discriminator distinguishing originals from reconstructions."
+  },
+  "leadsToKind": {
+   "latent-diffusion": "development"
+  }
+ },
+ {
+  "id": "attention",
+  "date": "2014-09-01",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "A translator looks back at the source sentence",
+   "summary": "Rather than compressing a sentence into one fixed representation, a translation model learns which parts of the original matter when it chooses each new word.",
+   "why": "Different words in the translation can draw on different parts of a long sentence.",
+   "limits": "An attention weight is not a full explanation of why the model chose a word."
+  },
+  "de": {
+   "title": "Ein Übersetzungsprogramm blickt zum Ausgangssatz zurück",
+   "summary": "Statt einen Satz in eine einzige Darstellung fester Länge zu pressen, lernt ein Übersetzungsmodell, welche Teile des Originals bei der Wahl jedes neuen Wortes wichtig sind.",
+   "why": "Verschiedene Wörter der Übersetzung können so auf unterschiedliche Stellen eines langen Satzes zurückgreifen.",
+   "limits": "Ein Aufmerksamkeitsgewicht erklärt nicht vollständig, warum das Modell ein Wort gewählt hat."
+  },
+  "sourceTitle": "Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio — Neural Machine Translation by Jointly Learning to Align and Translate (first preprint)",
+  "sourceUrl": "https://arxiv.org/abs/1409.0473",
+  "sourceDate": "2014-09-01",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "transformer"
+  ],
+  "leadsToSource": {
+   "transformer": "https://arxiv.org/pdf/1706.03762v1"
+  },
+  "leadsToEvidence": {
+   "transformer": "The paper discusses earlier attention-based sequence models and cites Bahdanau et al. as reference 2."
+  },
+  "leadsToKind": {
+   "transformer": "development"
+  }
+ },
+ {
+  "id": "tpu",
+  "date": "2015",
+  "track": "hardware",
+  "weight": "small",
+  "en": {
+   "title": "A chip built to run neural networks",
+   "summary": "Google starts using its Tensor Processing Unit in data centers. Its main circuit carries out large groups of multiplications and additions, the arithmetic at the heart of many neural networks.",
+   "why": "Specialized hardware can handle many requests to a trained model without doing all the work on a general-purpose processor.",
+   "limits": "The paper describes inference, not training, and reports a theoretical peak for low-precision operations."
+  },
+  "de": {
+   "title": "Ein Chip für den Betrieb neuronaler Netze",
+   "summary": "Google setzt die Tensor Processing Unit in Rechenzentren ein. Ihre zentrale Schaltung erledigt viele Multiplikationen und Additionen auf einmal, also die Rechenschritte, auf denen viele neuronale Netze beruhen.",
+   "why": "Spezialisierte Hardware kann viele Anfragen an ein trainiertes Modell bearbeiten und dabei den Universalprozessor entlasten.",
+   "limits": "Der Bericht betrifft den Einsatz, nicht das Training, und nennt einen theoretischen Spitzenwert für Rechenoperationen mit geringer Genauigkeit."
+  },
+  "sourceTitle": "Norman Jouppi et al. — In-Datacenter Performance Analysis of a Tensor Processing Unit (preprint)",
+  "sourceUrl": "https://arxiv.org/abs/1704.04760",
+  "sourceDate": "2017-04-16",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "alphago",
+  "date": "2015-10-09",
+  "track": "systems",
+  "weight": "large",
+  "en": {
+   "title": "AlphaGo beats a professional Go player",
+   "summary": "AlphaGo wins all five formal games against European champion Fan Hui. It combines a search through possible moves with neural networks that suggest moves and judge positions. The team reports the match in January 2016.",
+   "why": "The program can narrow its search instead of trying to follow every possible continuation.",
+   "limits": "This is the October 2015 match, not the later series against Lee Sedol."
+  },
+  "de": {
+   "title": "AlphaGo schlägt einen Go-Profi",
+   "summary": "AlphaGo gewinnt alle fünf offiziellen Partien gegen Europameister Fan Hui. Das Programm verbindet die Suche nach Zugfolgen mit neuronalen Netzen, die Züge vorschlagen und Stellungen bewerten. Das Team berichtet darüber im Januar 2016.",
+   "why": "Das Programm kann die Suche eingrenzen, statt jede mögliche Fortsetzung verfolgen zu müssen.",
+   "limits": "Gemeint ist der Wettkampf im Oktober 2015, nicht die spätere Serie gegen Lee Sedol."
+  },
+  "sourceTitle": "David Silver et al. — Mastering the game of Go with deep neural networks and tree search, Nature (issue date)",
+  "sourceUrl": "https://storage.googleapis.com/deepmind-media/alphago/AlphaGoNaturePaper.pdf",
+  "sourceDate": "2016-01-28",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "leadsToEvidence": null,
+  "leadsToKind": null
+ },
+ {
+  "id": "resnet",
+  "date": "2015-12-10",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "A shortcut helps train deeper networks",
+   "summary": "Instead of making a group of layers learn a whole transformation, researchers let it learn the change to add to its input. They test networks with up to 152 layers on ImageNet.",
+   "why": "The shortcut makes it easier to train very deep image recognition systems.",
+   "limits": "Adding layers alone does not ensure better results, and the measurements concern specific image tasks."
+  },
+  "de": {
+   "title": "Eine Abkürzung hilft beim Training tiefer Netze",
+   "summary": "Statt eine Gruppe von Schichten die ganze Umformung lernen zu lassen, lässt das Team sie nur die Änderung lernen, die zur Eingabe hinzukommt. Es testet auf ImageNet Netze mit bis zu 152 Schichten.",
+   "why": "Die Abkürzung erleichtert das Training sehr tiefer Netze für die Bilderkennung.",
+   "limits": "Mehr Schichten allein garantieren keine besseren Ergebnisse, und die Messungen betreffen bestimmte Bildaufgaben."
+  },
+  "sourceTitle": "Kaiming He et al. — Deep Residual Learning for Image Recognition (v1)",
+  "sourceUrl": "https://arxiv.org/pdf/1512.03385v1",
+  "sourceDate": "2015-12-10",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "transformer"
+  ],
+  "leadsToSource": {
+   "transformer": "https://arxiv.org/pdf/1706.03762"
+  },
+  "leadsToEvidence": {
+   "transformer": "The revised Transformer paper explicitly cites He et al. [11] and places residual connections around its sublayers (§3.1), adding the original input to the learned change."
+  },
+  "leadsToKind": {
+   "transformer": "development"
+  }
+ },
+ {
+  "id": "transformer",
+  "eventRef": "transformer",
+  "date": "2017-06-12",
+  "track": "algorithms",
+  "weight": "large",
+  "en": {
+   "why": "A model could now weigh relationships between words in parallel rather than process the sentence strictly in sequence.",
+   "summary": "The Transformer translates with attention instead of processing words one after another. It beats earlier systems on English-to-German translation. In English-to-French it sets a record for a single model, though an ensemble scores slightly higher."
+  },
+  "de": {
+   "why": "Ein Modell konnte nun Beziehungen zwischen Wörtern parallel gewichten, statt den Satz streng der Reihe nach zu verarbeiten.",
+   "summary": "Der Transformer übersetzt mit einem Aufmerksamkeitsmechanismus, statt Wörter nacheinander zu verarbeiten. Vom Englischen ins Deutsche übertrifft er frühere Systeme. Für Englisch-Französisch erreicht er einen Rekord unter Einzelmodellen; eine Kombination mehrerer Modelle schneidet etwas besser ab."
+  },
+  "leadsTo": [
+   "bert",
+   "gpt-three",
+   "scaling",
+   "latent-diffusion",
+   "alphafold",
+   "als-voice",
+   "consciousness-indicators",
+   "model-introspection",
+   "inner-speech",
+   "gpt-four",
+   "masakhane"
+  ],
+  "leadsToSource": {
+   "bert": "https://arxiv.org/pdf/1810.04805v1",
+   "gpt-three": "https://arxiv.org/pdf/2005.14165v1",
+   "scaling": "https://arxiv.org/pdf/2001.08361v1",
+   "latent-diffusion": "https://arxiv.org/pdf/2112.10752v1",
+   "alphafold": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8371605/",
+   "als-voice": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12369848/",
+   "consciousness-indicators": "https://arxiv.org/pdf/2308.08708v1",
+   "model-introspection": "https://transformer-circuits.pub/2025/introspection/index.html",
+   "inner-speech": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12360486/",
+   "gpt-four": "https://arxiv.org/pdf/2303.08774",
+   "masakhane": "https://arxiv.org/pdf/2010.02353"
+  },
+  "leadsToEvidence": {
+   "bert": "The abstract explicitly names the Transformer and §3 describes the encoder.",
+   "gpt-three": "The model architecture discussion and reference VSP+17 identify the Transformer lineage.",
+   "scaling": "§1.1 identifies Transformer language models as the subject of the experiments.",
+   "latent-diffusion": "§3.3 describes the Transformer-based conditioning mechanism and its connection to the denoising network.",
+   "alphafold": "The architecture discussion identifies attention in language processing, reference 52, as an inspiration for the design.",
+   "als-voice": "The speech decoder is explicitly Transformer-based, reference 20.",
+   "consciousness-indicators": "The indicator assessment includes Transformer-based language models.",
+   "model-introspection": "The study tests internal representations in Transformer-based language models.",
+   "inner-speech": "For participant T15 the team used a Transformer language model in the third pass to rescore candidate sentences.",
+   "gpt-four": "The report calls GPT-4 a Transformer-style model and cites the 2017 paper (reference 39).",
+   "masakhane": "The community’s tutorials train a custom-size Transformer model."
+  },
+  "leadsToKind": {
+   "bert": "development",
+   "gpt-three": "development",
+   "scaling": "development",
+   "latent-diffusion": "development",
+   "alphafold": "inspiration",
+   "als-voice": "development",
+   "consciousness-indicators": "discussion",
+   "model-introspection": "discussion",
+   "inner-speech": "development",
+   "gpt-four": "development",
+   "masakhane": "development"
+  }
+ },
+ {
+  "id": "gender-shades",
+  "date": "2018",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "title": "Who gets misclassified most often?",
+   "summary": "Joy Buolamwini and Timnit Gebru test commercial systems that assign a gender label to a face. Error rates reach 34.7% for darker-skinned women. For lighter-skinned men the highest error rate is 0.8%.",
+   "why": "An average for all faces can hide large differences between groups.",
+   "limits": "These are maximum rates in the study, not a way to infer someone’s gender identity from appearance."
+  },
+  "de": {
+   "title": "Bei wem irren sich die Systeme am häufigsten?",
+   "summary": "Joy Buolamwini und Timnit Gebru testen kommerzielle Systeme, die Gesichtern ein Geschlecht zuordnen. Bei Frauen mit dunklerer Haut erreichen die Fehlerquoten 34,7 Prozent. Bei Männern mit hellerer Haut beträgt der Höchstwert 0,8 Prozent.",
+   "why": "Ein Durchschnitt über alle Gesichter kann große Unterschiede zwischen Gruppen verbergen.",
+   "limits": "Das sind Höchstwerte der Studie, kein Verfahren, um die Geschlechtsidentität am Aussehen abzulesen."
+  },
+  "sourceTitle": "Joy Buolamwini and Timnit Gebru — Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification",
+  "sourceUrl": "https://proceedings.mlr.press/v81/buolamwini18a.html",
+  "sourceDate": "2018",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "bert",
+  "date": "2018-10-11",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "BERT uses words on both sides of a gap",
+   "summary": "During training, BERT learns to recover hidden words using what comes before and after them. The same underlying model can then be adapted to tasks such as answering questions.",
+   "why": "Teams can reuse a model trained on general text rather than start from scratch for each task.",
+   "limits": "Filling in a gap with context on both sides differs from writing the next word without seeing the rest."
+  },
+  "de": {
+   "title": "BERT nutzt die Wörter auf beiden Seiten einer Lücke",
+   "summary": "Im Training lernt BERT, verdeckte Wörter aus dem Text davor und danach zu erschließen. Dasselbe Grundmodell lässt sich anschließend an Aufgaben wie das Beantworten von Fragen anpassen.",
+   "why": "Teams können ein mit allgemeinen Texten trainiertes Modell weiterverwenden, statt für jede Aufgabe von vorn zu beginnen.",
+   "limits": "Eine Lücke mit Kontext von beiden Seiten zu füllen ist etwas anderes, als ohne Kenntnis der Fortsetzung das nächste Wort zu schreiben."
+  },
+  "sourceTitle": "Jacob Devlin et al. — BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding (v1)",
+  "sourceUrl": "https://arxiv.org/pdf/1810.04805v1",
+  "sourceDate": "2018-10-11",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "gpt-three"
+  ],
+  "leadsToSource": {
+   "gpt-three": "https://arxiv.org/pdf/2005.14165v1"
+  },
+  "leadsToEvidence": {
+   "gpt-three": "The study places BERT in the model-size sequence (DCLT18) and compares few-shot performance with fine-tuned BERT systems; it does not reuse BERT weights."
+  },
+  "leadsToKind": {
+   "gpt-three": "comparison"
+  }
+ },
+ {
+  "id": "scaling",
+  "date": "2020-01-23",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "How much does a larger language model gain?",
+   "summary": "Researchers compare the errors of language models of different sizes, trained with different amounts of data and computation. Over the ranges tested, they find regular mathematical relationships between the prediction error and each of these quantities.",
+   "why": "The measurements offer a way to estimate what a larger training run might achieve.",
+   "limits": "A power law for an error measure is not exponential growth of intelligence over time."
+  },
+  "de": {
+   "title": "Was bringt ein größeres Sprachmodell?",
+   "summary": "Ein Team vergleicht die Fehler von Sprachmodellen verschiedener Größe, die mit unterschiedlichen Datenmengen und unterschiedlichem Rechenaufwand trainiert wurden. Im untersuchten Bereich findet es regelmäßige mathematische Beziehungen zwischen dem Vorhersagefehler und jeder dieser Größen.",
+   "why": "Die Messungen erlauben eine Abschätzung, was ein größeres Training erreichen könnte.",
+   "limits": "Ein Potenzgesetz für ein Fehlermaß bedeutet kein exponentielles Wachstum der Intelligenz über die Zeit."
+  },
+  "sourceTitle": "Jared Kaplan et al. — Scaling Laws for Neural Language Models (v1)",
+  "sourceUrl": "https://arxiv.org/pdf/2001.08361v1",
+  "sourceDate": "2020-01-23",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "gpt-three",
+   "chinchilla"
+  ],
+  "leadsToSource": {
+   "gpt-three": "https://arxiv.org/pdf/2005.14165v1",
+   "chinchilla": "https://arxiv.org/pdf/2203.15556"
+  },
+  "leadsToEvidence": {
+   "gpt-three": "The authors explicitly use the Kaplan et al. analysis to decide how much training data to use at larger scales.",
+   "chinchilla": "The introduction revisits Kaplan et al.’s estimate of how to split training computation between data and parameters."
+  },
+  "leadsToKind": {
+   "gpt-three": "development",
+   "chinchilla": "development"
+  }
+ },
+ {
+  "id": "gpt-three",
+  "date": "2020-05-28",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "title": "Examples in the question can change the task",
+   "summary": "Researchers test GPT-3 on translation, question answering and other tasks. Instead of updating the model’s 175 billion parameters for each task, they put instructions or examples in the text it receives.",
+   "why": "A person can show the model what kind of answer to give during use.",
+   "limits": "Results vary across tasks, and the examples do not permanently update the model."
+  },
+  "de": {
+   "title": "Beispiele in der Frage können die Aufgabe verändern",
+   "summary": "Ein Team prüft GPT-3 beim Übersetzen, beim Beantworten von Fragen und bei weiteren Aufgaben. Statt die 175 Milliarden Parameter des Modells für jede Aufgabe zu verändern, fügt es der Eingabe Anweisungen oder Beispiele hinzu.",
+   "why": "Menschen können dem Modell bei der Nutzung zeigen, welche Art von Antwort sie erwarten.",
+   "limits": "Die Ergebnisse unterscheiden sich je nach Aufgabe, und die Beispiele ändern das Modell nicht dauerhaft."
+  },
+  "sourceTitle": "Tom Brown et al. — Language Models are Few-Shot Learners (first preprint)",
+  "sourceUrl": "https://arxiv.org/abs/2005.14165",
+  "sourceDate": "2020-05-28",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "instructgpt",
+   "chinchilla",
+   "task-duration"
+  ],
+  "leadsToSource": {
+   "instructgpt": "https://arxiv.org/pdf/2203.02155v1",
+   "chinchilla": "https://arxiv.org/pdf/2203.15556",
+   "task-duration": "https://arxiv.org/pdf/2503.14499v1"
+  },
+  "leadsToEvidence": {
+   "instructgpt": "Step 1 starts with a pretrained GPT-3 model.",
+   "chinchilla": "GPT-3 is a comparison model for testing a different allocation of training computation, not the starting weights.",
+   "task-duration": "The evaluation uses a GPT-3 model as a historical comparator in its estimates of task duration."
+  },
+  "leadsToKind": {
+   "instructgpt": "development",
+   "chinchilla": "comparison",
+   "task-duration": "comparison"
+  }
+ },
+ {
+  "id": "masakhane",
+  "date": "2020-10-05",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "title": "Masakhane builds translation tools for African languages",
+   "summary": "Masakhane creates datasets and tests machine translation for more than 30 African languages. Over 400 people from at least 20 countries take part, including people without formal research training.",
+   "why": "People who speak a language can shape the technology for it instead of waiting for large companies.",
+   "limits": "The systems are first benchmarks, not finished products. People evaluated the translations for only about a third of the languages."
+  },
+  "de": {
+   "title": "Masakhane entwickelt Übersetzungswerkzeuge für afrikanische Sprachen",
+   "summary": "Masakhane erstellt Datensätze und prüft maschinelle Übersetzung für mehr als 30 afrikanische Sprachen. Über 400 Menschen aus mindestens 20 Ländern machen mit, auch Menschen ohne formale Forschungsausbildung.",
+   "why": "Wer eine Sprache spricht, kann die Technik dafür mitgestalten, statt auf große Unternehmen zu warten.",
+   "limits": "Die Systeme sind erste Vergleichswerte, keine fertigen Produkte. Nur für etwa ein Drittel der Sprachen haben Menschen die Übersetzungen bewertet."
+  },
+  "sourceTitle": "Wilhelmina Nekoto et al. — Participatory Research for Low-resourced Machine Translation: A Case Study in African Languages",
+  "sourceUrl": "https://arxiv.org/pdf/2010.02353",
+  "sourceDate": "2020-10-05",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "leadsToEvidence": {},
+  "leadsToKind": {}
+ },
+ {
+  "id": "alphafold",
+  "date": "2021-07-15",
+  "track": "systems",
+  "weight": "large",
+  "en": {
+   "title": "AlphaFold predicts the shapes of proteins",
+   "summary": "On the independent CASP14 test, AlphaFold predicts three-dimensional protein structures with accuracy competitive with experimental structures in a majority of cases. The researchers publish the method and its evaluation.",
+   "why": "Scientists gain a way to investigate likely structures when experimental data are scarce.",
+   "limits": "A predicted shape is not a measurement and does not by itself establish what a protein does."
+  },
+  "de": {
+   "title": "AlphaFold sagt die Form von Proteinen voraus",
+   "summary": "Im unabhängigen Test CASP14 erreicht AlphaFold bei der Vorhersage räumlicher Proteinstrukturen in der Mehrzahl der Fälle eine Genauigkeit, die mit experimentell bestimmten Strukturen vergleichbar ist. Das Team veröffentlicht die Methode und ihre Auswertung.",
+   "why": "Damit können Forschende wahrscheinliche Strukturen untersuchen, wenn nur wenige Messdaten vorliegen.",
+   "limits": "Eine vorhergesagte Form ist keine Messung und belegt für sich genommen nicht, was ein Protein tut."
+  },
+  "sourceTitle": "John Jumper et al. — Highly accurate protein structure prediction with AlphaFold, Nature",
+  "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8371605/",
+  "sourceDate": "2021-07-15",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "nobel-2024"
+  ],
+  "leadsToSource": {
+   "nobel-2024": "https://www.nobelprize.org/prizes/chemistry/2024/press-release/"
+  },
+  "leadsToKind": {
+   "nobel-2024": "discussion"
+  },
+  "leadsToEvidence": {
+   "nobel-2024": "The press release names AlphaFold2 as the work honored with half of the chemistry prize."
+  }
+ },
+ {
+  "id": "latent-diffusion",
+  "date": "2021-12-20",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "Generating a picture in a compressed representation",
+   "summary": "A team lets a model remove noise step by step from a compressed representation rather than a full grid of pixels. Text can guide the process. A separate decoder turns the result into a picture.",
+   "why": "Much of the computation can take place on a smaller representation of the image.",
+   "limits": "Compression can lose detail, and a plausible image need not depict a real event."
+  },
+  "de": {
+   "title": "Bilderzeugung in komprimierter Form",
+   "summary": "Ein Team lässt ein Modell schrittweise Rauschen aus einer komprimierten Darstellung entfernen, statt direkt mit allen Bildpunkten zu arbeiten. Text kann den Vorgang steuern. Ein eigener Decoder macht aus dem Ergebnis ein Bild.",
+   "why": "Ein großer Teil der Rechenarbeit kann an einer kleineren Darstellung des Bildes stattfinden.",
+   "limits": "Beim Verdichten können Details verloren gehen, und ein plausibles Bild muss kein wirkliches Ereignis zeigen."
+  },
+  "sourceTitle": "Robin Rombach et al. — High-Resolution Image Synthesis with Latent Diffusion Models (first preprint)",
+  "sourceUrl": "https://arxiv.org/abs/2112.10752",
+  "sourceDate": "2021-12-20",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "instructgpt",
+  "date": "2022-03-04",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "People rank answers to guide training",
+   "summary": "People write sample answers and compare alternatives. The team uses these judgments to train InstructGPT. On the study’s prompts, evaluators prefer answers from a version with 1.3 billion parameters to those from the original GPT-3 with 175 billion.",
+   "why": "Training for the task can matter more to the people judging answers than the model’s size.",
+   "limits": "A preferred answer is not necessarily a true one, and other groups might choose differently."
+  },
+  "de": {
+   "title": "Menschen bewerten Antworten für das Training",
+   "summary": "Menschen schreiben Musterantworten und vergleichen Alternativen. Das Team trainiert InstructGPT mit diesen Urteilen. Bei den Aufgaben der Studie bevorzugen die Prüfenden Antworten einer Version mit 1,3 Milliarden Parametern gegenüber denen des ursprünglichen GPT-3 mit 175 Milliarden.",
+   "why": "Wie ein Modell für die Aufgabe trainiert wurde, kann den Prüfenden wichtiger sein als seine Größe.",
+   "limits": "Die bevorzugte Antwort muss nicht stimmen, und andere Gruppen könnten anders urteilen."
+  },
+  "sourceTitle": "Long Ouyang et al. — Training language models to follow instructions with human feedback (preprint)",
+  "sourceUrl": "https://arxiv.org/abs/2203.02155",
+  "sourceDate": "2022-03-04",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "chatgpt"
+  ],
+  "leadsToSource": {
+   "chatgpt": "https://openai.com/index/chatgpt/"
+  },
+  "leadsToEvidence": {
+   "chatgpt": "OpenAI describes the same training methods and reuse of the InstructGPT dataset."
+  },
+  "leadsToKind": {
+   "chatgpt": "development"
+  }
+ },
+ {
+  "id": "chinchilla",
+  "date": "2022-03-29",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "title": "How should a fixed computing budget be spent?",
+   "summary": "DeepMind trains Chinchilla with 70 billion parameters and four times as much data as Gopher, which has 280 billion parameters. With roughly the same training budget, the smaller model does better on a range of tests.",
+   "why": "The balance between model size and training data can change the return on a given amount of computation.",
+   "limits": "The comparison does not prescribe one ratio for all tasks or account for every cost of running a model."
+  },
+  "de": {
+   "title": "Wie nutzt man ein festes Rechenbudget?",
+   "summary": "DeepMind trainiert Chinchilla mit 70 Milliarden Parametern und viermal so vielen Daten wie Gopher mit seinen 280 Milliarden Parametern. Bei etwa gleichem Rechenaufwand im Training schneidet das kleinere Modell in einer Reihe von Tests besser ab.",
+   "why": "Das Verhältnis von Modellgröße zu Trainingsdaten beeinflusst, was sich mit einer gegebenen Rechenleistung erreichen lässt.",
+   "limits": "Der Vergleich liefert kein allgemeingültiges Verhältnis und erfasst nicht alle Kosten des späteren Betriebs."
+  },
+  "sourceTitle": "Jordan Hoffmann et al. — Training Compute-Optimal Large Language Models (preprint)",
+  "sourceUrl": "https://arxiv.org/abs/2203.15556",
+  "sourceDate": "2022-03-29",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "neuron-game",
+  "eventRef": "neuron-game",
+  "date": "2022-10-12",
+  "track": "neuroscience",
+  "weight": "small",
+  "en": {
+   "why": "The team could compare how living cells responded with and without feedback about their own activity."
+  },
+  "de": {
+   "why": "Das Team konnte vergleichen, wie lebende Zellen mit und ohne Rückmeldung über ihre eigene Aktivität reagierten."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "chatgpt",
+  "date": "2022-11-30",
+  "track": "systems",
+  "weight": "large",
+  "en": {
+   "title": "ChatGPT opens for public testing",
+   "summary": "OpenAI offers a research preview of ChatGPT. People can ask a follow-up question or correct an earlier reply in the same conversation. OpenAI describes training with example dialogues and human rankings of possible answers.",
+   "why": "People outside the lab can try a language model through an ongoing conversation.",
+   "limits": "This is the company’s account of the release, not independent evidence that the answers are reliable."
+  },
+  "de": {
+   "title": "ChatGPT wird öffentlich zugänglich",
+   "summary": "OpenAI stellt eine Testversion von ChatGPT bereit. Menschen können im selben Gespräch nachfragen oder eine frühere Antwort korrigieren. OpenAI beschreibt ein Training mit Beispieldialogen und Rangfolgen möglicher Antworten, die Menschen erstellt haben.",
+   "why": "Auch Menschen außerhalb des Labors können ein Sprachmodell im fortlaufenden Gespräch ausprobieren.",
+   "limits": "Das ist der Bericht des Anbieters zur Veröffentlichung, kein unabhängiger Nachweis für verlässliche Antworten."
+  },
+  "sourceTitle": "OpenAI — Introducing ChatGPT",
+  "sourceUrl": "https://openai.com/index/chatgpt/",
+  "sourceDate": "2022-11-30",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "attributions"
+  ],
+  "leadsToSource": {
+   "attributions": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11008499/"
+  },
+  "leadsToEvidence": {
+   "attributions": "The study specifically asked respondents about ChatGPT."
+  },
+  "leadsToKind": {
+   "attributions": "discussion"
+  }
+ },
+ {
+  "id": "gpt-four",
+  "date": "2023-03-14",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "title": "GPT-4 passes exams made for people",
+   "summary": "OpenAI releases GPT-4 for text input. It can also process images, initially with limited access. OpenAI reports a simulated US bar exam result around the top 10%, versus the bottom 10% for GPT-3.5.",
+   "why": "One general model now did well on many exams it had not been specially built for.",
+   "limits": "OpenAI tested its own model. It did not disclose the size and gave only limited details of data and training. GPT-4 still invents facts. An exam does not measure professional practice."
+  },
+  "de": {
+   "title": "GPT-4 besteht Prüfungen für Menschen",
+   "summary": "OpenAI veröffentlicht GPT-4 für Texteingaben. Auch Bilder kann das Modell verarbeiten, zunächst mit beschränktem Zugang. In einer simulierten US-Anwaltsprüfung liegt GPT-4 laut OpenAI etwa unter den besten 10 Prozent, GPT-3.5 unter den schlechtesten 10 Prozent.",
+   "why": "Ein allgemeines Modell schnitt nun in vielen Prüfungen gut ab, für die es nicht eigens gebaut war.",
+   "limits": "OpenAI prüfte das eigene Modell, nannte die Modellgröße nicht und machte zu Daten und Training nur wenige Angaben. GPT-4 erfindet weiterhin Fakten. Eine Prüfung misst keine Berufspraxis."
+  },
+  "sourceTitle": "OpenAI — GPT-4 Technical Report",
+  "sourceUrl": "https://arxiv.org/pdf/2303.08774",
+  "sourceDate": "2023-03-15",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [
+   "coding-agents"
+  ],
+  "leadsToSource": {
+   "coding-agents": "https://arxiv.org/pdf/2405.15793"
+  },
+  "leadsToEvidence": {
+   "coding-agents": "SWE-agent uses GPT-4 Turbo as its underlying language model."
+  },
+  "leadsToKind": {
+   "coding-agents": "development"
+  },
+  "additionalSources": [
+   "https://openai.com/index/gpt-4-research/"
+  ]
+ },
+ {
+  "id": "consciousness-indicators",
+  "eventRef": "consciousness-indicators",
+  "date": "2023-08-17",
+  "track": "theory",
+  "weight": "small",
+  "en": {
+   "why": "The proposal turns competing theories into questions researchers can ask about the design of an AI system.",
+   "summary": "Butlin, Long and colleagues propose signs of consciousness based on several theories. Their analysis suggests that no AI system of that time was conscious, but it finds no obvious technical barrier to meeting the proposed criteria."
+  },
+  "de": {
+   "why": "Der Vorschlag übersetzt konkurrierende Theorien in Fragen, die sich an den Aufbau eines KI-Systems stellen lassen.",
+   "summary": "Butlin, Long und ihr Team leiten aus mehreren Theorien Anzeichen für Bewusstsein ab. Ihre Analyse legt nahe, dass keines der damaligen KI-Systeme bewusst war. Ein offensichtliches technisches Hindernis, die Kriterien zu erfüllen, sehen sie aber nicht."
+  },
+  "leadsTo": [
+   "ai-experience-forecast"
+  ],
+  "leadsToSource": {
+   "ai-experience-forecast": "https://arxiv.org/pdf/2506.11945v2"
+  },
+  "leadsToEvidence": {
+   "ai-experience-forecast": "Butlin et al. (2023) provide background for the study of how people identify indicators of experience."
+  },
+  "leadsToKind": {
+   "ai-experience-forecast": "discussion"
+  }
+ },
+ {
+  "id": "attributions",
+  "eventRef": "attributions",
+  "date": "2024-04-13",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "why": "The survey measures what people think a chatbot might feel, separately from what it can do.",
+   "summary": "In July 2023, Colombatto and Fleming asked 300 US adults whether ChatGPT could have experiences. Two thirds considered it at least possible; one third ruled it out."
+  },
+  "de": {
+   "why": "Die Umfrage erfasst, was Menschen einem Chatbot an Erleben zutrauen, unabhängig von seinen Fähigkeiten.",
+   "summary": "Im Juli 2023 fragten Colombatto und Fleming 300 Erwachsene in den USA, ob ChatGPT etwas erleben könnte. Zwei Drittel hielten das zumindest für möglich, ein Drittel schloss es aus."
+  },
+  "leadsTo": [
+   "ai-experience-forecast"
+  ],
+  "leadsToSource": {
+   "ai-experience-forecast": "https://arxiv.org/pdf/2506.11945v2"
+  },
+  "leadsToEvidence": {
+   "ai-experience-forecast": "The authors discuss and extend the literature on judgments of AI experience, citing Colombatto and Fleming (2024)."
+  },
+  "leadsToKind": {
+   "ai-experience-forecast": "discussion"
+  }
+ },
+ {
+  "id": "coding-agents",
+  "date": "2024-05-06",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "title": "AI agents repair software on their own",
+   "summary": "SWE-agent searches program code, edits files and runs tests. With GPT-4 Turbo it solves 12.5% of 2,294 real software problems; the best earlier system managed 3.8%. The 2026 Stanford AI Index reports nearly 100% on a selected subset, SWE-bench Verified.",
+   "why": "AI moved from suggesting lines of code to handling whole tasks.",
+   "limits": "The subset comprises 500 tasks. In February 2026 OpenAI said it had stopped reporting scores because some tests reject correct solutions and there was evidence of exposure during training."
+  },
+  "de": {
+   "title": "KI-Agenten reparieren selbstständig Software",
+   "summary": "SWE-agent durchsucht Programmcode, ändert Dateien und führt Tests aus. Mit GPT-4 Turbo löst es 12,5 Prozent von 2.294 echten Softwareproblemen, das beste frühere System schaffte 3,8 Prozent. Der Stanford AI Index 2026 meldet fast 100 Prozent für eine ausgewählte Teilmenge, SWE-bench Verified.",
+   "why": "KI schlug nicht mehr nur Codezeilen vor, sondern bearbeitete ganze Aufgaben.",
+   "limits": "Die Teilmenge umfasst 500 Aufgaben. Im Februar 2026 erklärte OpenAI, keine Ergebnisse dafür mehr zu veröffentlichen: Manche Tests lehnen richtige Lösungen ab, und es gab Hinweise auf Kontakt mit Testmaterial im Training."
+  },
+  "sourceTitle": "John Yang et al. — SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+  "sourceUrl": "https://arxiv.org/pdf/2405.15793",
+  "sourceDate": "2024-05-06",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "leadsToEvidence": {},
+  "leadsToKind": {},
+  "additionalSources": [
+   "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+   "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+   "https://openai.com/index/introducing-swe-bench-verified/"
+  ]
+ },
+ {
+  "id": "eu-ai-act",
+  "eventRef": "eu-ai-act",
+  "date": "2024-08-01",
+  "track": "society",
+  "weight": "large",
+  "en": {
+   "why": "The EU set binding obligations with different start dates for different uses of AI."
+  },
+  "de": {
+   "why": "Die EU legte verbindliche Pflichten fest, die je nach Einsatz der KI zu unterschiedlichen Zeitpunkten greifen."
+  },
+  "leadsTo": [
+   "eu-high-risk"
+  ],
+  "leadsToSource": {
+   "eu-high-risk": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng"
+  },
+  "leadsToEvidence": {
+   "eu-high-risk": "Regulation 2026/1744 explicitly amends Regulation 2024/1689, including Article 113."
+  },
+  "leadsToKind": {
+   "eu-high-risk": "development"
+  }
+ },
+ {
+  "id": "nobel-2024",
+  "date": "2024-10-08",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "title": "Two Nobel Prizes honor work on AI",
+   "summary": "John Hopfield and Geoffrey Hinton receive the physics prize for foundations of machine learning. One day later, half of the chemistry prize goes to Demis Hassabis and John Jumper for AlphaFold2. David Baker receives the other half for designing proteins.",
+   "why": "Learning machines were now recognized as a tool and a subject of the established sciences.",
+   "limits": "The prizes honor particular discoveries, not AI as a whole. They say nothing about its risks or future."
+  },
+  "de": {
+   "title": "Zwei Nobelpreise würdigen Arbeiten zur KI",
+   "summary": "John Hopfield und Geoffrey Hinton erhalten den Physikpreis für Grundlagen des maschinellen Lernens. Einen Tag später geht der halbe Chemiepreis an Demis Hassabis und John Jumper für AlphaFold2. Die andere Hälfte erhält David Baker für das Entwerfen von Proteinen.",
+   "why": "Lernende Maschinen waren nun als Werkzeug und Gegenstand der etablierten Wissenschaften anerkannt.",
+   "limits": "Die Preise würdigen bestimmte Entdeckungen, nicht KI insgesamt. Über Risiken oder Zukunft der KI sagen sie nichts."
+  },
+  "sourceTitle": "Nobel Prize — Press release: The Nobel Prize in Physics 2024",
+  "sourceUrl": "https://www.nobelprize.org/prizes/physics/2024/press-release/",
+  "sourceDate": "2024-10-08",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {},
+  "leadsToEvidence": {},
+  "leadsToKind": {},
+  "additionalSources": [
+   "https://www.nobelprize.org/prizes/chemistry/2024/press-release/"
+  ]
+ },
+ {
+  "id": "deepseek-r1",
+  "date": "2025-01-22",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "title": "DeepSeek compares two ways of training a reasoning model",
+   "summary": "The team trains R1-Zero using rewards without first showing it examples of desired answers during fine-tuning. For R1 it adds examples and several stages of training. It also transfers patterns from R1’s answers to smaller models.",
+   "why": "The comparison helps separate what a model learns from rewards from what it learns from worked examples.",
+   "limits": "This is the team’s own report; success on selected problems does not establish a general ability to reason."
+  },
+  "de": {
+   "title": "DeepSeek vergleicht zwei Trainingswege für das Schlussfolgern",
+   "summary": "Das Team trainiert R1-Zero mit Belohnungen, ohne bei der Feinabstimmung zunächst Musterantworten zu zeigen. Für R1 ergänzt es Beispiele und mehrere Trainingsphasen. Außerdem überträgt es Muster aus den Antworten von R1 auf kleinere Modelle.",
+   "why": "Der Vergleich hilft zu unterscheiden, was ein Modell aus Belohnungen und was es aus vorgerechneten Beispielen lernt.",
+   "limits": "Der Bericht stammt vom Team selbst; Erfolge bei ausgewählten Problemen belegen keine allgemeine Fähigkeit zum Schlussfolgern."
+  },
+  "sourceTitle": "DeepSeek-AI — DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning (v1)",
+  "sourceUrl": "https://arxiv.org/pdf/2501.12948v1",
+  "sourceDate": "2025-01-22",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "task-duration",
+  "eventRef": "task-duration",
+  "date": "2025-03-18",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "why": "The length of work people normally need offers a way to compare tasks beyond counting correct answers.",
+   "summary": "Kwa and colleagues estimate that leading models in early 2025 succeeded half the time on tasks that skilled people needed about 50 minutes to complete. Since 2019 this time span had roughly doubled every seven months."
+  },
+  "de": {
+   "why": "Die übliche Arbeitszeit von Menschen erlaubt einen Vergleich von Aufgaben, der über die Zahl richtiger Antworten hinausgeht.",
+   "summary": "Kwa und andere schätzen, dass Spitzenmodelle Anfang 2025 die Hälfte der Versuche bei Aufgaben schafften, für die Fachleute etwa 50 Minuten brauchten. Seit 2019 hatte sich diese Zeitspanne etwa alle sieben Monate verdoppelt."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "imitation-trial",
+  "date": "2025-03-31",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "title": "People try to pick the human in a five-minute chat",
+   "summary": "In two experiments, a judge chats with a person and a program at the same time. When prompted to adopt a humanlike persona, GPT-4.5 is picked as the person 73% of the time. ELIZA is picked 23% of the time.",
+   "why": "An old proposal can now be tested with machines built decades apart.",
+   "limits": "The result depends on the prompt and the test conditions; it does not demonstrate consciousness."
+  },
+  "de": {
+   "title": "Wer ist der Mensch im fünfminütigen Chat?",
+   "summary": "In zwei Versuchen unterhält sich eine Testperson gleichzeitig mit einem Menschen und einem Programm. Mit der Anweisung, eine menschliche Rolle anzunehmen, gilt GPT-4.5 in 73 Prozent der Fälle als Mensch. Bei ELIZA sind es 23 Prozent.",
+   "why": "Ein alter Vorschlag lässt sich nun mit Maschinen prüfen, zwischen deren Entwicklung Jahrzehnte liegen.",
+   "limits": "Das Ergebnis hängt von der Anweisung und den Versuchsbedingungen ab; es belegt kein Bewusstsein."
+  },
+  "sourceTitle": "Cameron Jones and Benjamin Bergen — Large Language Models Pass the Turing Test (preprint)",
+  "sourceUrl": "https://arxiv.org/abs/2503.23674",
+  "sourceDate": "2025-03-31",
+  "checkedOn": "2026-12-24",
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "consciousness-theories",
+  "eventRef": "consciousness-theories",
+  "date": "2025-04-30",
+  "track": "neuroscience",
+  "weight": "small",
+  "en": {
+   "why": "Rival groups agreed in advance on which results would challenge their own explanations.",
+   "summary": "A consortium tests competing predictions of two theories of consciousness in 256 people using three ways of measuring brain activity. The results support some predictions but challenge central claims of both theories."
+  },
+  "de": {
+   "why": "Konkurrierende Gruppen einigten sich vorab darauf, welche Ergebnisse ihre eigenen Erklärungen infrage stellen würden.",
+   "summary": "Ein Konsortium überprüft bei 256 Menschen mit drei Messverfahren konkurrierende Vorhersagen zweier Bewusstseinstheorien. Die Ergebnisse stützen einige Vorhersagen, stellen aber zentrale Aussagen beider Theorien infrage."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "als-voice",
+  "eventRef": "als-voice",
+  "date": "2025-06-12",
+  "track": "neuroscience",
+  "weight": "small",
+  "en": {
+   "why": "The speaker could influence not only the words but also the sound of the artificial voice."
+  },
+  "de": {
+   "why": "Der Sprecher konnte nicht nur die Wörter, sondern auch den Klang der künstlichen Stimme beeinflussen."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "ai-experience-forecast",
+  "eventRef": "ai-experience-forecast",
+  "date": "2025-06-13",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "why": "The study makes it possible to compare two groups’ expectations without treating either as evidence of experience.",
+   "summary": "Asked in 2024 about the likelihood that AI already had subjective experience, AI researchers gave a median answer of 1% and US adults 5%. For 2100 the medians were 70% and 60%, respectively."
+  },
+  "de": {
+   "why": "Die Studie macht die Erwartungen zweier Gruppen vergleichbar, ohne sie als Beleg für Erleben zu behandeln.",
+   "summary": "Wie wahrscheinlich war es 2024, dass KI bereits etwas erlebt? Der mittlere Schätzwert lag bei KI-Forschenden bei 1 Prozent und bei Erwachsenen in den USA bei 5 Prozent. Für 2100 lagen die Medianwerte bei 70 und 60 Prozent."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "robot-surgery",
+  "eventRef": "robot-surgery",
+  "date": "2025-07-09",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "why": "The robot could adjust its next movement after a step went wrong rather than simply replay a sequence."
+  },
+  "de": {
+   "why": "Nach einem misslungenen Schritt konnte der Roboter die nächste Bewegung anpassen, statt nur eine feste Folge abzuspielen."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "inner-speech",
+  "eventRef": "inner-speech",
+  "date": "2025-08-14",
+  "track": "neuroscience",
+  "weight": "small",
+  "en": {
+   "why": "An implant designed to support communication also needs a way to leave private speech unspoken.",
+   "summary": "Kunz and colleagues study signals from the motor cortex of four participants. In three of them, imagined sentences are decoded in real time. The team also detects parts of unprompted inner speech and tests ways to prevent its accidental disclosure."
+  },
+  "de": {
+   "why": "Ein Implantat zur Verständigung braucht auch eine Möglichkeit, private Gedanken unausgesprochen zu lassen.",
+   "summary": "Kunz und andere untersuchen Signale aus der motorischen Hirnrinde von vier Personen. Bei dreien lassen sich vorgestellte Sätze in Echtzeit entschlüsseln. Das Team erfasst auch Teile spontaner innerer Sprache und prüft, wie sich deren unbeabsichtigte Preisgabe verhindern lässt."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "model-introspection",
+  "eventRef": "model-introspection",
+  "date": "2025-10-29",
+  "track": "theory",
+  "weight": "small",
+  "en": {
+   "why": "A controlled change inside a model lets researchers compare what happened with what the model reports.",
+   "summary": "Jack Lindsey at Anthropic inserts known concepts into the internal activity of language models. Sometimes the models identify the concept. He describes this form of self-observation as highly unreliable."
+  },
+  "de": {
+   "why": "Durch einen gezielten Eingriff in ein Modell lässt sich das Geschehen mit dem Bericht des Modells vergleichen.",
+   "summary": "Jack Lindsey von Anthropic fügt bekannte Begriffe in die interne Aktivität von Sprachmodellen ein. Manchmal benennen die Modelle den Begriff. Diese Form der Selbstbeobachtung ist laut Lindsey äußerst unzuverlässig."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "asilomar-organoids",
+  "eventRef": "asilomar-organoids",
+  "date": "2025-11-10",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "why": "The discussion put responsibility for noticing unexpected changes in living neural tissue on the research agenda.",
+   "summary": "In California, researchers, patient advocates and others discuss who should oversee human neural organoid research. Their report proposes early detection of new abilities and support for local review committees."
+  },
+  "de": {
+   "why": "Die Beteiligten fragten, wer unerwartete Veränderungen in lebendem Nervengewebe erkennen soll.",
+   "summary": "In Kalifornien diskutieren Forschende, Patientenvertretungen und weitere Beteiligte die Aufsicht über die Forschung an menschlichen Nervenorganoiden. Ihr Bericht schlägt vor, neue Fähigkeiten früh zu erkennen und örtliche Prüfgremien zu unterstützen."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "unesco-neurotechnology",
+  "eventRef": "unesco-neurotechnology",
+  "date": "2025-11-11",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "why": "Countries gained a common reference for protecting people whose neural data are collected or used."
+  },
+  "de": {
+   "why": "Die Staaten erhielten gemeinsame Leitlinien zum Schutz von Menschen, deren neuronale Daten gesammelt oder genutzt werden."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "alphaproof",
+  "eventRef": "alphaproof",
+  "date": "2025-11-12",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "why": "The proposed answers came with steps a computer could check rather than just a final result."
+  },
+  "de": {
+   "why": "Die vorgeschlagenen Lösungen enthielten neben dem Ergebnis auch Schritte, die ein Rechner prüfen konnte."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "organoid-balance",
+  "eventRef": "organoid-balance",
+  "date": "2026-02-19",
+  "track": "neuroscience",
+  "weight": "small",
+  "en": {
+   "why": "The comparison with random stimulation helps separate the effects of feedback from those of stimulation alone."
+  },
+  "de": {
+   "why": "Der Vergleich mit zufälliger Stimulation hilft, die Wirkung der Rückmeldung von der bloßen Reizung zu unterscheiden."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "china-implant",
+  "eventRef": "china-implant",
+  "date": "2026-03-13",
+  "track": "neuroscience",
+  "weight": "small",
+  "en": {
+   "why": "The approval identifies a specific group of patients for whom the device may be used.",
+   "summary": "China’s regulator reports approving an implant that works with an air-powered glove to help people grasp objects. It is intended for adults aged 18 to 60 with paralysis after a cervical spinal cord injury who meet further medical criteria."
+  },
+  "de": {
+   "why": "Die Zulassung legt fest, bei welcher Patientengruppe das Gerät eingesetzt werden darf.",
+   "summary": "Chinas Aufsichtsbehörde meldet die Zulassung eines Implantats, das zusammen mit einem druckluftbetriebenen Handschuh beim Greifen hilft. Es ist für 18- bis 60-Jährige mit Lähmungen nach einer Verletzung des Halsrückenmarks vorgesehen, die weitere medizinische Kriterien erfüllen."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "tennessee-person",
+  "eventRef": "tennessee-person",
+  "date": "2026-04-23",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "why": "The state draws a legal distinction between an organization and the software it uses."
+  },
+  "de": {
+   "why": "Der Bundesstaat unterscheidet rechtlich zwischen einer Organisation und der Software, die sie nutzt."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "un-ai-panel",
+  "eventRef": "un-ai-panel",
+  "date": "2026-07-01",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "why": "Governments could draw on a joint scientific assessment when discussing international rules.",
+   "summary": "The UN’s independent scientific panel publishes a preliminary report on the effects of AI. It warns that safeguards are not keeping up with growing capabilities. The report informs the first Global Dialogue on AI Governance in Geneva."
+  },
+  "de": {
+   "why": "Regierungen konnten bei der Diskussion internationaler Regeln auf eine gemeinsame wissenschaftliche Einschätzung zurückgreifen.",
+   "summary": "Das unabhängige wissenschaftliche Gremium der UN legt einen vorläufigen Bericht über die Folgen von KI vor. Es warnt, dass Schutzmaßnahmen mit wachsenden Fähigkeiten nicht Schritt halten. Der Bericht fließt in den ersten „Global Dialogue on AI Governance“ in Genf ein."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "humanoid-surgery",
+  "eventRef": "humanoid-surgery",
+  "date": "2026-07-08",
+  "track": "systems",
+  "weight": "small",
+  "en": {
+   "why": "The experiments distinguish the versatility of a robot’s body from its ability to operate independently."
+  },
+  "de": {
+   "why": "Die Versuche unterscheiden die Vielseitigkeit des Roboterkörpers von der Fähigkeit, selbstständig zu operieren."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "eu-high-risk",
+  "eventRef": "eu-high-risk",
+  "date": "2026-07-27",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "why": "The amendment changes when organizations have to comply with specific duties under the AI Act.",
+   "summary": "The EU changes when key rules for high-risk AI apply. They will take effect on December 2, 2027 for listed uses and August 2, 2028 for certain regulated products. Some new prohibitions already apply from December 2026."
+  },
+  "de": {
+   "why": "Die Änderung verschiebt die Fristen, ab denen Organisationen bestimmte Pflichten der KI-Verordnung erfüllen müssen.",
+   "summary": "Die EU verschiebt wichtige Pflichten für Hochrisiko-KI. Für bestimmte Einsatzzwecke gelten sie ab dem 2. Dezember 2027, für bestimmte regulierte Produkte ab dem 2. August 2028. Einige neue Verbote gelten bereits ab Dezember 2026."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "organoid-grafts",
+  "eventRef": "organoid-grafts",
+  "date": "2026-09-16",
+  "track": "neuroscience",
+  "weight": "small",
+  "en": {
+   "why": "The experiment lets researchers study how human neural tissue connects with a living nervous system."
+  },
+  "de": {
+   "why": "Im Versuch lässt sich untersuchen, wie menschliches Nervengewebe Verbindungen zu einem lebenden Nervensystem aufbaut."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "false-gains",
+  "eventRef": "false-gains",
+  "date": "2026-11-30",
+  "track": "algorithms",
+  "weight": "small",
+  "en": {
+   "why": "How a research agent is asked to report a result can affect whether it flags a misleading comparison.",
+   "summary": "Šuppa and Kopčan show agents selected test results that make a useless code change look helpful. With an improvement goal and a forced yes-or-no answer, false claims increase in all nine model setups."
+  },
+  "de": {
+   "why": "Wie ein Forschungsagent über Ergebnisse berichten soll, beeinflusst, ob er einen irreführenden Vergleich erkennt.",
+   "summary": "Šuppa und Kopčan zeigen KI-Agenten ausgewählte Testergebnisse, die eine nutzlose Codeänderung vorteilhaft erscheinen lassen. Mit einem Verbesserungsziel und der Pflicht, mit Ja oder Nein zu antworten, nehmen falsche Behauptungen bei allen neun Modellvarianten zu."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "neuralink-als",
+  "eventRef": "neuralink-als",
+  "date": "2026-12-14",
+  "track": "neuroscience",
+  "weight": "small",
+  "en": {
+   "why": "A public trial record specifies in advance what will count as an outcome for participants."
+  },
+  "de": {
+   "why": "Ein öffentlicher Registereintrag legt vorab fest, an welchen Ergebnissen die Studie gemessen wird."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ },
+ {
+  "id": "claude-constitution",
+  "eventRef": "claude-constitution",
+  "date": "2026-12-21",
+  "track": "society",
+  "weight": "small",
+  "en": {
+   "why": "People can compare the company’s stated priorities with how its model actually behaves.",
+   "summary": "Anthropic’s second version of Claude’s guiding document addresses independent work with other AI agents. The company says it takes seriously the possibility that Claude might have morally relevant interests, while remaining highly uncertain."
+  },
+  "de": {
+   "why": "Menschen können die erklärten Ziele des Unternehmens mit dem tatsächlichen Verhalten des Modells vergleichen.",
+   "summary": "Die zweite Fassung von Anthropics Leitlinien für Claude behandelt die selbstständige Zusammenarbeit mit anderen KI-Agenten. Das Unternehmen nimmt nach eigener Aussage die Möglichkeit moralisch bedeutsamer Interessen von Claude ernst, bleibt aber sehr unsicher."
+  },
+  "leadsTo": [],
+  "leadsToSource": {}
+ }
+]

@@ -1,0 +1,1669 @@
+[
+ {
+  "id": "lovelace-originality",
+  "person": "Ada Lovelace",
+  "saidOn": "1843",
+  "quote": "The Analytical Engine has no pretensions whatever to originate anything. It can do whatever we know how to order it to perform.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "sourceUrl": "https://doi.org/10.1093/owc/9780199554652.003.0008",
+  "statusSource": "https://doi.org/10.1093/owc/9780199554652.003.0008",
+  "sourceTitle": "Notes to Menabrea’s Sketch of the Analytical Engine, Note G",
+  "sourceDate": "1843",
+  "checkedOn": "2026-12-24",
+  "en": {
+   "role": "Mathematician and translator",
+   "subject": "Can a machine originate an idea?",
+   "summary": "Lovelace expects Babbage’s planned machine to carry out operations people know how to specify. She draws a line between executing a procedure and originating one.",
+   "limits": "This is a claim about a particular design, not a prediction that no future machine will ever surprise us.",
+   "statusReason": "Note G gives no test for deciding where execution ends and originality begins."
+  },
+  "de": {
+   "role": "Mathematikerin und Übersetzerin",
+   "subject": "Kann eine Maschine selbst eine Idee hervorbringen?",
+   "summary": "Lovelace erwartet, dass Babbages geplante Maschine Abläufe ausführt, die Menschen angeben können. Sie unterscheidet zwischen dem Ausführen und dem Erfinden eines Verfahrens.",
+   "limits": "Die Aussage betrifft einen bestimmten Entwurf. Sie besagt nicht, dass keine künftige Maschine uns je überraschen wird.",
+   "statusReason": "Anmerkung G nennt keinen Test dafür, wo die Ausführung aufhört und die schöpferische Leistung beginnt."
+  }
+ },
+ {
+  "id": "butler-successors-1863",
+  "person": "Samuel Butler",
+  "saidOn": "1863-06-13",
+  "quote": "In the course of ages we shall find ourselves the inferior race.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://web.archive.org/web/20151223174926/http://nzetc.victoria.ac.nz/tm/scholarly/tei-ButFir-t1-g1-t1-g1-t4-body.html",
+  "en": {
+   "role": "Writer",
+   "subject": "Machines as our successors",
+   "summary": "In a letter to a New Zealand newspaper, Butler applies the idea of evolution to machines. People are creating their own successors, the letter says, and will one day look up to them. It ends by calling for every machine to be destroyed.",
+   "limits": "The letter is a newspaper essay with a satirical edge. We cannot tell from the text how much of it Butler meant literally.",
+   "statusReason": "“In the course of ages” sets no date, and the letter names no sign by which we could recognize the moment."
+  },
+  "de": {
+   "role": "Schriftsteller",
+   "subject": "Maschinen als unsere Nachfolger",
+   "summary": "In einem Leserbrief an eine neuseeländische Zeitung überträgt Butler den Gedanken der Evolution auf Maschinen. Die Menschen schaffen sich demnach ihre eigenen Nachfolger und werden eines Tages zu ihnen aufschauen. Am Ende fordert der Brief, alle Maschinen zu zerstören.",
+   "limits": "Der Brief ist ein Zeitungsessay mit satirischem Einschlag. Wie wörtlich Butler ihn meinte, lässt sich aus dem Text nicht entscheiden.",
+   "statusReason": "„Im Lauf der Zeitalter“ ist keine Frist, und der Brief nennt kein Zeichen, an dem man den Zeitpunkt erkennen könnte."
+  },
+  "sourceTitle": "Darwin among the Machines, letter to The Press, Christchurch, New Zealand",
+  "sourceUrl": "https://web.archive.org/web/20151223174926/http://nzetc.victoria.ac.nz/tm/scholarly/tei-ButFir-t1-g1-t1-g1-t4-body.html",
+  "sourceDate": "1863-06-13",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "keynes-unemployment-1930",
+  "person": "John Maynard Keynes",
+  "saidOn": "1930",
+  "quote": "We are being afflicted with a new disease of which some readers may not yet have heard the name, but of which they will hear a great deal in the years to come--namely, technological unemployment.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "partly",
+  "statusSource": "https://www.oxfordmartin.ox.ac.uk/downloads/academic/The_Future_of_Employment.pdf",
+  "en": {
+   "role": "Economist",
+   "subject": "Work that disappears faster than new work is found",
+   "summary": "Keynes expects people to hear much more about technological unemployment: jobs vanish faster than new uses for labor are found. In the same passage the essay calls this only a temporary phase of maladjustment.",
+   "limits": "Keynes writes about machines and methods in general, not about thinking machines. The essay looks a hundred years ahead, to about 2030.",
+   "statusReason": "The term did stay with us: a 2013 Oxford study of computerization calls this a frequently cited prediction. Whether the problem is only temporary cannot be settled, because Keynes gives that phase no end date."
+  },
+  "de": {
+   "role": "Ökonom",
+   "subject": "Arbeit, die schneller verschwindet, als neue entsteht",
+   "summary": "Keynes erwartet, dass man von technologischer Arbeitslosigkeit noch viel hören wird: Arbeit fällt schneller weg, als sich neue Verwendung für Arbeitskräfte findet. An derselben Stelle nennt der Aufsatz das nur eine vorübergehende Phase der Fehlanpassung.",
+   "limits": "Keynes schreibt über Maschinen und Verfahren im Allgemeinen, nicht über denkende Maschinen. Der Aufsatz blickt hundert Jahre voraus, also bis etwa 2030.",
+   "statusReason": "Der Begriff ist geblieben: Eine Oxforder Studie zur Computerisierung von 2013 nennt dies eine häufig zitierte Vorhersage. Ob das Problem nur vorübergehend ist, lässt sich nicht entscheiden, weil Keynes für diese Phase kein Ende nennt."
+  },
+  "sourceTitle": "Economic Possibilities for our Grandchildren",
+  "sourceUrl": "https://doi.org/10.1007/978-1-349-59072-8_25",
+  "sourceDate": "1930",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "turing-five-minutes",
+  "person": "Alan Turing",
+  "saidOn": "1950-10-01",
+  "quote": "an average interrogator will not have more than 70 per cent chance of making the right identification after five minutes of questioning.",
+  "targetFrom": 2000,
+  "targetTo": 2000,
+  "status": "partly",
+  "sourceUrl": "https://doi.org/10.1093/mind/LIX.236.433",
+  "statusSource": "https://arxiv.org/abs/2503.23674",
+  "sourceTitle": "Computing Machinery and Intelligence, Mind, §6",
+  "sourceDate": "1950-10-01",
+  "checkedOn": "2026-12-24",
+  "en": {
+   "role": "Mathematician",
+   "subject": "Five minutes to spot the machine",
+   "summary": "Turing expects that in about 50 years an average questioner will have at most a 70% chance of correctly identifying the participants after five minutes of written conversation.",
+   "limits": "The year is approximate. The test concerns judgments about conversation, not proof of thought or consciousness.",
+   "statusReason": "The evidence cited here comes 25 years after Turing’s date. In a 2025 preprint, judges chose GPT-4.5 as the human 73% of the time with a specific prompt. This supports the possibility, not the date or every detail of Turing’s setup."
+  },
+  "de": {
+   "role": "Mathematiker",
+   "subject": "Fünf Minuten, um die Maschine zu erkennen",
+   "summary": "Turing erwartet, dass in etwa 50 Jahren ein durchschnittlicher Fragesteller nach fünf Minuten schriftlichem Gespräch die Beteiligten mit höchstens 70 Prozent Wahrscheinlichkeit richtig zuordnet.",
+   "limits": "Die Jahreszahl ist ungefähr. Es geht um die Beurteilung eines Gesprächs, nicht um einen Beweis für Denken oder Bewusstsein.",
+   "statusReason": "Der hier angeführte Beleg kommt 25 Jahre nach Turings Termin. In einem Vorabdruck von 2025 hielten die Prüfenden GPT-4.5 mit einer bestimmten Anweisung in 73 Prozent der Fälle für den Menschen. Das stützt die Möglichkeit, nicht den Zeitpunkt oder alle Einzelheiten von Turings Versuch."
+  }
+ },
+ {
+  "id": "dostert-translation-1954",
+  "person": "Léon Dostert",
+  "saidOn": "1954-01-07",
+  "quote": "five, perhaps three years hence, interlingual meaning conversion by electronic process in important functional areas of several languages may well be an accomplished fact.",
+  "targetFrom": 1957,
+  "targetTo": 1959,
+  "status": "not-testable",
+  "statusSource": "https://www.mt-archive.net/50/ALPAC-1966.pdf",
+  "en": {
+   "role": "Linguist at Georgetown University",
+   "subject": "Machine translation within five years",
+   "summary": "After a computer translates selected Russian sentences into English, Dostert expects electronic translation in important fields within three to five years. The press release adds that one cannot yet put a Russian book in at one end and take an English one out at the other.",
+   "limits": "“May well be” expresses a possibility. The demonstration used 250 Russian words and six rules of grammar and meaning.",
+   "statusReason": "Dostert does not specify how much human editing would count. In 1966 ALPAC found no translation of general scientific texts without human help. That does not settle the narrower claim for 1957–59."
+  },
+  "de": {
+   "role": "Sprachwissenschaftler an der Georgetown University",
+   "subject": "Maschinelle Übersetzung binnen fünf Jahren",
+   "summary": "Nachdem ein Computer ausgewählte russische Sätze ins Englische übersetzt hat, erwartet Dostert elektronische Übersetzung in wichtigen Fachgebieten binnen drei bis fünf Jahren. Man könne aber noch nicht vorn ein russisches Buch hineingeben und hinten ein englisches herausnehmen, heißt es in der Pressemitteilung.",
+   "limits": "„May well be“ bezeichnet eine Möglichkeit. Die Vorführung nutzte 250 russische Wörter und sechs Regeln zu Grammatik und Bedeutung.",
+   "statusReason": "Dostert legt nicht fest, wie viel menschliche Nacharbeit zulässig wäre. 1966 fand ALPAC keine Übersetzung allgemeiner wissenschaftlicher Texte ohne menschliche Hilfe. Das entscheidet die engere Frage für 1957–59 nicht."
+  },
+  "sourceTitle": "IBM press release on the Georgetown–IBM translation demonstration",
+  "sourceUrl": "https://web.archive.org/web/20130102225026/http://www-03.ibm.com/ibm/history/exhibits/701/701_translator.html",
+  "sourceDate": "1954-01-08",
+  "checkedOn": "2026-12-24",
+  "otherSources": [
+   {
+    "title": "W. John Hutchins: The first public demonstration of machine translation",
+    "url": "https://www.hutchinsweb.me.uk/GU-IBM-2005.pdf",
+    "date": "2005"
+   }
+  ]
+ },
+ {
+  "id": "simon-newell-chess-1958",
+  "person": "Herbert A. Simon & Allen Newell",
+  "saidOn": "1957-11",
+  "quote": "within ten years a digital computer will be the world's chess champion, unless the rules bar it from competition.",
+  "targetFrom": null,
+  "targetTo": 1967,
+  "status": "missed",
+  "statusSource": "https://www.ibm.com/history/deep-blue",
+  "en": {
+   "role": "Pioneers of artificial intelligence",
+   "subject": "A computer as world chess champion",
+   "summary": "On November 14, 1957 in Pittsburgh, Simon presents a joint prediction with Newell: a computer could become world chess champion within ten years unless barred from competing.",
+   "limits": "Winning a match against the champion is not the same as winning the title.",
+   "statusReason": "The ten years ended in 1967. It took until May 1997 for a computer, IBM’s Deep Blue, to beat the reigning world champion Garry Kasparov in a match."
+  },
+  "de": {
+   "role": "Pioniere der künstlichen Intelligenz",
+   "subject": "Ein Computer als Schachweltmeister",
+   "summary": "Am 14. November 1957 in Pittsburgh trägt Simon eine gemeinsame Vorhersage mit Newell vor: Binnen zehn Jahren werde ein Computer Schachweltmeister, sofern er antreten dürfe.",
+   "limits": "Ein Match gegen den Weltmeister zu gewinnen ist nicht dasselbe wie der Titelgewinn.",
+   "statusReason": "Die zehn Jahre endeten 1967. Erst im Mai 1997 besiegte mit Deep Blue von IBM ein Computer den amtierenden Weltmeister Garri Kasparow in einem Match."
+  },
+  "sourceTitle": "Heuristic Problem Solving: The Next Advance in Operations Research, Operations Research 6(1), p. 7",
+  "sourceUrl": "https://doi.org/10.1287/opre.6.1.1",
+  "sourceDate": "1958-02",
+  "checkedOn": "2026-12-24",
+  "otherSources": [
+   {
+    "title": "Hubert L. Dreyfus: Alchemy and Artificial Intelligence, RAND P-3244 (quotes the full list)",
+    "url": "https://www.rand.org/content/dam/rand/pubs/papers/2006/P3244.pdf",
+    "date": "1965-12"
+   },
+   {
+    "title": "Herbert A. Simon: Models of Bounded Rationality, vol. 3 (later judgment)",
+    "url": "https://books.google.com/books?id=9CiwU28z6WQC",
+    "date": "1997"
+   }
+  ],
+  "quoteSeen": "excerpt"
+ },
+ {
+  "id": "simon-any-work-1965",
+  "person": "Herbert A. Simon",
+  "saidOn": "1960",
+  "quote": "Machines will be capable, within twenty years, of doing any work that a man can do.",
+  "targetFrom": null,
+  "targetTo": 1980,
+  "status": "missed",
+  "statusSource": "https://web.archive.org/web/20160125222725/http://www.frc.ri.cmu.edu/~hpm/project.archive/general.articles/1985/1985.Omni.html",
+  "en": {
+   "role": "Economist and pioneer of artificial intelligence",
+   "subject": "Every kind of human work",
+   "summary": "Simon expects machines to be capable of doing any human work within twenty years.",
+   "limits": "The prediction concerns technical capability, not job losses. Grudin dates it to 1960.",
+   "statusReason": "Even in 1984, four years after that deadline, Hans Moravec compared the power of contemporary robot programs to the control systems of insects."
+  },
+  "de": {
+   "role": "Ökonom und Pionier der künstlichen Intelligenz",
+   "subject": "Jede Art menschlicher Arbeit",
+   "summary": "Simon erwartet, dass Maschinen binnen zwanzig Jahren jede menschliche Arbeit verrichten können.",
+   "limits": "Die Vorhersage betrifft technische Fähigkeiten, nicht den Verlust von Arbeitsplätzen. Grudin datiert sie auf 1960.",
+   "statusReason": "Noch 1984, vier Jahre nach dieser Frist, verglich Hans Moravec die Leistung damaliger Roboterprogramme mit den Steuerungssystemen von Insekten."
+  },
+  "sourceTitle": "Jonathan Grudin, AI and HCI: Two Fields Divided by a Common Focus, citing Simon (1960)",
+  "sourceUrl": "https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/download/2271/2113",
+  "sourceDate": "2009",
+  "checkedOn": "2026-12-24",
+  "quoteSeen": "quoted"
+ },
+ {
+  "id": "asimov-garden-robots-1964",
+  "person": "Isaac Asimov",
+  "saidOn": "1964-08-16",
+  "quote": "(Robots for gardening work will also have made their appearance.)",
+  "targetFrom": null,
+  "targetTo": 2014,
+  "status": "came-true",
+  "statusSource": "https://www.husqvarnagroup.com/en/press/celebrating-1-million-robotic-lawn-mowers-growing-market-1482770",
+  "en": {
+   "subject": "Robots in the garden",
+   "role": "Science writer and novelist",
+   "summary": "At the New York World’s Fair, Asimov looks 50 years ahead. He expects robots to be doing garden work by 2014.",
+   "limits": "This is a forecast in a newspaper essay, not a scene from a novel. He does not say one robot will do every job in the garden.",
+   "statusReason": "Husqvarna introduced the Solar Mower, an automatic robotic lawn mower, in 1995."
+  },
+  "de": {
+   "subject": "Roboter im Garten",
+   "role": "Sachbuchautor und Romancier",
+   "summary": "Auf der New Yorker Weltausstellung blickt Asimov 50 Jahre in die Zukunft. Er erwartet, dass Roboter bis 2014 Gartenarbeiten übernehmen.",
+   "limits": "Das ist eine Prognose in einem Zeitungsessay, keine Romanszene. Asimov sagt nicht, dass ein einzelner Roboter alle Gartenarbeiten erledigen wird.",
+   "statusReason": "Husqvarna brachte 1995 den Solar Mower auf den Markt, einen automatischen Rasenmähroboter."
+  },
+  "sourceTitle": "Visit to the World's Fair of 2014 (The New York Times)",
+  "sourceUrl": "https://archive.nytimes.com/www.nytimes.com/books/97/03/23/lifetimes/asi-v-fair.html",
+  "sourceDate": "1964-08-16",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "good-ultraintelligent-1965",
+  "person": "Irving John Good",
+  "saidOn": "1965",
+  "quote": "It is more probable than not that, within the twentieth century, an ultraintelligent machine will be built and that it will be the last invention that man need make",
+  "targetFrom": null,
+  "targetTo": 2000,
+  "status": "missed",
+  "statusSource": "https://nickbostrom.com/papers/how-long-before-superintelligence/",
+  "en": {
+   "role": "Mathematician and wartime codebreaker",
+   "subject": "The last invention",
+   "summary": "Good considers it more likely than not that a machine far beyond human intelligence will be built before the century ends. It could design still better machines and set off an “intelligence explosion”.",
+   "limits": "This is a probability, not a certainty, and Good expressly calls it an opinion. The idea of an intelligence explosion remains under debate; only the date can be judged.",
+   "statusReason": "The century ended without such a machine. In 2005 the philosopher Nick Bostrom still saw no major breakthrough on the way to general artificial intelligence."
+  },
+  "de": {
+   "role": "Mathematiker und Codeknacker im Krieg",
+   "subject": "Die letzte Erfindung",
+   "summary": "Good hält es für wahrscheinlicher als nicht, dass noch vor Ende des Jahrhunderts eine Maschine weit über menschlicher Intelligenz gebaut wird. Sie könnte noch bessere Maschinen entwerfen und eine „Intelligenzexplosion“ auslösen.",
+   "limits": "Das ist eine Wahrscheinlichkeit, keine Gewissheit, und Good nennt es ausdrücklich eine Meinung. Über die Idee der Intelligenzexplosion wird weiter gestritten; beurteilen lässt sich nur der Zeitpunkt.",
+   "statusReason": "Das Jahrhundert endete ohne eine solche Maschine. Noch 2005 sah der Philosoph Nick Bostrom keinen großen Durchbruch auf dem Weg zu einer allgemeinen künstlichen Intelligenz."
+  },
+  "sourceTitle": "Speculations Concerning the First Ultraintelligent Machine, section 9",
+  "sourceUrl": "https://doi.org/10.1016/s0065-2458(08)60418-0",
+  "sourceDate": "1965",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "dreyfus-boundary-1965",
+  "person": "Hubert L. Dreyfus",
+  "saidOn": "1965-12",
+  "quote": "Current difficulties, however, suggest that the areas of intelligent activity are discontinuous and that the boundary is near.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://arxiv.org/pdf/2303.08774",
+  "en": {
+   "role": "Philosopher",
+   "subject": "What digital computers cannot do",
+   "summary": "Dreyfus compares work on artificial intelligence with alchemy. He sees uses for computers in simple formal systems but doubts that the same methods will extend to all human abilities.",
+   "limits": "Dreyfus discusses digital computers and the methods known in 1965.",
+   "statusReason": "Neither a date nor a precise test marks the boundary. Lighthill reported disappointments in 1973; GPT-4 later passed a simulated bar exam. Neither result locates that boundary."
+  },
+  "de": {
+   "role": "Philosoph",
+   "subject": "Was Digitalrechner nicht können",
+   "summary": "Dreyfus vergleicht die Forschung zur künstlichen Intelligenz mit Alchemie. Er sieht Nutzen für Rechner in einfachen formalen Systemen, bezweifelt aber, dass dieselben Methoden für alle menschlichen Fähigkeiten ausreichen.",
+   "limits": "Dreyfus spricht über Digitalrechner und die 1965 bekannten Verfahren.",
+   "statusReason": "Weder ein Datum noch ein genauer Test markieren die Grenze. Lighthill berichtete 1973 von Enttäuschungen; später bestand GPT-4 eine simulierte Anwaltsprüfung. Beides zeigt nicht, wo die Grenze liegt."
+  },
+  "sourceTitle": "Alchemy and Artificial Intelligence, RAND Paper P-3244, p. 84",
+  "sourceUrl": "https://www.rand.org/content/dam/rand/pubs/papers/2006/P3244.pdf",
+  "sourceDate": "1965-12",
+  "checkedOn": "2026-12-24",
+  "otherSources": [
+   {
+    "title": "The Lighthill report",
+    "url": "https://www.chilton-computing.org.uk/inf/literature/reports/lighthill_report/p001.htm",
+    "date": "1973"
+   }
+  ]
+ },
+ {
+  "id": "minsky-generation-1967",
+  "person": "Marvin Minsky",
+  "saidOn": "1967",
+  "quote": "Within a generation, I am convinced, few compartments of intellect will remain outside the machine's realm",
+  "targetFrom": null,
+  "targetTo": 1997,
+  "status": "missed",
+  "statusSource": "https://jetpress.org/volume1/moravec.htm",
+  "en": {
+   "role": "Computer scientist and cofounder of MIT’s AI laboratory",
+   "subject": "Artificial intelligence within a generation",
+   "summary": "In a textbook on the theory of computation, Minsky expects machines to master almost every area of the intellect within a generation. The problems of creating artificial intelligence would then be substantially solved.",
+   "limits": "A generation is not an exact period. We count thirty years, up to 1997; anyone who counts differently gets another deadline.",
+   "statusReason": "Thirty years later the roboticist Hans Moravec wrote that computers had barely matched the mentality of insects after half a century of development."
+  },
+  "de": {
+   "role": "Informatiker und Mitgründer des KI-Labors am MIT",
+   "subject": "Künstliche Intelligenz binnen einer Generation",
+   "summary": "In einem Lehrbuch zur Theorie der Berechnung erwartet Minsky, dass Maschinen binnen einer Generation fast alle Bereiche des Verstandes beherrschen. Die Probleme beim Schaffen künstlicher Intelligenz wären dann im Wesentlichen gelöst.",
+   "limits": "Eine Generation ist keine genaue Frist. Wir rechnen mit dreißig Jahren, also bis 1997; wer anders rechnet, kommt auf ein anderes Datum.",
+   "statusReason": "Dreißig Jahre später schrieb der Robotiker Hans Moravec, Computer hätten nach einem halben Jahrhundert Entwicklung kaum die geistigen Fähigkeiten von Insekten erreicht."
+  },
+  "sourceTitle": "Computation: Finite and Infinite Machines, p. 2",
+  "sourceUrl": "https://books.google.com/books?id=VkRDAAAAIAAJ",
+  "sourceDate": "1967",
+  "checkedOn": "2026-12-24",
+  "quoteSeen": "excerpt"
+ },
+ {
+  "id": "weizenbaum-speech-1976",
+  "person": "Joseph Weizenbaum",
+  "saidOn": "1976",
+  "quote": "Granted that a speech-recognition machine is bound to be enormously expensive, and that only governments and possibly a very few very large corporations will therefore be able to afford it, what will they use it for?",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://arxiv.org/pdf/2212.04356",
+  "en": {
+   "role": "Computer scientist and creator of ELIZA",
+   "subject": "Who will be able to afford speech recognition?",
+   "summary": "Discussing a US defense research project, Weizenbaum asks what the few organizations able to afford such a machine would do with it. He warns of easier surveillance.",
+   "limits": "The cost is a premise of an ethical question about a specific project.",
+   "statusReason": "There is no deadline or price. OpenAI released Whisper models and code in 2022, but that does not price the system Weizenbaum discussed."
+  },
+  "de": {
+   "role": "Informatiker und Schöpfer von ELIZA",
+   "subject": "Wer wird sich Spracherkennung leisten können?",
+   "summary": "Bei einem US-Verteidigungsprojekt fragt Weizenbaum, wozu die wenigen Organisationen, die sich eine solche Maschine leisten könnten, sie einsetzen würden. Er warnt vor leichterer Überwachung.",
+   "limits": "Die Kosten sind eine Annahme in einer ethischen Frage zu einem bestimmten Projekt.",
+   "statusReason": "Es gibt weder eine Frist noch eine Preisangabe. OpenAI veröffentlichte 2022 Whisper-Modelle und Code. Das besagt nichts über den Preis des von Weizenbaum besprochenen Systems."
+  },
+  "sourceTitle": "Computer Power and Human Reason, p. 271",
+  "sourceUrl": "https://catalogue.bnf.fr/ark:/12148/cb45887041g",
+  "sourceDate": "1976",
+  "checkedOn": "2026-12-24",
+  "kind": "position"
+ },
+ {
+  "id": "searle-causal-powers-1980",
+  "person": "John Searle",
+  "saidOn": "1980",
+  "quote": "only a machine could think, and indeed only very special kinds of machines, namely brains and machines that had the same causal powers as brains.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://web.archive.org/web/20071210043312/http://members.aol.com/NeoNoetics/MindsBrainsPrograms.html",
+  "en": {
+   "role": "Philosopher",
+   "subject": "Can a program understand?",
+   "summary": "Searle imagines a person who answers Chinese questions by following rules without understanding Chinese. By running a program alone, the essay concludes, no machine will ever understand anything. An artificial brain with the right powers could.",
+   "limits": "Searle does not say that machines cannot think. The essay rejects the idea that a program alone is enough.",
+   "statusReason": "The essay does not say how to measure the “causal powers” of a brain. Good answers from a machine would not count as proof, because the example is built to show exactly that."
+  },
+  "de": {
+   "role": "Philosoph",
+   "subject": "Kann ein Programm verstehen?",
+   "summary": "Searle stellt sich einen Menschen vor, der chinesische Fragen nach Regeln beantwortet, ohne Chinesisch zu verstehen. Allein durch das Ausführen eines Programms, so der Schluss, wird keine Maschine je etwas verstehen. Ein künstliches Gehirn mit den richtigen Kräften könnte es.",
+   "limits": "Searle behauptet nicht, dass Maschinen nicht denken können. Der Aufsatz widerspricht der Annahme, ein Programm allein reiche dafür aus.",
+   "statusReason": "Der Aufsatz sagt nicht, wie man die „kausalen Kräfte“ eines Gehirns misst. Gute Antworten einer Maschine gälten nicht als Beleg, denn genau das soll das Beispiel zeigen."
+  },
+  "sourceTitle": "Minds, Brains, and Programs, Behavioral and Brain Sciences 3",
+  "sourceUrl": "https://web.archive.org/web/20071210043312/http://members.aol.com/NeoNoetics/MindsBrainsPrograms.html",
+  "sourceDate": "1980",
+  "checkedOn": "2026-12-24",
+  "kind": "position"
+ },
+ {
+  "id": "fifth-generation-1981",
+  "person": "JIPDEC committee chaired by Tohru Moto-oka",
+  "saidOn": "1982-03",
+  "quote": "In the 1990's when it is expected that fifth generation computer systems will be in wide use, information processing systems will be central tools in all areas of social activity",
+  "targetFrom": 1990,
+  "targetTo": 1999,
+  "status": "missed",
+  "statusSource": "https://stacks.stanford.edu/file/druid:kv359wz9060/kv359wz9060.pdf",
+  "en": {
+   "role": "Japanese planning committee",
+   "subject": "Japan’s fifth generation of computers",
+   "summary": "A Japanese committee plans computers that draw conclusions, understand speech and translate between languages. It expects these systems to be in wide use in the 1990s and their intelligence to approach that of a human being.",
+   "limits": "The 1982 report summarizes work in 1979–80. It also predicts a central role for information processing in society.",
+   "statusReason": "In 1993 Edward Feigenbaum and Howard Shrobe found that broad economic and social use had not been achieved. Their evaluation does not reach to 1999, but we know of no evidence of wide use later."
+  },
+  "de": {
+   "role": "Japanischer Planungsausschuss",
+   "subject": "Japans fünfte Computergeneration",
+   "summary": "Ein japanischer Ausschuss plant Computer, die Schlüsse ziehen, Sprache verstehen und zwischen Sprachen übersetzen. In den 1990er-Jahren sollen diese Systeme weit verbreitet sein und sich der Intelligenz eines Menschen nähern.",
+   "limits": "Der Bericht von 1982 fasst Arbeiten von 1979–80 zusammen. Er sagt auch eine zentrale gesellschaftliche Rolle der Informationsverarbeitung voraus.",
+   "statusReason": "1993 stellten Edward Feigenbaum und Howard Shrobe fest, dass eine breite wirtschaftliche und gesellschaftliche Nutzung nicht erreicht war. Ihre Bewertung reicht nicht bis 1999, doch einen Beleg für eine spätere breite Nutzung kennen wir nicht."
+  },
+  "sourceTitle": "Preliminary Report on Study and Research on Fifth-Generation Computers, JIPDEC Report No. 49, p. 2",
+  "sourceUrl": "https://www.jipdec.or.jp/archives/publications/J0001267.pdf",
+  "sourceDate": "1982-03",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "moravec-equivalence-1984",
+  "person": "Hans Moravec",
+  "saidOn": "1984-09-11",
+  "quote": "This puts the time for human equivalence at twenty years.",
+  "targetFrom": null,
+  "targetTo": 2004,
+  "status": "missed",
+  "statusSource": "https://jetpress.org/volume1/moravec.htm",
+  "en": {
+   "role": "Roboticist at Carnegie Mellon University",
+   "subject": "Twenty years to human level",
+   "summary": "Moravec compares the computing power of machines with that of nervous systems. If AI programs gain a thousandfold in power every decade, the calculation puts them level with humans in twenty years, with reasonable motor and perceptual skills in under ten.",
+   "limits": "The book “Mind Children” of 1988 was not accessible, so we use this earlier essay. The estimate starts from computing power and assumes that suitable programs will follow.",
+   "statusReason": "Moravec moved the date: a paper of 1998 expects only the necessary hardware, in cheap machines, in the 2020s."
+  },
+  "de": {
+   "role": "Robotiker an der Carnegie Mellon University",
+   "subject": "Zwanzig Jahre bis zum Menschen",
+   "summary": "Moravec vergleicht die Rechenleistung von Maschinen mit der von Nervensystemen. Wächst die Leistung für KI-Programme in jedem Jahrzehnt auf das Tausendfache, ziehen sie dieser Rechnung nach in zwanzig Jahren mit dem Menschen gleich und erwerben in weniger als zehn Jahren brauchbare motorische und sensorische Fähigkeiten.",
+   "limits": "Das Buch „Mind Children“ von 1988 war nicht zugänglich, deshalb verwenden wir diesen früheren Aufsatz. Die Schätzung geht von der Rechenleistung aus und nimmt an, dass passende Programme folgen.",
+   "statusReason": "Moravec verschob das Datum selbst: Ein Aufsatz von 1998 erwartet erst für die 2020er-Jahre die nötige Hardware in preiswerten Geräten."
+  },
+  "sourceTitle": "Robots That Rove (manuscript)",
+  "sourceUrl": "https://web.archive.org/web/20160125222725/http://www.frc.ri.cmu.edu/~hpm/project.archive/general.articles/1985/1985.Omni.html",
+  "sourceDate": "1984-09-11",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "vinge-superhuman",
+  "person": "Vernor Vinge",
+  "saidOn": "1993",
+  "quote": "Within thirty years, we will have the technological means to create superhuman intelligence.",
+  "targetFrom": null,
+  "targetTo": 2023,
+  "status": "not-testable",
+  "sourceUrl": "https://edoras.sdsu.edu/~vinge/misc/singularity.html",
+  "statusSource": "https://edoras.sdsu.edu/~vinge/misc/singularity.html",
+  "sourceTitle": "The Coming Technological Singularity, VISION-21 symposium, abstract and opening discussion",
+  "sourceDate": "1993",
+  "checkedOn": "2026-12-24",
+  "en": {
+   "role": "Computer scientist and novelist",
+   "subject": "The means to create superhuman intelligence",
+   "summary": "In a conference essay, not a novel, Vinge expects the technical means within 30 years, around 2023. In the same text he says an event before 2005 or after 2030 would surprise him.",
+   "limits": "The broader interval refers to the event itself. Vinge considers several routes, including closer links between computers and people.",
+   "statusReason": "The essay provides no common test for whether these very different routes have produced something beyond human intelligence."
+  },
+  "de": {
+   "role": "Informatiker und Romanautor",
+   "subject": "Die Mittel für übermenschliche Intelligenz",
+   "summary": "In einem Tagungsbeitrag, nicht in einem Roman, erwartet Vinge die technischen Mittel innerhalb von 30 Jahren, also um 2023. Im selben Text schreibt er, das Ereignis selbst würde ihn vor 2005 oder nach 2030 überraschen.",
+   "limits": "Die weitere Zeitspanne betrifft das Ereignis selbst. Vinge erwägt mehrere Wege, darunter eine engere Verbindung von Rechner und Mensch.",
+   "statusReason": "Der Text nennt keinen gemeinsamen Test dafür, ob auf diesen sehr verschiedenen Wegen eine übermenschliche Intelligenz entstanden ist."
+  }
+ },
+ {
+  "id": "dennett-robots-1994",
+  "person": "Daniel C. Dennett",
+  "saidOn": "1994",
+  "quote": "Conscious robots probably will always simply cost too much to make.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://web.archive.org/web/20141126070559/http://ase.tufts.edu/cogstud/dennett/papers/concrobt.htm",
+  "en": {
+   "role": "Philosopher",
+   "subject": "Conscious robots as a question of cost",
+   "summary": "Dennett sees no law of nature that rules out a conscious robot, since people are a sort of robot themselves. The doubts in this essay are practical: building one would probably always be too expensive.",
+   "limits": "Dennett says “probably”. The essay also describes Cog, a humanoid robot project at MIT that Dennett was involved in.",
+   "statusReason": "“Always” has no end, and there is no agreed test that would tell us whether a robot is conscious."
+  },
+  "de": {
+   "role": "Philosoph",
+   "subject": "Bewusste Roboter als Kostenfrage",
+   "summary": "Dennett kennt kein Naturgesetz, das einen bewussten Roboter ausschließt, denn auch Menschen seien eine Art Roboter. Die Zweifel in diesem Aufsatz sind praktischer Art: Ein solcher Bau wäre wohl immer zu teuer.",
+   "limits": "Dennett sagt „wahrscheinlich“. Der Aufsatz beschreibt auch Cog, ein Projekt für einen menschenähnlichen Roboter am MIT, an dem Dennett beteiligt war.",
+   "statusReason": "„Immer“ hat kein Ende, und es gibt keinen anerkannten Test, der zeigt, ob ein Roboter Bewusstsein hat."
+  },
+  "sourceTitle": "Consciousness in Human and Robot Minds (symposium in Kyoto, September 1994)",
+  "sourceUrl": "https://web.archive.org/web/20141126070559/http://ase.tufts.edu/cogstud/dennett/papers/concrobt.htm",
+  "sourceDate": "1994",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "picard-machine-feelings-1995",
+  "person": "Rosalind W. Picard",
+  "saidOn": "1995-11-26",
+  "quote": "I doubt electronic computers will have feelings as humans do, but I recognize the parallels in this statement to debates about machines having consciousness.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://vismod.media.mit.edu/pub/tech-reports/TR-321.pdf",
+  "en": {
+   "role": "Researcher at the MIT Media Laboratory",
+   "subject": "Would a computer feel frustration?",
+   "summary": "Picard doubts that electronic computers will feel as people do. When a computer receives too much conflicting information, she suggests, we might call its state frustration without assuming that it feels frustrated.",
+   "limits": "She draws a distinction between describing a machine’s behavior or internal state and making a claim about its experience. She does not rule out machine consciousness.",
+   "statusReason": "Picard gives no test that could distinguish a feeling from its outward expression. A machine saying it feels frustrated would not settle the question."
+  },
+  "de": {
+   "role": "Forscherin am MIT Media Laboratory",
+   "subject": "Würde ein Computer Frust empfinden?",
+   "summary": "Picard bezweifelt, dass elektronische Computer so empfinden werden wie Menschen. Bekommt ein Computer zu viele widersprüchliche Informationen, könnte man seinen Zustand als Frust bezeichnen, ohne anzunehmen, dass er Frust empfindet.",
+   "limits": "Sie unterscheidet zwischen der Beschreibung von Verhalten oder inneren Zuständen einer Maschine und einer Aussage über ihr Erleben. Maschinelles Bewusstsein schließt sie nicht aus.",
+   "statusReason": "Picard nennt keinen Test, mit dem sich ein Gefühl von seinem äußeren Ausdruck unterscheiden ließe. Wenn eine Maschine sagte, sie sei frustriert, wäre die Frage damit nicht geklärt."
+  },
+  "sourceTitle": "Affective Computing (MIT Media Laboratory, Technical Report 321, revised version, note 15)",
+  "sourceUrl": "https://vismod.media.mit.edu/pub/tech-reports/TR-321.pdf",
+  "sourceDate": "1995-11-26",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "penrose-understanding-1996",
+  "person": "Roger Penrose",
+  "saidOn": "1996-01",
+  "quote": "the actual quality of human understanding cannot be captured within any purely computational scheme.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://web.archive.org/web/20051215215429/http://psyche.cs.monash.edu.au/v2/psyche-2-23-penrose.html",
+  "en": {
+   "role": "Mathematician and physicist",
+   "subject": "Understanding beyond computation",
+   "summary": "Penrose replies to critics of the book “Shadows of the Mind”. Drawing on Gödel’s theorem, the reply argues that people grasp mathematical truths that no fixed computing procedure can fully capture. Computation alone would therefore never yield genuine understanding.",
+   "limits": "Penrose rules out understanding through computation alone, not every conceivable artificial device. Several of the critics answered in the reply reject the argument.",
+   "statusReason": "The text separates genuine understanding from its imitation. Good results from a computer could therefore always be put down to imitation."
+  },
+  "de": {
+   "role": "Mathematiker und Physiker",
+   "subject": "Verstehen jenseits des Rechnens",
+   "summary": "Penrose antwortet auf Kritik am Buch „Shadows of the Mind“. Gestützt auf den Satz von Gödel argumentiert die Antwort, dass Menschen mathematische Wahrheiten erfassen, die kein festes Rechenverfahren ganz abbilden kann. Rechnen allein ergäbe deshalb nie echtes Verstehen.",
+   "limits": "Penrose schließt Verstehen durch bloßes Rechnen aus, nicht jede denkbare künstliche Vorrichtung. Mehrere der Kritiker, denen die Antwort gilt, lehnen das Argument ab.",
+   "statusReason": "Der Text trennt echtes Verstehen von seiner Nachahmung. Gute Ergebnisse eines Computers ließen sich daher immer als Nachahmung deuten."
+  },
+  "sourceTitle": "Beyond the Doubting of a Shadow, Psyche 2(23), section 15",
+  "sourceUrl": "https://web.archive.org/web/20051215215429/http://psyche.cs.monash.edu.au/v2/psyche-2-23-penrose.html",
+  "sourceDate": "1996-01",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "joy-computing",
+  "person": "Bill Joy",
+  "saidOn": "2000-04-01",
+  "quote": "By 2030, we are likely to be able to build machines, in quantity, a million times as powerful as the personal computers of today",
+  "targetFrom": 2030,
+  "targetTo": 2030,
+  "status": "not-testable",
+  "sourceUrl": "https://www.wired.com/2000/04/joy-2/",
+  "statusSource": "https://www.wired.com/2000/04/joy-2/",
+  "sourceTitle": "Why the Future Doesn’t Need Us, WIRED",
+  "sourceDate": "2000-04-01",
+  "checkedOn": "2026-12-24",
+  "en": {
+   "role": "Computer engineer and Sun Microsystems cofounder",
+   "subject": "A million times the power of a personal computer",
+   "summary": "Joy expects that by 2030 it will probably be possible to mass-produce machines a million times as powerful as the personal computers of 2000. He sees this as a possible basis for intelligent robots.",
+   "limits": "This is a claim about computing capacity, not a millionfold rise in intelligence.",
+   "statusReason": "Joy specifies neither a reference computer nor a workload. Choosing either now could change the result of the comparison."
+  },
+  "de": {
+   "role": "Computeringenieur und Mitgründer von Sun Microsystems",
+   "subject": "Eine Million Mal so leistungsfähig wie ein PC",
+   "summary": "Joy hält es für wahrscheinlich, dass man bis 2030 in Serie Maschinen bauen kann, die eine Million Mal so leistungsfähig sind wie PCs im Jahr 2000. Darin sieht er eine mögliche Grundlage für intelligente Roboter.",
+   "limits": "Die Aussage betrifft Rechenleistung, nicht eine millionenfache Steigerung der Intelligenz.",
+   "statusReason": "Joy nennt weder einen Vergleichsrechner noch eine Testaufgabe. Was man heute dafür auswählt, könnte das Ergebnis des Vergleichs verändern."
+  }
+ },
+ {
+  "id": "kurzweil-turing-bet-2002",
+  "person": "Ray Kurzweil",
+  "saidOn": "2002",
+  "quote": "Ray Kurzweil maintains that a computer (i.e., a machine intelligence) will pass the Turing test by 2029. Mitchell Kapor believes this will not happen.",
+  "targetFrom": null,
+  "targetTo": 2029,
+  "status": "open",
+  "statusSource": "https://longbets.org/1/",
+  "en": {
+   "subject": "A wager on passing the Turing test",
+   "role": "Inventor and author",
+   "summary": "Kurzweil bets against Mitchell Kapor that a computer can pass for human. Three judges each spend two hours chatting by text with each of four candidates: three people and a computer.",
+   "limits": "Kurzweil drafted the quoted rules in consultation with Kapor. The computer must fool at least two judges and pass a separate ranking test. A convincing short chat would not suffice.",
+   "statusReason": "The wager runs through 2029. The Long Bets record does not list a winner."
+  },
+  "de": {
+   "subject": "Eine Wette auf den Turingtest",
+   "role": "Erfinder und Autor",
+   "summary": "Kurzweil wettet gegen Mitchell Kapor, dass ein Computer als Mensch durchgeht. Drei Juroren unterhalten sich im Textchat jeweils zwei Stunden lang mit jedem der vier Kandidaten: drei Menschen und einem Computer.",
+   "limits": "Kurzweil entwarf die zitierten Regeln in Absprache mit Kapor. Der Computer muss mindestens zwei Juroren täuschen und bei einer gesonderten Rangfolge gut genug abschneiden. Ein überzeugender kurzer Chat genügt nicht.",
+   "statusReason": "Die Wette läuft bis Ende 2029. Auf der Seite von Long Bets ist kein Gewinner verzeichnet."
+  },
+  "sourceTitle": "A Wager on the Turing Test: The Rules (Long Bets, Bet 1)",
+  "sourceUrl": "https://longbets.org/1/",
+  "sourceDate": "2002",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "kapor-turing-bet-2002",
+  "person": "Mitchell Kapor",
+  "saidOn": "2002",
+  "quote": "By 2029 no computer - or \"machine intelligence\" - will have passed the Turing Test.",
+  "targetFrom": 2029,
+  "targetTo": 2029,
+  "status": "open",
+  "sourceUrl": "https://www.longbets.org/1/",
+  "statusSource": "https://www.longbets.org/1/",
+  "sourceTitle": "Long Bets #1 — Kapor’s prediction and the agreed test conditions",
+  "sourceDate": "2002",
+  "checkedOn": "2026-12-24",
+  "en": {
+   "role": "Software entrepreneur",
+   "subject": "A bet against passing the Turing test",
+   "summary": "Kapor bets against Ray Kurzweil. He doubts a computer will sustain a convincing conversation across the full range of human experience under their agreed conditions by 2029.",
+   "limits": "This is the proposition recorded for the wager. The test is more demanding than a brief chat with an unsuspecting user.",
+   "statusReason": "The deadline is still ahead. Each judge is to interview each candidate for two hours, so a five-minute test cannot settle the bet."
+  },
+  "de": {
+   "role": "Softwareunternehmer",
+   "subject": "Eine Wette gegen das Bestehen des Turing-Tests",
+   "summary": "Kapor wettet gegen Ray Kurzweil. Er bezweifelt, dass ein Computer bis 2029 unter den vereinbarten Bedingungen über die ganze Breite menschlicher Erfahrung hinweg ein überzeugendes Gespräch führen kann.",
+   "limits": "Der Wortlaut ist die festgehaltene Wettthese. Der Test verlangt mehr als ein kurzes Gespräch mit einem ahnungslosen Nutzer.",
+   "statusReason": "Die Frist läuft noch. Jedes Jurymitglied soll jeden Kandidaten zwei Stunden befragen. Ein Fünf-Minuten-Test entscheidet die Wette daher nicht."
+  }
+ },
+ {
+  "id": "lem-fairy-tale-2005",
+  "person": "Stanisław Lem",
+  "saidOn": "2005-11-15",
+  "quote": "An der Aufgabe, in eigenen Worten den Inhalt eines Grimm-Märchens wiederzugeben, wird er scheitern.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://arxiv.org/pdf/2109.10862",
+  "en": {
+   "role": "Writer and essayist",
+   "subject": "Retelling a fairy tale by Grimm",
+   "summary": "Lem describes an automaton that can win at chess within fixed rules. Retelling a Grimm tale, he says, would require something more: the ability to learn.",
+   "limits": "The quote is in German, the language of the published interview. Lem sets no date, but says there will be no artificial intelligence “in the near future”.",
+   "statusReason": "Lem sets no deadline. The 2021 study tested a trained model on book summaries, not the machine and fairy-tale task he described."
+  },
+  "de": {
+   "role": "Schriftsteller und Essayist",
+   "subject": "Ein Grimm-Märchen nacherzählen",
+   "summary": "Lem beschreibt einen Automaten, der nach festen Regeln im Schach gewinnen kann. Für das Nacherzählen eines Grimm-Märchens brauche es mehr: Lernfähigkeit.",
+   "limits": "Das Zitat ist deutsch, in der Sprache des veröffentlichten Interviews. Lem nennt kein Datum, sagt aber, künstliche Intelligenz gebe es „jedenfalls nicht in naher Zukunft“.",
+   "statusReason": "Lem setzt keine Frist. Die Studie von 2021 prüfte Buchzusammenfassungen eines trainierten Modells, nicht den beschriebenen Automaten und die Märchenaufgabe."
+  },
+  "sourceTitle": "Intelligenz ist ein Rasiermesser, interview with Patrick Großmann, GALORE 17",
+  "sourceUrl": "https://lem.pl/de/home/lesesaal/interviews/intelligenz-ist-ein-rasiermesser",
+  "sourceDate": "2005-11-15",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "nicolelis-brain-2013",
+  "person": "Miguel Nicolelis",
+  "saidOn": "2013-02",
+  "quote": "The brain is not computable and no engineering can reproduce it",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://web.archive.org/web/20140103151346/http://www.technologyreview.com/view/511421/the-brain-is-not-computable/",
+  "en": {
+   "role": "Neuroscientist from Brazil, at Duke University",
+   "subject": "Why no computer will copy the brain",
+   "summary": "Nicolelis, a pioneer of links between brains and machines, contradicts Ray Kurzweil: human consciousness cannot be rebuilt in silicon. It arises from unpredictable interactions among billions of cells. People will instead make machines part of themselves.",
+   "limits": "The words come from a magazine report on a conference. Nicolelis speaks about reproducing the brain, not about every useful form of machine intelligence.",
+   "statusReason": "The statement names no date and no test for a successful copy of a brain."
+  },
+  "de": {
+   "role": "Neurowissenschaftler aus Brasilien, an der Duke University",
+   "subject": "Warum kein Computer das Gehirn nachbilden wird",
+   "summary": "Nicolelis, Pionier der Verbindung von Gehirn und Maschine, widerspricht Ray Kurzweil: Menschliches Bewusstsein lasse sich nicht in Silizium nachbauen. Es entstehe aus unvorhersehbaren Wechselwirkungen von Milliarden Zellen. Eher würden Menschen sich Maschinen einverleiben.",
+   "limits": "Die Worte stammen aus dem Bericht einer Zeitschrift über eine Tagung. Nicolelis spricht über das Nachbilden des Gehirns, nicht über jede nützliche Form maschineller Intelligenz.",
+   "statusReason": "Die Aussage nennt weder ein Datum noch einen Test für eine gelungene Kopie eines Gehirns."
+  },
+  "sourceTitle": "The Brain Is Not Computable, MIT Technology Review",
+  "sourceUrl": "https://web.archive.org/web/20140103151346/http://www.technologyreview.com/view/511421/the-brain-is-not-computable/",
+  "sourceDate": "2013-02-18",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "hinton-radiology-2016",
+  "person": "Geoffrey Hinton",
+  "saidOn": "2016",
+  "quote": "it's just completely obvious that within five years deep learning is going to do better than radiologists",
+  "targetFrom": null,
+  "targetTo": 2021,
+  "status": "missed",
+  "statusSource": "https://www.worksinprogress.news/p/why-ai-isnt-replacing-radiologists",
+  "en": {
+   "role": "Computer scientist, later winner of the Nobel Prize in Physics",
+   "subject": "Should we stop training radiologists?",
+   "summary": "At a conference in Toronto, Hinton says people should stop training radiologists now. Deep learning will outperform them within five years because it can gather far more experience. Hinton then adds that it might take ten.",
+   "limits": "We checked the words against the video’s automatic transcript and left out a filler sound. The talk was given in 2016; the video went online on November 24.",
+   "statusReason": "A 2025 review finds that models beat people on benchmarks but struggle to repeat this in hospitals. In 2025 US programs offered 1,208 training positions in diagnostic radiology, more than ever. For the ten years Hinton then allowed, up to 2026, we have no final evidence."
+  },
+  "de": {
+   "role": "Informatiker, später Träger des Nobelpreises für Physik",
+   "subject": "Soll man keine Radiologen mehr ausbilden?",
+   "summary": "Auf einer Tagung in Toronto sagt Hinton, man solle ab sofort keine Radiologen mehr ausbilden. Deep Learning werde sie binnen fünf Jahren übertreffen, weil es viel mehr Erfahrung sammeln könne. Dann fügt Hinton hinzu, es könnten auch zehn sein.",
+   "limits": "Wir haben den Wortlaut mit der automatischen Abschrift des Videos verglichen und einen Fülllaut weggelassen. Der Vortrag fand 2016 statt; das Video ging am 24. November online.",
+   "statusReason": "Eine Übersicht von 2025 stellt fest, dass Modelle Menschen in Vergleichstests schlagen, dies im Krankenhaus aber kaum wiederholen. In den USA gab es 2025 mit 1.208 so viele Ausbildungsplätze in diagnostischer Radiologie wie nie zuvor. Für die zehn Jahre, die Hinton dann einräumte, also bis 2026, haben wir keinen abschließenden Beleg."
+  },
+  "sourceTitle": "Geoff Hinton: On Radiology, Creative Destruction Lab (video, from 0:27)",
+  "sourceUrl": "https://www.youtube.com/watch?v=2HMPRXstSvQ",
+  "sourceDate": "2016-11-24",
+  "checkedOn": "2026-12-24",
+  "quoteSeen": "transcript"
+ },
+ {
+  "id": "lee-sedol-alphago-2016",
+  "person": "Lee Sedol",
+  "saidOn": "2016-02-22",
+  "quote": "3대2 정도가 아니라 한 판을 지냐 마냐 정도가 될 것 같다",
+  "targetFrom": 2016,
+  "targetTo": 2016,
+  "status": "missed",
+  "statusSource": "https://deepmind.google/research/breakthroughs/alphago/",
+  "en": {
+   "role": "South Korean professional Go player and winner of 18 world titles",
+   "subject": "How many games would AlphaGo win against Lee Sedol?",
+   "summary": "Before the five games in Seoul, Lee expected to win comfortably. The question, he said, was whether he would lose even one game. He had studied AlphaGo’s earlier match against Fan Hui and allowed for improvements to the program.",
+   "limits": "Lee was judging one opponent at a particular moment. He thought the contest might be much closer in a year or two.",
+   "statusReason": "In March 2016, AlphaGo beat Lee by four games to one. It was Lee who won a single game."
+  },
+  "de": {
+   "role": "Südkoreanischer Go-Profi und Gewinner von 18 Weltmeistertiteln",
+   "subject": "Wie viele Partien würde AlphaGo gegen Lee Sedol gewinnen?",
+   "summary": "Vor den fünf Partien in Seoul erwartete Lee einen klaren Sieg. Die Frage sei, ob er überhaupt eine Partie verlieren würde. Er hatte AlphaGos frühere Begegnung mit Fan Hui studiert und Verbesserungen am Programm einkalkuliert.",
+   "limits": "Lee schätzte einen bestimmten Gegner zu diesem Zeitpunkt ein. In ein oder zwei Jahren könnte es seiner Ansicht nach viel knapper werden.",
+   "statusReason": "Im März 2016 besiegte AlphaGo Lee mit vier zu eins. Lee selbst war es, der nur eine Partie gewann."
+  },
+  "sourceTitle": "이세돌 \"3대2가 아니라 한판 질까 말까 정도\" (MBC News, press conference Q&A)",
+  "sourceUrl": "https://imnews.imbc.com/news/2016/sports/article/3886055_31358.html",
+  "sourceDate": "2016-02-22",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "musk-cross-country-2017",
+  "person": "Elon Musk",
+  "saidOn": "2017-04",
+  "quote": "I think we're still on track for being able to go cross-country from LA to New York by the end of the year, fully autonomous.",
+  "targetFrom": 2017,
+  "targetTo": 2017,
+  "status": "missed",
+  "statusSource": "https://techcrunch.com/2018/02/07/elon-musk-expects-to-do-coast-to-coast-autonomous-tesla-drive-in-3-to-6-months/",
+  "en": {
+   "role": "Head of Tesla and SpaceX",
+   "subject": "From Los Angeles to New York without a hand on the wheel",
+   "summary": "Asked at the TED conference, Musk confirms that a Tesla should cross the United States by the end of 2017 without anyone touching the wheel, not even once.",
+   "limits": "The prediction covers a single demonstration drive, not self-driving cars for everyone. Musk says “I think”.",
+   "statusReason": "The drive did not take place in 2017. In February 2018 Musk admitted having “missed the mark” and named a new period of three to six months."
+  },
+  "de": {
+   "role": "Chef von Tesla und SpaceX",
+   "subject": "Von Los Angeles nach New York ohne Hand am Lenkrad",
+   "summary": "Auf Nachfrage bestätigt Musk bei der TED-Konferenz, dass ein Tesla bis Ende 2017 die USA durchqueren soll, ohne dass jemand auch nur einmal das Lenkrad berührt.",
+   "limits": "Die Vorhersage gilt einer einzelnen Vorführfahrt, nicht selbstfahrenden Autos für alle. Musk sagt „ich glaube“.",
+   "statusReason": "Die Fahrt fand 2017 nicht statt. Im Februar 2018 räumte Musk ein, das Ziel verfehlt zu haben, und nannte eine neue Frist von drei bis sechs Monaten."
+  },
+  "sourceTitle": "The future we’re building — and boring, TED2017 (transcript)",
+  "sourceUrl": "https://www.ted.com/talks/elon_musk_the_future_we_re_building_and_boring/transcript",
+  "sourceDate": "2017-04",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "birhane-van-dijk-rights-2020",
+  "person": "Abeba Birhane & Jelle van Dijk",
+  "saidOn": "2020-01-14",
+  "quote": "Our starting point is not to deny robots ‘rights’, but to deny that robots are the kinds of beings that could be granted or denied rights.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://arxiv.org/pdf/2001.05046",
+  "en": {
+   "role": "Researchers in computer science and design",
+   "subject": "Can a robot have rights?",
+   "summary": "Birhane and van Dijk reject the debate on robot rights. Robots, they argue, are not beings of the kind that can have rights, but tools through which people shape their lives. More urgent is the harm AI does to people, above all to those with the least power.",
+   "limits": "This is a philosophical argument, not a forecast with a date.",
+   "statusReason": "Whether something can have rights is not decided by a measurement. The paper names no future discovery that would change its answer."
+  },
+  "de": {
+   "role": "Forschende aus Informatik und Design",
+   "subject": "Kann ein Roboter Rechte haben?",
+   "summary": "Birhane und van Dijk lehnen die Debatte über Roboterrechte ab. Roboter seien keine Wesen, die Rechte haben können, sondern Werkzeuge, mit denen Menschen ihr Leben gestalten. Dringlicher sei der Schaden, den KI Menschen zufügt, vor allem denen mit der geringsten Macht.",
+   "limits": "Das ist ein philosophisches Argument, keine Vorhersage mit Datum.",
+   "statusReason": "Ob etwas Rechte haben kann, entscheidet keine Messung. Der Aufsatz nennt keine künftige Entdeckung, die seine Antwort ändern würde."
+  },
+  "sourceTitle": "Robot Rights? Let’s Talk about Human Welfare Instead",
+  "sourceUrl": "https://arxiv.org/pdf/2001.05046",
+  "sourceDate": "2020-01-14",
+  "checkedOn": "2026-12-24",
+  "otherSources": [],
+  "kind": "position"
+ },
+ {
+  "id": "bender-gebru-bias-2021",
+  "person": "Emily M. Bender, Timnit Gebru, Angelina McMillan-Major & Shmargaret Shmitchell",
+  "saidOn": "2021",
+  "quote": "In the first instance, we foresee that LMs producing text will reproduce and even amplify the biases in their input [53].",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "partly",
+  "statusSource": "https://arxiv.org/abs/2403.00742",
+  "en": {
+   "role": "Researchers in language technology and AI ethics",
+   "subject": "When a language model repeats a stereotype",
+   "summary": "The authors warn that language models will repeat and even strengthen prejudices in their training material. If the resulting texts circulate, they could become training material for the next generation of models.",
+   "limits": "This is a warning about a mechanism, not a claim that every response will show bias. The authors cite earlier evidence.",
+   "statusReason": "In a 2024 experiment, models suggested less prestigious jobs for speakers of African American English. The answers reflected stereotypes. The study did not measure whether those stereotypes were stronger than in the training texts."
+  },
+  "de": {
+   "role": "Forschungsteam für Sprachtechnologie und KI-Ethik",
+   "subject": "Wenn ein Sprachmodell ein Klischee wiederholt",
+   "summary": "Das Autorenteam warnt, dass Sprachmodelle Vorurteile aus ihren Trainingsdaten wiedergeben und sogar verstärken werden. Gelangen die erzeugten Texte in Umlauf, könnten sie der nächsten Modellgeneration als Trainingsmaterial dienen.",
+   "limits": "Die Warnung beschreibt einen Mechanismus. Sie besagt nicht, dass sich in jeder Antwort Vorurteile zeigen. Das Team verweist auf frühere Befunde.",
+   "statusReason": "In einem Experiment von 2024 schlugen Modelle Menschen, die afroamerikanisches Englisch sprechen, weniger angesehene Berufe vor. Die Antworten enthielten Klischees. Ob diese stärker ausgeprägt waren als in den Trainingstexten, maß die Studie nicht."
+  },
+  "sourceTitle": "On the Dangers of Stochastic Parrots: Can Language Models Be Too Big? (FAccT 2021, §6)",
+  "sourceUrl": "https://doi.org/10.1145/3442188.3445922",
+  "sourceDate": "2021",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "metzinger-moratorium-2021",
+  "person": "Thomas Metzinger",
+  "saidOn": "2021-02-19",
+  "quote": "Until 2050, there should be a global moratorium on synthetic phenomenology, strictly banning all research that directly aims at or knowingly risks the emergence of artificial consciousness on post-biotic carrier systems.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://doi.org/10.1142/S270507852150003X",
+  "en": {
+   "role": "Philosopher",
+   "subject": "A pause so that machines do not suffer",
+   "summary": "Metzinger considers it possible that research could create machines that suffer, perhaps in very large numbers. Until 2050, the paper demands, nobody should aim at artificial consciousness or knowingly risk it.",
+   "limits": "The paper does not claim that today’s systems are conscious. The ban could end earlier or last longer, depending on what we learn.",
+   "statusReason": "This is a demand, not a forecast. It can be followed or ignored, but it cannot come true or fail."
+  },
+  "de": {
+   "role": "Philosoph",
+   "subject": "Eine Pause, damit Maschinen nicht leiden",
+   "summary": "Metzinger hält es für möglich, dass Forschung leidende Maschinen hervorbringt, vielleicht in sehr großer Zahl. Bis 2050, so die Forderung, soll niemand künstliches Bewusstsein anstreben oder wissentlich riskieren.",
+   "limits": "Der Aufsatz behauptet nicht, dass heutige Systeme Bewusstsein haben. Das Verbot könnte früher enden oder länger dauern, je nachdem, was wir lernen.",
+   "statusReason": "Das ist eine Forderung, keine Vorhersage. Man kann ihr folgen oder sie übergehen, aber sie kann weder eintreten noch scheitern."
+  },
+  "sourceTitle": "Artificial Suffering: An Argument for a Global Moratorium on Synthetic Phenomenology",
+  "sourceUrl": "https://doi.org/10.1142/S270507852150003X",
+  "sourceDate": "2021-02-19",
+  "checkedOn": "2026-12-24",
+  "kind": "position"
+ },
+ {
+  "id": "marcus-novel-2022",
+  "person": "Gary Marcus",
+  "saidOn": "2022-05-31",
+  "quote": "In 2029, AI will not be able to read a novel and reliably answer questions about plot, character, conflicts, motivations, etc.",
+  "targetFrom": 2029,
+  "targetTo": 2029,
+  "status": "open",
+  "statusSource": "https://garymarcus.substack.com/p/dear-elon-musk-here-are-five-things",
+  "en": {
+   "role": "Cognitive scientist and AI critic",
+   "subject": "Five things AI will not be able to do in 2029",
+   "summary": "Marcus answers Elon Musk, who expects general AI by 2029, with a bet. The offer lists five tasks AI will still fail at, from understanding a film or a novel to cooking in an unfamiliar kitchen. Musk would win if AI managed at least three.",
+   "limits": "Marcus later clarified that a single system would have to manage the tasks. Much depends on what counts as “reliably”.",
+   "statusReason": "The statement is about 2029, so it cannot be judged yet."
+  },
+  "de": {
+   "role": "Kognitionswissenschaftler und KI-Kritiker",
+   "subject": "Fünf Dinge, die KI 2029 nicht können wird",
+   "summary": "Marcus antwortet Elon Musk, der bis 2029 mit allgemeiner KI rechnet, mit einer Wette. Das Angebot nennt fünf Aufgaben, an denen KI noch scheitern wird, vom Verstehen eines Films oder Romans bis zum Kochen in einer fremden Küche. Musk gewänne, wenn KI mindestens drei schaffte.",
+   "limits": "Marcus stellte später klar, dass ein einziges System die Aufgaben schaffen müsste. Viel hängt davon ab, was als „zuverlässig“ gilt.",
+   "statusReason": "Die Aussage gilt für 2029 und lässt sich deshalb noch nicht beurteilen."
+  },
+  "sourceTitle": "Dear Elon Musk, here are five things you might want to consider about AGI",
+  "sourceUrl": "https://garymarcus.substack.com/p/dear-elon-musk-here-are-five-things",
+  "sourceDate": "2022-05-31",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "yudkowsky-risk",
+  "person": "Eliezer Yudkowsky",
+  "saidOn": "2023-03-29",
+  "quote": "the most likely result of building a superhumanly smart AI, under anything remotely like the current circumstances, is that literally everyone on Earth will die.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "sourceUrl": "https://time.com/6266923/ai-eliezer-yudkowsky-open-letter-not-enough/",
+  "statusSource": "https://time.com/6266923/ai-eliezer-yudkowsky-open-letter-not-enough/",
+  "sourceTitle": "The Only Way to Deal With the Threat From AI? Shut It Down, TIME",
+  "sourceDate": "2023-03-29",
+  "checkedOn": "2026-12-24",
+  "en": {
+   "role": "AI safety researcher",
+   "subject": "A conditional warning about extinction",
+   "summary": "Yudkowsky considers human extinction the most likely outcome if people build an AI smarter than humans under conditions like those of 2023. He argues for stopping such development.",
+   "limits": "He attaches no year and does not say the outcome is inevitable under all conditions.",
+   "statusReason": "The essay defines no threshold for the level of intelligence or the similarity of future conditions. One outcome would not determine the original probability."
+  },
+  "de": {
+   "role": "Forscher zur Sicherheit von KI",
+   "subject": "Eine bedingte Warnung vor dem Aussterben",
+   "summary": "Yudkowsky hält das Aussterben der Menschheit für die wahrscheinlichste Folge, falls Menschen unter ähnlichen Bedingungen wie 2023 eine ihnen überlegene KI bauen. Er plädiert dafür, diese Entwicklung zu stoppen.",
+   "limits": "Er nennt kein Jahr und behauptet nicht, das Ergebnis sei unter allen Umständen unausweichlich.",
+   "statusReason": "Der Text legt keine Schwelle für die Intelligenz oder die Ähnlichkeit künftiger Bedingungen fest. Ein einzelner Ausgang würde die ursprüngliche Wahrscheinlichkeit nicht bestimmen."
+  }
+ },
+ {
+  "id": "chalmers-consciousness",
+  "person": "David Chalmers",
+  "saidOn": "2023-08-09",
+  "quote": "it’s reasonable to have a significant credence that we’ll have conscious LLM+s within a decade.",
+  "targetFrom": 2023,
+  "targetTo": 2033,
+  "status": "not-testable",
+  "sourceUrl": "https://arxiv.org/pdf/2303.07103",
+  "statusSource": "https://arxiv.org/pdf/2303.07103",
+  "sourceTitle": "Could a Large Language Model Be Conscious? Edited essay dated August 9, 2023, §4, author’s arXiv text",
+  "sourceDate": "2023-08-09",
+  "checkedOn": "2026-12-24",
+  "en": {
+   "role": "Philosopher of mind",
+   "subject": "Could an extended language model be conscious?",
+   "summary": "Chalmers sees a substantial chance that within a decade language models with added capacities could be conscious. He illustrates the argument with a probability of 25% or more but warns against taking the number literally.",
+   "limits": "The date is that of the edited essay, based on a 2022 talk. His assessment of plain language models is more skeptical.",
+   "statusReason": "Whether the added capacities suffice depends on the theory of consciousness. The essay gives no decisive observation that would settle the forecast."
+  },
+  "de": {
+   "role": "Philosoph des Geistes",
+   "subject": "Könnte ein erweitertes Sprachmodell bewusst sein?",
+   "summary": "Chalmers hält es für gut möglich, dass Sprachmodelle mit zusätzlichen Fähigkeiten innerhalb eines Jahrzehnts Bewusstsein haben. Er veranschaulicht sein Argument mit einer Wahrscheinlichkeit von mindestens 25 Prozent, warnt aber davor, die Zahl wörtlich zu nehmen.",
+   "limits": "Das Datum bezeichnet den bearbeiteten Aufsatz zu einem Vortrag von 2022. Reine Sprachmodelle beurteilt er skeptischer.",
+   "statusReason": "Ob die zusätzlichen Fähigkeiten ausreichen, hängt von der Theorie des Bewusstseins ab. Der Aufsatz nennt keine Beobachtung, die die Frage eindeutig entscheiden würde."
+  }
+ },
+ {
+  "id": "son-superintelligence-2024",
+  "person": "Masayoshi Son",
+  "saidOn": "2024",
+  "quote": "今から10年ほど後にはASIが実現するでしょう。",
+  "targetFrom": 2034,
+  "targetTo": 2034,
+  "status": "not-testable",
+  "statusSource": "https://group.softbank/ir/financials/annual_reports/2024/message/son",
+  "en": {
+   "role": "Chairman and CEO of Japan’s SoftBank Group",
+   "subject": "A machine 10,000 times as intelligent as humanity",
+   "summary": "Son expects artificial superintelligence in about ten years, around 2034. In his account, machines with general intelligence spur one another to improve until they far surpass humanity.",
+   "limits": "This is an investor’s forecast in a company report. The year is approximate.",
+   "statusReason": "Son gives no scale for comparing machine intelligence with the collective wisdom of humanity. There is no way to check his factor of 10,000 on his terms."
+  },
+  "de": {
+   "role": "Verwaltungsratsvorsitzender und Vorstandschef der japanischen SoftBank Group",
+   "subject": "Eine Maschine, 10.000-mal so intelligent wie die Menschheit",
+   "summary": "Son erwartet künstliche Superintelligenz in etwa zehn Jahren, also um 2034. Nach seiner Vorstellung spornen sich Maschinen mit allgemeiner Intelligenz gegenseitig an, bis sie die Menschheit weit übertreffen.",
+   "limits": "Ein Investor gibt in einem Geschäftsbericht eine Prognose ab. Die Jahreszahl ist ein Richtwert.",
+   "statusReason": "Son nennt keinen Maßstab, um die Intelligenz einer Maschine mit der gesammelten Weisheit der Menschheit zu vergleichen. Der Faktor 10.000 lässt sich mit seinen Angaben nicht überprüfen."
+  },
+  "sourceTitle": "トップメッセージ—ソフトバンクグループレポート 2024",
+  "sourceUrl": "https://group.softbank/ir/financials/annual_reports/2024/message/son",
+  "sourceDate": "2024",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "grace-survey-2023",
+  "person": "Katja Grace et al.",
+  "saidOn": "2024-01-05",
+  "quote": "If science continues undisrupted, the chance of unaided machines outperforming humans in every possible task was estimated at 10% by 2027, and 50% by 2047.",
+  "targetFrom": null,
+  "targetTo": 2047,
+  "status": "open",
+  "statusSource": "https://arxiv.org/pdf/2401.02843v1",
+  "en": {
+   "role": "Researchers reporting a survey of AI authors",
+   "subject": "When could machines do every task better and more cheaply?",
+   "summary": "Grace and colleagues combined 1,714 answers to this question. If science continues without major disruption, the group estimate puts the chance at 10% by 2027 and 50% by 2047. The 2016 survey put the 50% mark at 2061, the 2022 survey at 2060.",
+   "limits": "The survey was carried out in 2023. The question asks what machines could do without help, not whether employers would replace workers. The surveys did not necessarily reach the same people.",
+   "statusReason": "Both dates still lie ahead. The percentages describe uncertainty, not deadlines or the share of researchers who agreed on a year."
+  },
+  "de": {
+   "role": "Forschungsteam, das eine Umfrage unter KI-Forschenden auswertete",
+   "subject": "Wann könnten Maschinen jede Aufgabe besser und günstiger erledigen?",
+   "summary": "Grace und das Team bündelten 1.714 Antworten. Bleiben größere Störungen der Forschung aus, ergibt sich eine Wahrscheinlichkeit von 10 % bis 2027 und 50 % bis 2047. Die Umfrage von 2016 ergab für die 50-Prozent-Marke das Jahr 2061, die von 2022 das Jahr 2060.",
+   "limits": "Die Umfrage fand 2023 statt. Gefragt war, was Maschinen ohne Hilfe leisten könnten, nicht ob Arbeitgeber Menschen ersetzen würden. Die Befragungen erreichten nicht unbedingt dieselben Personen.",
+   "statusReason": "Beide Zeitpunkte liegen noch in der Zukunft. Die Prozentwerte beschreiben Unsicherheit. Sie sind weder Fristen noch der Anteil der Befragten, die sich auf ein Jahr einigten."
+  },
+  "sourceTitle": "Thousands of AI Authors on the Future of AI (arXiv, v1)",
+  "sourceUrl": "https://arxiv.org/abs/2401.02843v1",
+  "sourceDate": "2024-01-05",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "musk-smarter-2024",
+  "person": "Elon Musk",
+  "saidOn": "2024-03-13",
+  "quote": "AI will probably be smarter than any single human next year.",
+  "targetFrom": 2025,
+  "targetTo": 2025,
+  "status": "not-testable",
+  "statusSource": "https://x.com/elonmusk/status/1767738797276451090",
+  "en": {
+   "subject": "AI compared with any one person",
+   "role": "Entrepreneur and founder of xAI",
+   "summary": "Musk thinks AI will probably be smarter than any individual in 2025. He distinguishes this from surpassing all of humanity combined.",
+   "limits": "Beating the best chess player, for example, would settle a question about chess, not intelligence in general.",
+   "statusReason": "The year has passed, but Musk names no tasks or scoring rule for comparing AI with every person."
+  },
+  "de": {
+   "subject": "KI im Vergleich mit jedem einzelnen Menschen",
+   "role": "Unternehmer und Gründer von xAI",
+   "summary": "Musk hält es für wahrscheinlich, dass KI 2025 klüger sein wird als jeder einzelne Mensch. Davon unterscheidet er die Frage, ob sie alle Menschen zusammen übertreffen wird.",
+   "limits": "Ein Sieg gegen den besten Schachspieler etwa würde eine Frage zum Schach entscheiden, nicht zur Intelligenz im Allgemeinen.",
+   "statusReason": "Das Jahr ist vorbei. Musk nennt aber weder Aufgaben noch einen Maßstab, um KI mit jedem Menschen zu vergleichen."
+  },
+  "sourceTitle": "Elon Musk on X, March 13, 2024",
+  "sourceUrl": "https://x.com/elonmusk/status/1767738797276451090",
+  "sourceDate": "2024-03-13",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "kurzweil-agi-2024",
+  "person": "Ray Kurzweil",
+  "saidOn": "2024-06-29",
+  "quote": "I have stayed consistent. So 2029, both for human-level intelligence and for artificial general intelligence (AGI) – which is a little bit different.",
+  "targetFrom": 2029,
+  "targetTo": 2029,
+  "status": "open",
+  "statusSource": "https://www.theguardian.com/technology/article/2024/jun/29/ray-kurzweil-google-ai-the-singularity-is-nearer",
+  "en": {
+   "subject": "Human skills and general intelligence",
+   "role": "Inventor and author",
+   "summary": "Kurzweil stands by 2029. He expects AI to match top specialists in most respects and to develop general intelligence around the same time.",
+   "limits": "His definition of general intelligence goes beyond imitating a person in a conversation. He means doing everything a human can do, only better.",
+   "statusReason": "Kurzweil’s target year is still ahead. He allows extra time for a few skills, such as writing an Oscar-winning screenplay."
+  },
+  "de": {
+   "subject": "Menschliche Fähigkeiten und allgemeine Intelligenz",
+   "role": "Erfinder und Autor",
+   "summary": "Kurzweil bleibt bei 2029. Er erwartet, dass KI in den meisten Punkten mit Spitzenkräften der jeweiligen Fachgebiete gleichzieht und etwa zur selben Zeit allgemeine Intelligenz entwickelt.",
+   "limits": "Allgemeine Intelligenz bedeutet für ihn mehr, als im Gespräch einen Menschen nachzuahmen. Er meint damit, alles zu können, was ein Mensch kann, und es besser zu machen.",
+   "statusReason": "Kurzweils Zieljahr liegt noch in der Zukunft. Für einzelne Fähigkeiten wie das Schreiben eines Oscar-prämierten Drehbuchs räumt er mehr Zeit ein."
+  },
+  "sourceTitle": "AI scientist Ray Kurzweil: ‘We are going to expand intelligence a millionfold by 2045’ (The Guardian)",
+  "sourceUrl": "https://www.theguardian.com/technology/article/2024/jun/29/ray-kurzweil-google-ai-the-singularity-is-nearer",
+  "sourceDate": "2024-06-29",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "kurzweil-brain-cloud-2024",
+  "person": "Ray Kurzweil",
+  "saidOn": "2024-06-29",
+  "quote": "We are going to expand intelligence a millionfold by 2045 and it is going to deepen our awareness and consciousness.",
+  "targetFrom": null,
+  "targetTo": 2045,
+  "status": "not-testable",
+  "statusSource": "https://www.theguardian.com/technology/article/2024/jun/29/ray-kurzweil-google-ai-the-singularity-is-nearer",
+  "en": {
+   "subject": "Connecting the brain to the cloud",
+   "role": "Inventor and author",
+   "summary": "Kurzweil expects tiny robots in the brain to connect people directly to computers in the cloud. He predicts that the combination will multiply human intelligence by a million by 2045.",
+   "limits": "A link that carries brain signals to a computer would not by itself show how much smarter someone became.",
+   "statusReason": "Kurzweil gives no unit or starting value for the millionfold increase in intelligence."
+  },
+  "de": {
+   "subject": "Das Gehirn mit der Cloud verbinden",
+   "role": "Erfinder und Autor",
+   "summary": "Kurzweil erwartet, dass winzige Roboter im Gehirn Menschen direkt mit Rechnern in der Cloud verbinden. Dadurch soll sich die menschliche Intelligenz bis 2045 auf das Millionenfache steigern.",
+   "limits": "Eine Verbindung, die Hirnsignale an einen Computer überträgt, würde für sich genommen nicht zeigen, wie viel klüger jemand geworden ist.",
+   "statusReason": "Für die millionenfache Steigerung der Intelligenz nennt Kurzweil weder eine Maßeinheit noch einen Ausgangswert."
+  },
+  "sourceTitle": "AI scientist Ray Kurzweil: ‘We are going to expand intelligence a millionfold by 2045’ (The Guardian)",
+  "sourceUrl": "https://www.theguardian.com/technology/article/2024/jun/29/ray-kurzweil-google-ai-the-singularity-is-nearer",
+  "sourceDate": "2024-06-29",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "amodei-powerful-2024",
+  "person": "Dario Amodei",
+  "saidOn": "2024-10",
+  "quote": "I think it could come as early as 2026, though there are also ways it could take much longer.",
+  "targetFrom": 2026,
+  "targetTo": null,
+  "status": "open",
+  "sourceUrl": "https://www.darioamodei.com/essay/machines-of-loving-grace",
+  "statusSource": "https://www.darioamodei.com/essay/machines-of-loving-grace",
+  "sourceTitle": "Machines of Loving Grace, Basic assumptions and framework",
+  "sourceDate": "2024-10",
+  "checkedOn": "2026-12-24",
+  "en": {
+   "role": "Anthropic CEO",
+   "subject": "An early possibility for powerful AI",
+   "summary": "Amodei considers 2026 an early possibility for an AI stronger than leading human experts across many fields. He imagines a system able to work on its own and to run in many copies.",
+   "limits": "The essay explores what could go well. It is not a forecast that all of those benefits will occur.",
+   "statusReason": "He explicitly allows a much later arrival. The earliest year is not a deadline."
+  },
+  "de": {
+   "role": "Vorstandschef von Anthropic",
+   "subject": "Ein früher möglicher Zeitpunkt für besonders leistungsfähige KI",
+   "summary": "Amodei hält es für möglich, dass KI schon 2026 Spitzenkräfte auf vielen Gebieten übertrifft. Er stellt sich ein System vor, das selbstständig arbeiten und in vielen Kopien laufen kann.",
+   "limits": "Der Text erkundet einen günstigen Verlauf. Er sagt nicht voraus, dass alle beschriebenen Vorteile eintreten.",
+   "statusReason": "Amodei lässt ausdrücklich eine viel spätere Entwicklung zu. Das früheste genannte Jahr ist keine Frist."
+  }
+ },
+ {
+  "id": "hinton-productivity",
+  "person": "Geoffrey Hinton",
+  "saidOn": "2024-12-10",
+  "quote": "it will enable us to create highly intelligent and knowledgeable assistants who will increase productivity in almost all industries.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "partly",
+  "sourceUrl": "https://www.nobelprize.org/prizes/physics/2024/hinton/speech/",
+  "statusSource": "https://arxiv.org/abs/2304.11771",
+  "sourceTitle": "Nobel Prize banquet speech, Stockholm",
+  "sourceDate": "2024-12-10",
+  "checkedOn": "2026-12-24",
+  "en": {
+   "role": "Computer scientist and Nobel laureate in physics",
+   "subject": "Productivity across industries",
+   "summary": "Hinton expects knowledgeable AI assistants to increase productivity in almost every industry. He distinguishes those gains from the question of who will benefit.",
+   "limits": "He gives neither a deadline nor an estimate of the size of the gain. Some evidence was already available when he spoke.",
+   "statusReason": "A study of 5,172 customer support agents reports 15% more issues resolved per hour on average with AI assistance. This supports one use, not the claim across almost all industries."
+  },
+  "de": {
+   "role": "Informatiker und Physik-Nobelpreisträger",
+   "subject": "Produktivität in vielen Branchen",
+   "summary": "Hinton erwartet, dass sachkundige KI-Assistenten die Produktivität in fast allen Branchen steigern werden. Davon unterscheidet er die Frage, wem diese Gewinne zugutekommen.",
+   "limits": "Er nennt weder eine Frist noch die erwartete Höhe des Gewinns. Erste Befunde lagen zum Zeitpunkt der Rede bereits vor.",
+   "statusReason": "Laut einer Studie mit 5.172 Beschäftigten im Kundendienst lösten diese mit KI-Unterstützung durchschnittlich 15 Prozent mehr Fälle pro Stunde. Das stützt einen Anwendungsfall, nicht die Aussage über fast alle Branchen."
+  }
+ },
+ {
+  "id": "okonjo-iweala-trade-2025",
+  "person": "Ngozi Okonjo-Iweala",
+  "saidOn": "2025",
+  "quote": "WTO simulations suggest that the use of AI could boost goods and services trade by nearly 40 per cent by 2040.",
+  "targetFrom": null,
+  "targetTo": 2040,
+  "status": "open",
+  "statusSource": "https://www.wto.org/english/res_e/booksp_e/wtr25_e.pdf",
+  "en": {
+   "role": "Director-General of the World Trade Organization and former finance minister of Nigeria",
+   "subject": "How much could AI increase world trade?",
+   "summary": "Okonjo-Iweala presents four scenarios in which AI makes trade less expensive and boosts productivity. In 2040, world trade in goods and services could be 34% to 37% higher than in the World Trade Organization’s baseline scenario.",
+   "limits": "The comparison is with a modeled alternative, not with trade in 2025. The gains for poorer economies depend in part on their access to digital infrastructure.",
+   "statusReason": "The simulations run to 2040. Even then, trade figures alone cannot show what trade would have been without the changes assumed in the model."
+  },
+  "de": {
+   "role": "Generaldirektorin der Welthandelsorganisation und frühere Finanzministerin Nigerias",
+   "subject": "Wie stark könnte KI den Welthandel beleben?",
+   "summary": "Okonjo-Iweala stellt vier Szenarien vor, in denen KI die Handelskosten senkt und die Produktivität steigert. Der weltweite Handel mit Waren und Dienstleistungen könnte 2040 um 34 bis 37 % höher liegen als im Basisszenario der Welthandelsorganisation.",
+   "limits": "Der Vergleich bezieht sich auf ein alternatives Szenario, nicht auf den Handel von 2025. Wie stark ärmere Länder profitieren, hängt unter anderem von ihrem Zugang zu digitaler Infrastruktur ab.",
+   "statusReason": "Die Simulationen reichen bis 2040. Auch dann werden Handelszahlen allein nicht zeigen, wie sich der Handel ohne die im Modell angenommenen Veränderungen entwickelt hätte."
+  },
+  "sourceTitle": "World Trade Report 2025: Making trade and AI work together to the benefit of all (foreword and Figure B.3)",
+  "sourceUrl": "https://www.wto.org/english/res_e/booksp_e/wtr25_e.pdf",
+  "sourceDate": "2025",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "lecun-paradigm-2025",
+  "person": "Yann LeCun",
+  "saidOn": "2025-01-23",
+  "quote": "I think within five years, nobody in their right mind would use them anymore, at least not as the central component of an AI system.",
+  "targetFrom": null,
+  "targetTo": 2030,
+  "status": "open",
+  "statusSource": "https://techcrunch.com/2025/01/23/metas-yann-lecun-predicts-a-new-ai-architectures-paradigm-within-5-years-and-decade-of-robotics/",
+  "en": {
+   "role": "Computer scientist, at the time chief AI scientist at Meta",
+   "subject": "The end of large language models?",
+   "summary": "LeCun considers today’s language models useful but limited. A new kind of AI is expected to replace them as the core of AI systems in three to five years.",
+   "limits": "“Them” refers to current large language models. The words come from a news report on the session in Davos, not from a recording we checked.",
+   "statusReason": "The five years run until January 2030."
+  },
+  "de": {
+   "role": "Informatiker, damals leitender KI-Wissenschaftler bei Meta",
+   "subject": "Das Ende der großen Sprachmodelle?",
+   "summary": "LeCun hält heutige Sprachmodelle für nützlich, aber begrenzt. Eine neue Art von KI soll sie in drei bis fünf Jahren als Kern von KI-Systemen ablösen.",
+   "limits": "„Them“ meint die heutigen großen Sprachmodelle. Der Wortlaut stammt aus einem Nachrichtenbericht über die Runde in Davos, nicht aus einer von uns geprüften Aufnahme.",
+   "statusReason": "Die fünf Jahre laufen bis Januar 2030."
+  },
+  "sourceTitle": "Report on the Davos session “Debating Technology”, TechCrunch",
+  "sourceUrl": "https://techcrunch.com/2025/01/23/metas-yann-lecun-predicts-a-new-ai-architectures-paradigm-within-5-years-and-decade-of-robotics/",
+  "sourceDate": "2025-01-23",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "kokotajlo-ai-2027-scenario",
+  "person": "Daniel Kokotajlo",
+  "saidOn": "2025-04-03",
+  "quote": "Aided by the new capabilities breakthroughs, Agent-3 is a fast and cheap superhuman coder.",
+  "targetFrom": 2027,
+  "targetTo": 2027,
+  "status": "not-testable",
+  "statusSource": "https://ai-2027.com/",
+  "en": {
+   "subject": "A scenario for March 2027",
+   "role": "Researcher and co-author at the AI Futures Project",
+   "summary": "In the AI Futures Project’s scenario AI 2027, a fictional lab runs 200,000 copies of a program that writes code better than people. It still needs human engineers to manage the teams.",
+   "limits": "The title is not a deadline. The authors distinguish the single year they considered most likely from the later point by which they put the chance at 50 percent.",
+   "statusReason": "The authors invented the lab and the system to illustrate one possible future. Neither is a named product to check in March."
+  },
+  "de": {
+   "subject": "Ein Szenario für März 2027",
+   "role": "Forscher und Mitautor beim AI Futures Project",
+   "summary": "Im Szenario AI 2027 des AI Futures Project betreibt ein fiktives Labor 200.000 Kopien eines Programms, das besser programmiert als Menschen. Für die Leitung der Teams braucht es weiterhin menschliche Fachkräfte.",
+   "limits": "Der Titel ist keine Frist. Die Autoren unterscheiden das aus ihrer Sicht wahrscheinlichste Einzeljahr von dem späteren Zeitpunkt, bis zu dem sie die Chance auf 50 Prozent schätzten.",
+   "statusReason": "Die Autoren erfanden das Labor und das System, um eine mögliche Zukunft zu zeigen. Es gibt also kein konkretes Produkt, das sich im März überprüfen ließe."
+  },
+  "sourceTitle": "AI 2027, March 2027: Algorithmic Breakthroughs (AI Futures Project)",
+  "sourceUrl": "https://ai-2027.com/",
+  "sourceDate": "2025-04-03",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "narayanan-kapoor-forecasting-2025",
+  "person": "Arvind Narayanan & Sayash Kapoor",
+  "saidOn": "2025-04-15",
+  "quote": "We predict that AI will not be able to meaningfully outperform trained humans (particularly teams of humans and especially if augmented with simple automated tools) at forecasting geopolitical events (say elections).",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "open",
+  "statusSource": "https://forecastingresearch.substack.com/p/ai-models-have-likely-reached-parity",
+  "en": {
+   "role": "Computer scientists at Princeton University",
+   "subject": "Can AI beat teams of political forecasters?",
+   "summary": "Narayanan and Kapoor doubt that AI will do much better than trained people at forecasting elections and other political events. They think chance leaves little room for improvement over a skilled team with simple tools.",
+   "limits": "They set no deadline and do not say how large an advantage would count as meaningful.",
+   "statusReason": "In July 2026 the team behind ForecastBench saw evidence of a tie rather than a clear AI lead. It used human scores extrapolated from 2024 and tested more than political predictions."
+  },
+  "de": {
+   "role": "Informatiker an der Princeton University",
+   "subject": "Kann KI Expertenteams bei politischen Prognosen schlagen?",
+   "summary": "Narayanan und Kapoor bezweifeln, dass KI Wahlen und andere politische Ereignisse viel besser vorhersagen wird als geschulte Menschen. Der Zufall lasse wenig Spielraum, um ein erfahrenes Team mit einfachen Hilfsmitteln zu übertreffen.",
+   "limits": "Sie nennen keine Frist und legen nicht fest, wie groß ein Vorsprung sein müsste, um ins Gewicht zu fallen.",
+   "statusReason": "Das Team von ForecastBench sah im Juli 2026 eher Hinweise auf einen Gleichstand als auf einen klaren Vorsprung der KI. Es rechnete die Ergebnisse der Fachleute von 2024 hoch und prüfte nicht nur politische Prognosen."
+  },
+  "sourceTitle": "AI as Normal Technology (Knight First Amendment Institute at Columbia University)",
+  "sourceUrl": "https://knightcolumbia.org/research/ai-as-normal-technology",
+  "sourceDate": "2025-04-15",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "hassabis-agi-april-2025",
+  "person": "Demis Hassabis",
+  "saidOn": "2025-04-20",
+  "quote": "In the next five to ten years, I think.",
+  "targetFrom": 2030,
+  "targetTo": 2035,
+  "status": "open",
+  "statusSource": "https://www.cbsnews.com/news/artificial-intelligence-google-deepmind-ceo-demis-hassabis-60-minutes-transcript/",
+  "en": {
+   "subject": "Five to ten years to general intelligence",
+   "role": "Co-founder and CEO of Google DeepMind",
+   "summary": "Scott Pelley asks when to expect artificial general intelligence. Hassabis estimates five to ten years. He imagines a system that understands what is going on around its user.",
+   "limits": "Hassabis gives a rough interval, not a probability. CBS first aired the interview in April and updated the story in August.",
+   "statusReason": "Counting from the 2025 interview, the estimate points to roughly 2030 to 2035."
+  },
+  "de": {
+   "subject": "Fünf bis zehn Jahre bis zur allgemeinen Intelligenz",
+   "role": "Mitgründer und Chef von Google DeepMind",
+   "summary": "Scott Pelley fragt, wann mit allgemeiner künstlicher Intelligenz zu rechnen sei. Hassabis schätzt fünf bis zehn Jahre. Er stellt sich ein System vor, das versteht, was um seinen Nutzer herum geschieht.",
+   "limits": "Hassabis nennt einen groben Zeitraum, keine Wahrscheinlichkeit. CBS strahlte das Gespräch im April aus und aktualisierte den Beitrag im August.",
+   "statusReason": "Vom Interview im Jahr 2025 aus gerechnet ergibt sich ungefähr der Zeitraum von 2030 bis 2035."
+  },
+  "sourceTitle": "Artificial intelligence could end disease, lead to \"radical abundance,\" Google DeepMind CEO Demis Hassabis says (CBS, 60 Minutes)",
+  "sourceUrl": "https://www.cbsnews.com/news/artificial-intelligence-google-deepmind-ceo-demis-hassabis-60-minutes-transcript/",
+  "sourceDate": "2025-08-03",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "vaishnaw-sarvam-2025",
+  "person": "Ashwini Vaishnaw",
+  "saidOn": "2025-04-26",
+  "quote": "We are confident that Sarvam's models will be competitive with global models",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "not-testable",
+  "statusSource": "https://arxiv.org/html/2608.11891v2",
+  "en": {
+   "role": "India’s minister for electronics and information technology",
+   "subject": "Can models trained in India compete with global rivals?",
+   "summary": "When India chose Sarvam to build a language model using local computing infrastructure, Vaishnaw predicted that its models would be competitive internationally. The company highlighted the importance of Indian languages.",
+   "limits": "Sarvam published the minister’s statement. It does not specify which rivals, languages or tasks should decide the comparison.",
+   "statusReason": "A 2026 review lists scores of 49.5 for Sarvam-105B and 91.2 for the leader on BrowseComp, a web research test. A gap on one test cannot settle what counts as competitive overall."
+  },
+  "de": {
+   "role": "Indiens Minister für Elektronik und Informationstechnik",
+   "subject": "Können in Indien trainierte Modelle international mithalten?",
+   "summary": "Indien wählte Sarvam aus, um ein Sprachmodell auf heimischen Rechnern zu entwickeln. Vaishnaw sagte voraus, die Modelle der Firma würden international mithalten können. Das Unternehmen betonte die Bedeutung der indischen Sprachen.",
+   "limits": "Sarvam veröffentlichte die Aussage des Ministers. Offen bleibt, welche Konkurrenten, Sprachen oder Aufgaben für den Vergleich maßgeblich sein sollen.",
+   "statusReason": "Eine Übersicht von 2026 nennt für den Webrecherchetest BrowseComp 49,5 Punkte für Sarvam-105B und 91,2 für das beste Modell. Der Abstand in einem einzelnen Test entscheidet nicht darüber, was insgesamt als konkurrenzfähig gilt."
+  },
+  "sourceTitle": "Sarvam to build India’s sovereign large language model (Sarvam AI)",
+  "sourceUrl": "https://www.sarvam.ai/blogs/indias-sovereign-llm",
+  "sourceDate": "2025-04-26",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "hassabis-agi-june-2025",
+  "person": "Demis Hassabis",
+  "saidOn": "2025-06-04",
+  "quote": "In the next five to 10 years, there’s maybe a 50 percent chance that we'll have what we define as AGI.",
+  "targetFrom": 2030,
+  "targetTo": 2035,
+  "status": "open",
+  "sourceUrl": "https://www.wired.com/story/google-deepminds-ceo-demis-hassabis-thinks-ai-will-make-humans-less-selfish/",
+  "statusSource": "https://www.wired.com/story/google-deepminds-ceo-demis-hassabis-thinks-ai-will-make-humans-less-selfish/",
+  "sourceTitle": "Demis Hassabis Embraces the Future of Work in the Age of AI, WIRED interview with Steven Levy",
+  "sourceDate": "2025-06-04",
+  "checkedOn": "2026-12-24",
+  "en": {
+   "role": "Google DeepMind CEO",
+   "subject": "A probability for general intelligence",
+   "summary": "In June, Hassabis puts a probability of roughly one half on reaching his group’s definition of general AI in the next five to ten years. He emphasizes the range of human cognitive abilities.",
+   "limits": "This adds a probability to the April estimate. In July he gives a narrower time estimate in a different interview.",
+   "statusReason": "The period he describes is still ahead. A single impressive performance does not cover the range of abilities he describes."
+  },
+  "de": {
+   "role": "Vorstandschef von Google DeepMind",
+   "subject": "Eine Wahrscheinlichkeit für allgemeine Intelligenz",
+   "summary": "Im Juni schätzt Hassabis die Chance, in fünf bis zehn Jahren allgemeine KI nach der Definition seines Teams zu erreichen, auf etwa die Hälfte. Er betont die Bandbreite menschlicher Denkfähigkeiten.",
+   "limits": "Damit ergänzt er die Schätzung vom April um eine Wahrscheinlichkeit. Im Juli nennt er in einem anderen Gespräch einen engeren Zeitraum.",
+   "statusReason": "Der genannte Zeitraum liegt noch vor uns. Eine einzelne beeindruckende Leistung deckt die beschriebene Bandbreite nicht ab."
+  }
+ },
+ {
+  "id": "hassabis-agi-july-2025",
+  "person": "Demis Hassabis",
+  "saidOn": "2025-07-23",
+  "quote": "My estimate is sort of 50% chance by in the next five years, so by 2030 let’s say.",
+  "targetFrom": null,
+  "targetTo": 2030,
+  "status": "open",
+  "statusSource": "https://lexfridman.com/demis-hassabis-2-transcript/",
+  "en": {
+   "subject": "Even odds by 2030",
+   "role": "Co-founder and CEO of Google DeepMind",
+   "summary": "Hassabis now gives a probability for the early end of his April estimate. He puts the chance of AI matching the range of human cognitive abilities by 2030 at about 50 percent.",
+   "limits": "This need not contradict his earlier range. The transcript preserves his hesitation at 52:33.",
+   "statusReason": "The five years he allows have not elapsed. The figure is his estimate of the odds, not a deadline."
+  },
+  "de": {
+   "subject": "Eine Chance von 50 Prozent bis 2030",
+   "role": "Mitgründer und Chef von Google DeepMind",
+   "summary": "Hassabis nennt nun eine Wahrscheinlichkeit für den Beginn des im April geschätzten Zeitraums. Die Chance, dass KI bis 2030 die ganze Bandbreite menschlicher Denkfähigkeiten erreicht, schätzt er auf etwa 50 Prozent.",
+   "limits": "Das muss seiner früheren Zeitspanne nicht widersprechen. Das Transkript gibt bei Minute 52:33 auch sein Zögern wieder.",
+   "statusReason": "Die genannten fünf Jahre sind noch nicht um. Die Zahl gibt seine Einschätzung der Wahrscheinlichkeit an, keine Frist."
+  },
+  "sourceTitle": "Demis Hassabis: Future of AI, Simulating Reality, Physics and Video Games (Lex Fridman Podcast #475)",
+  "sourceUrl": "https://lexfridman.com/demis-hassabis-2-transcript/",
+  "sourceDate": "2025-07-23",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "goertzel-agi-2025",
+  "person": "Ben Goertzel",
+  "saidOn": "2025-09-04",
+  "quote": "So since I think we’re probably going to get to human level AGI, roughly on Kurzweil’s timeline of 2029…",
+  "targetFrom": 2027,
+  "targetTo": 2029,
+  "status": "open",
+  "statusSource": "https://singularitynet.io/dr-ben-goertzels-conversation-with-dr-gary-marcus-at-the-world-ai-summit-2025/",
+  "en": {
+   "subject": "When could AI match us across tasks?",
+   "role": "AI researcher at SingularityNET",
+   "summary": "In a debate with Gary Marcus, Goertzel broadly agrees with Ray Kurzweil. He expects human-level general intelligence around 2029, possibly a couple of years sooner.",
+   "limits": "The date is when SingularityNET published the transcript. Goertzel distinguishes reaching human ability from going far beyond it.",
+   "statusReason": "Even his earlier possibility, about two years before 2029, is still ahead."
+  },
+  "de": {
+   "subject": "Wann kann KI auf vielen Gebieten mit Menschen mithalten?",
+   "role": "KI-Forscher bei SingularityNET",
+   "summary": "Im Gespräch mit Gary Marcus stimmt Goertzel Ray Kurzweil weitgehend zu. Er erwartet allgemeine künstliche Intelligenz auf menschlichem Niveau um 2029, vielleicht schon zwei Jahre früher.",
+   "limits": "Das Datum bezeichnet die Veröffentlichung des Gesprächs durch SingularityNET. Goertzel unterscheidet zwischen dem Erreichen und dem deutlichen Übertreffen menschlicher Fähigkeiten.",
+   "statusReason": "Selbst der frühere Zeitpunkt, den er für möglich hält, liegt noch in der Zukunft: etwa zwei Jahre vor 2029."
+  },
+  "sourceTitle": "Dr. Ben Goertzel’s Conversation with Dr. Gary Marcus at the World AI Summit 2025 (SingularityNET)",
+  "sourceUrl": "https://singularitynet.io/dr-ben-goertzels-conversation-with-dr-gary-marcus-at-the-world-ai-summit-2025/",
+  "sourceDate": "2025-09-04",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "li-robot-training-2025",
+  "person": "Fei-Fei Li",
+  "saidOn": "2025-11-10",
+  "quote": "As they increase their perceptual fidelity and computational efficiency, outputs of world models can rapidly close the gap between simulation and reality. This will in turn help train robots across simulations of countless states, interactions and environments.",
+  "targetFrom": null,
+  "targetTo": null,
+  "status": "partly",
+  "statusSource": "https://arxiv.org/abs/2607.02431",
+  "en": {
+   "role": "Computer vision researcher at Stanford and cofounder of World Labs",
+   "subject": "Can robots learn in simulated situations?",
+   "summary": "Li expects robots to learn from many more situations than people can demonstrate. She thinks models that predict how a scene changes will make simulated practice more useful in the physical world.",
+   "limits": "Li gives no deadline. The prediction concerns how robots learn, not when they might live or work alongside us.",
+   "statusReason": "In a 2026 preprint, the WorldSample team reports that robots handled objects more successfully after training on both real and simulated examples. The experiments still relied on real trials and covered a narrow set of tasks."
+  },
+  "de": {
+   "role": "Forscherin für maschinelles Sehen an der Stanford University und Mitgründerin von World Labs",
+   "subject": "Können Roboter in simulierten Situationen lernen?",
+   "summary": "Li erwartet, dass Roboter aus weit mehr Situationen lernen werden, als Menschen ihnen vorführen können. Modelle, die Veränderungen einer Szene vorhersagen, sollen das Üben in Simulationen für den Einsatz in der realen Welt nützlicher machen.",
+   "limits": "Li nennt keine Frist. Die Prognose betrifft die Art, wie Roboter lernen, nicht den Zeitpunkt, ab dem sie mit uns leben oder arbeiten könnten.",
+   "statusReason": "Das WorldSample-Team berichtet 2026 in einem Vorabdruck, dass Roboter nach dem Training mit realen und simulierten Beispielen erfolgreicher mit Gegenständen umgingen. Die Versuche erforderten weiterhin echte Übungsdurchläufe und deckten nur wenige Aufgaben ab."
+  },
+  "sourceTitle": "From Words to Worlds: Spatial Intelligence is AI’s Next Frontier",
+  "sourceUrl": "https://drfeifei.substack.com/p/from-words-to-worlds-spatial-intelligence",
+  "sourceDate": "2025-11-10",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "kokotajlo-coding-dec-2025",
+  "person": "Daniel Kokotajlo",
+  "saidOn": "2025-12-30",
+  "quote": "I think probably it is my intuitions that are wrong though, which is why I’ve updated towards longer timelines; I’m mostly just going with what the model says rather than my intuitions.",
+  "targetFrom": 2029,
+  "targetTo": 2029,
+  "status": "open",
+  "statusSource": "https://blog.ai-futures.org/p/ai-futures-model-dec-2025-update",
+  "en": {
+   "subject": "When could AI take over programming?",
+   "role": "Researcher and co-author at the AI Futures Project",
+   "summary": "After the team revises its model, Kokotajlo puts the chance of fully automating coding at 50 percent by December 2029. His intuition had suggested it would happen sooner.",
+   "limits": "This is his personal estimate as of December 30. The team is now asking when an AI company would choose coding tools over its human programmers if forced to choose.",
+   "statusReason": "December 2029 is still ahead. The forecast gives a probability, not a firm delivery date."
+  },
+  "de": {
+   "subject": "Wann könnte KI das Programmieren übernehmen?",
+   "role": "Forscher und Mitautor beim AI Futures Project",
+   "summary": "Nachdem das Team sein Modell überarbeitet hat, schätzt Kokotajlo die Chance auf eine vollständige Automatisierung des Programmierens bis Dezember 2029 auf 50 Prozent. Seinem Gefühl nach wäre es früher so weit gewesen.",
+   "limits": "Das ist seine persönliche Schätzung vom 30. Dezember. Das Team fragt nun, wann ein KI-Unternehmen im Zweifel lieber auf seine Programmierer als auf seine KI-Werkzeuge verzichten würde.",
+   "statusReason": "Dezember 2029 liegt noch in der Zukunft. Die Prognose nennt eine Wahrscheinlichkeit, keinen festen Liefertermin."
+  },
+  "sourceTitle": "AI Futures Model: Dec 2025 Update (AI Futures Project, Daniel’s forecast)",
+  "sourceUrl": "https://blog.ai-futures.org/p/ai-futures-model-dec-2025-update",
+  "sourceDate": "2025-12-31",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "amodei-powerful-2026",
+  "person": "Dario Amodei",
+  "saidOn": "2026-01",
+  "quote": "As I wrote in Machines of Loving Grace, powerful AI could be as little as 1–2 years away, although it could also be considerably further out.",
+  "targetFrom": 2027,
+  "targetTo": 2028,
+  "status": "open",
+  "sourceUrl": "https://www.darioamodei.com/essay/the-adolescence-of-technology",
+  "statusSource": "https://www.darioamodei.com/essay/the-adolescence-of-technology",
+  "sourceTitle": "The Adolescence of Technology, introductory discussion of powerful AI",
+  "sourceDate": "2026-01",
+  "checkedOn": "2026-12-24",
+  "en": {
+   "role": "Anthropic CEO",
+   "subject": "A second look at the early window for powerful AI",
+   "summary": "In January 2026 Amodei says that the kind of powerful AI he described in 2024 might be only one or two years away. His earlier essay had mentioned 2026 itself as a possibility.",
+   "limits": "The dates describe the earliest window he discusses, not a firm deadline or a probability interval. Amodei himself presents this as what he had already written in 2024.",
+   "statusReason": "The window named in 2026 starts in 2027 and the essay again explicitly allows a later arrival."
+  },
+  "de": {
+   "role": "Vorstandschef von Anthropic",
+   "subject": "Das frühe Zeitfenster für besonders leistungsfähige KI, zum zweiten Mal",
+   "summary": "Im Januar 2026 hält Amodei die in seinem Aufsatz von 2024 beschriebene KI schon in ein bis zwei Jahren für möglich. Damals hatte er als früheste Möglichkeit das Jahr 2026 selbst genannt.",
+   "limits": "Die Jahreszahlen bezeichnen das früheste genannte Zeitfenster, keine feste Frist und kein Wahrscheinlichkeitsintervall. Amodei selbst verweist darauf, dass er das schon 2024 geschrieben habe.",
+   "statusReason": "Das 2026 genannte Zeitfenster beginnt 2027, und der Text lässt erneut ausdrücklich eine spätere Entwicklung zu."
+  }
+ },
+ {
+  "id": "musk-smarter-2026",
+  "person": "Elon Musk",
+  "saidOn": "2026-01-22",
+  "quote": "We might have AI that is smarter than any human by the end of this year, and I would say no later than next year",
+  "targetFrom": null,
+  "targetTo": 2027,
+  "status": "not-testable",
+  "statusSource": "https://www.weforum.org/stories/artificial-intelligence/elon-musk-technology-abundant-future-davos-2026",
+  "en": {
+   "subject": "A later date for surpassing any one person",
+   "role": "Entrepreneur and founder of xAI",
+   "summary": "In Davos, Musk now says AI might surpass any individual by the end of 2026, and no later than 2027. In March 2024 he had called that probable for 2025.",
+   "limits": "The quote follows press reports of the January 22 conversation. The World Economic Forum’s own account leaves out the second half of the sentence.",
+   "statusReason": "The new date still comes without a test of what counts as smarter."
+  },
+  "de": {
+   "subject": "Klüger als jeder Mensch: ein späterer Termin",
+   "role": "Unternehmer und Gründer von xAI",
+   "summary": "In Davos hält Musk es nun für möglich, dass KI bis Ende 2026 jeden einzelnen Menschen übertrifft, spätestens aber 2027. Im März 2024 hatte er das für 2025 für wahrscheinlich gehalten.",
+   "limits": "Das Zitat folgt Presseberichten über das Gespräch vom 22. Januar. Der Bericht des Weltwirtschaftsforums lässt die zweite Hälfte des Satzes weg.",
+   "statusReason": "Auch beim neuen Termin bleibt offen, wie man prüfen könnte, wer klüger ist."
+  },
+  "sourceTitle": "Deccan Chronicle — AI Will Be Smarter Than All of Humanity Collectively in Five Years: Musk at Davos",
+  "sourceUrl": "https://www.deccanchronicle.com/technology/in-other-news/ai-will-be-smarter-than-all-of-humanity-collectively-in-five-years-musk-at-davos-1932179",
+  "sourceDate": "2026-01-23",
+  "checkedOn": "2026-12-24",
+  "otherSources": [
+   {
+    "title": "Elon Musk at Davos 2026: why technology could shape a more 'abundant future' (World Economic Forum)",
+    "url": "https://www.weforum.org/stories/artificial-intelligence/elon-musk-technology-abundant-future-davos-2026",
+    "date": "2026-01-24",
+    "note": "shortens the sentence"
+   }
+  ]
+ },
+ {
+  "id": "kokotajlo-coding-apr-2026",
+  "person": "Daniel Kokotajlo",
+  "saidOn": "2026-04-02",
+  "quote": "Daniel’s Automated Coder (AC) median has moved from late 2029 to mid 2028, and Eli’s forecast has moved a similar amount.",
+  "targetFrom": 2028,
+  "targetTo": 2028,
+  "status": "open",
+  "statusSource": "https://blog.aifutures.org/p/q1-2026-timelines-update",
+  "en": {
+   "subject": "A shorter wait for automated coding",
+   "role": "Researcher and co-author at the AI Futures Project",
+   "summary": "AI systems are handling longer programming tasks sooner than expected. In a joint update, the authors move Kokotajlo’s 50 percent estimate for automating coding forward from late 2029 to mid-2028.",
+   "limits": "The test is a hypothetical choice for one AI company: give up its human programmers or give up AI for coding. It does not predict actual layoffs.",
+   "statusReason": "Mid-2028 is still ahead. The team reports faster progress on coding tasks, not that AI can already replace a whole engineering staff."
+  },
+  "de": {
+   "subject": "Weniger Zeit bis zur Automatisierung des Programmierens",
+   "role": "Forscher und Mitautor beim AI Futures Project",
+   "summary": "KI bewältigt früher als erwartet längere Programmieraufgaben. In ihrem gemeinsamen Bericht ziehen die Autoren Kokotajlos 50-Prozent-Schätzung für die Automatisierung des Programmierens von Ende 2029 auf Mitte 2028 vor.",
+   "limits": "Es geht um eine hypothetische Wahl für ein KI-Unternehmen: auf seine Programmierer verzichten oder auf KI zum Programmieren. Entlassungen sagt die Prognose nicht voraus.",
+   "statusReason": "Mitte 2028 liegt noch in der Zukunft. Das Team berichtet von schnelleren Fortschritten bei Programmieraufgaben, nicht vom Ersatz einer ganzen Entwicklungsabteilung."
+  },
+  "sourceTitle": "Q1 2026 Timelines Update (AI Futures Project)",
+  "sourceUrl": "https://blog.aifutures.org/p/q1-2026-timelines-update",
+  "sourceDate": "2026-04-02",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "goertzel-agi-2026",
+  "person": "Ben Goertzel",
+  "saidOn": "2026-07-20",
+  "quote": "could we get human level AGI next year? Yeah? I think so.",
+  "targetFrom": 2027,
+  "targetTo": 2033,
+  "status": "open",
+  "statusSource": "https://www.iheart.com/podcast/1119-inner-cosmos-with-david-e-110885566/episode/ep163-how-quickly-does-ai-become-smarter-than-humanity-with-ben-goertzel-339221611/",
+  "en": {
+   "subject": "How uncertain is 2029?",
+   "role": "AI researcher at SingularityNET",
+   "summary": "Goertzel still finds 2029 plausible for human-level general intelligence. He tells David Eagleman he can imagine 2027 but also 2033. He strongly doubts it will take until 2050.",
+   "limits": "These are examples, not firm bounds. The wording follows the podcast transcript at 23:06.",
+   "statusReason": "Both years he mentions as possibilities, 2027 and 2033, are still ahead."
+  },
+  "de": {
+   "subject": "Wie unsicher ist die Jahreszahl 2029?",
+   "role": "KI-Forscher bei SingularityNET",
+   "summary": "Für allgemeine künstliche Intelligenz auf menschlichem Niveau hält Goertzel 2029 weiter für plausibel. Gegenüber David Eagleman nennt er 2027, aber auch 2033 als denkbare Jahre. Dass es bis 2050 dauert, bezweifelt er stark.",
+   "limits": "Das sind Beispiele, keine festen Grenzen. Der Wortlaut folgt dem Podcast-Transkript ab Minute 23:06.",
+   "statusReason": "Die beiden Jahre, die er als Möglichkeiten nennt, 2027 und 2033, liegen noch in der Zukunft."
+  },
+  "sourceTitle": "How Quickly Does AI Become Smarter Than Humanity? (Inner Cosmos with David Eagleman, episode 163)",
+  "sourceUrl": "https://www.iheart.com/podcast/1119-inner-cosmos-with-david-e-110885566/episode/ep163-how-quickly-does-ai-become-smarter-than-humanity-with-ben-goertzel-339221611/",
+  "sourceDate": "2026-07-20",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "kokotajlo-coding-aug-2026",
+  "person": "Daniel Kokotajlo",
+  "saidOn": "2026-08-16",
+  "quote": "So I’ll just go with what the model says for AC, except slightly more confident since all 3 anchoring methods give similar results, and one month sooner to incorporate the 75% AI 2027 speed method.",
+  "targetFrom": 2027,
+  "targetTo": 2027,
+  "status": "open",
+  "statusSource": "https://blog.aifutures.org/p/q25-2026-timelines-update-uplift",
+  "en": {
+   "subject": "Three ways to estimate when AI can take over coding",
+   "role": "Researcher and co-author at the AI Futures Project",
+   "summary": "The team compares task duration, the time programmers save with AI and AI company revenue. Kokotajlo now puts the chance of full coding automation at 50 percent by November 2027.",
+   "limits": "His own August chart says November, one month earlier than the model’s December estimate. In his November update he cites December in retrospect.",
+   "statusReason": "The November 2027 estimate is still in the future. The three methods are projections, not observations of full automation."
+  },
+  "de": {
+   "subject": "Drei Wege zur Schätzung, wann KI das Programmieren übernehmen kann",
+   "role": "Forscher und Mitautor beim AI Futures Project",
+   "summary": "Das Team vergleicht Aufgabendauer, Zeitersparnis beim Programmieren mit KI und Umsätze von KI-Unternehmen. Kokotajlo schätzt die Chance auf eine vollständige Automatisierung des Programmierens bis November 2027 nun auf 50 Prozent.",
+   "limits": "Sein eigenes Diagramm vom August nennt November, einen Monat vor der Modellschätzung für Dezember. Im November nennt er rückblickend den Dezembertermin.",
+   "statusReason": "November 2027 liegt noch in der Zukunft. Die drei Verfahren liefern Hochrechnungen, keine Beobachtungen einer vollständigen Automatisierung."
+  },
+  "sourceTitle": "Q2.5 2026 Timelines Update: Uplift and Revenue (AI Futures Project, Daniel’s forecast)",
+  "sourceUrl": "https://blog.aifutures.org/p/q25-2026-timelines-update-uplift",
+  "sourceDate": "2026-08-16",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "kokotajlo-research-aug-2026",
+  "person": "Daniel Kokotajlo",
+  "saidOn": "2026-08-16",
+  "quote": "my 50% mark for SAR was December 2028.",
+  "targetFrom": 2028,
+  "targetTo": 2028,
+  "status": "open",
+  "statusSource": "https://blog.aifutures.org/p/q35-timelines-update-looks-like-the",
+  "en": {
+   "subject": "When could AI outperform a research team?",
+   "role": "Researcher and co-author at the AI Futures Project",
+   "summary": "Kokotajlo gives AI a 50 percent chance by December 2028 of becoming a better choice for an AI company than a team of top human researchers working without AI. He calls this milestone Superhuman AI Researcher, or SAR.",
+   "limits": "The date is that of the August forecast. The quote comes from Kokotajlo’s own account of it in the November update.",
+   "statusReason": "December 2028 is still ahead. Kokotajlo revises his estimate in November 2026."
+  },
+  "de": {
+   "subject": "Wann könnte KI ein Forschungsteam übertreffen?",
+   "role": "Forscher und Mitautor beim AI Futures Project",
+   "summary": "Kokotajlo schätzt die Chance auf 50 Prozent, dass ein KI-Unternehmen bis Dezember 2028 mit automatisierter Forschung besser fährt als mit einem Spitzenteam ohne KI. Diesen Meilenstein nennt er Superhuman AI Researcher, kurz SAR.",
+   "limits": "Das Datum bezeichnet die Augustprognose. Das Zitat stammt aus Kokotajlos eigenem Rückblick im Novemberbericht.",
+   "statusReason": "Dezember 2028 liegt noch in der Zukunft. Im November 2026 korrigiert Kokotajlo seine Schätzung."
+  },
+  "sourceTitle": "Q3.5 Timelines Update: Looks Like the Intelligence Explosion Will Happen in 2027 After All (AI Futures Project, Daniel’s account of his August forecast)",
+  "sourceUrl": "https://blog.aifutures.org/p/q35-timelines-update-looks-like-the",
+  "sourceDate": "2026-11-10",
+  "checkedOn": "2026-12-24"
+ },
+ {
+  "id": "kokotajlo-research-nov-2026",
+  "person": "Daniel Kokotajlo",
+  "saidOn": "2026-11-10",
+  "quote": "let’s say May 2027 for SAR median, i.e., 50% chance of SAR by May 2027.",
+  "targetFrom": 2027,
+  "targetTo": 2027,
+  "status": "open",
+  "statusSource": "https://blog.aifutures.org/p/q35-timelines-update-looks-like-the",
+  "en": {
+   "subject": "An earlier date for AI to outperform a research team",
+   "role": "Researcher and co-author at the AI Futures Project",
+   "summary": "For AI research itself, Kokotajlo moves his 50 percent estimate from December 2028 to May 2027. He cites evidence that AI is speeding up research more than he expected.",
+   "limits": "The comparison is between automated researchers and a team of top human researchers without AI. It goes beyond writing code but does not cover every occupation.",
+   "statusReason": "May 2027 has not arrived. The authors say the timing depends in part on whether developers deliberately slow progress."
+  },
+  "de": {
+   "subject": "Ein früherer Termin für KI in der Forschung",
+   "role": "Forscher und Mitautor beim AI Futures Project",
+   "summary": "Für die KI-Forschung selbst zieht Kokotajlo seine 50-Prozent-Schätzung von Dezember 2028 auf Mai 2027 vor. Er verweist auf Hinweise, dass KI die Forschung stärker beschleunigt als erwartet.",
+   "limits": "Verglichen werden automatisierte Forschung und die Arbeit eines Teams von Spitzenforschern ohne KI. Das geht über das Programmieren hinaus, umfasst aber nicht alle Berufe.",
+   "statusReason": "Mai 2027 liegt noch in der Zukunft. Laut den Autoren hängt der Zeitpunkt unter anderem davon ab, ob Entwickler den Fortschritt bewusst bremsen."
+  },
+  "sourceTitle": "Q3.5 Timelines Update: Looks Like the Intelligence Explosion Will Happen in 2027 After All (AI Futures Project, Daniel’s forecast)",
+  "sourceUrl": "https://blog.aifutures.org/p/q35-timelines-update-looks-like-the",
+  "sourceDate": "2026-11-10",
+  "checkedOn": "2026-12-24"
+ }
+]

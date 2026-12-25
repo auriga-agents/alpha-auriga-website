@@ -2,7 +2,7 @@
 
 ## Current pages
 
-`tools.navigation` rebuilds the current pages from the closed release snapshots and the reading sources, and writes the difference to the navigation release. Without a change in the sources this is the portrait release, byte for byte. With `--without-portraits` it rebuilds the older navigation overlay, which replaces 38 files on the reading release, including the unpublished settings texts. The builder never uses the full website build. From a clean checkout with the locked npm dependencies cached, Quarto and Pandoc available:
+`tools.navigation` rebuilds the current pages from the closed release snapshots and the reading sources, and writes the difference to the navigation release. Without a change in the sources this is the portrait release, byte for byte (since the correction of 25 December 2026 only with the old sentence on inner speech). With `--without-portraits` it rebuilds the older navigation overlay, which replaces 38 files on the reading release, including the unpublished settings texts. The builder never uses the full website build. From a clean checkout with the locked npm dependencies cached, Quarto and Pandoc available:
 
 ```sh
 npm ci --offline --ignore-scripts --no-audit --no-fund
@@ -29,6 +29,30 @@ For a later release, first add the published release to the snapshots of the bui
 
 For each reading page, `READING_SHELL` pins the markup outside the JSON-LD and article. The hash is SHA-256 over the canonical JSON array of the three exact strings split by `reading_article`. `READING_SCRIPTS` pins every script and module dependency by path and inventory digest. Before updating a pin, independently review the code, compare it with the home pages and inspect both language trees; never generate approvals from a candidate in the planner. Weekly edits inside the articles and JSON-LD need no shell change. A later release still needs a fresh base, replacement map and review.
 
+## History page and bibliography
+
+`tools.collection` builds the release that follows the portraits: `events.html` ("Was geschehen ist" / "What has happened") and `bibliography.html` in both languages, their Markdown copies, both search indexes, `llms.txt` and four files in `/assets/`. It needs only Python and Pandoc.
+
+```sh
+python3 -m tools.collection ../history-overlay
+diff -qr releases/2026-12-25-history-library ../history-overlay
+python3 -m unittest tests.test_collection
+python3 -m tests.test_foreign ../history-overlay
+node tools/collection-browser.cjs SNAPSHOT ../history-overlay SCREENSHOTS
+```
+
+The browser suite runs in Chromium; a fourth argument names another installed Playwright browser (`firefox`, `webkit`).
+
+- **The addresses stay.** The language switch and the redirect expect the same file name in both languages, so different German and English names would lead to missing pages. All 25 published events are in the new page, and their old anchors (`events.html#inner-speech`) open the new entry.
+- **Another base** before the release: change `COLLECTION_BASE` in `tools/deploy.py` and rebuild. Only `.overlay.json` may change, if the files that the release replaces are the same.
+- **Data.** `data/history/`: `history.json` (developments and links), `predictions.json`, `people.json` (rows and revisions), `growth.json`, `figures.json` (numbers and texts of the 148 graphics), `text.json` and `labels.json` (texts of the page), `layout.json` (positions in the network). An entry with `eventRef` takes missing fields from `data/reading/events.json`. `data/library/`: `works.json`, `themes.json`, `hosts.json` (hosts that the page may link; an unknown one stops the build) and titles.
+- **Changes.** After new developments, links or short names run `python3 -m tools.history_layout 160000 2 3 5`, which searches positions without collisions. Date, target years and status of a statement also stand in `figures.json`; a test compares them. Every new page needs new pins: recompute them separately, never with the planner.
+- **Values without a licence.** TOP500 and Nordhaus state no licence. `growth.json` has only rounded positions for our own drawing, no published numbers, and the page names the source instead of a table. Do not add the numbers without permission.
+- **Links.** Only `https`, no UUID in an address (it looks like a visitor ID and is refused), no copies on course pages. Prefer the DOI, the publisher or a repository.
+- **Quarto sources.** `bibliography.qmd` holds only the title and a place for the article. `events.qmd` is unchanged, because the older releases are rebuilt from it. The planner refuses a plain render of both pages.
+
+The corrected sentence on inner speech is in `data/reading/events.json`. The rebuild tests of the older releases put the published sentence back first.
+
 ## Original addition-only release
 
 Use Python 3.10+, Quarto (tested with 1.11.10) and Pandoc (3.15). From a clean checkout, give the build a new directory outside the site:
@@ -45,7 +69,7 @@ The builder stages only `events`, `development` and `meet` from each language in
 
 ## Editorial changes
 
-- Weekly updates change only `data/reading/events.json`. Keep the permanent `id` even when correcting a date or title. Enter ISO dates, a primary HTTPS source, kind (`research`, `product`, `policy`, `survey`) and `title`, `summary` and `limits` in both languages. `checkedOn` is the day the source was opened, not the build date. `reviewedOn` at the top is the day a second reviewer finished checking all entries at their sources, in both languages. Leave `draft` true until the release is approved; the build refuses `false` without that review. A build does not verify claims or authorize release.
+- Weekly updates change `data/reading/events.json` and, since the history release, `data/history/history.json` with a graphic in `figures.json`. Keep the permanent `id` even when correcting a date or title. Enter ISO dates, a primary HTTPS source, kind (`research`, `product`, `policy`, `survey`) and `title`, `summary` and `limits` in both languages. `checkedOn` is the day the source was opened, not the build date. `reviewedOn` at the top is the day a second reviewer finished checking all entries at their sources, in both languages. Leave `draft` true until the release is approved; the build refuses `false` without that review. A build does not verify claims or authorize release.
 - Keep author-supplied English introductions in `data/reading/intro-NAME.md` and translations in `intro-NAME.de.md` (lowercase filenames, first line `# Name`). An absent text leaves a marked gap. Use prose and ordinary Markdown links only.
 - The first addition is pinned to the settings release recorded in `releases/README.md`. Before considering a different base, review its HTML inventory, closure notices, CSS and assets, then update the snapshot and pin together. A stale base is not a reason to bypass a refusal.
 

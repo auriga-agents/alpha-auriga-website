@@ -216,7 +216,10 @@ def rendered():
         check_path(path)
         require(file.is_file() and not ('/' + path).startswith(PREFIX), 'Invalid file or MIP collision')
         result['/' + path] = file.read_bytes()
-        if READING_PATH.fullmatch('/' + path):
+        # The source of the bibliography has only this form; the events also have the older, plain one.
+        if '/' + path in COLLECTION_ROOTS and (b'/assets/' in result['/' + path] or not READING_PATH.fullmatch('/' + path)):
+            check_collection('/' + path, result['/' + path])
+        elif READING_PATH.fullmatch('/' + path):
             check_reading('/' + path, result['/' + path])
         if '/' + path in PORTRAITS:
             check_portrait('/' + path, result['/' + path])
@@ -301,7 +304,8 @@ READING_SCRIPTS = {
 }
 
 
-def reading_article(path, text):
+def shell_and_article(path, text, shells):
+    """Split a page at the structured data and <main>. Everything around them must be the reviewed shell."""
     try:
         start, rest = text.split('<script type="application/ld+json">')
         info, rest = rest.split('</script>', 1)
@@ -309,11 +313,15 @@ def reading_article(path, text):
         body, end = rest.split('</main>', 1)
     except ValueError:
         raise Refusal('Unexpected shell in a reading page') from None
-    require(sha256(encoded([start, middle, end])) == READING_SHELL.get(path),
+    require(sha256(encoded([start, middle, end])) == shells.get(path),
             f'Unreviewed shell in a reading page: {path}')
     require('<' not in info, 'Markup in reading page structured data')
     check_data(info)
-    article = '<main ' + body + '</main>'
+    return '<main ' + body + '</main>'
+
+
+def reading_article(path, text):
+    article = shell_and_article(path, text, READING_SHELL)
     require(not re.search(r'<(?!/?(?:main|header|div|section|h[12]|p|strong|em|a|span|br)\b)', article),
             'Unexpected markup in a reading page article')
     return article
@@ -398,8 +406,8 @@ def check_link(url, load=False):
             parts.scheme == 'https' and parts.netloc)), f'Unexpected link in a reading file: {url[:80]}')
 
 
-def check_reading(path, data):
-    """The plan lists only digests, so the bytes of a reading file are checked here."""
+def reading_text(path, data):
+    """The text of a reading file, without invisible characters, function addresses and visitor IDs."""
     try:
         text = data.decode()
     except UnicodeDecodeError:
@@ -413,6 +421,12 @@ def check_reading(path, data):
                     f'Invisible character U+{ord(c):04X} in a reading file: {path}, line {number}')
     require(not private(text),
             f'Function or visitor ID in a reading file: {path}')
+    return text
+
+
+def check_reading(path, data):
+    """The plan lists only digests, so the bytes of a reading file are checked here."""
+    text = reading_text(path, data)
     if path.endswith('.html'):
         if '<script src="/auto-lang-redirect.js"></script>' in text:
             text = reading_article(path, text)
@@ -464,6 +478,8 @@ def check_search(path, data, published):
                         f'Invisible character U+{ord(c):04X} {where}')
 
 
+# The published portrait release.
+COLLECTION_BASE = '6b2e59797e89a3fd5f5d4f02'
 PORTRAIT_BASE = '6b2d664f830c93c37c254ca3'
 PORTRAITS = {
     '/images/dione.webp': '58c4e310d8cf9bc4a286bbbbdcf6a7f07799d3562293949512729c089adc311e',
@@ -513,6 +529,136 @@ def check_introduction(path, data, pictures):
     require(not pictures or with_portraits(path, plain) == data, f'Unexpected portrait markup: {path}')
 
 
+# The history page and the bibliography. They have drawings, folds, filters and one style and one script each,
+# which the other reading pages must not have. So they have their own shell pins and their own rule, and like
+# the introductions they need an approval for each base as well.
+COLLECTION_ROOTS = {'/events.html': 'aa-history', '/de/events.html': 'aa-history',
+                    '/bibliography.html': 'aa-library', '/de/bibliography.html': 'aa-library'}
+COLLECTION_SHELL = {
+    '/events.html': 'd15e8c085cdd9cf21fe72f81219ab35e21e42a8da0f7bfd70373d1444ccb55cd',
+    '/de/events.html': '77a68ada9eb97afcddd52cf131aec45e50377ec98cc8ec9f61e9007532f50c1b',
+    '/bibliography.html': '95e14180d441b34b98a76f162633e743a1364f29146f73cfcc28afa4e7faabc5',
+    '/de/bibliography.html': '23349fd02a2d3252957a5d37c19cd30f718543e61c9bc5bf2e427f3cac9aa186',
+}
+# Published inventory SHA-1 of the styles and scripts, as for READING_SCRIPTS.
+COLLECTION_FILES = {
+    '/assets/history.css': '57e774229f48b1946964ddecd1a3eafb2d92ed5d',
+    '/assets/history.js': 'a13c84e6ff86cc7407c06835b56813ebf4ad72d6',
+    '/assets/library.css': '1c66365eb07adcf68eedea6a850182a516ce7b4b',
+    '/assets/library.js': '37c3539ad28f8f0fd4f5fb4874ae5dfaa6a8678c',
+}
+# The first release adds these files and replaces exactly these paths.
+COLLECTION_CHANGES = COLLECTION_ROOTS.keys() | {path.replace('.html', '.md') for path in COLLECTION_ROOTS} | {
+    '/search.json', '/de/search.json', '/llms.txt'}
+COLLECTION_TAGS = {
+    'aa-history': set('main h1 h2 h3 h4 p a b strong small sup br span i ul li div section article aside figure figcaption '
+                      'details summary blockquote button table caption thead tbody tr th td '
+                      'svg g defs radialgradient stop title text tspan path line rect circle'.split()),
+    'aa-library': set('main h1 h2 h3 h4 p a b em small br span i ul ol li dl dt dd div section details summary button '
+                      'label input select option table thead tbody tr th td'.split()),
+}
+NUMBER = r'-?(?:\d+\.?\d*|\.\d+)'
+COLLECTION_VALUES = {name: re.compile(pattern) for names, pattern in (
+    ('id aria-labelledby aria-describedby', r'[\w./() -]+'),
+    ('class', r'[a-z][a-z0-9 -]*'),
+    ('lang hreflang', r'[a-z]{2}'),
+    ('role', 'cell|columnheader|group|heading|img|list|listitem|navigation|row|rowgroup|rowheader|search|status|table'),
+    ('type', 'button|search'), ('name', '[qtp]'), ('scope', 'col|row'), ('tabindex', '-1'),
+    ('autocomplete', 'off'), ('spellcheck', 'false'), ('aria-hidden aria-pressed', 'true|false'), ('aria-live', 'polite'),
+    ('aria-level', '[34]'), ('value', r'[a-z0-9:-]*'), ('overflow', 'visible'),
+    ('fill stroke', r'#[0-9a-f]{6}|none|url\(#g-[a-z]+\)'),
+    ('text-anchor', 'start|middle|end'), ('font-weight', '700'), ('font-family', 'Roboto, sans-serif'),
+    ('x y x1 y1 x2 y2 cx cy r rx dy width height offset font-size stroke-width pathlength', NUMBER + '%?'),
+    ('viewbox stroke-dasharray', f'{NUMBER}(?: {NUMBER})*'),
+    ('d', r'M[MLHVCQAZmlhvcqaz\d. -]*'), ('transform', rf'translate\({NUMBER} {NUMBER}\)(?: rotate\({NUMBER}\))?'),
+    ('data-star data-a data-b data-t data-p data-k data-kind', r'[a-z0-9-]*'),
+    ('data-year data-from data-to data-top data-bottom', r'\d+'),
+    ('data-entry-spacing data-line-spacing', r'\d'),
+    # Sentences for screen readers and for the script, which sets them as text only.
+    ('aria-label data-l data-text data-count data-none data-shown data-hit data-close data-before data-after data-alone data-to-entry',
+     r'[^<>]+'),
+) for name in names.split()}
+COLLECTION_FLAGS = {'hidden', 'open', 'data-e'}
+COLLECTION_ONLY = {'href': {'a'}, 'hreflang': {'a'}, 'type': {'button', 'input'}, 'name': {'input', 'select'},
+                   'value': {'button', 'option'}, 'open': {'details'}}
+VOID = {'br', 'input'}
+
+
+class CollectionPage(HTMLParser):
+    """Text, links, tables, drawings and the controls of the filters. Nothing that loads, sends or runs."""
+
+    def __init__(self, tags):
+        super().__init__()
+        self.tags, self.open, self.ids, self.targets = tags, [], set(), set()
+
+    def handle_starttag(self, tag, attrs):
+        require(tag in self.tags, f'Unexpected markup in the history page or bibliography: <{tag}>')
+        require(len(dict(attrs)) == len(attrs), f'Repeated attribute: <{tag}>')
+        for name, value in attrs:
+            where = f'in the history page or bibliography: <{tag} {name}>'
+            require(tag in COLLECTION_ONLY.get(name, self.tags), f'Unexpected attribute {where}')
+            if name == 'href':
+                check_link(value or '')
+                if value.startswith('#'):
+                    self.targets.add(value[1:])
+                else:
+                    require(value.startswith('https://') or value == 'timeline.html', f'Unexpected address {where}')
+            elif name in COLLECTION_FLAGS:
+                require(not value, f'Unexpected value {where}')
+            else:
+                require(name in COLLECTION_VALUES and COLLECTION_VALUES[name].fullmatch(value or ''),
+                        f'Unexpected attribute or value {where}')
+            if name == 'id':
+                require(value not in self.ids, f'Repeated ID {where}: {value[:40]}')
+                self.ids.add(value)
+        if tag == 'button':
+            require(dict(attrs).get('type') == 'button', 'A button must not submit anything')
+        if tag == 'a':
+            require('href' in dict(attrs), 'Link without an address')
+        if tag not in VOID:
+            self.open.append(tag)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        require(self.open and self.open.pop() == tag, f'Unbalanced markup: </{tag}>')
+
+    def handle_data(self, data):
+        # This parser reads <title> as plain text. In a drawing a browser reads markup there.
+        require('<' not in data, 'Markup or a bracket in the text of the history page or bibliography')
+
+    def close(self):
+        super().close()
+        require(self.targets <= self.ids, 'Jump without a target: ' + ', '.join(sorted(self.targets - self.ids)[:3]))
+
+    def refuse(self, data):
+        raise Refusal('Comment or instruction in the history page or bibliography')
+
+    handle_comment = handle_pi = handle_decl = unknown_decl = refuse
+
+
+def check_collection(path, data):
+    """The new history page and bibliography, in both languages."""
+    root = COLLECTION_ROOTS[path]
+    article = shell_and_article(path, reading_text(path, data), COLLECTION_SHELL)
+    require(article.startswith(f'<main class="content {root}" id="quarto-document-content" tabindex="-1">'),
+            f'Unexpected article: {path}')
+    page = CollectionPage(COLLECTION_TAGS[root])
+    page.feed(article)
+    page.close()
+
+
+def check_collection_files(published):
+    """From the first release on, the four pages, their styles and scripts exist only together."""
+    if published.keys() & COLLECTION_FILES.keys():
+        for path, digest in COLLECTION_FILES.items():
+            require(published.get(path) == digest, f'Missing or unreviewed file of the history page or bibliography: {path}')
+        require(COLLECTION_ROOTS.keys() <= published.keys(), 'Missing history page or bibliography')
+
+
 # Every other file needs a review: a page with inline code, a script or a style can do anything,
 # and no pattern can tell one survey answer from ordinary prose. For each base deploy, pin the
 # whole set of these files: SHA-256 of encoded({absolute path: SHA-256 of the bytes}).
@@ -523,6 +669,7 @@ REVIEWED_FILES = {
     '6b2c4654d4ab3f86df99a3bb': 'a145ce3b78b73c11b167029f997b01ec78a31ff27256fea585a3ddc2e21ddead',
     '6b2c660002a88bde98a37d38': '10fbfe5f1928ee6c58c99ca1d2a880dd4c80963f605b65b7aaf117f8b79ddde9',
     '6b2cf7c4c985eac52788bc64': '423db94ac4c5459a2d6b04a70717a9b2d5c86a3e975c55a3df21ad3f424cc630',
+    COLLECTION_BASE: '96e3763385d5c2252b5aa244d0dcdd00fa8a7f97161b57ea0c101214e61dfaa9',
     PORTRAIT_BASE: 'bc9ad74e8450d87cbc70b628c4c407fbc93d78ad601f9c6d8b660b97cb458111',
 }
 
@@ -531,6 +678,7 @@ def check_contents(files, published):
     """Check each file of an overlay by its content. Return the digests of all files that need a review."""
     review = {}
     pictures = PORTRAITS.keys() <= published.keys()
+    collection = bool(published.keys() & COLLECTION_FILES.keys())
     for path, data in files.items():
         if path in SEARCH_PATHS:
             check_search(path, data, published)
@@ -538,6 +686,9 @@ def check_contents(files, published):
             check_introduction(path, data, pictures)
             if pictures:
                 review[path] = sha256(data)
+        elif path in COLLECTION_ROOTS and collection:
+            check_collection(path, data)
+            review[path] = sha256(data)
         elif READING_PATH.fullmatch(path):
             check_reading(path, data)
         else:
@@ -562,11 +713,15 @@ def overlay(directory, previous, live):
             not changes.keys() & deletions.keys(), 'Invalid or overlapping overlay lists')
     additions = spec.get('add', {})
     portraits = isinstance(additions, dict) and additions.keys() == PORTRAITS.keys()
+    collection = isinstance(additions, dict) and additions.keys() == COLLECTION_FILES.keys()
     require(not (changes.keys() | deletions.keys()) & PORTRAITS.keys(), 'Protected portrait path')
     if portraits:
         require(previous == PORTRAIT_BASE and not deletions and not live.keys() & additions.keys()
                 and changes.keys() == PORTRAIT_TEXTS.keys() | {'/survey-concept.html', '/survey-presentation.html'},
                 'Unexpected portrait overlay')
+    elif collection:
+        require(previous == COLLECTION_BASE and not deletions and not live.keys() & additions.keys()
+                and changes.keys() == COLLECTION_CHANGES, 'Unexpected overlay of the history page and bibliography')
     elif 'add' in spec:
         require(isinstance(additions, dict) and additions and not changes and not deletions,
                 'Reading overlay must contain only additions')
@@ -595,6 +750,7 @@ def overlay(directory, previous, live):
     published = {p: d for p, d in (live | {p: file_digest(data) for p, data in result.items()}).items()
                  if p not in deletions}
     review = check_contents(result, published)
+    check_collection_files(published)
     # A script-only follow-up must not change code already loaded by these pages.
     # The original addition-only release has no executable shell or dependencies.
     new_shell = any(b'<script src=' in result[p] for p in result.keys() & READING_SHELL.keys())
@@ -634,6 +790,11 @@ def plan(api, source, patch=None, mip=True, publish=False):
         del files[path]
     if source == 'build' and files.keys() & READING_SHELL.keys():
         check_reading_scripts(files)
+    if source == 'build' and live.keys() & COLLECTION_FILES.keys():
+        check_collection_files(files)
+        for path in sorted(COLLECTION_ROOTS):
+            require(path in local, f'Missing history page or bibliography in the build: {path}')
+            check_collection(path, local[path])
     preserve(live, files, functions, spec['delete'])
     payload = {'draft': not publish, 'async': False, 'files': files, 'functions': functions,
                'functions_config': config, 'function_schedules': []}

@@ -20,6 +20,7 @@
 !*.yml
 !**/_environment
 !/data/**
+!/assets/**
 !/images/**
 /js/
 !/netlify/**

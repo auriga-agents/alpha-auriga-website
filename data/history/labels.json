@@ -1,0 +1,362 @@
+{
+ "lovelace": {
+  "de": "Lovelace",
+  "en": "Lovelace"
+ },
+ "turing-machine": {
+  "de": "Turingmaschine",
+  "en": "Turing machine"
+ },
+ "logical-neurons": {
+  "de": "Logische Neuronen",
+  "en": "Logical neurons"
+ },
+ "eniac": {
+  "de": "ENIAC",
+  "en": "ENIAC"
+ },
+ "transistor": {
+  "de": "Transistor",
+  "en": "Transistor"
+ },
+ "baby": {
+  "de": "Manchester Baby",
+  "en": "Manchester Baby"
+ },
+ "bits": {
+  "de": "Bit",
+  "en": "Bit"
+ },
+ "imitation": {
+  "de": "Turings Frage",
+  "en": "Turing’s question"
+ },
+ "dartmouth": {
+  "de": "Dartmouth-Antrag",
+  "en": "Dartmouth proposal"
+ },
+ "dartmouth-meeting": {
+  "de": "Dartmouth-Treffen",
+  "en": "Dartmouth meeting"
+ },
+ "fortran": {
+  "de": "Fortran",
+  "en": "Fortran"
+ },
+ "perceptron": {
+  "de": "Perzeptron",
+  "en": "Perceptron"
+ },
+ "integrated-circuit": {
+  "de": "Integrierte Schaltung",
+  "en": "Integrated circuit"
+ },
+ "lisp": {
+  "de": "Lisp",
+  "en": "Lisp"
+ },
+ "basic": {
+  "de": "BASIC",
+  "en": "BASIC"
+ },
+ "moore-law": {
+  "de": "Moore’sches Gesetz",
+  "en": "Moore’s law"
+ },
+ "eliza": {
+  "de": "ELIZA",
+  "en": "ELIZA"
+ },
+ "shakey": {
+  "de": "Shakey",
+  "en": "Shakey"
+ },
+ "perceptrons-book": {
+  "de": "„Perceptrons“",
+  "en": "“Perceptrons”"
+ },
+ "intel-4004": {
+  "de": "Intel 4004",
+  "en": "Intel 4004"
+ },
+ "prolog": {
+  "de": "Prolog",
+  "en": "Prolog"
+ },
+ "lighthill": {
+  "de": "Lighthill",
+  "en": "Lighthill"
+ },
+ "wabot-one": {
+  "de": "WABOT-1",
+  "en": "WABOT-1"
+ },
+ "winter-one": {
+  "de": "Erster KI-Winter",
+  "en": "First AI winter"
+ },
+ "mycin": {
+  "de": "MYCIN",
+  "en": "MYCIN"
+ },
+ "neocognitron": {
+  "de": "Neocognitron",
+  "en": "Neocognitron"
+ },
+ "visual-cortex": {
+  "de": "Sehrinde",
+  "en": "Visual cortex"
+ },
+ "hopfield-memory": {
+  "de": "Hopfield-Netz",
+  "en": "Hopfield network"
+ },
+ "backprop": {
+  "de": "Backpropagation",
+  "en": "Backpropagation"
+ },
+ "winter-two": {
+  "de": "Zweiter KI-Winter",
+  "en": "Second AI winter"
+ },
+ "zip-codes": {
+  "de": "Postleitzahlen",
+  "en": "ZIP codes"
+ },
+ "web-proposal": {
+  "de": "Web-Vorschlag",
+  "en": "Web proposal"
+ },
+ "python": {
+  "de": "Python",
+  "en": "Python"
+ },
+ "td-gammon": {
+  "de": "TD-Gammon",
+  "en": "TD-Gammon"
+ },
+ "deep-blue": {
+  "de": "Deep Blue",
+  "en": "Deep Blue"
+ },
+ "lstm": {
+  "de": "LSTM",
+  "en": "LSTM"
+ },
+ "deep-belief": {
+  "de": "Tiefe Netze",
+  "en": "Deep networks"
+ },
+ "neural-cursor": {
+  "de": "Hirn-Cursor",
+  "en": "Brain cursor"
+ },
+ "cuda": {
+  "de": "CUDA",
+  "en": "CUDA"
+ },
+ "imagenet": {
+  "de": "ImageNet",
+  "en": "ImageNet"
+ },
+ "watson": {
+  "de": "Watson",
+  "en": "Watson"
+ },
+ "alexnet": {
+  "de": "AlexNet",
+  "en": "AlexNet"
+ },
+ "robotic-reach": {
+  "de": "Roboterarm",
+  "en": "Robotic arm"
+ },
+ "word2vec": {
+  "de": "word2vec",
+  "en": "word2vec"
+ },
+ "atari": {
+  "de": "Atari-Spiele",
+  "en": "Atari games"
+ },
+ "gan": {
+  "de": "GAN",
+  "en": "GAN"
+ },
+ "attention": {
+  "de": "Attention",
+  "en": "Attention"
+ },
+ "tpu": {
+  "de": "TPU",
+  "en": "TPU"
+ },
+ "alphago": {
+  "de": "AlphaGo",
+  "en": "AlphaGo"
+ },
+ "resnet": {
+  "de": "ResNet",
+  "en": "ResNet"
+ },
+ "transformer": {
+  "de": "Transformer",
+  "en": "Transformer"
+ },
+ "gender-shades": {
+  "de": "Gender Shades",
+  "en": "Gender Shades"
+ },
+ "bert": {
+  "de": "BERT",
+  "en": "BERT"
+ },
+ "scaling": {
+  "de": "Skalierung",
+  "en": "Scaling"
+ },
+ "gpt-three": {
+  "de": "GPT-3",
+  "en": "GPT-3"
+ },
+ "masakhane": {
+  "de": "Masakhane",
+  "en": "Masakhane"
+ },
+ "alphafold": {
+  "de": "AlphaFold",
+  "en": "AlphaFold"
+ },
+ "latent-diffusion": {
+  "de": "Latent Diffusion",
+  "en": "Latent diffusion"
+ },
+ "instructgpt": {
+  "de": "InstructGPT",
+  "en": "InstructGPT"
+ },
+ "chinchilla": {
+  "de": "Chinchilla",
+  "en": "Chinchilla"
+ },
+ "neuron-game": {
+  "de": "Zellen im Spiel",
+  "en": "Cells at play"
+ },
+ "chatgpt": {
+  "de": "ChatGPT",
+  "en": "ChatGPT"
+ },
+ "gpt-four": {
+  "de": "GPT-4",
+  "en": "GPT-4"
+ },
+ "consciousness-indicators": {
+  "de": "Prüfliste",
+  "en": "Checklist"
+ },
+ "attributions": {
+  "de": "ChatGPT-Umfrage",
+  "en": "ChatGPT survey"
+ },
+ "coding-agents": {
+  "de": "Coding-Agenten",
+  "en": "Coding agents"
+ },
+ "eu-ai-act": {
+  "de": "KI-Verordnung",
+  "en": "AI Act"
+ },
+ "nobel-2024": {
+  "de": "Nobelpreise",
+  "en": "Nobel Prizes"
+ },
+ "deepseek-r1": {
+  "de": "DeepSeek-R1",
+  "en": "DeepSeek-R1"
+ },
+ "task-duration": {
+  "de": "Aufgabendauer",
+  "en": "Task length"
+ },
+ "imitation-trial": {
+  "de": "Turingtest",
+  "en": "Turing test"
+ },
+ "consciousness-theories": {
+  "de": "Theorienvergleich",
+  "en": "Rival theories"
+ },
+ "als-voice": {
+  "de": "Stimme bei ALS",
+  "en": "ALS voice"
+ },
+ "ai-experience-forecast": {
+  "de": "Erlebt KI etwas?",
+  "en": "AI experience?"
+ },
+ "robot-surgery": {
+  "de": "OP-Roboter",
+  "en": "Surgical robot"
+ },
+ "inner-speech": {
+  "de": "Inneres Sprechen",
+  "en": "Inner speech"
+ },
+ "model-introspection": {
+  "de": "Introspektion",
+  "en": "Introspection"
+ },
+ "asilomar-organoids": {
+  "de": "Asilomar",
+  "en": "Asilomar"
+ },
+ "unesco-neurotechnology": {
+  "de": "UNESCO",
+  "en": "UNESCO"
+ },
+ "alphaproof": {
+  "de": "AlphaProof",
+  "en": "AlphaProof"
+ },
+ "organoid-balance": {
+  "de": "Organoid-Balance",
+  "en": "Organoid balance"
+ },
+ "china-implant": {
+  "de": "Implantat China",
+  "en": "China implant"
+ },
+ "tennessee-person": {
+  "de": "Tennessee",
+  "en": "Tennessee"
+ },
+ "un-ai-panel": {
+  "de": "UN-Gremium",
+  "en": "UN panel"
+ },
+ "humanoid-surgery": {
+  "de": "Humanoide OP",
+  "en": "Humanoid surgery"
+ },
+ "eu-high-risk": {
+  "de": "Hochrisiko-KI",
+  "en": "High-risk AI"
+ },
+ "organoid-grafts": {
+  "de": "Organoid-Implantat",
+  "en": "Organoid graft"
+ },
+ "false-gains": {
+  "de": "Scheinerfolge",
+  "en": "False gains"
+ },
+ "neuralink-als": {
+  "de": "Neuralink",
+  "en": "Neuralink"
+ },
+ "claude-constitution": {
+  "de": "Claude-Verfassung",
+  "en": "Claude constitution"
+ }
+}

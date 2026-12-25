@@ -1,0 +1,718 @@
+{
+ "relationKinds": {
+  "revision": "The same person moves the date of the same claim.",
+  "restatement": "The same person repeats, sharpens or widens the same expectation without withdrawing the earlier one."
+ },
+ "people": [
+  {
+   "id": "ada-lovelace",
+   "name": {
+    "de": "Ada Lovelace",
+    "en": "Ada Lovelace"
+   },
+   "short": {
+    "de": "Ada Lovelace",
+    "en": "Ada Lovelace"
+   },
+   "statements": [
+    "lovelace-originality"
+   ]
+  },
+  {
+   "id": "samuel-butler",
+   "name": {
+    "de": "Samuel Butler",
+    "en": "Samuel Butler"
+   },
+   "short": {
+    "de": "Samuel Butler",
+    "en": "Samuel Butler"
+   },
+   "statements": [
+    "butler-successors-1863"
+   ]
+  },
+  {
+   "id": "john-maynard-keynes",
+   "name": {
+    "de": "John Maynard Keynes",
+    "en": "John Maynard Keynes"
+   },
+   "short": {
+    "de": "John Maynard Keynes",
+    "en": "John Maynard Keynes"
+   },
+   "statements": [
+    "keynes-unemployment-1930"
+   ]
+  },
+  {
+   "id": "alan-turing",
+   "name": {
+    "de": "Alan Turing",
+    "en": "Alan Turing"
+   },
+   "short": {
+    "de": "Alan Turing",
+    "en": "Alan Turing"
+   },
+   "statements": [
+    "turing-five-minutes"
+   ]
+  },
+  {
+   "id": "leon-dostert",
+   "name": {
+    "de": "Léon Dostert",
+    "en": "Léon Dostert"
+   },
+   "short": {
+    "de": "Léon Dostert",
+    "en": "Léon Dostert"
+   },
+   "statements": [
+    "dostert-translation-1954"
+   ]
+  },
+  {
+   "id": "herbert-a-simon",
+   "name": {
+    "de": "Herbert A. Simon",
+    "en": "Herbert A. Simon"
+   },
+   "short": {
+    "de": "Herbert A. Simon",
+    "en": "Herbert A. Simon"
+   },
+   "statements": [
+    "simon-newell-chess-1958",
+    "simon-any-work-1965"
+   ],
+   "jointWith": {
+    "simon-newell-chess-1958": {
+     "de": "mit Allen Newell",
+     "en": "with Allen Newell"
+    }
+   }
+  },
+  {
+   "id": "isaac-asimov",
+   "name": {
+    "de": "Isaac Asimov",
+    "en": "Isaac Asimov"
+   },
+   "short": {
+    "de": "Isaac Asimov",
+    "en": "Isaac Asimov"
+   },
+   "statements": [
+    "asimov-garden-robots-1964"
+   ],
+   "lead": 1
+  },
+  {
+   "id": "irving-john-good",
+   "name": {
+    "de": "Irving John Good",
+    "en": "Irving John Good"
+   },
+   "short": {
+    "de": "Irving John Good",
+    "en": "Irving John Good"
+   },
+   "statements": [
+    "good-ultraintelligent-1965"
+   ]
+  },
+  {
+   "id": "hubert-l-dreyfus",
+   "name": {
+    "de": "Hubert L. Dreyfus",
+    "en": "Hubert L. Dreyfus"
+   },
+   "short": {
+    "de": "Hubert L. Dreyfus",
+    "en": "Hubert L. Dreyfus"
+   },
+   "statements": [
+    "dreyfus-boundary-1965"
+   ]
+  },
+  {
+   "id": "marvin-minsky",
+   "name": {
+    "de": "Marvin Minsky",
+    "en": "Marvin Minsky"
+   },
+   "short": {
+    "de": "Marvin Minsky",
+    "en": "Marvin Minsky"
+   },
+   "statements": [
+    "minsky-generation-1967"
+   ]
+  },
+  {
+   "id": "joseph-weizenbaum",
+   "name": {
+    "de": "Joseph Weizenbaum",
+    "en": "Joseph Weizenbaum"
+   },
+   "short": {
+    "de": "Joseph Weizenbaum",
+    "en": "Joseph Weizenbaum"
+   },
+   "statements": [
+    "weizenbaum-speech-1976"
+   ]
+  },
+  {
+   "id": "john-searle",
+   "name": {
+    "de": "John Searle",
+    "en": "John Searle"
+   },
+   "short": {
+    "de": "John Searle",
+    "en": "John Searle"
+   },
+   "statements": [
+    "searle-causal-powers-1980"
+   ]
+  },
+  {
+   "id": "jipdec-committee",
+   "name": {
+    "de": "JIPDEC-Ausschuss unter Leitung von Tohru Moto-oka",
+    "en": "JIPDEC committee chaired by Tohru Moto-oka"
+   },
+   "short": {
+    "de": "JIPDEC-Ausschuss",
+    "en": "JIPDEC committee"
+   },
+   "statements": [
+    "fifth-generation-1981"
+   ]
+  },
+  {
+   "id": "hans-moravec",
+   "name": {
+    "de": "Hans Moravec",
+    "en": "Hans Moravec"
+   },
+   "short": {
+    "de": "Hans Moravec",
+    "en": "Hans Moravec"
+   },
+   "statements": [
+    "moravec-equivalence-1984"
+   ]
+  },
+  {
+   "id": "vernor-vinge",
+   "name": {
+    "de": "Vernor Vinge",
+    "en": "Vernor Vinge"
+   },
+   "short": {
+    "de": "Vernor Vinge",
+    "en": "Vernor Vinge"
+   },
+   "statements": [
+    "vinge-superhuman"
+   ]
+  },
+  {
+   "id": "daniel-c-dennett",
+   "name": {
+    "de": "Daniel C. Dennett",
+    "en": "Daniel C. Dennett"
+   },
+   "short": {
+    "de": "Daniel C. Dennett",
+    "en": "Daniel C. Dennett"
+   },
+   "statements": [
+    "dennett-robots-1994"
+   ]
+  },
+  {
+   "id": "rosalind-w-picard",
+   "name": {
+    "de": "Rosalind W. Picard",
+    "en": "Rosalind W. Picard"
+   },
+   "short": {
+    "de": "Rosalind W. Picard",
+    "en": "Rosalind W. Picard"
+   },
+   "statements": [
+    "picard-machine-feelings-1995"
+   ]
+  },
+  {
+   "id": "roger-penrose",
+   "name": {
+    "de": "Roger Penrose",
+    "en": "Roger Penrose"
+   },
+   "short": {
+    "de": "Roger Penrose",
+    "en": "Roger Penrose"
+   },
+   "statements": [
+    "penrose-understanding-1996"
+   ]
+  },
+  {
+   "id": "bill-joy",
+   "name": {
+    "de": "Bill Joy",
+    "en": "Bill Joy"
+   },
+   "short": {
+    "de": "Bill Joy",
+    "en": "Bill Joy"
+   },
+   "statements": [
+    "joy-computing"
+   ]
+  },
+  {
+   "id": "mitchell-kapor",
+   "name": {
+    "de": "Mitchell Kapor",
+    "en": "Mitchell Kapor"
+   },
+   "short": {
+    "de": "Mitchell Kapor",
+    "en": "Mitchell Kapor"
+   },
+   "statements": [
+    "kapor-turing-bet-2002"
+   ]
+  },
+  {
+   "id": "ray-kurzweil",
+   "name": {
+    "de": "Ray Kurzweil",
+    "en": "Ray Kurzweil"
+   },
+   "short": {
+    "de": "Ray Kurzweil",
+    "en": "Ray Kurzweil"
+   },
+   "statements": [
+    "kurzweil-turing-bet-2002",
+    "kurzweil-agi-2024",
+    "kurzweil-brain-cloud-2024"
+   ],
+   "lead": 2
+  },
+  {
+   "id": "stanislaw-lem",
+   "name": {
+    "de": "Stanisław Lem",
+    "en": "Stanisław Lem"
+   },
+   "short": {
+    "de": "Stanisław Lem",
+    "en": "Stanisław Lem"
+   },
+   "statements": [
+    "lem-fairy-tale-2005"
+   ]
+  },
+  {
+   "id": "miguel-nicolelis",
+   "name": {
+    "de": "Miguel Nicolelis",
+    "en": "Miguel Nicolelis"
+   },
+   "short": {
+    "de": "Miguel Nicolelis",
+    "en": "Miguel Nicolelis"
+   },
+   "statements": [
+    "nicolelis-brain-2013"
+   ]
+  },
+  {
+   "id": "geoffrey-hinton",
+   "name": {
+    "de": "Geoffrey Hinton",
+    "en": "Geoffrey Hinton"
+   },
+   "short": {
+    "de": "Geoffrey Hinton",
+    "en": "Geoffrey Hinton"
+   },
+   "statements": [
+    "hinton-radiology-2016",
+    "hinton-productivity"
+   ]
+  },
+  {
+   "id": "lee-sedol",
+   "name": {
+    "de": "Lee Sedol",
+    "en": "Lee Sedol"
+   },
+   "short": {
+    "de": "Lee Sedol",
+    "en": "Lee Sedol"
+   },
+   "statements": [
+    "lee-sedol-alphago-2016"
+   ]
+  },
+  {
+   "id": "elon-musk",
+   "name": {
+    "de": "Elon Musk",
+    "en": "Elon Musk"
+   },
+   "short": {
+    "de": "Elon Musk",
+    "en": "Elon Musk"
+   },
+   "statements": [
+    "musk-cross-country-2017",
+    "musk-smarter-2024",
+    "musk-smarter-2026"
+   ],
+   "lead": 4
+  },
+  {
+   "id": "birhane-van-dijk",
+   "name": {
+    "de": "Abeba Birhane und Jelle van Dijk",
+    "en": "Abeba Birhane and Jelle van Dijk"
+   },
+   "short": {
+    "de": "Birhane und van Dijk",
+    "en": "Birhane and van Dijk"
+   },
+   "statements": [
+    "birhane-van-dijk-rights-2020"
+   ]
+  },
+  {
+   "id": "bender-gebru-group",
+   "name": {
+    "de": "Emily M. Bender, Timnit Gebru, Angelina McMillan-Major und Shmargaret Shmitchell",
+    "en": "Emily M. Bender, Timnit Gebru, Angelina McMillan-Major and Shmargaret Shmitchell"
+   },
+   "short": {
+    "de": "Bender, Gebru u. a.",
+    "en": "Bender, Gebru et al."
+   },
+   "statements": [
+    "bender-gebru-bias-2021"
+   ]
+  },
+  {
+   "id": "thomas-metzinger",
+   "name": {
+    "de": "Thomas Metzinger",
+    "en": "Thomas Metzinger"
+   },
+   "short": {
+    "de": "Thomas Metzinger",
+    "en": "Thomas Metzinger"
+   },
+   "statements": [
+    "metzinger-moratorium-2021"
+   ]
+  },
+  {
+   "id": "gary-marcus",
+   "name": {
+    "de": "Gary Marcus",
+    "en": "Gary Marcus"
+   },
+   "short": {
+    "de": "Gary Marcus",
+    "en": "Gary Marcus"
+   },
+   "statements": [
+    "marcus-novel-2022"
+   ]
+  },
+  {
+   "id": "eliezer-yudkowsky",
+   "name": {
+    "de": "Eliezer Yudkowsky",
+    "en": "Eliezer Yudkowsky"
+   },
+   "short": {
+    "de": "Eliezer Yudkowsky",
+    "en": "Eliezer Yudkowsky"
+   },
+   "statements": [
+    "yudkowsky-risk"
+   ]
+  },
+  {
+   "id": "david-chalmers",
+   "name": {
+    "de": "David Chalmers",
+    "en": "David Chalmers"
+   },
+   "short": {
+    "de": "David Chalmers",
+    "en": "David Chalmers"
+   },
+   "statements": [
+    "chalmers-consciousness"
+   ]
+  },
+  {
+   "id": "masayoshi-son",
+   "name": {
+    "de": "Masayoshi Son",
+    "en": "Masayoshi Son"
+   },
+   "short": {
+    "de": "Masayoshi Son",
+    "en": "Masayoshi Son"
+   },
+   "statements": [
+    "son-superintelligence-2024"
+   ]
+  },
+  {
+   "id": "katja-grace-group",
+   "name": {
+    "de": "Katja Grace u. a.",
+    "en": "Katja Grace et al."
+   },
+   "short": {
+    "de": "Grace u. a.",
+    "en": "Grace et al."
+   },
+   "statements": [
+    "grace-survey-2023"
+   ]
+  },
+  {
+   "id": "dario-amodei",
+   "name": {
+    "de": "Dario Amodei",
+    "en": "Dario Amodei"
+   },
+   "short": {
+    "de": "Dario Amodei",
+    "en": "Dario Amodei"
+   },
+   "statements": [
+    "amodei-powerful-2024",
+    "amodei-powerful-2026"
+   ]
+  },
+  {
+   "id": "ngozi-okonjo-iweala",
+   "name": {
+    "de": "Ngozi Okonjo-Iweala",
+    "en": "Ngozi Okonjo-Iweala"
+   },
+   "short": {
+    "de": "Ngozi Okonjo-Iweala",
+    "en": "Ngozi Okonjo-Iweala"
+   },
+   "statements": [
+    "okonjo-iweala-trade-2025"
+   ]
+  },
+  {
+   "id": "yann-lecun",
+   "name": {
+    "de": "Yann LeCun",
+    "en": "Yann LeCun"
+   },
+   "short": {
+    "de": "Yann LeCun",
+    "en": "Yann LeCun"
+   },
+   "statements": [
+    "lecun-paradigm-2025"
+   ]
+  },
+  {
+   "id": "daniel-kokotajlo",
+   "name": {
+    "de": "Daniel Kokotajlo",
+    "en": "Daniel Kokotajlo"
+   },
+   "short": {
+    "de": "Daniel Kokotajlo",
+    "en": "Daniel Kokotajlo"
+   },
+   "statements": [
+    "kokotajlo-ai-2027-scenario",
+    "kokotajlo-coding-dec-2025",
+    "kokotajlo-coding-apr-2026",
+    "kokotajlo-coding-aug-2026",
+    "kokotajlo-research-aug-2026",
+    "kokotajlo-research-nov-2026"
+   ],
+   "lead": 5,
+   "group": {
+    "de": "AI Futures Project",
+    "en": "AI Futures Project"
+   }
+  },
+  {
+   "id": "narayanan-kapoor",
+   "name": {
+    "de": "Arvind Narayanan und Sayash Kapoor",
+    "en": "Arvind Narayanan and Sayash Kapoor"
+   },
+   "short": {
+    "de": "Narayanan und Kapoor",
+    "en": "Narayanan and Kapoor"
+   },
+   "statements": [
+    "narayanan-kapoor-forecasting-2025"
+   ]
+  },
+  {
+   "id": "demis-hassabis",
+   "name": {
+    "de": "Demis Hassabis",
+    "en": "Demis Hassabis"
+   },
+   "short": {
+    "de": "Demis Hassabis",
+    "en": "Demis Hassabis"
+   },
+   "statements": [
+    "hassabis-agi-april-2025",
+    "hassabis-agi-june-2025",
+    "hassabis-agi-july-2025"
+   ],
+   "lead": 3
+  },
+  {
+   "id": "ashwini-vaishnaw",
+   "name": {
+    "de": "Ashwini Vaishnaw",
+    "en": "Ashwini Vaishnaw"
+   },
+   "short": {
+    "de": "Ashwini Vaishnaw",
+    "en": "Ashwini Vaishnaw"
+   },
+   "statements": [
+    "vaishnaw-sarvam-2025"
+   ]
+  },
+  {
+   "id": "ben-goertzel",
+   "name": {
+    "de": "Ben Goertzel",
+    "en": "Ben Goertzel"
+   },
+   "short": {
+    "de": "Ben Goertzel",
+    "en": "Ben Goertzel"
+   },
+   "statements": [
+    "goertzel-agi-2025",
+    "goertzel-agi-2026"
+   ],
+   "lead": 6
+  },
+  {
+   "id": "fei-fei-li",
+   "name": {
+    "de": "Fei-Fei Li",
+    "en": "Fei-Fei Li"
+   },
+   "short": {
+    "de": "Fei-Fei Li",
+    "en": "Fei-Fei Li"
+   },
+   "statements": [
+    "li-robot-training-2025"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": "kokotajlo-coding-dec-2025",
+   "to": "kokotajlo-coding-apr-2026",
+   "kind": "revision",
+   "reason": "Same milestone (full coding automation, 50 percent). The update moves it from late 2029 to mid-2028."
+  },
+  {
+   "from": "kokotajlo-coding-apr-2026",
+   "to": "kokotajlo-coding-aug-2026",
+   "kind": "revision",
+   "reason": "Same milestone, moved to November 2027."
+  },
+  {
+   "from": "kokotajlo-research-aug-2026",
+   "to": "kokotajlo-research-nov-2026",
+   "kind": "revision",
+   "reason": "Same milestone (Superhuman AI Researcher, 50 percent), moved from December 2028 to May 2027."
+  },
+  {
+   "from": "musk-smarter-2024",
+   "to": "musk-smarter-2026",
+   "kind": "revision",
+   "reason": "Same claim (smarter than any single human), moved from 2025 to no later than 2027."
+  },
+  {
+   "from": "hassabis-agi-april-2025",
+   "to": "hassabis-agi-june-2025",
+   "kind": "restatement",
+   "reason": "Same range of five to ten years; adds a probability."
+  },
+  {
+   "from": "hassabis-agi-june-2025",
+   "to": "hassabis-agi-july-2025",
+   "kind": "restatement",
+   "reason": "Names the early end of the same range with the same probability; our data say it need not contradict the range."
+  },
+  {
+   "from": "goertzel-agi-2025",
+   "to": "goertzel-agi-2026",
+   "kind": "restatement",
+   "reason": "2029 stays plausible for him; he adds a wider range of examples (2027 to 2033)."
+  },
+  {
+   "from": "amodei-powerful-2024",
+   "to": "amodei-powerful-2026",
+   "kind": "restatement",
+   "reason": "He presents the later sentence himself as what he had written in 2024; the early window is worded anew."
+  }
+ ],
+ "deliberatelySeparate": [
+  {
+   "a": "kurzweil-turing-bet-2002",
+   "b": "kurzweil-agi-2024",
+   "reason": "Both name 2029, but a bet on the Turing test is not the same test as general intelligence."
+  },
+  {
+   "a": "kokotajlo-ai-2027-scenario",
+   "b": "kokotajlo-coding-dec-2025",
+   "reason": "A scenario is not a personal estimate."
+  },
+  {
+   "a": "simon-newell-chess-1958",
+   "b": "simon-any-work-1965",
+   "reason": "Chess title against any human work."
+  },
+  {
+   "a": "hinton-radiology-2016",
+   "b": "hinton-productivity",
+   "reason": "Different subjects."
+  },
+  {
+   "a": "musk-cross-country-2017",
+   "b": "musk-smarter-2024",
+   "reason": "Different subjects."
+  }
+ ]
+}

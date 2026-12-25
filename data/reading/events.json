@@ -278,12 +278,12 @@
       "checkedOn": "2026-12-24",
       "en": {
         "title": "Brain implants can pick up parts of inner speech",
-        "summary": "Kunz and colleagues use recordings from the motor cortex of four participants. Sentences that the participants only imagined could be decoded in real time. In memory and counting tasks, parts of unprompted inner speech could be decoded too. The authors show ways to keep an implant from decoding private inner speech by accident.",
+        "summary": "Kunz and colleagues use recordings from the motor cortex of four participants. In three of them, sentences that they only imagined could be decoded in real time. In memory and counting tasks, parts of unprompted inner speech could be decoded too. The authors show ways to keep an implant from decoding private inner speech by accident.",
         "limits": "Four people, electrodes in the brain and set tasks. The study does not show that thoughts in general can be read."
       },
       "de": {
         "title": "Hirnimplantate erfassen Teile des inneren Sprechens",
-        "summary": "Kunz und andere nutzen Aufzeichnungen aus der motorischen Hirnrinde von vier Personen. Sätze, die sich die Teilnehmenden nur vorstellten, ließen sich in Echtzeit entschlüsseln. Bei Gedächtnis- und Zählaufgaben gelang dies auch für Teile spontanen inneren Sprechens. Die Forschenden zeigen, wie sich verhindern lässt, dass ein Implantat private Selbstgespräche versehentlich entschlüsselt.",
+        "summary": "Kunz und andere nutzen Aufzeichnungen aus der motorischen Hirnrinde von vier Personen. Bei dreien ließen sich Sätze, die sie sich nur vorstellten, in Echtzeit entschlüsseln. Bei Gedächtnis- und Zählaufgaben gelang dies auch für Teile spontanen inneren Sprechens. Die Forschenden zeigen, wie sich verhindern lässt, dass ein Implantat private Selbstgespräche versehentlich entschlüsselt.",
         "limits": "Vier Menschen, Elektroden im Gehirn und vorgegebene Aufgaben: Daraus folgt nicht, dass sich Gedanken allgemein lesen lassen."
       }
     },

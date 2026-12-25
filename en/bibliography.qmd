@@ -1,10 +1,5 @@
 ---
 title: "Bibliography"
-bibliography: bibliography.bib
-csl: apa.csl
-nocite: |
-  @*
 ---
 
-::: {#refs}
-:::
+<!-- library: python3 -m tools.collection fills in the article from data/library -->

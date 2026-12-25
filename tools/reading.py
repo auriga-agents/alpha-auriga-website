@@ -143,7 +143,6 @@ execute:
 def page(work, name, lang, data):
     de = lang == 'de'
     path = ('de/' if de else '') + name
-    other = ('/' if de else '/de/') + name + '.html'
     main = article((work / (lang + '-' + name + '.html')).read_text(), path)
     if re.search(r'<(?!/?(?:main|header|div|section|h[12]|p|strong|em|a|span|br)\b)|\son\w+=|javascript:', main, re.I):
         raise ValueError('Unexpected active content or markup in ' + path)
@@ -154,6 +153,15 @@ def page(work, name, lang, data):
             'citation': re.findall('<a href="(https://[^"]+)"', unescape(main))}
     if name == 'events':
         info['temporalCoverage'] = '/'.join(fn(e['date'] for e in data['events']) for fn in (min, max))
+    return document(name, lang, title, info, main)
+
+
+def document(name, lang, title, info, main):
+    """The plain page around an article, before the shared header and footer are added."""
+    de = lang == 'de'
+    path = ('de/' if de else '') + name
+    other = ('/' if de else '/de/') + name + '.html'
+    canonical = SITE + path + '.html'
     # Use the same already-published local styles as the home page, not another asset tree.
     home = (RELEASE / ('de' if de else '') / 'index.html').read_text()
     css = re.search('href="(site_libs/bootstrap/bootstrap-[a-z0-9]+.min.css)"', home)[1]
