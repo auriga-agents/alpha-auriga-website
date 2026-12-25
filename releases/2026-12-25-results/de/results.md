@@ -6,7 +6,8 @@
 
 ## …Gesamtverteilung der Antworten
 
-- Ja, bereits oder zukünftig: 5
+- Ja, bereits: 1
+- Ja, zukünftig: 4
 - Nur falls biologisch: 3
 - Unsicher: 5
 - Nein: 3

@@ -1,6 +1,6 @@
 # Alpha Auriga
 
-The bilingual website explores artificial superintelligence and machine consciousness. Quarto renders English (`en/`) at `/` and German (`de/`) at `/de/`. Edit browser modules in `ts/`, not generated `js/`. `ts-types/` declares CDN imports; `data/`, `images/`, and `styles.css` are shared. `assets/` has the styles and scripts of the history page and the bibliography, which `python3 -m tools.collection` builds from `data/history/` and `data/library/` (see `tools/READING.md`). `python3 -m tools.results` draws the survey results from `data/survey-2025.json` (see `tools/READING.md`). `netlify/functions/` contains four Go handlers and their shared code.
+The bilingual website explores artificial superintelligence and machine consciousness. Quarto renders English (`en/`) at `/` and German (`de/`) at `/de/`. Edit browser modules in `ts/`, not generated `js/`. `ts-types/` declares CDN imports; `data/`, `images/`, and `styles.css` are shared. `assets/` has the styles and scripts of the history page and the bibliography, which `python3 -m tools.collection` builds from `data/history/` and `data/library/` (see `tools/READING.md`). `tools/results.py` draws the survey results from `data/survey-2025.json` with the settings in `configuration/survey-2025.json` (see `tools/READING.md`). `netlify/functions/` contains four Go handlers and their shared code.
 
 ## Build and test
 

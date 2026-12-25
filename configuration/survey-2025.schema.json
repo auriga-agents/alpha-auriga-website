@@ -1,0 +1,602 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Survey results: counts, charts, release and browser test",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": ".+"
+    },
+    "counts": {
+      "description": "The table of counts, the only public form of the answers.",
+      "type": "string",
+      "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+    },
+    "smallestGroup": {
+      "description": "Fewest people in a group, and fewest people behind an answer in a chart by group.",
+      "type": "integer",
+      "minimum": 3
+    },
+    "columns": {
+      "description": "Columns of the private file.",
+      "type": "object",
+      "properties": {
+        "answer": {
+          "description": "Column of the main question.",
+          "type": "string",
+          "pattern": ".+"
+        },
+        "date": {
+          "description": "Column whose first four digits are the year.",
+          "type": "string",
+          "pattern": ".+"
+        }
+      },
+      "required": [
+        "answer",
+        "date"
+      ],
+      "additionalProperties": false
+    },
+    "answers": {
+      "description": "The answers of the overall chart, in its order.",
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "[a-z0-9_]+"
+          },
+          "fill": {
+            "type": "string",
+            "pattern": "#[0-9a-f]{6}"
+          },
+          "text": {
+            "type": "string",
+            "pattern": "#[0-9a-f]{6}"
+          }
+        },
+        "required": [
+          "id",
+          "fill",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "merged": {
+      "description": "The answers of the charts by group. Each answer belongs to exactly one of them.",
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "[a-z0-9_]+"
+          },
+          "of": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "[a-z0-9_]+"
+            }
+          },
+          "fill": {
+            "type": "string",
+            "pattern": "#[0-9a-f]{6}"
+          },
+          "text": {
+            "type": "string",
+            "pattern": "#[0-9a-f]{6}"
+          }
+        },
+        "required": [
+          "id",
+          "of",
+          "fill",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "groups": {
+      "description": "The charts by group. Before you add one, read the rule in tools/READING.md.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "string",
+            "pattern": "[a-z0-9_]+"
+          },
+          "values": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "pattern": "[a-z0-9_]+"
+            }
+          }
+        },
+        "required": [
+          "column",
+          "values"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "languages": {
+      "description": "Texts for each language.",
+      "type": "object",
+      "required": [],
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "pattern": "(?:[a-z]+/)?"
+          },
+          "title": {
+            "type": "string",
+            "pattern": ".+"
+          },
+          "people": {
+            "type": "string",
+            "pattern": ".+"
+          },
+          "question": {
+            "type": "string",
+            "pattern": ".+"
+          },
+          "charts": {
+            "type": "object",
+            "required": [],
+            "additionalProperties": {
+              "type": "string",
+              "pattern": ".+"
+            },
+            "properties": {}
+          },
+          "answers": {
+            "type": "object",
+            "required": [],
+            "additionalProperties": {
+              "type": "string",
+              "pattern": ".+"
+            },
+            "properties": {}
+          },
+          "merged": {
+            "type": "object",
+            "required": [],
+            "additionalProperties": {
+              "type": "string",
+              "pattern": ".+"
+            },
+            "properties": {}
+          },
+          "groups": {
+            "type": "object",
+            "required": [],
+            "additionalProperties": {
+              "type": "object",
+              "required": [],
+              "additionalProperties": {
+                "type": "string",
+                "pattern": ".+"
+              },
+              "properties": {}
+            },
+            "properties": {}
+          },
+          "noticeHeading": {
+            "type": "string",
+            "pattern": ".+"
+          },
+          "browser": {
+            "type": "object",
+            "properties": {
+              "locale": {
+                "type": "string",
+                "pattern": "[a-z]{2}-[A-Z]{2}"
+              },
+              "notice": {
+                "type": "string",
+                "pattern": ".+"
+              },
+              "development": {
+                "type": "string",
+                "pattern": ".+"
+              },
+              "search": {
+                "type": "string",
+                "pattern": ".+"
+              },
+              "menu": {
+                "type": "string",
+                "pattern": ".+"
+              },
+              "gone": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": ".+"
+                }
+              }
+            },
+            "required": [
+              "locale",
+              "notice",
+              "development",
+              "search",
+              "menu",
+              "gone"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "directory",
+          "title",
+          "people",
+          "question",
+          "charts",
+          "answers",
+          "merged",
+          "groups",
+          "noticeHeading",
+          "browser"
+        ],
+        "additionalProperties": false
+      },
+      "properties": {}
+    },
+    "drawing": {
+      "description": "Pixels, unless a unit is given.",
+      "type": "object",
+      "properties": {
+        "fontSize": {
+          "type": "integer",
+          "minimum": 12
+        },
+        "maxWidth": {
+          "type": "string",
+          "pattern": "[\\d.]+rem"
+        },
+        "background": {
+          "type": "string",
+          "pattern": "rgba\\([\\d,.]+\\)"
+        },
+        "margin": {
+          "type": "string",
+          "pattern": "[\\d.]+rem"
+        },
+        "outline": {
+          "type": "string",
+          "pattern": "#[0-9a-f]{6}"
+        },
+        "legend": {
+          "type": "object",
+          "properties": {
+            "left": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "top": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "square": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "textLeft": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "baseline": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gap": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "left",
+            "top",
+            "square",
+            "textLeft",
+            "baseline",
+            "step",
+            "gap"
+          ],
+          "additionalProperties": false
+        },
+        "bar": {
+          "type": "object",
+          "properties": {
+            "labelBaseline": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "top": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "numberBaseline": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "labelBaseline",
+            "top",
+            "height",
+            "numberBaseline",
+            "step"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "fontSize",
+        "maxWidth",
+        "background",
+        "margin",
+        "outline",
+        "legend",
+        "bar"
+      ],
+      "additionalProperties": false
+    },
+    "release": {
+      "type": "object",
+      "properties": {
+        "baseDeploy": {
+          "description": "The live deploy that the release replaces files of.",
+          "type": "string",
+          "pattern": "[a-f0-9]{24}"
+        },
+        "earlier": {
+          "description": "The published releases, oldest first.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+          }
+        },
+        "originalNotice": {
+          "description": "The release whose privacy notice comes back.",
+          "type": "string",
+          "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+        },
+        "header": {
+          "description": "The release whose home pages give the shared header.",
+          "type": "string",
+          "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+        },
+        "events": {
+          "type": "string",
+          "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+        },
+        "searchIndex": {
+          "type": "string",
+          "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+        },
+        "listing": {
+          "type": "string",
+          "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+        },
+        "pages": {
+          "type": "object",
+          "properties": {
+            "home": {
+              "type": "string",
+              "pattern": "[a-z]+"
+            },
+            "results": {
+              "type": "string",
+              "pattern": "[a-z]+"
+            },
+            "notice": {
+              "type": "string",
+              "pattern": "[a-z]+"
+            },
+            "development": {
+              "type": "string",
+              "pattern": "[a-z]+"
+            }
+          },
+          "required": [
+            "home",
+            "results",
+            "notice",
+            "development"
+          ],
+          "additionalProperties": false
+        },
+        "anchor": {
+          "type": "string",
+          "pattern": "[a-z]+"
+        },
+        "chatNotice": {
+          "type": "string",
+          "pattern": "[a-z-]+"
+        },
+        "replacements": {
+          "description": "Exact texts. The build stops if one does not occur exactly this often.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "[\\w-]+(?:[./][\\w-]+)*"
+              },
+              "old": {
+                "type": "string",
+                "pattern": ".+"
+              },
+              "new": {
+                "type": "string",
+                "pattern": ".*"
+              },
+              "times": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "file",
+              "old",
+              "new",
+              "times"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "baseDeploy",
+        "earlier",
+        "originalNotice",
+        "header",
+        "events",
+        "searchIndex",
+        "listing",
+        "pages",
+        "anchor",
+        "chatNotice",
+        "replacements"
+      ],
+      "additionalProperties": false
+    },
+    "browser": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "string",
+          "pattern": "http://127\\.0\\.0\\.1:\\d+"
+        },
+        "sizes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "smallestText": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "smallestChart": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shortestDescription": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "touch": {
+          "type": "number",
+          "minimum": 0
+        },
+        "edge": {
+          "type": "number",
+          "minimum": 0
+        },
+        "consentButton": {
+          "type": "string",
+          "pattern": ".+"
+        },
+        "searchButton": {
+          "type": "string",
+          "pattern": ".+"
+        },
+        "searchField": {
+          "type": "string",
+          "pattern": ".+"
+        },
+        "searchItem": {
+          "type": "string",
+          "pattern": ".+"
+        },
+        "menu": {
+          "type": "string",
+          "pattern": ".+"
+        }
+      },
+      "required": [
+        "origin",
+        "sizes",
+        "timeoutMs",
+        "smallestText",
+        "smallestChart",
+        "shortestDescription",
+        "touch",
+        "edge",
+        "consentButton",
+        "searchButton",
+        "searchField",
+        "searchItem",
+        "menu"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "counts",
+    "smallestGroup",
+    "columns",
+    "answers",
+    "merged",
+    "groups",
+    "languages",
+    "drawing",
+    "release",
+    "browser"
+  ],
+  "additionalProperties": false
+}

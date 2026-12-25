@@ -1,0 +1,308 @@
+{
+  "$schema": "./survey-2025.schema.json",
+  "counts": "data/survey-2025.json",
+  "smallestGroup": 3,
+  "columns": {
+    "answer": "ai_can_be_conscious",
+    "date": "server.date"
+  },
+  "answers": [
+    {
+      "id": "yes_already",
+      "fill": "#a5d6a7",
+      "text": "#000000"
+    },
+    {
+      "id": "yes_future",
+      "fill": "#66bb6a",
+      "text": "#000000"
+    },
+    {
+      "id": "only_bio",
+      "fill": "#777777",
+      "text": "#000000"
+    },
+    {
+      "id": "unsure",
+      "fill": "#b22222",
+      "text": "#ffffff"
+    },
+    {
+      "id": "no",
+      "fill": "#660000",
+      "text": "#ffffff"
+    }
+  ],
+  "merged": [
+    {
+      "id": "yes",
+      "of": [
+        "yes_already",
+        "yes_future"
+      ],
+      "fill": "#66bb6a",
+      "text": "#000000"
+    },
+    {
+      "id": "only_bio",
+      "of": [
+        "only_bio"
+      ],
+      "fill": "#777777",
+      "text": "#000000"
+    },
+    {
+      "id": "unsure",
+      "of": [
+        "unsure"
+      ],
+      "fill": "#b22222",
+      "text": "#ffffff"
+    },
+    {
+      "id": "no",
+      "of": [
+        "no"
+      ],
+      "fill": "#660000",
+      "text": "#ffffff"
+    }
+  ],
+  "groups": [
+    {
+      "column": "sex",
+      "values": [
+        "female",
+        "male"
+      ]
+    },
+    {
+      "column": "ai_familiarity",
+      "values": [
+        "3_moderately",
+        "4_very"
+      ]
+    }
+  ],
+  "languages": {
+    "en": {
+      "directory": "",
+      "title": "Survey results",
+      "people": "participants",
+      "question": "This is how participants answered the question ‘Can AI be conscious?’",
+      "charts": {
+        "overall": "…overall distribution of answers",
+        "sex": "…by sex",
+        "ai_familiarity": "…by AI familiarity"
+      },
+      "answers": {
+        "yes_already": "Yes, already",
+        "yes_future": "Yes, in the future",
+        "only_bio": "Only if biological",
+        "unsure": "Unsure",
+        "no": "No"
+      },
+      "merged": {
+        "yes": "Yes, already or in the future",
+        "only_bio": "Only if biological",
+        "unsure": "Unsure",
+        "no": "No"
+      },
+      "groups": {
+        "sex": {
+          "female": "Female",
+          "male": "Male"
+        },
+        "ai_familiarity": {
+          "3_moderately": "3 - Moderately familiar",
+          "4_very": "4 - Very familiar"
+        }
+      },
+      "noticeHeading": "Privacy notice",
+      "browser": {
+        "locale": "en-GB",
+        "notice": "Only the minimum personal data",
+        "development": "Survey and discussion closed",
+        "search": "moderately familiar",
+        "menu": "Results",
+        "gone": [
+          "withdrew",
+          "withdrawn",
+          "note on privacy"
+        ]
+      }
+    },
+    "de": {
+      "directory": "de/",
+      "title": "Ergebnisse der Umfrage",
+      "people": "Teilnehmende",
+      "question": "So haben die Teilnehmenden auf „Kann KI bewusst sein?“ geantwortet",
+      "charts": {
+        "overall": "…Gesamtverteilung der Antworten",
+        "sex": "…nach Geschlecht",
+        "ai_familiarity": "…nach KI-Vertrautheit"
+      },
+      "answers": {
+        "yes_already": "Ja, bereits",
+        "yes_future": "Ja, zukünftig",
+        "only_bio": "Nur falls biologisch",
+        "unsure": "Unsicher",
+        "no": "Nein"
+      },
+      "merged": {
+        "yes": "Ja, bereits oder zukünftig",
+        "only_bio": "Nur falls biologisch",
+        "unsure": "Unsicher",
+        "no": "Nein"
+      },
+      "groups": {
+        "sex": {
+          "female": "Weiblich",
+          "male": "Männlich"
+        },
+        "ai_familiarity": {
+          "3_moderately": "3 - Mäßig vertraut",
+          "4_very": "4 - Sehr vertraut"
+        }
+      },
+      "noticeHeading": "Datenschutzhinweis",
+      "browser": {
+        "locale": "de-DE",
+        "notice": "Es werden nur die für den Betrieb",
+        "development": "Umfrage und Diskussion geschlossen",
+        "search": "mäßig vertraut",
+        "menu": "Ergebnisse",
+        "gone": [
+          "zurückgezogen",
+          "Hinweis zum Datenschutz"
+        ]
+      }
+    }
+  },
+  "drawing": {
+    "fontSize": 15,
+    "maxWidth": "40rem",
+    "background": "rgba(0,0,0,.65)",
+    "margin": ".5rem",
+    "outline": "#adafae",
+    "legend": {
+      "left": 1,
+      "top": 3,
+      "square": 14,
+      "textLeft": 24,
+      "baseline": 15,
+      "step": 22,
+      "gap": 10
+    },
+    "bar": {
+      "labelBaseline": 15,
+      "top": 22,
+      "height": 30,
+      "numberBaseline": 42,
+      "step": 66
+    }
+  },
+  "release": {
+    "baseDeploy": "6b2e7986857b388b35c8a473",
+    "earlier": [
+      "releases/2026-12-24-settings",
+      "releases/2026-12-24-reading",
+      "releases/2026-12-24-navigation",
+      "releases/2026-12-24-portraits",
+      "releases/2026-12-25-history-library"
+    ],
+    "originalNotice": "releases/2026-12-24-settings",
+    "header": "releases/2026-12-24-settings",
+    "events": "data/reading/events.json",
+    "searchIndex": "search.json",
+    "listing": "llms.txt",
+    "pages": {
+      "home": "index",
+      "results": "results",
+      "notice": "about",
+      "development": "development"
+    },
+    "anchor": "answers",
+    "chatNotice": "chat-notice",
+    "replacements": [
+      {
+        "file": "index.html",
+        "old": " See <a href=\"./results.html\">survey results</a> for a note on privacy.",
+        "new": "",
+        "times": 1
+      },
+      {
+        "file": "index.html",
+        "old": " See <span class=\"co\">[</span><span class=\"ot\">survey results</span><span class=\"co\">](results.qmd)</span> for a note on privacy.",
+        "new": "",
+        "times": 1
+      },
+      {
+        "file": "index.md",
+        "old": " See [survey results](https://alpha-auriga.com/results.html) for a note on privacy.",
+        "new": "",
+        "times": 1
+      },
+      {
+        "file": "de/index.html",
+        "old": " Bei den <a href=\"./results.html\">Umfrageergebnissen</a> finden Sie einen Hinweis zum Datenschutz.",
+        "new": "",
+        "times": 1
+      },
+      {
+        "file": "de/index.html",
+        "old": " Bei den <span class=\"co\">[</span><span class=\"ot\">Umfrageergebnissen</span><span class=\"co\">](results.qmd)</span> finden Sie einen Hinweis zum Datenschutz.",
+        "new": "",
+        "times": 1
+      },
+      {
+        "file": "de/index.md",
+        "old": " Bei den [Umfrageergebnissen](https://alpha-auriga.com/de/results.html) finden Sie einen Hinweis zum Datenschutz.",
+        "new": "",
+        "times": 1
+      },
+      {
+        "file": "survey-concept.md",
+        "old": "; results withdrawn",
+        "new": "",
+        "times": 1
+      },
+      {
+        "file": "survey-presentation.md",
+        "old": "; results withdrawn",
+        "new": "",
+        "times": 1
+      },
+      {
+        "file": "llms.txt",
+        "old": "; results withdrawn",
+        "new": "",
+        "times": 2
+      }
+    ]
+  },
+  "browser": {
+    "origin": "http://127.0.0.1:39188",
+    "sizes": [
+      {
+        "width": 390,
+        "height": 844
+      },
+      {
+        "width": 1440,
+        "height": 900
+      }
+    ],
+    "timeoutMs": 8000,
+    "smallestText": 14,
+    "smallestChart": 300,
+    "shortestDescription": 40,
+    "touch": 0.5,
+    "edge": 1,
+    "consentButton": ".cc-nb-okagree",
+    "searchButton": "#quarto-search button",
+    "searchField": ".aa-Input",
+    "searchItem": ".aa-Item",
+    "menu": ".navbar-nav"
+  }
+}

@@ -6,7 +6,8 @@
 
 ## …overall distribution of answers
 
-- Yes, already or in the future: 5
+- Yes, already: 1
+- Yes, in the future: 4
 - Only if biological: 3
 - Unsure: 5
 - No: 3

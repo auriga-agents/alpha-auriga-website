@@ -1,40 +1,41 @@
 {
   "year": 2025,
   "participants": 16,
-  "overall": [
-    5,
-    3,
-    5,
-    3
-  ],
+  "overall": {
+    "yes_already": 1,
+    "yes_future": 4,
+    "only_bio": 3,
+    "unsure": 5,
+    "no": 3
+  },
   "groups": {
     "sex": {
-      "female": [
-        2,
-        2,
-        5,
-        1
-      ],
-      "male": [
-        3,
-        1,
-        0,
-        2
-      ]
+      "female": {
+        "yes": 2,
+        "only_bio": 2,
+        "unsure": 5,
+        "no": 1
+      },
+      "male": {
+        "yes": 3,
+        "only_bio": 1,
+        "unsure": 0,
+        "no": 2
+      }
     },
     "ai_familiarity": {
-      "3_moderately": [
-        3,
-        1,
-        3,
-        2
-      ],
-      "4_very": [
-        2,
-        2,
-        2,
-        1
-      ]
+      "3_moderately": {
+        "yes": 3,
+        "only_bio": 1,
+        "unsure": 3,
+        "no": 2
+      },
+      "4_very": {
+        "yes": 2,
+        "only_bio": 2,
+        "unsure": 2,
+        "no": 1
+      }
     }
   }
 }

@@ -19,6 +19,7 @@
 !*.yaml
 !*.yml
 !/data/**
+!/configuration/**
 !/assets/**
 !/images/**
 /js/

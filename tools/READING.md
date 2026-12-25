@@ -58,16 +58,17 @@ The corrected sentence on inner speech is in `data/reading/events.json`. The reb
 `tools.results` counts the answers of 2025, draws the charts and builds the release that follows the history page. It needs only Python, Quarto and Pandoc.
 
 ```sh
-python3 -m tools.results count ANSWERS      # private file outside the repository
-python3 -m tools.results pages              # en/results.qmd and de/results.qmd
-python3 -m tools.results build ../results-overlay
+python3 -m tools.results configuration/survey-2025.json count ANSWERS   # private file outside the repository
+python3 -m tools.results configuration/survey-2025.json pages           # en/results.qmd and de/results.qmd
+python3 -m tools.results configuration/survey-2025.json build ../results-overlay
 diff -qr releases/2026-12-25-results ../results-overlay
-python3 -m unittest tests.test_results
-node tools/results-browser.cjs SNAPSHOT ../results-overlay SCREENSHOTS
+python3 -m unittest tests.test_results tests.test_literals
+node tools/results-browser.cjs configuration/survey-2025.json SNAPSHOT ../results-overlay SCREENSHOTS
 ```
 
+- **Settings.** Texts, colours, groups, limits, paths and the texts that the build replaces are in `configuration/survey-2025.json`, checked against its JSON Schema. A missing or unknown key is refused by name, and the code has no default values. `tests/test_literals.py` finds such values in the code.
 - **Only counts are public.** `count` writes nothing but `data/survey-2025.json`. Never commit the answers, never print them, and keep free texts, IDs and dates out of every file.
-- **The rule for each table** (`check`): at least three people in every group and for every answer, more than one kind of answer in every group, and charts that add up to the total. The charts have only the answer in common, so the rule also goes through every combination of their groups: each must leave at least two possible answers.
+- **The rule for each table** (`check`): at least three people in every group and behind every answer of the charts by group, more than one kind of answer in every group, and charts that add up to the total. The overall chart shows all five answers, also one that a single person gave. The charts by group join the two forms of yes, because there this person could be recognized; `check` refuses the five answers by group. The charts have only the answer in common, so the rule also goes through every combination of their groups: each must leave at least two possible answers.
 - **The rule for the count** (`certain`): no answer may be certain for a reader who has all charts and knows who took part and the shown characteristics of everyone, not even if this reader took part too. `count` stops otherwise. Run it again before you add a chart, split a group or split an answer: one more chart can be harmless alone and tell an answer together with the others.
 - **Charts.** Static SVG with widths in percent, so the text keeps its size on a phone. The colours of the answers are those of the original charts. The text alternative, the text copy and the search entries have the same counts.
 
