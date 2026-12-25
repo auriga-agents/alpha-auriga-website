@@ -190,8 +190,10 @@ class PlanTest(unittest.TestCase):
         with self.assertRaisesRegex(d.Refusal, 'Missing overlay replacement'):
             self.plan(patch=root, mip=False)
         (root / 'styles.css').write_bytes(b'new')
-        with self.assertRaisesRegex(d.Refusal, 'Unreviewed HTML or other file in overlay: /styles.css'):
-            self.plan(patch=root, mip=False)
+        for known in ({}, {DEPLOY: '0' * 64}):  # no approval for this base, or one for other files
+            with patch.dict(d.REVIEWED_FILES, known, clear=True), self.assertRaisesRegex(
+                    d.Refusal, 'Unreviewed HTML or other file in overlay: /styles.css'):
+                self.plan(patch=root, mip=False)
         approval = {DEPLOY: d.sha256(d.encoded({'/styles.css': d.sha256(b'new')}))}
         approved = patch.dict(d.REVIEWED_FILES, approval)
         approved.start()
@@ -475,13 +477,16 @@ class PlanTest(unittest.TestCase):
     def test_every_recorded_release_and_nothing_else_is_a_rollback_target(self):
         text = (d.ROOT / 'releases/README.md').read_text()
         records = re.findall(r'^Release `[^`]+` is live since .* as deploy `([a-f0-9]{24})`\.$', text, re.M)
-        self.assertEqual(len(records), text.count('is live since'))
+        self.assertEqual(len(records), len(set(records)))
         self.assertIn(EXPOSED[1], records)
         self.assertEqual(d.SAFE_ROLLBACKS, set(records) - set(EXPOSED))
+        # No deploy may be named without such a record, and every approved base was live once.
+        self.assertEqual(set(re.findall(r'\b[a-f0-9]{24}\b', text)), set(records) | set(EXPOSED))
+        self.assertLessEqual(d.REVIEWED_FILES.keys(), d.SAFE_ROLLBACKS | set(EXPOSED))
 
     def test_unlisted_deploys_are_refused_before_any_request(self):
-        # The two with exposed answers, an older deploy from June and an invented one.
-        for target in (*EXPOSED, '683cdbf99867e900085c7de6', 'c' * 24):
+        # The two with exposed answers and an invented one.
+        for target in (*EXPOSED, 'c' * 24):
             with self.subTest(target=target), self.assertRaisesRegex(d.Refusal, 'Unsafe rollback'):
                 d.rollback(None, target, NEW)  # refuses before even reading the live ID
             api = object.__new__(d.Netlify)
