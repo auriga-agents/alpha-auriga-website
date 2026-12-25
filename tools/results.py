@@ -14,9 +14,10 @@ from functools import lru_cache
 from html import escape, unescape
 from itertools import product
 import json
+from math import cos, sin, tau
 from pathlib import Path
 import re
-import tempfile
+from string import Template
 
 from tools import deploy, navigation, reading, settings
 
@@ -133,49 +134,86 @@ class Pages:
         self.table = json.loads(survey.counts.read_bytes())
         survey.check(self.table)
 
-    def bars(self, chart, lang):
-        """Label and counts of each bar: one bar for each answer, or one for each group."""
+    def rows(self, chart, lang):
+        """Label and counts of each ring: one ring for everybody, or one for each group."""
         t = self.languages[lang]
         if chart == 'overall':
-            return [(t['answers'][a], {a: n}) for a, n in self.table['overall'].items()]
-        return [(t['groups'][chart][g], {a: n for a, n in reversed(row.items()) if n}) for g, row in self.table['groups'][chart].items()]
+            return [(t['charts'][chart].lstrip('…'), self.table['overall'])]
+        return [(t['groups'][chart][g], row) for g, row in self.table['groups'][chart].items()]
 
     def lines(self, chart, lang):
         """The chart in words: its text alternative and its place in the text copy."""
-        names = self.languages[lang]['merged']
+        t = self.languages[lang]
         if chart == 'overall':
-            return [f'{label}: {n}' for label, counts in self.bars(chart, lang) for n in counts.values()]
-        return [f'{label} ({sum(counts.values())}): ' + '; '.join(f'{names[a]} {counts[a]}' for a in names if a in counts)
-                for label, counts in self.bars(chart, lang)]
+            return [f'{t["answers"][a]}: {n}' for a, n in self.table['overall'].items()]
+        return [f'{label} ({sum(row.values())}): ' + '; '.join(f'{t["merged"][a]} {n}' for a, n in row.items() if n)
+                for label, row in self.rows(chart, lang)]
 
-    def svg(self, chart, lang):
-        """Widths in percent and heights in pixels, so the text keeps its size on a phone. Dark behind it, because of the picture."""
-        t, style, y, out = self.languages[lang], self.survey.settings['drawing'], 0, []
-        legend, bar, line = style['legend'], style['bar'], style['outline']
-        single = chart == 'overall'
-        colors = {entry['id']: entry for entry in self.survey.settings['answers' if single else 'merged']}
-        percent = lambda n: f'{100 * n / self.table["participants"]:g}%'
-        if not single:
-            for a, name in t['merged'].items():
-                out.append(f'<rect x="{legend["left"]}" y="{y + legend["top"]}" width="{legend["square"]}" height="{legend["square"]}" '
-                           f'fill="{colors[a]["fill"]}" stroke="{line}"/>'
-                           f'<text x="{legend["textLeft"]}" y="{y + legend["baseline"]}" fill="currentColor">{name}</text>')
-                y += legend['step']
-            y += legend['gap']
-        for label, counts in self.bars(chart, lang):
-            size = '' if single else f' ({sum(counts.values())})'
-            out.append(f'<text x="0" y="{y + bar["labelBaseline"]}" fill="currentColor">{label}{size}</text>')
-            start = 0
-            for a, n in counts.items():
-                out.append(f'<rect x="{percent(start)}" y="{y + bar["top"]}" width="{percent(n)}" height="{bar["height"]}" '
-                           f'fill="{colors[a]["fill"]}" stroke="{line}"/>'
-                           f'<text x="{percent(start + n / 2)}" y="{y + bar["numberBaseline"]}" text-anchor="middle" fill="{colors[a]["text"]}">{n}</text>')
-                start += n
-            y += bar['step']
-        words = escape(t['charts'][chart].lstrip('…') + '. ' + '. '.join(self.lines(chart, lang)) + '.')
-        back = style['background']
-        return (f'<svg role="img" aria-label="{words}" width="100%" height="{y}" font-size="{style["fontSize"]}" style="max-width:{style["maxWidth"]};'
-                f'overflow:visible;background:{back};box-shadow:0 0 0 {style["margin"]} {back}">\n' + '\n'.join(out) + '\n</svg>')
+    def places(self, answers):
+        """The answers by their place in the legend, for the script. The public page does not have the names of the data."""
+        return ' '.join(str(self.survey.answers.index(a) + 1) for a in answers)
+
+    def ring(self, chart, lang, row, words):
+        """One ring as static SVG: the counts in the parts, the number of people in the middle, everything in `words`."""
+        t, single = self.languages[lang], chart == 'overall'
+        kind = 'answers' if single else 'merged'
+        shape = self.survey.settings['drawing']['rings']['overall' if single else 'group']
+        middle, everyone = shape['size'] / 2, sum(row.values())
+
+        def at(radius, turn):
+            return f'{round(middle + radius * sin(tau * turn), 2):g} {round(middle - radius * cos(tau * turn), 2):g}'
+
+        def text(x, y, size, fill, words):
+            return f'<text x="{x}" y="{y:g}" font-size="{size}" text-anchor="middle" fill="{fill}">{words}</text>'
+
+        outer, inner, number, start, out = shape['outer'], shape['inner'], shape['number'], 0, []
+        for entry in self.survey.settings[kind]:
+            n = row[entry['id']]
+            if not n:
+                continue
+            end = start + n / everyone
+            large = int(end - start > 1 / 2)
+            x, y = at((outer + inner) / 2, (start + end) / 2).split()
+            path = (f'M{at(outer, start)}A{outer} {outer} 0 {large} 1 {at(outer, end)}'
+                    f'L{at(inner, end)}A{inner} {inner} 0 {large} 0 {at(inner, start)}Z')
+            out.append(f'<g data-answers="{self.places([entry["id"]] if single else entry["of"])}"><title>{t[kind][entry["id"]]}: {n}</title>'
+                       f'<path d="{path}" fill="{entry["fill"]}"/>{text(x, float(y) + number["shift"], number["size"], entry["text"], n)}</g>')
+            start = end
+        for key, value in (('total', everyone), ('people', t['counted'])):
+            out.append(text(f'{middle:g}', shape[key]['y'], shape[key]['size'], 'currentColor', value))
+        return (f'<svg class="aa-ring" role="img" aria-label="{escape(words)}" viewBox="0 0 {shape["size"]} {shape["size"]}">\n'
+                + '\n'.join(out) + '\n</svg>')
+
+    def counts(self, answer, lang):
+        """The counts of an answer by group, one line for each characteristic. The two forms of yes are one answer here, as in the rings."""
+        t, merged = self.languages[lang], self.survey.merge[answer]
+        lines = [' · '.join(f'{label} {t["share"].format(n=row[merged], all=sum(row.values()))}'.replace(' ', '\N{NO-BREAK SPACE}')
+                            for label, row in self.rows(chart, lang)) for chart in self.table['groups']]
+        return '\n'.join([f'{t["merged"][merged]}:', *lines])
+
+    def legend(self, lang):
+        """The answers with their colours. The script makes buttons of them."""
+        items = [f'<li><span data-answers="{self.places([entry["id"]])}" data-counts="{escape(self.counts(entry["id"], lang))}">'
+                 f'<svg viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="{entry["fill"]}"/></svg>'
+                 f'{self.languages[lang]["answers"][entry["id"]]}</span></li>' for entry in self.survey.settings['answers']]
+        return '<ul class="aa-legend">\n' + '\n'.join(items) + '\n</ul>\n<output></output>'
+
+    def rings(self, lang):
+        """All charts with their headings, style and script. The same markup is on the page and in the Quarto source."""
+        out = []
+        for chart, heading in self.languages[lang]['charts'].items():
+            rows, lines = self.rows(chart, lang), self.lines(chart, lang)
+            if chart == 'overall':
+                (label, row), = rows
+                body = self.ring(chart, lang, row, f'{label}. ' + '. '.join(lines) + '.') + '\n' + self.legend(lang)
+            else:
+                body = '<div class="aa-pair">\n' + '\n'.join(
+                    f'<figure>\n{self.ring(chart, lang, row, line)}\n<figcaption>{label}</figcaption>\n</figure>'
+                    for (label, row), line in zip(rows, lines, strict=True)) + '\n</div>'
+            out.append(f'<section id="{chart}" class="level2">\n<h2>{heading}</h2>\n{body}\n</section>')
+        style, script = ((ROOT / path).read_text() for path in (self.survey.settings['drawing'][key] for key in ('style', 'script')))
+        style = Template(style).substitute(self.survey.settings['drawing']['look'])
+        return (f'<style>\n{style}</style>\n<div class="aa-room">\n<div class="aa-rings">\n' + '\n'.join(out) + f'\n</div>\n</div>\n<script>\n{script}</script>')
 
     def count_line(self, lang):
         return f'{self.table["year"]} · {self.table["participants"]} {self.languages[lang]["people"]}'
@@ -183,9 +221,7 @@ class Pages:
     def source(self, lang):
         """The Quarto page. It has no code to run."""
         t = self.languages[lang]
-        parts = [f'---\ntitle: "{t["title"]}"\n---', self.count_line(lang), f'# {t["question"]}']
-        for chart, heading in t['charts'].items():
-            parts += [f'## {heading} {{#{chart}}}', '```{=html}\n' + self.svg(chart, lang) + '\n```']
+        parts = [f'---\ntitle: "{t["title"]}"\n---', self.count_line(lang), f'# {t["question"]}', '```{=html}\n' + self.rings(lang) + '\n```']
         return '\n\n'.join(parts) + '\n'
 
     def write_sources(self):
@@ -194,17 +230,12 @@ class Pages:
 
     def results_page(self, html, lang):
         """The published page with a new article. Header, footer and the notice on the chat stay."""
-        t, anchor = self.languages[lang], self.release['anchor']
+        t = self.languages[lang]
         link = re.search(r'<a href="/[^"]+\.md">Markdown</a>', html)[0]
         notice = re.search(rf'<aside id="{self.release["chatNotice"]}".*?</aside>', html, re.S)[0]
         article = [link, f'<header class="quarto-title-block default"><h1 class="title">{t["title"]}</h1></header>', f'<p>{self.count_line(lang)}</p>',
-                   f'<section id="{anchor}" class="level1">\n<h1>{t["question"]}</h1>']
-        for chart, heading in t['charts'].items():
-            article.append(f'<section id="{chart}" class="level2">\n<h2>{heading}</h2>\n{self.svg(chart, lang)}\n</section>')
-        article += ['</section>', notice]
-        html = navigation.replace(r'(<main [^>]*>).*(</main>)', lambda m: m[1] + '\n' + '\n'.join(article) + '\n' + m[2], html)
-        html = navigation.replace(r'<title>.*?</title>', lambda m: f'<title>{t["title"]}</title>', html)
-        return navigation.replace(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + t['title'], html)
+                   f'<section id="{self.release["anchor"]}" class="level1">\n<h1>{t["question"]}</h1>', self.rings(lang), '</section>', notice]
+        return navigation.replace(r'(<main [^>]*>).*(</main>)', lambda m: m[1] + '\n' + '\n'.join(article) + '\n' + m[2], html)
 
     def results_copy(self, html, lang, url):
         t = self.languages[lang]
@@ -220,24 +251,6 @@ class Pages:
         for chart, heading in t['charts'].items():
             href = f'{page}#{chart}'
             yield dict(objectID=href, href=href, title=t['title'], section=heading, text='\n'.join(self.lines(chart, lang)))
-
-
-def original_notice(html, old, heading):
-    """The privacy notice and its lines in the source dialog as they were in the earlier release."""
-    for pattern in (rf'<h1>{re.escape(heading)}</h1>\n.*?</section>', r'<code class="sourceCode markdown">.*?</code>'):
-        html = navigation.replace(pattern, lambda m: re.search(pattern, old, re.S)[0], html)
-    return html
-
-
-def notice_text(source, heading):
-    """The notice as plain text for the search index, from the Quarto source."""
-    text = source.split(f'# {heading}\n\n')[1].strip()
-    text = re.sub(r'\[([^]]+)\]\([^)]+\)', r'\1', text).replace('**', '').replace('\n\n', '\n')
-    return re.sub(r'"([^"]+)"', r'“\1”', text)  # as Quarto writes them
-
-
-def without_link(html):
-    return re.sub(r'<a href="/[^"]+\.md">Markdown</a>\n', '', html)
 
 
 def put(rows, name, own):
@@ -257,47 +270,16 @@ def published(release):
 
 
 def build(survey, out):
+    """The overlay on the last release. It only replaces files, so style and script are part of the results page."""
     pages, release = Pages(survey), survey.release
-    results, notice, development = (release['pages'][key] for key in ('results', 'notice', 'development'))
-    prior = published(release)
-    files = {}
-    for change in release['replacements']:
-        text = files[change['file']] if change['file'] in files else prior[change['file']].decode()
-        require(text.count(change['old']) == change['times'], f'Text to replace not found as often as expected: {change["file"]}')
-        files[change['file']] = text.replace(change['old'], change['new'])
-    listing = files[release['listing']]
-    data = json.loads((ROOT / release['events']).read_bytes())
-    with tempfile.TemporaryDirectory() as work:
-        reading.render(Path(work), data)
-        rendered = {lang: reading.page(Path(work), development, lang, data) for lang in survey.languages}
+    results, prior, files = release['pages']['results'], published(release), {}
     for lang, t in survey.languages.items():
-        prefix = t['directory']
-        translated = bool(prefix)  # the shared builders ask whether this is the German site
-        index = prefix + release['searchIndex']
+        path, index = t['directory'] + results, t['directory'] + release['searchIndex']
         rows = json.loads(prior[index])
-
-        path = prefix + results
-        url = reading.SITE + path
         files[path + '.html'] = pages.results_page(prior[path + '.html'].decode(), lang)
-        files[path + '.md'] = pages.results_copy(files[path + '.html'], lang, url + '.html')
+        files[path + '.md'] = pages.results_copy(files[path + '.html'], lang, reading.SITE + path + '.html')
         put(rows, results, pages.results_rows(lang))
-        listing = navigation.replace(r'- \[[^]\n]+\]\(' + re.escape(url + '.md') + r'\)', lambda m: f'- [{t["title"]}]({url}.md)', listing)
-
-        path, heading = prefix + notice, t['noticeHeading']
-        files[path + '.html'] = original_notice(prior[path + '.html'].decode(), (ROOT / release['originalNotice'] / (path + '.html')).read_text(), heading)
-        files[path + '.md'] = reading.companion(without_link(files[path + '.html']), path)[1]
-        row, = [row for row in rows if row['href'] == notice + '.html']
-        text = notice_text((ROOT / lang / (notice + '.qmd')).read_text(), heading)
-        row['text'] = navigation.replace(rf'(\n{re.escape(heading)}\n).*?(?=\n\n\n)', lambda m: m[1] + text, row['text'])
-
-        path, html, own = prefix + development, rendered[lang], []
-        files[path + '.md'] = reading.companion(html, path)[1]
-        navigation.index_reading(html, development, own)
-        put(rows, development, own)
-        home = (ROOT / release['header'] / prefix / (release['pages']['home'] + '.html')).read_text()
-        files[path + '.html'] = navigation.menu(navigation.shared(html, home, translated), development, translated)
         files[index] = json.dumps(rows, indent=2, ensure_ascii=False) + '\n'
-    files[release['listing']] = listing
     files = {path: text.encode() for path, text in files.items()}
     require(files.keys() <= prior.keys(), 'Only replacements')
     changed = {path: data for path, data in files.items() if prior[path] != data}

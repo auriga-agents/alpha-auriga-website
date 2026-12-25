@@ -3,6 +3,7 @@
 import copy
 from html import unescape
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -15,7 +16,8 @@ from tests.test_collection import inventory as before, tree
 from tests.test_foreign import scan
 from tools import deploy as d, navigation, results as r
 
-RELEASE = d.ROOT / 'releases/2026-12-25-results'
+RELEASE = d.ROOT / 'releases/2026-12-26-rings'
+BARS = d.ROOT / 'releases/2026-12-25-results'  # the release before, with bars instead of rings
 HISTORY = d.ROOT / 'releases/2026-12-25-history-library'
 CONFIGURATION = d.ROOT / 'configuration/survey-2025.json'
 SURVEY = r.Survey(CONFIGURATION)
@@ -27,10 +29,13 @@ def spec(root):
     return json.loads((root / d.OVERLAY_METADATA).read_bytes())
 
 
-def live():
-    """The published paths after the history release, as far as this release needs them."""
+def live(release=RELEASE):
+    """The published paths before a release, as far as it needs them."""
     new = {path: d.file_digest((HISTORY / path[1:]).read_bytes()) for path in d.COLLECTION_CHANGES | d.COLLECTION_FILES.keys()}
-    return before() | new | spec(RELEASE)['replace']
+    files = before() | new | spec(BARS)['replace']
+    if release == RELEASE:
+        files |= {path: d.file_digest((BARS / path[1:]).read_bytes()) for path in spec(BARS)['replace']}
+    return files | spec(release)['replace']
 
 
 def person(answer, sex='female', familiarity='3_moderately', **more):
@@ -159,32 +164,74 @@ class PageTest(unittest.TestCase):
             r.build(SURVEY, Path(tmp) / 'out')
             self.assertTrue(tree(Path(tmp) / 'out') == tree(RELEASE))
 
-    def test_page_has_the_headings_one_line_and_the_charts(self):
+    def test_page_has_the_headings_one_line_and_the_rings(self):
         for lang, main in self.main.items():
             t = SURVEY.languages[lang]
-            charts = re.findall('<svg .*?</svg>', main, re.S)
-            self.assertEqual(len(charts), 3)
-            rest = re.sub('<svg .*?</svg>|<aside id="chat-notice".*?</aside>', '', main, flags=re.S)
-            self.assertEqual([unescape(s) for s in re.findall('>([^<>]+)<', rest) if s.strip()],
-                             ['Markdown', t['title'], f'2025 · 16 {t["people"]}', t['question'], *t['charts'].values()])
-            five = {'en': ['Yes, already: 1', 'Yes, in the future: 4', 'Only if biological: 3', 'Unsure: 5', 'No: 3'],
-                    'de': ['Ja, bereits: 1', 'Ja, zukünftig: 4', 'Nur falls biologisch: 3', 'Unsicher: 5', 'Nein: 3']}
-            self.assertEqual(self.shown.lines('overall', lang), five[lang])
-            for name, svg in zip(t['charts'], charts):
-                self.assertEqual(svg, self.shown.svg(name, lang))
-                self.assertLessEqual(set(re.findall(r'<(\w+)', svg)), {'svg', 'rect', 'text'})
-                self.assertNotRegex(svg, r'href|url\(|\son\w+=|<!--')
+            self.assertIn(self.shown.rings(lang), main)
+            rest = re.sub('<svg .*?</svg>|<aside id="chat-notice".*?</aside>|<style>.*?</style>|<script>.*?</script>', '', main, flags=re.S)
+            overall, *groups = t['charts'].items()
+            words = ['Markdown', t['title'], f'2025 · 16 {t["people"]}', t['question'], overall[1], *t['answers'].values()]
+            for chart, heading in groups:
+                words += [heading, *t['groups'][chart].values()]
+            self.assertEqual([unescape(s) for s in re.findall('>([^<>]+)<', rest) if s.strip()], words)
+            # The anchors from before.
+            self.assertEqual(re.findall('<section id="([a-z_]+)" class="level2">', main), ['overall', 'sex', 'ai_familiarity'])
+
+    def test_every_ring_shows_the_published_counts(self):
+        colors = {'yes_already': '#a5d6a7', 'yes_future': '#66bb6a', 'yes': '#66bb6a', 'only_bio': '#777777', 'unsure': '#b22222', 'no': '#660000'}
+        texts = {'yes_already': '#000000', 'yes_future': '#000000', 'yes': '#000000', 'only_bio': '#000000', 'unsure': '#ffffff', 'no': '#ffffff'}
+        places = {'yes_already': '1', 'yes_future': '2', 'yes': '1 2', 'only_bio': '3', 'unsure': '4', 'no': '5'}
+        rows = [self.table['overall'], *(row for groups in self.table['groups'].values() for row in groups.values())]
+        for lang, main in self.main.items():
+            t = SURVEY.languages[lang]
+            rings = re.findall('<svg class="aa-ring".*?</svg>', main, re.S)
+            lines = [line for chart in t['charts'] for line in ([' '.join(self.shown.lines(chart, lang))] if chart == 'overall' else self.shown.lines(chart, lang))]
+            self.assertEqual((len(rings), len(lines)), (5, 5))
+            for svg, row, line in zip(rings, rows, lines):
+                self.assertLessEqual(set(re.findall(r'<(\w+)', svg)), {'svg', 'g', 'title', 'path', 'text'})
+                self.assertNotRegex(svg, r'href|url\(|\son\w+=|<!--|style=')
                 label = unescape(re.search('role="img" aria-label="([^"]+)"', svg)[1])
-                for line in self.shown.lines(name, lang):
-                    self.assertIn(line, label)
-                # the drawn bars, read back: width in percent of all participants, number and colour
-                found = re.findall(r'width="([\d.]+)%" height="30" fill="(#\w+)" stroke="#adafae"/><text [^>]+>(\d+)<', svg)
-                rows = [self.table['overall']] if name == 'overall' else self.table['groups'][name].values()
-                colors = {'yes_already': '#a5d6a7', 'yes_future': '#66bb6a', 'yes': '#66bb6a', 'only_bio': '#777777', 'unsure': '#b22222', 'no': '#660000'}
-                self.assertEqual(sorted((c, int(n)) for _, c, n in found),
-                                 sorted((colors[a], n) for row in rows for a, n in row.items() if n))
-                for width, _, n in found:
-                    self.assertAlmostEqual(float(width), 100 * int(n) / 16)
+                self.assertEqual(re.findall(r'\w+', label.removeprefix(t['charts']['overall'].lstrip('…'))), re.findall(r'\w+', line))
+                self.assertEqual(re.findall(r'fill="currentColor">([^<]+)<', svg), [str(sum(row.values())), t['counted']])
+                # the drawn parts, read back: answer, name, angle, colour and number
+                found = re.findall(r'<g data-answers="([\d ]+)"><title>([^<]+)</title><path d="M([\d.]+) ([\d.]+)A(\d+) \d+ 0 ([01]) 1 ([\d.]+) ([\d.]+)L[^"]+" fill="(#\w+)"/>'
+                                   r'<text [^>]*fill="(#\w+)">(\d+)</text></g>', svg)
+                names = t['answers'] | t['merged']
+                answers = [a for a, n in row.items() if n]
+                self.assertEqual([(f[0], unescape(f[1]), f[8], f[9], f[10]) for f in found],
+                                 [(places[a], f'{names[a]}: {row[a]}', colors[a], texts[a], str(row[a])) for a in answers])
+                middle = int(re.search(r'viewBox="0 0 (\d+) ', svg)[1]) / 2
+                turn = lambda x, y: math.atan2(float(x) - middle, middle - float(y)) / math.tau % 1
+                start = 0
+                for f, a in zip(found, answers):
+                    share = row[a] / sum(row.values())
+                    self.assertAlmostEqual((turn(*f[2:4]) - start + .5) % 1, .5, 3)
+                    self.assertAlmostEqual((turn(*f[6:8]) - start - share + .5) % 1, .5, 3)
+                    self.assertEqual(f[5], str(int(share > .5)))
+                    start += share
+                self.assertAlmostEqual(start, 1)
+
+    def test_highlight_shows_only_the_published_counts_by_group(self):
+        """The highlight joins the two forms of yes, as the rings by group do, and never crosses two characteristics."""
+        for lang, main in self.main.items():
+            t = SURVEY.languages[lang]
+            shown = [unescape(text).replace('\N{NO-BREAK SPACE}', ' ') for text in re.findall('data-counts="([^"]+)"', main)]
+            words = {'en': 'of', 'de': 'von'}[lang]
+            for text, answer in zip(shown, SURVEY.answers, strict=True):
+                merged = SURVEY.merge[answer]
+                self.assertEqual(text.split('\n'), [t['merged'][merged] + ':'] + [
+                    ' · '.join(f'{t["groups"][chart][g]} {row[merged]} {words} {sum(row.values())}' for g, row in groups.items())
+                    for chart, groups in self.table['groups'].items()])
+            self.assertEqual(shown[0], shown[1])
+
+    def test_script_and_style_are_part_of_the_page_and_load_nothing(self):
+        for main in self.main.values():
+            script, = re.findall('<script>\n(.*?)</script>', main, re.S)
+            style, = re.findall('<style>\n(.*?)</style>', main, re.S)
+            self.assertEqual(script, (d.ROOT / 'assets/rings.js').read_text())
+            self.assertNotRegex(script, r'fetch|import|http|innerHTML|eval|storage|cookie|XMLHttp|src|href')
+            self.assertNotRegex(style, r'\$|@import|url\(')
+            self.assertNotIn('<button', main)  # only the script makes buttons
 
     def test_every_form_has_the_same_counts_and_nothing_more(self):
         for lang, prefix in LANGUAGES.items():
@@ -216,41 +263,60 @@ class PageTest(unittest.TestCase):
             for lang in LANGUAGES:
                 shutil.copyfile(d.ROOT / lang / 'results.qmd', Path(tmp) / f'{lang}.qmd')
                 subprocess.run(['quarto', 'render', f'{lang}.qmd', '--to', 'html', '--quiet'], cwd=tmp, check=True, capture_output=True)
-                self.assertEqual(re.findall('<svg role.*?</svg>', (Path(tmp) / f'{lang}.html').read_text().replace('></rect>', '/>'), re.S),
-                                 re.findall('<svg role.*?</svg>', self.main[lang], re.S))
+                page = re.sub('></(?:path|rect)>', '/>', (Path(tmp) / f'{lang}.html').read_text())
+                # Quarto writes these two in another way. A browser reads both the same.
+                page = page.replace(' viewbox=', ' viewBox=').replace('&nbsp;', '\N{NO-BREAK SPACE}')
+                for part in ('<style>\n/\\* The survey rings.*?</style>', '<svg class="aa-ring".*?</svg>', '<ul class="aa-legend">.*?</output>', '<script>\n// Highlights.*?</script>'):
+                    found = re.findall(part, self.main[lang], re.S)
+                    self.assertTrue(found)
+                    self.assertEqual(re.findall(part, page, re.S), found)
 
 
 class ReleaseTest(unittest.TestCase):
-    def folder(self):
+    def folder(self, release):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        shutil.copytree(RELEASE, tmp.name, dirs_exist_ok=True)
+        shutil.copytree(release, tmp.name, dirs_exist_ok=True)
         return Path(tmp.name)
 
-    def test_only_replacements_on_the_history_release(self):
-        files, info = d.overlay(RELEASE, BASE, live())
-        self.assertEqual((len(files), info['delete'], 'add' in info), (21, {}, False))
-        prior = r.published(SURVEY.release)
-        self.assertEqual(info['replace'], {path: d.file_digest(prior[path[1:]]) for path in files})
-        with self.assertRaisesRegex(d.Refusal, 'wrong base'):
-            d.overlay(RELEASE, d.COLLECTION_BASE, live())
-        self.assertEqual(scan(RELEASE, [f for f in RELEASE.rglob('*') if f.suffix == '.html']), {})
+    def test_only_replacements_on_the_release_before(self):
+        for release, count, earlier in ((BARS, 21, SURVEY.release['earlier'][:-1]), (RELEASE, 6, SURVEY.release['earlier'])):
+            with self.subTest(release=release.name):
+                files, info = d.overlay(release, spec(release)['baseDeploy'], live(release))
+                self.assertEqual((len(files), info['delete'], 'add' in info), (count, {}, False))
+                prior = r.published({'earlier': earlier})
+                self.assertEqual(info['replace'], {path: d.file_digest(prior[path[1:]]) for path in files})
+                with self.assertRaisesRegex(d.Refusal, 'wrong base'):
+                    d.overlay(release, d.COLLECTION_BASE, live(release))
+                self.assertEqual(scan(release, [f for f in release.rglob('*') if f.suffix == '.html']), {})
+        self.assertIn(BASE, d.SAFE_ROLLBACKS)  # a recorded release
+
+    def test_nothing_changes_but_the_charts(self):
+        prior, new = r.published(SURVEY.release), navigation.contents(RELEASE)
+        self.assertEqual(new.keys(), {prefix + name for prefix in LANGUAGES.values() for name in ('results.html', 'results.md', 'search.json')})
+        for prefix in LANGUAGES.values():
+            old, now = (re.split('<main .*</main>', files[prefix + 'results.html'].decode(), flags=re.S) for files in (prior, new))
+            self.assertEqual(old, now)
+            old, now = ([row for row in json.loads(files[prefix + 'search.json']) if not row['href'].startswith('results.html')] for files in (prior, new))
+            self.assertEqual(old, now)
 
     def test_without_the_approval_or_with_one_changed_byte_it_is_refused(self):
-        with patch.dict(d.REVIEWED_FILES):
-            del d.REVIEWED_FILES[BASE]
-            with self.assertRaisesRegex(d.Refusal, 'Unreviewed HTML'):
-                d.overlay(RELEASE, BASE, live())
-        root = self.folder()
-        for path in ('results.html', 'about.html', 'index.html'):
-            for prefix in LANGUAGES.values():
-                file = root / prefix / path
-                data = file.read_bytes()
-                file.write_bytes(data + b'\n')
-                with self.subTest(path=prefix + path), self.assertRaisesRegex(d.Refusal, 'Unreviewed HTML'):
-                    d.overlay(root, BASE, live())
-                file.write_bytes(data)
-        d.overlay(root, BASE, live())
+        for release, names in ((BARS, ('results.html', 'about.html', 'index.html')), (RELEASE, ('results.html',))):
+            base = spec(release)['baseDeploy']
+            with patch.dict(d.REVIEWED_FILES):
+                del d.REVIEWED_FILES[base]
+                with self.assertRaisesRegex(d.Refusal, 'Unreviewed HTML'):
+                    d.overlay(release, base, live(release))
+            root = self.folder(release)
+            for path in names:
+                for prefix in LANGUAGES.values():
+                    file = root / prefix / path
+                    data = file.read_bytes()
+                    file.write_bytes(data + b'\n')
+                    with self.subTest(path=prefix + path), self.assertRaisesRegex(d.Refusal, 'Unreviewed HTML'):
+                        d.overlay(root, base, live(release))
+                    file.write_bytes(data)
+            d.overlay(root, base, live(release))
 
     def test_no_live_text_speaks_of_withdrawn_results(self):
         site = r.published(SURVEY.release) | navigation.contents(RELEASE)

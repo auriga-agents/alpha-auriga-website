@@ -1,0 +1,27 @@
+/* The survey rings. tools/results.py fills in the settings and writes this style into the results page. */
+.aa-room { container-type: inline-size; }
+.aa-rings { display: grid; gap: ${gap}; padding: ${padding}; background: ${background}; border-radius: ${corner}; }
+.aa-rings h2 { margin: 0 0 ${space}; font-size: ${headingSize}; }
+.aa-rings figure { margin: 0; }
+.aa-rings figcaption { margin-top: ${space}; font-size: ${textSize}; text-align: center; color: inherit; }
+.aa-ring { display: block; width: 100%; height: auto; max-width: ${largest}; margin: auto; }
+.aa-pair { display: grid; grid-template-columns: 1fr 1fr; gap: ${gap}; }
+.aa-pair .aa-ring { max-width: ${largestSmall}; }
+.aa-ring path { stroke: ${outline}; }
+.aa-ring text { pointer-events: none; }
+.aa-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: ${space}; margin: ${gap} 0 0; padding: 0; list-style: none; }
+.aa-legend [data-answers] { display: flex; align-items: center; gap: ${space}; min-height: ${touch}; padding: 0 ${padding}; border: ${line} solid transparent; border-radius: ${touch}; background: none; color: inherit; font-size: ${textSize}; }
+.aa-legend svg { flex: none; width: ${swatch}; height: ${swatch}; border: ${line} solid ${outline}; }
+.aa-legend button[data-answers] { border-color: ${outline}; background: ${chip}; cursor: pointer; }
+.aa-legend [aria-pressed=true][data-answers] { background: ${pressed}; color: ${pressedText}; }
+.aa-legend button:focus-visible { outline: ${focusLine} solid ${focus}; outline-offset: ${line}; }
+.aa-rings output { display: block; margin-top: ${space}; font-size: ${countsSize}; text-align: center; white-space: pre-line; }
+.aa-ready output { min-height: ${countsHeight}; }
+.aa-ready .aa-ring g { cursor: pointer; }
+.aa-dim path { opacity: ${dim}; }
+.aa-dim text { fill: ${dimText}; }
+@media (prefers-reduced-motion: no-preference) { .aa-ring path { transition: opacity ${fade}; } }
+@container (min-width: ${wide}) {
+  .aa-rings { grid-template: auto 1fr / 1fr 1fr; }
+  #overall { grid-row: 1 / span 2; }
+}

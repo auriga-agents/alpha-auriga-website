@@ -89,6 +89,8 @@
       "directory": "",
       "title": "Survey results",
       "people": "participants",
+      "counted": "people",
+      "share": "{n} of {all}",
       "question": "This is how participants answered the question ‘Can AI be conscious?’",
       "charts": {
         "overall": "…overall distribution of answers",
@@ -114,28 +116,22 @@
           "male": "Male"
         },
         "ai_familiarity": {
-          "3_moderately": "3 - Moderately familiar",
-          "4_very": "4 - Very familiar"
+          "3_moderately": "Moderately familiar",
+          "4_very": "Very familiar"
         }
       },
-      "noticeHeading": "Privacy notice",
       "browser": {
         "locale": "en-GB",
-        "notice": "Only the minimum personal data",
-        "development": "Survey and discussion closed",
         "search": "moderately familiar",
-        "menu": "Results",
-        "gone": [
-          "withdrew",
-          "withdrawn",
-          "note on privacy"
-        ]
+        "menu": "Results"
       }
     },
     "de": {
       "directory": "de/",
       "title": "Ergebnisse der Umfrage",
       "people": "Teilnehmende",
+      "counted": "Menschen",
+      "share": "{n} von {all}",
       "question": "So haben die Teilnehmenden auf „Kann KI bewusst sein?“ geantwortet",
       "charts": {
         "overall": "…Gesamtverteilung der Antworten",
@@ -161,142 +157,127 @@
           "male": "Männlich"
         },
         "ai_familiarity": {
-          "3_moderately": "3 - Mäßig vertraut",
-          "4_very": "4 - Sehr vertraut"
+          "3_moderately": "Mäßig vertraut",
+          "4_very": "Sehr vertraut"
         }
       },
-      "noticeHeading": "Datenschutzhinweis",
       "browser": {
         "locale": "de-DE",
-        "notice": "Es werden nur die für den Betrieb",
-        "development": "Umfrage und Diskussion geschlossen",
         "search": "mäßig vertraut",
-        "menu": "Ergebnisse",
-        "gone": [
-          "zurückgezogen",
-          "Hinweis zum Datenschutz"
-        ]
+        "menu": "Ergebnisse"
       }
     }
   },
   "drawing": {
-    "fontSize": 15,
-    "maxWidth": "40rem",
-    "background": "rgba(0,0,0,.65)",
-    "margin": ".5rem",
-    "outline": "#adafae",
-    "legend": {
-      "left": 1,
-      "top": 3,
-      "square": 14,
-      "textLeft": 24,
-      "baseline": 15,
-      "step": 22,
-      "gap": 10
+    "style": "assets/rings.css",
+    "script": "assets/rings.js",
+    "look": {
+      "wide": "35rem",
+      "largest": "24rem",
+      "largestSmall": "15rem",
+      "gap": "1rem",
+      "space": ".5rem",
+      "padding": ".75rem",
+      "corner": ".5rem",
+      "headingSize": "1.25rem",
+      "textSize": "1rem",
+      "touch": "2.75rem",
+      "swatch": ".875rem",
+      "line": "1px",
+      "focusLine": "3px",
+      "countsSize": ".9rem",
+      "countsHeight": "5.5rem",
+      "fade": ".2s",
+      "dim": ".2",
+      "dimText": "#e9ecef",
+      "background": "rgba(0,0,0,.65)",
+      "outline": "#adafae",
+      "chip": "#151b2b",
+      "pressed": "#e9ecef",
+      "pressedText": "#111111",
+      "focus": "#8ab4f8"
     },
-    "bar": {
-      "labelBaseline": 15,
-      "top": 22,
-      "height": 30,
-      "numberBaseline": 42,
-      "step": 66
+    "rings": {
+      "overall": {
+        "size": 300,
+        "outer": 147,
+        "inner": 84,
+        "number": {
+          "size": 22,
+          "shift": 7
+        },
+        "total": {
+          "size": 44,
+          "y": 151
+        },
+        "people": {
+          "size": 20,
+          "y": 185
+        }
+      },
+      "group": {
+        "size": 150,
+        "outer": 74,
+        "inner": 46,
+        "number": {
+          "size": 16,
+          "shift": 5
+        },
+        "total": {
+          "size": 24,
+          "y": 73
+        },
+        "people": {
+          "size": 16,
+          "y": 95
+        }
+      }
     }
   },
   "release": {
-    "baseDeploy": "6b2e7986857b388b35c8a473",
+    "baseDeploy": "6b2e991ae88cafd8dd05f511",
     "earlier": [
       "releases/2026-12-24-settings",
       "releases/2026-12-24-reading",
       "releases/2026-12-24-navigation",
       "releases/2026-12-24-portraits",
-      "releases/2026-12-25-history-library"
+      "releases/2026-12-25-history-library",
+      "releases/2026-12-25-results"
     ],
-    "originalNotice": "releases/2026-12-24-settings",
-    "header": "releases/2026-12-24-settings",
-    "events": "data/reading/events.json",
     "searchIndex": "search.json",
-    "listing": "llms.txt",
     "pages": {
       "home": "index",
-      "results": "results",
-      "notice": "about",
-      "development": "development"
+      "results": "results"
     },
     "anchor": "answers",
-    "chatNotice": "chat-notice",
-    "replacements": [
-      {
-        "file": "index.html",
-        "old": " See <a href=\"./results.html\">survey results</a> for a note on privacy.",
-        "new": "",
-        "times": 1
-      },
-      {
-        "file": "index.html",
-        "old": " See <span class=\"co\">[</span><span class=\"ot\">survey results</span><span class=\"co\">](results.qmd)</span> for a note on privacy.",
-        "new": "",
-        "times": 1
-      },
-      {
-        "file": "index.md",
-        "old": " See [survey results](https://alpha-auriga.com/results.html) for a note on privacy.",
-        "new": "",
-        "times": 1
-      },
-      {
-        "file": "de/index.html",
-        "old": " Bei den <a href=\"./results.html\">Umfrageergebnissen</a> finden Sie einen Hinweis zum Datenschutz.",
-        "new": "",
-        "times": 1
-      },
-      {
-        "file": "de/index.html",
-        "old": " Bei den <span class=\"co\">[</span><span class=\"ot\">Umfrageergebnissen</span><span class=\"co\">](results.qmd)</span> finden Sie einen Hinweis zum Datenschutz.",
-        "new": "",
-        "times": 1
-      },
-      {
-        "file": "de/index.md",
-        "old": " Bei den [Umfrageergebnissen](https://alpha-auriga.com/de/results.html) finden Sie einen Hinweis zum Datenschutz.",
-        "new": "",
-        "times": 1
-      },
-      {
-        "file": "survey-concept.md",
-        "old": "; results withdrawn",
-        "new": "",
-        "times": 1
-      },
-      {
-        "file": "survey-presentation.md",
-        "old": "; results withdrawn",
-        "new": "",
-        "times": 1
-      },
-      {
-        "file": "llms.txt",
-        "old": "; results withdrawn",
-        "new": "",
-        "times": 2
-      }
-    ]
+    "chatNotice": "chat-notice"
   },
   "browser": {
     "origin": "http://127.0.0.1:39188",
     "sizes": [
       {
         "width": 390,
-        "height": 844
+        "height": 844,
+        "small": "below"
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "small": "below"
       },
       {
         "width": 1440,
-        "height": 900
+        "height": 900,
+        "small": "beside"
       }
     ],
     "timeoutMs": 8000,
+    "settleMs": 300,
     "smallestText": 14,
     "smallestChart": 300,
+    "smallestGroupChart": 130,
     "shortestDescription": 40,
+    "touchTarget": 44,
     "touch": 0.5,
     "edge": 1,
     "consentButton": ".cc-nb-okagree",

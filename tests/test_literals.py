@@ -12,7 +12,7 @@ from tools import settings
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGURATION = ROOT / 'configuration/survey-2025.json'
-CODE = ('tools/results.py', 'tools/settings.py', 'tools/results-browser.cjs')
+CODE = ('tools/results.py', 'tools/settings.py', 'tools/results-browser.cjs', 'assets/rings.js', 'assets/rings.css')
 SETTING = re.compile(r'''https?://|\b\d{1,3}(?:\.\d{1,3}){3}\b|\#[0-9a-f]{6}\b|rgba?\(|\b[0-9a-f]{24,}\b|\d(?:px|rem|em)\b|
                          \w\.(?:json|md|html|qmd|txt|js|css|webp)\b|\b\d{4}-\d{2}-\d{2}\b|^(?:en|de)$''', re.X | re.I)
 NUMBERS = {0, 1, 2, 100}  # nothing, one, half or an indentation, percent
@@ -67,8 +67,21 @@ def in_script(code, known):
     return found
 
 
+def in_style(code, known):
+    """A style takes every size, time, colour and font from the configuration: ${name}. Allowed are 0, 1, 2, 100% and 1fr."""
+    code = re.sub(r'/\*.*?\*/', lambda m: '\n' * m[0].count('\n'), code, flags=re.S)
+    names = r'(?<![\w-])(?:black|white|gr[ae]y|red|green|blue|yellow|orange|purple|serif|sans-serif|monospace|small|medium|large|bold)(?![\w-])'
+    found = []
+    for number, line in enumerate(code.split('\n'), 1):
+        bare = re.sub(r'\$\{\w+\}', '', line)
+        found += [(number, m) for m in re.findall(rf'#[0-9a-f]{{3,8}}(?=[\s;,)])|\b(?:rgb|hsl)a?\(|url\(|@import|{names}', bare, re.I)]
+        found += [(number, m[0]) for m in re.finditer(r'(?<![\w.#])(\d*\.?\d+)([a-z%]*)', bare)
+                  if float(m[1]) not in NUMBERS or m[2] not in ('', '%', 'fr')]
+    return found
+
+
 def findings(name, code, known):
-    return (in_python if name.endswith('.py') else in_script)(code, known)
+    return (in_python if name.endswith('.py') else in_style if name.endswith('.css') else in_script)(code, known)
 
 
 class LiteralTest(unittest.TestCase):
@@ -91,6 +104,11 @@ class LiteralTest(unittest.TestCase):
                      'const x = c.limit ?? 1;', "const name = c.name || 'x';", 'goto(`${root}/results.html`)'):
             with self.subTest(line=line):
                 self.assertTrue(findings('x.cjs', line, self.known))
+        for line in ('a { color: #fff; }', 'a { color: #66bb6a }', 'a { color: white; }', 'a { background: rgba(0,0,0,1); }', 'a { width: 24rem; }', 'a { width: 1px; }',
+                     'a { opacity: .2; }', '@media (min-width: 48rem) {', 'a { transition: opacity 1s; }', 'a { margin: -3px; }'):
+            with self.subTest(line=line):
+                self.assertTrue(findings('x.css', line, self.known))
+        self.assertEqual(findings('x.css', 'a { width: 100%; margin: 0 ${gap}; } @media (min-width: ${wide}) { a { grid-row: 1 / 2 } }', self.known), [])
 
 
 class SettingsTest(unittest.TestCase):

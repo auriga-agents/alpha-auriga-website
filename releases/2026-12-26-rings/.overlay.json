@@ -1,0 +1,12 @@
+{
+  "baseDeploy": "6b2e991ae88cafd8dd05f511",
+  "delete": {},
+  "replace": {
+    "/de/results.html": "1d731b07dc38f537516200a2227adfe93c75b4ca",
+    "/de/results.md": "d18606700b1b08bcd045bcaa498c604042410cc1",
+    "/de/search.json": "b7ea89b2e6664acd444730f58247596978e5d2b3",
+    "/results.html": "5220e438e00fbde1d7819fa811663f97952ed738",
+    "/results.md": "740a9b0fc677fd3f29a34d733e870a9e8140cc12",
+    "/search.json": "0c1bedd23fab71e9177398f8362bade2629de11b"
+  }
+}

@@ -149,6 +149,16 @@
             "type": "string",
             "pattern": "^(?:.+)$"
           },
+          "counted": {
+            "description": "The word under the number in a ring.",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "share": {
+            "description": "How many of a group gave an answer.",
+            "type": "string",
+            "pattern": "^(?:.*\\{n\\}.*\\{all\\}.*)$"
+          },
           "question": {
             "type": "string",
             "pattern": "^(?:.+)$"
@@ -194,24 +204,12 @@
             },
             "properties": {}
           },
-          "noticeHeading": {
-            "type": "string",
-            "pattern": "^(?:.+)$"
-          },
           "browser": {
             "type": "object",
             "properties": {
               "locale": {
                 "type": "string",
                 "pattern": "^(?:[a-z]{2}-[A-Z]{2})$"
-              },
-              "notice": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              },
-              "development": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
               },
               "search": {
                 "type": "string",
@@ -220,23 +218,12 @@
               "menu": {
                 "type": "string",
                 "pattern": "^(?:.+)$"
-              },
-              "gone": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "string",
-                  "pattern": "^(?:.+)$"
-                }
               }
             },
             "required": [
               "locale",
-              "notice",
-              "development",
               "search",
-              "menu",
-              "gone"
+              "menu"
             ],
             "additionalProperties": false
           }
@@ -245,12 +232,13 @@
           "directory",
           "title",
           "people",
+          "counted",
+          "share",
           "question",
           "charts",
           "answers",
           "merged",
           "groups",
-          "noticeHeading",
           "browser"
         ],
         "additionalProperties": false
@@ -258,114 +246,329 @@
       "properties": {}
     },
     "drawing": {
-      "description": "Pixels, unless a unit is given.",
       "type": "object",
       "properties": {
-        "fontSize": {
-          "type": "integer",
-          "minimum": 12
-        },
-        "maxWidth": {
+        "style": {
           "type": "string",
-          "pattern": "^(?:[\\d.]+rem)$"
+          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
         },
-        "background": {
+        "script": {
           "type": "string",
-          "pattern": "^(?:rgba\\([\\d,.]+\\))$"
+          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
         },
-        "margin": {
-          "type": "string",
-          "pattern": "^(?:[\\d.]+rem)$"
-        },
-        "outline": {
-          "type": "string",
-          "pattern": "^(?:#[0-9a-f]{6})$"
-        },
-        "legend": {
+        "look": {
+          "description": "The settings that the style names.",
           "type": "object",
           "properties": {
-            "left": {
-              "type": "integer",
-              "minimum": 0
+            "wide": {
+              "description": "From this width of the text column the large ring stands on the left and the small ones on its right.",
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
             },
-            "top": {
-              "type": "integer",
-              "minimum": 0
+            "largest": {
+              "description": "Widest large ring.",
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
             },
-            "square": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "textLeft": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "baseline": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "step": {
-              "type": "integer",
-              "minimum": 0
+            "largestSmall": {
+              "description": "Widest small ring.",
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
             },
             "gap": {
-              "type": "integer",
-              "minimum": 0
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "space": {
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "padding": {
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "corner": {
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "headingSize": {
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "textSize": {
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "touch": {
+              "description": "Height of a button.",
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "swatch": {
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "line": {
+              "type": "string",
+              "pattern": "^(?:[\\d.]+px)$"
+            },
+            "focusLine": {
+              "type": "string",
+              "pattern": "^(?:[\\d.]+px)$"
+            },
+            "countsSize": {
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "countsHeight": {
+              "description": "Room for the counts of an answer, so that nothing moves.",
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "fade": {
+              "type": "string",
+              "pattern": "^(?:[\\d.]+s)$"
+            },
+            "dim": {
+              "description": "Opacity of the parts that are not highlighted.",
+              "type": "string",
+              "pattern": "^(?:0?\\.\\d+)$"
+            },
+            "dimText": {
+              "type": "string",
+              "pattern": "^(?:#[0-9a-f]{6})$"
+            },
+            "background": {
+              "type": "string",
+              "pattern": "^(?:rgba\\([\\d,.]+\\))$"
+            },
+            "outline": {
+              "type": "string",
+              "pattern": "^(?:#[0-9a-f]{6})$"
+            },
+            "chip": {
+              "type": "string",
+              "pattern": "^(?:#[0-9a-f]{6})$"
+            },
+            "pressed": {
+              "type": "string",
+              "pattern": "^(?:#[0-9a-f]{6})$"
+            },
+            "pressedText": {
+              "type": "string",
+              "pattern": "^(?:#[0-9a-f]{6})$"
+            },
+            "focus": {
+              "type": "string",
+              "pattern": "^(?:#[0-9a-f]{6})$"
             }
           },
           "required": [
-            "left",
-            "top",
-            "square",
-            "textLeft",
-            "baseline",
-            "step",
-            "gap"
+            "wide",
+            "largest",
+            "largestSmall",
+            "gap",
+            "space",
+            "padding",
+            "corner",
+            "headingSize",
+            "textSize",
+            "touch",
+            "swatch",
+            "line",
+            "focusLine",
+            "countsSize",
+            "countsHeight",
+            "fade",
+            "dim",
+            "dimText",
+            "background",
+            "outline",
+            "chip",
+            "pressed",
+            "pressedText",
+            "focus"
           ],
           "additionalProperties": false
         },
-        "bar": {
+        "rings": {
           "type": "object",
           "properties": {
-            "labelBaseline": {
-              "type": "integer",
-              "minimum": 0
+            "overall": {
+              "description": "The ring for everybody, in units of its own drawing.",
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "outer": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "inner": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "number": {
+                  "type": "object",
+                  "properties": {
+                    "size": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "shift": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "size",
+                    "shift"
+                  ],
+                  "additionalProperties": false
+                },
+                "total": {
+                  "type": "object",
+                  "properties": {
+                    "size": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "size",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "people": {
+                  "type": "object",
+                  "properties": {
+                    "size": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "size",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "size",
+                "outer",
+                "inner",
+                "number",
+                "total",
+                "people"
+              ],
+              "additionalProperties": false
             },
-            "top": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "height": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "numberBaseline": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "step": {
-              "type": "integer",
-              "minimum": 0
+            "group": {
+              "description": "The ring of one group.",
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "outer": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "inner": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "number": {
+                  "type": "object",
+                  "properties": {
+                    "size": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "shift": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "size",
+                    "shift"
+                  ],
+                  "additionalProperties": false
+                },
+                "total": {
+                  "type": "object",
+                  "properties": {
+                    "size": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "size",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "people": {
+                  "type": "object",
+                  "properties": {
+                    "size": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "size",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "size",
+                "outer",
+                "inner",
+                "number",
+                "total",
+                "people"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
-            "labelBaseline",
-            "top",
-            "height",
-            "numberBaseline",
-            "step"
+            "overall",
+            "group"
           ],
           "additionalProperties": false
         }
       },
       "required": [
-        "fontSize",
-        "maxWidth",
-        "background",
-        "margin",
-        "outline",
-        "legend",
-        "bar"
+        "style",
+        "script",
+        "look",
+        "rings"
       ],
       "additionalProperties": false
     },
@@ -386,25 +589,7 @@
             "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
           }
         },
-        "originalNotice": {
-          "description": "The release whose privacy notice comes back.",
-          "type": "string",
-          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
-        },
-        "header": {
-          "description": "The release whose home pages give the shared header.",
-          "type": "string",
-          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
-        },
-        "events": {
-          "type": "string",
-          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
-        },
         "searchIndex": {
-          "type": "string",
-          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
-        },
-        "listing": {
           "type": "string",
           "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
         },
@@ -418,21 +603,11 @@
             "results": {
               "type": "string",
               "pattern": "^(?:[a-z]+)$"
-            },
-            "notice": {
-              "type": "string",
-              "pattern": "^(?:[a-z]+)$"
-            },
-            "development": {
-              "type": "string",
-              "pattern": "^(?:[a-z]+)$"
             }
           },
           "required": [
             "home",
-            "results",
-            "notice",
-            "development"
+            "results"
           ],
           "additionalProperties": false
         },
@@ -443,53 +618,15 @@
         "chatNotice": {
           "type": "string",
           "pattern": "^(?:[a-z-]+)$"
-        },
-        "replacements": {
-          "description": "Exact texts. The build stops if one does not occur exactly this often.",
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "properties": {
-              "file": {
-                "type": "string",
-                "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
-              },
-              "old": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              },
-              "new": {
-                "type": "string",
-                "pattern": "^(?:.*)$"
-              },
-              "times": {
-                "type": "integer",
-                "minimum": 1
-              }
-            },
-            "required": [
-              "file",
-              "old",
-              "new",
-              "times"
-            ],
-            "additionalProperties": false
-          }
         }
       },
       "required": [
         "baseDeploy",
         "earlier",
-        "originalNotice",
-        "header",
-        "events",
         "searchIndex",
-        "listing",
         "pages",
         "anchor",
-        "chatNotice",
-        "replacements"
+        "chatNotice"
       ],
       "additionalProperties": false
     },
@@ -513,16 +650,26 @@
               "height": {
                 "type": "integer",
                 "minimum": 1
+              },
+              "small": {
+                "description": "Where the small rings stand.",
+                "type": "string",
+                "pattern": "^(?:beside|below)$"
               }
             },
             "required": [
               "width",
-              "height"
+              "height",
+              "small"
             ],
             "additionalProperties": false
           }
         },
         "timeoutMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "settleMs": {
           "type": "integer",
           "minimum": 1
         },
@@ -534,9 +681,18 @@
           "type": "integer",
           "minimum": 1
         },
+        "smallestGroupChart": {
+          "type": "integer",
+          "minimum": 1
+        },
         "shortestDescription": {
           "type": "integer",
           "minimum": 1
+        },
+        "touchTarget": {
+          "description": "Smallest height and width of a button.",
+          "type": "integer",
+          "minimum": 24
         },
         "touch": {
           "type": "number",
@@ -571,9 +727,12 @@
         "origin",
         "sizes",
         "timeoutMs",
+        "settleMs",
         "smallestText",
         "smallestChart",
+        "smallestGroupChart",
         "shortestDescription",
+        "touchTarget",
         "touch",
         "edge",
         "consentButton",

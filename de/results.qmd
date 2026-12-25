@@ -6,60 +6,155 @@ title: "Ergebnisse der Umfrage"
 
 # So haben die Teilnehmenden auf „Kann KI bewusst sein?“ geantwortet
 
-## …Gesamtverteilung der Antworten {#overall}
-
 ```{=html}
-<svg role="img" aria-label="Gesamtverteilung der Antworten. Ja, bereits: 1. Ja, zukünftig: 4. Nur falls biologisch: 3. Unsicher: 5. Nein: 3." width="100%" height="330" font-size="15" style="max-width:40rem;overflow:visible;background:rgba(0,0,0,.65);box-shadow:0 0 0 .5rem rgba(0,0,0,.65)">
-<text x="0" y="15" fill="currentColor">Ja, bereits</text>
-<rect x="0%" y="22" width="6.25%" height="30" fill="#a5d6a7" stroke="#adafae"/><text x="3.125%" y="42" text-anchor="middle" fill="#000000">1</text>
-<text x="0" y="81" fill="currentColor">Ja, zukünftig</text>
-<rect x="0%" y="88" width="25%" height="30" fill="#66bb6a" stroke="#adafae"/><text x="12.5%" y="108" text-anchor="middle" fill="#000000">4</text>
-<text x="0" y="147" fill="currentColor">Nur falls biologisch</text>
-<rect x="0%" y="154" width="18.75%" height="30" fill="#777777" stroke="#adafae"/><text x="9.375%" y="174" text-anchor="middle" fill="#000000">3</text>
-<text x="0" y="213" fill="currentColor">Unsicher</text>
-<rect x="0%" y="220" width="31.25%" height="30" fill="#b22222" stroke="#adafae"/><text x="15.625%" y="240" text-anchor="middle" fill="#ffffff">5</text>
-<text x="0" y="279" fill="currentColor">Nein</text>
-<rect x="0%" y="286" width="18.75%" height="30" fill="#660000" stroke="#adafae"/><text x="9.375%" y="306" text-anchor="middle" fill="#ffffff">3</text>
+<style>
+/* The survey rings. tools/results.py fills in the settings and writes this style into the results page. */
+.aa-room { container-type: inline-size; }
+.aa-rings { display: grid; gap: 1rem; padding: .75rem; background: rgba(0,0,0,.65); border-radius: .5rem; }
+.aa-rings h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.aa-rings figure { margin: 0; }
+.aa-rings figcaption { margin-top: .5rem; font-size: 1rem; text-align: center; color: inherit; }
+.aa-ring { display: block; width: 100%; height: auto; max-width: 24rem; margin: auto; }
+.aa-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.aa-pair .aa-ring { max-width: 15rem; }
+.aa-ring path { stroke: #adafae; }
+.aa-ring text { pointer-events: none; }
+.aa-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.aa-legend [data-answers] { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid transparent; border-radius: 2.75rem; background: none; color: inherit; font-size: 1rem; }
+.aa-legend svg { flex: none; width: .875rem; height: .875rem; border: 1px solid #adafae; }
+.aa-legend button[data-answers] { border-color: #adafae; background: #151b2b; cursor: pointer; }
+.aa-legend [aria-pressed=true][data-answers] { background: #e9ecef; color: #111111; }
+.aa-legend button:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 1px; }
+.aa-rings output { display: block; margin-top: .5rem; font-size: .9rem; text-align: center; white-space: pre-line; }
+.aa-ready output { min-height: 5.5rem; }
+.aa-ready .aa-ring g { cursor: pointer; }
+.aa-dim path { opacity: .2; }
+.aa-dim text { fill: #e9ecef; }
+@media (prefers-reduced-motion: no-preference) { .aa-ring path { transition: opacity .2s; } }
+@container (min-width: 35rem) {
+  .aa-rings { grid-template: auto 1fr / 1fr 1fr; }
+  #overall { grid-row: 1 / span 2; }
+}
+</style>
+<div class="aa-room">
+<div class="aa-rings">
+<section id="overall" class="level2">
+<h2>…Gesamtverteilung der Antworten</h2>
+<svg class="aa-ring" role="img" aria-label="Gesamtverteilung der Antworten. Ja, bereits: 1. Ja, zukünftig: 4. Nur falls biologisch: 3. Unsicher: 5. Nein: 3." viewBox="0 0 300 300">
+<g data-answers="1"><title>Ja, bereits: 1</title><path d="M150 3A147 147 0 0 1 206.25 14.19L182.15 72.39A84 84 0 0 0 150 66Z" fill="#a5d6a7"/><text x="172.53" y="43.72" font-size="22" text-anchor="middle" fill="#000000">1</text></g>
+<g data-answers="2"><title>Ja, zukünftig: 4</title><path d="M206.25 14.19A147 147 0 0 1 285.81 206.25L227.61 182.15A84 84 0 0 0 182.15 72.39Z" fill="#66bb6a"/><text x="256.71" y="112.8" font-size="22" text-anchor="middle" fill="#000000">4</text></g>
+<g data-answers="3"><title>Nur falls biologisch: 3</title><path d="M285.81 206.25A147 147 0 0 1 150 297L150 234A84 84 0 0 0 227.61 182.15Z" fill="#777777"/><text x="214.17" y="253.03" font-size="22" text-anchor="middle" fill="#000000">3</text></g>
+<g data-answers="4"><title>Unsicher: 5</title><path d="M150 297A147 147 0 0 1 14.19 93.75L72.39 117.85A84 84 0 0 0 150 234Z" fill="#b22222"/><text x="53.97" y="221.17" font-size="22" text-anchor="middle" fill="#ffffff">5</text></g>
+<g data-answers="5"><title>Nein: 3</title><path d="M14.19 93.75A147 147 0 0 1 150 3L150 66A84 84 0 0 0 72.39 117.85Z" fill="#660000"/><text x="85.83" y="60.97" font-size="22" text-anchor="middle" fill="#ffffff">3</text></g>
+<text x="150" y="151" font-size="44" text-anchor="middle" fill="currentColor">16</text>
+<text x="150" y="185" font-size="20" text-anchor="middle" fill="currentColor">Menschen</text>
 </svg>
-```
-
-## …nach Geschlecht {#sex}
-
-```{=html}
-<svg role="img" aria-label="nach Geschlecht. Weiblich (10): Ja, bereits oder zukünftig 2; Nur falls biologisch 2; Unsicher 5; Nein 1. Männlich (6): Ja, bereits oder zukünftig 3; Nur falls biologisch 1; Nein 2." width="100%" height="230" font-size="15" style="max-width:40rem;overflow:visible;background:rgba(0,0,0,.65);box-shadow:0 0 0 .5rem rgba(0,0,0,.65)">
-<rect x="1" y="3" width="14" height="14" fill="#66bb6a" stroke="#adafae"/><text x="24" y="15" fill="currentColor">Ja, bereits oder zukünftig</text>
-<rect x="1" y="25" width="14" height="14" fill="#777777" stroke="#adafae"/><text x="24" y="37" fill="currentColor">Nur falls biologisch</text>
-<rect x="1" y="47" width="14" height="14" fill="#b22222" stroke="#adafae"/><text x="24" y="59" fill="currentColor">Unsicher</text>
-<rect x="1" y="69" width="14" height="14" fill="#660000" stroke="#adafae"/><text x="24" y="81" fill="currentColor">Nein</text>
-<text x="0" y="113" fill="currentColor">Weiblich (10)</text>
-<rect x="0%" y="120" width="6.25%" height="30" fill="#660000" stroke="#adafae"/><text x="3.125%" y="140" text-anchor="middle" fill="#ffffff">1</text>
-<rect x="6.25%" y="120" width="31.25%" height="30" fill="#b22222" stroke="#adafae"/><text x="21.875%" y="140" text-anchor="middle" fill="#ffffff">5</text>
-<rect x="37.5%" y="120" width="12.5%" height="30" fill="#777777" stroke="#adafae"/><text x="43.75%" y="140" text-anchor="middle" fill="#000000">2</text>
-<rect x="50%" y="120" width="12.5%" height="30" fill="#66bb6a" stroke="#adafae"/><text x="56.25%" y="140" text-anchor="middle" fill="#000000">2</text>
-<text x="0" y="179" fill="currentColor">Männlich (6)</text>
-<rect x="0%" y="186" width="12.5%" height="30" fill="#660000" stroke="#adafae"/><text x="6.25%" y="206" text-anchor="middle" fill="#ffffff">2</text>
-<rect x="12.5%" y="186" width="6.25%" height="30" fill="#777777" stroke="#adafae"/><text x="15.625%" y="206" text-anchor="middle" fill="#000000">1</text>
-<rect x="18.75%" y="186" width="18.75%" height="30" fill="#66bb6a" stroke="#adafae"/><text x="28.125%" y="206" text-anchor="middle" fill="#000000">3</text>
+<ul class="aa-legend">
+<li><span data-answers="1" data-counts="Ja, bereits oder zukünftig:
+Weiblich 2 von 10 · Männlich 3 von 6
+Mäßig vertraut 3 von 9 · Sehr vertraut 2 von 7"><svg viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="#a5d6a7"/></svg>Ja, bereits</span></li>
+<li><span data-answers="2" data-counts="Ja, bereits oder zukünftig:
+Weiblich 2 von 10 · Männlich 3 von 6
+Mäßig vertraut 3 von 9 · Sehr vertraut 2 von 7"><svg viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="#66bb6a"/></svg>Ja, zukünftig</span></li>
+<li><span data-answers="3" data-counts="Nur falls biologisch:
+Weiblich 2 von 10 · Männlich 1 von 6
+Mäßig vertraut 1 von 9 · Sehr vertraut 2 von 7"><svg viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="#777777"/></svg>Nur falls biologisch</span></li>
+<li><span data-answers="4" data-counts="Unsicher:
+Weiblich 5 von 10 · Männlich 0 von 6
+Mäßig vertraut 3 von 9 · Sehr vertraut 2 von 7"><svg viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="#b22222"/></svg>Unsicher</span></li>
+<li><span data-answers="5" data-counts="Nein:
+Weiblich 1 von 10 · Männlich 2 von 6
+Mäßig vertraut 2 von 9 · Sehr vertraut 1 von 7"><svg viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="#660000"/></svg>Nein</span></li>
+</ul>
+<output></output>
+</section>
+<section id="sex" class="level2">
+<h2>…nach Geschlecht</h2>
+<div class="aa-pair">
+<figure>
+<svg class="aa-ring" role="img" aria-label="Weiblich (10): Ja, bereits oder zukünftig 2; Nur falls biologisch 2; Unsicher 5; Nein 1" viewBox="0 0 150 150">
+<g data-answers="1 2"><title>Ja, bereits oder zukünftig: 2</title><path d="M75 1A74 74 0 0 1 145.38 52.13L118.75 60.79A46 46 0 0 0 75 29Z" fill="#66bb6a"/><text x="110.27" y="31.46" font-size="16" text-anchor="middle" fill="#000000">2</text></g>
+<g data-answers="3"><title>Nur falls biologisch: 2</title><path d="M145.38 52.13A74 74 0 0 1 118.5 134.87L102.04 112.21A46 46 0 0 0 118.75 60.79Z" fill="#777777"/><text x="132.06" y="98.54" font-size="16" text-anchor="middle" fill="#000000">2</text></g>
+<g data-answers="4"><title>Unsicher: 5</title><path d="M118.5 134.87A74 74 0 0 1 31.5 15.13L47.96 37.79A46 46 0 0 0 102.04 112.21Z" fill="#b22222"/><text x="26.46" y="115.27" font-size="16" text-anchor="middle" fill="#ffffff">5</text></g>
+<g data-answers="5"><title>Nein: 1</title><path d="M31.5 15.13A74 74 0 0 1 75 1L75 29A46 46 0 0 0 47.96 37.79Z" fill="#660000"/><text x="56.46" y="22.94" font-size="16" text-anchor="middle" fill="#ffffff">1</text></g>
+<text x="75" y="73" font-size="24" text-anchor="middle" fill="currentColor">10</text>
+<text x="75" y="95" font-size="16" text-anchor="middle" fill="currentColor">Menschen</text>
 </svg>
-```
-
-## …nach KI-Vertrautheit {#ai_familiarity}
-
-```{=html}
-<svg role="img" aria-label="nach KI-Vertrautheit. 3 - Mäßig vertraut (9): Ja, bereits oder zukünftig 3; Nur falls biologisch 1; Unsicher 3; Nein 2. 4 - Sehr vertraut (7): Ja, bereits oder zukünftig 2; Nur falls biologisch 2; Unsicher 2; Nein 1." width="100%" height="230" font-size="15" style="max-width:40rem;overflow:visible;background:rgba(0,0,0,.65);box-shadow:0 0 0 .5rem rgba(0,0,0,.65)">
-<rect x="1" y="3" width="14" height="14" fill="#66bb6a" stroke="#adafae"/><text x="24" y="15" fill="currentColor">Ja, bereits oder zukünftig</text>
-<rect x="1" y="25" width="14" height="14" fill="#777777" stroke="#adafae"/><text x="24" y="37" fill="currentColor">Nur falls biologisch</text>
-<rect x="1" y="47" width="14" height="14" fill="#b22222" stroke="#adafae"/><text x="24" y="59" fill="currentColor">Unsicher</text>
-<rect x="1" y="69" width="14" height="14" fill="#660000" stroke="#adafae"/><text x="24" y="81" fill="currentColor">Nein</text>
-<text x="0" y="113" fill="currentColor">3 - Mäßig vertraut (9)</text>
-<rect x="0%" y="120" width="12.5%" height="30" fill="#660000" stroke="#adafae"/><text x="6.25%" y="140" text-anchor="middle" fill="#ffffff">2</text>
-<rect x="12.5%" y="120" width="18.75%" height="30" fill="#b22222" stroke="#adafae"/><text x="21.875%" y="140" text-anchor="middle" fill="#ffffff">3</text>
-<rect x="31.25%" y="120" width="6.25%" height="30" fill="#777777" stroke="#adafae"/><text x="34.375%" y="140" text-anchor="middle" fill="#000000">1</text>
-<rect x="37.5%" y="120" width="18.75%" height="30" fill="#66bb6a" stroke="#adafae"/><text x="46.875%" y="140" text-anchor="middle" fill="#000000">3</text>
-<text x="0" y="179" fill="currentColor">4 - Sehr vertraut (7)</text>
-<rect x="0%" y="186" width="6.25%" height="30" fill="#660000" stroke="#adafae"/><text x="3.125%" y="206" text-anchor="middle" fill="#ffffff">1</text>
-<rect x="6.25%" y="186" width="12.5%" height="30" fill="#b22222" stroke="#adafae"/><text x="12.5%" y="206" text-anchor="middle" fill="#ffffff">2</text>
-<rect x="18.75%" y="186" width="12.5%" height="30" fill="#777777" stroke="#adafae"/><text x="25%" y="206" text-anchor="middle" fill="#000000">2</text>
-<rect x="31.25%" y="186" width="12.5%" height="30" fill="#66bb6a" stroke="#adafae"/><text x="37.5%" y="206" text-anchor="middle" fill="#000000">2</text>
+<figcaption>Weiblich</figcaption>
+</figure>
+<figure>
+<svg class="aa-ring" role="img" aria-label="Männlich (6): Ja, bereits oder zukünftig 3; Nur falls biologisch 1; Nein 2" viewBox="0 0 150 150">
+<g data-answers="1 2"><title>Ja, bereits oder zukünftig: 3</title><path d="M75 1A74 74 0 0 1 75 149L75 121A46 46 0 0 0 75 29Z" fill="#66bb6a"/><text x="135" y="80" font-size="16" text-anchor="middle" fill="#000000">3</text></g>
+<g data-answers="3"><title>Nur falls biologisch: 1</title><path d="M75 149A74 74 0 0 1 10.91 112L35.16 98A46 46 0 0 0 75 121Z" fill="#777777"/><text x="45" y="131.96" font-size="16" text-anchor="middle" fill="#000000">1</text></g>
+<g data-answers="5"><title>Nein: 2</title><path d="M10.91 112A74 74 0 0 1 75 1L75 29A46 46 0 0 0 35.16 98Z" fill="#660000"/><text x="23.04" y="50" font-size="16" text-anchor="middle" fill="#ffffff">2</text></g>
+<text x="75" y="73" font-size="24" text-anchor="middle" fill="currentColor">6</text>
+<text x="75" y="95" font-size="16" text-anchor="middle" fill="currentColor">Menschen</text>
 </svg>
+<figcaption>Männlich</figcaption>
+</figure>
+</div>
+</section>
+<section id="ai_familiarity" class="level2">
+<h2>…nach KI-Vertrautheit</h2>
+<div class="aa-pair">
+<figure>
+<svg class="aa-ring" role="img" aria-label="Mäßig vertraut (9): Ja, bereits oder zukünftig 3; Nur falls biologisch 1; Unsicher 3; Nein 2" viewBox="0 0 150 150">
+<g data-answers="1 2"><title>Ja, bereits oder zukünftig: 3</title><path d="M75 1A74 74 0 0 1 139.09 112L114.84 98A46 46 0 0 0 75 29Z" fill="#66bb6a"/><text x="126.96" y="50" font-size="16" text-anchor="middle" fill="#000000">3</text></g>
+<g data-answers="3"><title>Nur falls biologisch: 1</title><path d="M139.09 112A74 74 0 0 1 100.31 144.54L90.73 118.23A46 46 0 0 0 114.84 98Z" fill="#777777"/><text x="113.57" y="125.96" font-size="16" text-anchor="middle" fill="#000000">1</text></g>
+<g data-answers="4"><title>Unsicher: 3</title><path d="M100.31 144.54A74 74 0 0 1 2.12 62.15L29.7 67.01A46 46 0 0 0 90.73 118.23Z" fill="#b22222"/><text x="36.43" y="125.96" font-size="16" text-anchor="middle" fill="#ffffff">3</text></g>
+<g data-answers="5"><title>Nein: 2</title><path d="M2.12 62.15A74 74 0 0 1 75 1L75 29A46 46 0 0 0 29.7 67.01Z" fill="#660000"/><text x="36.43" y="34.04" font-size="16" text-anchor="middle" fill="#ffffff">2</text></g>
+<text x="75" y="73" font-size="24" text-anchor="middle" fill="currentColor">9</text>
+<text x="75" y="95" font-size="16" text-anchor="middle" fill="currentColor">Menschen</text>
+</svg>
+<figcaption>Mäßig vertraut</figcaption>
+</figure>
+<figure>
+<svg class="aa-ring" role="img" aria-label="Sehr vertraut (7): Ja, bereits oder zukünftig 2; Nur falls biologisch 2; Unsicher 2; Nein 1" viewBox="0 0 150 150">
+<g data-answers="1 2"><title>Ja, bereits oder zukünftig: 2</title><path d="M75 1A74 74 0 0 1 147.14 91.47L119.85 85.24A46 46 0 0 0 75 29Z" fill="#66bb6a"/><text x="121.91" y="42.59" font-size="16" text-anchor="middle" fill="#000000">2</text></g>
+<g data-answers="3"><title>Nur falls biologisch: 2</title><path d="M147.14 91.47A74 74 0 0 1 42.89 141.67L55.04 116.44A46 46 0 0 0 119.85 85.24Z" fill="#777777"/><text x="101.03" y="134.06" font-size="16" text-anchor="middle" fill="#000000">2</text></g>
+<g data-answers="4"><title>Unsicher: 2</title><path d="M42.89 141.67A74 74 0 0 1 17.14 28.86L39.04 46.32A46 46 0 0 0 55.04 116.44Z" fill="#b22222"/><text x="16.5" y="93.35" font-size="16" text-anchor="middle" fill="#ffffff">2</text></g>
+<g data-answers="5"><title>Nein: 1</title><path d="M17.14 28.86A74 74 0 0 1 75 1L75 29A46 46 0 0 0 39.04 46.32Z" fill="#660000"/><text x="48.97" y="25.94" font-size="16" text-anchor="middle" fill="#ffffff">1</text></g>
+<text x="75" y="73" font-size="24" text-anchor="middle" fill="currentColor">7</text>
+<text x="75" y="95" font-size="16" text-anchor="middle" fill="currentColor">Menschen</text>
+</svg>
+<figcaption>Sehr vertraut</figcaption>
+</figure>
+</div>
+</section>
+</div>
+</div>
+<script>
+// Highlights an answer in all rings and shows its counts by group. Without this script the page has the same content.
+// tools/results.py writes it into the results page. All texts come from the page.
+(() => {
+  const root = document.querySelector('.aa-rings')
+  const counts = root.querySelector('output')
+  const parts = [...root.querySelectorAll('g[data-answers]')]
+  const buttons = [...root.querySelectorAll('.aa-legend [data-answers]')].map(item => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    Object.assign(button.dataset, item.dataset)
+    button.append(...item.childNodes)
+    item.replaceWith(button)
+    return button
+  })
+  // A part of a ring by group can stand for two answers, because these rings join the two forms of yes.
+  const answers = element => element.dataset.answers.split(' ')
+  let chosen = []
+  const lit = element => answers(element).some(answer => chosen.includes(answer))
+  const show = () => {
+    for (const part of parts) part.classList.toggle('aa-dim', chosen.length > 0 && !lit(part))
+    for (const button of buttons) button.setAttribute('aria-pressed', lit(button))
+    counts.textContent = [...new Set(buttons.filter(lit).map(button => button.dataset.counts))].join(' ')
+  }
+  root.addEventListener('click', event => {
+    const element = event.target.closest('[data-answers]')
+    if (!element) return
+    chosen = lit(element) ? [] : answers(element)
+    show()
+  })
+  root.classList.add('aa-ready')
+  show()
+})()
+</script>
 ```
