@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import tempfile
 from contextlib import redirect_stderr
 import unittest
@@ -11,8 +12,9 @@ from unittest.mock import patch
 from tools import deploy as d
 
 
-DEPLOY = 'a' * 24
+DEPLOY = '6b2c4654d4ab3f86df99a3bb'  # the live deploy, and a listed rollback target
 NEW = 'b' * 24
+EXPOSED = ('6877b611cf3e9333a431d8c4', '6b2c3663dc57e89e77762e3d')  # published single survey answers
 LEGACY = ['/index.html', '/de/index.html', '/results.html', '/de/results.html',
           '/results_fixed.html', '/timeline.html', '/styles.css']
 MIP = {d.PREFIX + 'index.html': b'landing', d.PREFIX + 'reports/day/index.html': b'report'}
@@ -470,10 +472,45 @@ class PlanTest(unittest.TestCase):
         with self.assertRaisesRegex(d.Refusal, 'Missing live paths'):
             self.plan(mip=False)
 
-    def test_never_restore_production_deploys_with_exposed_answers(self):
-        for target in ('6877b611cf3e9333a431d8c4', '6b2c3663dc57e89e77762e3d'):
+    def test_every_recorded_release_and_nothing_else_is_a_rollback_target(self):
+        text = (d.ROOT / 'releases/README.md').read_text()
+        records = re.findall(r'^Release `[^`]+` is live since .* as deploy `([a-f0-9]{24})`\.$', text, re.M)
+        self.assertEqual(len(records), text.count('is live since'))
+        self.assertIn(EXPOSED[1], records)
+        self.assertEqual(d.SAFE_ROLLBACKS, set(records) - set(EXPOSED))
+
+    def test_unlisted_deploys_are_refused_before_any_request(self):
+        # The two with exposed answers, an older deploy from June and an invented one.
+        for target in (*EXPOSED, '683cdbf99867e900085c7de6', 'c' * 24):
             with self.subTest(target=target), self.assertRaisesRegex(d.Refusal, 'Unsafe rollback'):
                 d.rollback(None, target, NEW)  # refuses before even reading the live ID
+            api = object.__new__(d.Netlify)
+            api.mode, api.token = 'rollback', 'invented'
+            with self.subTest(guard=target), patch.object(d.http.client, 'HTTPSConnection') as connection:
+                with self.assertRaisesRegex(d.Refusal, 'listed deploy only'):
+                    api.request(f'/sites/{d.SITE}/deploys/{target}/restore', 'POST')
+                connection.assert_not_called()
+
+    def test_every_listed_deploy_passes_the_request_guard(self):
+        for target in d.SAFE_ROLLBACKS:
+            api = object.__new__(d.Netlify)
+            api.mode, api.token = 'rollback', 'invented'
+            with self.subTest(target=target), patch.object(d.http.client, 'HTTPSConnection') as connection:
+                reply = connection.return_value.getresponse.return_value
+                reply.status, reply.read.return_value = 200, b'{}'
+                api.request(f'/sites/{d.SITE}/deploys/{target}/restore', 'POST')
+                connection.return_value.request.assert_called_once()
+                with self.assertRaisesRegex(d.Refusal, 'listed deploy only'):  # a restore has no body
+                    api.request(f'/sites/{d.SITE}/deploys/{target}/restore', 'POST', {})
+
+    def test_rollback_needs_the_answer_for_its_target(self):
+        for field in ('id', 'site_id', 'state'):
+            server = Server(self.plan()[0])
+            server.live = NEW
+            server.info[field] = 'c' * 24
+            with self.subTest(field=field), self.assertRaisesRegex(d.Refusal, 'Target is not'):
+                d.rollback(server, DEPLOY, NEW)
+            self.assertEqual(server.writes, [])
 
     def test_rollback_only_from_the_expected_deploy(self):
         server = Server(self.plan()[0], context='production')

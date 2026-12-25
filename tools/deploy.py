@@ -38,8 +38,16 @@ READING_ATTRIBUTES = set('lang data-bs-theme charset name content rel href hrefl
 # Function addresses, and the names and the form (UUID) of the visitor ID in ts/meta.ts.
 READING_PRIVATE = re.compile(r'\.netlify/|client_id|browser_id|client\.fid|aaFid|visitor-id|(?<![a-z0-9])fid(?![a-z0-9])|'
                              r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', re.I)
-# Restoring either production deploy would republish individual survey answers.
-UNSAFE_ROLLBACKS = {'6877b611cf3e9333a431d8c4', '6b2c3663dc57e89e77762e3d'}
+# The production deploys of this tool since the survey answers were removed, as recorded in releases/README.md.
+# The commit that records a release adds its ID. Every other deploy is refused: older ones can have survey answers.
+SAFE_ROLLBACKS = frozenset({
+    '6b2c4654d4ab3f86df99a3bb',  # 2026-12-24-interim
+    '6b2c660002a88bde98a37d38',  # 2026-12-24-settings
+    '6b2cf7c4c985eac52788bc64',  # 2026-12-24-reading
+    '6b2d664f830c93c37c254ca3',  # 2026-12-24-navigation
+    '6b2e59797e89a3fd5f5d4f02',  # 2026-12-24-portraits
+    '6b2e7986857b388b35c8a473',  # 2026-12-25-history-library
+})
 FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
 RUNTIME = 'provided.al2'
 REGION = 'us-east-2'  # site default
@@ -85,8 +93,8 @@ class Netlify:
     def request(self, path, method='GET', body=None):
         require(method == 'GET' or self.mode in ('draft', 'publish', 'rollback'), 'Read-only mode')
         if method == 'POST' and self.mode == 'rollback':
-            require(re.fullmatch(rf'/sites/{SITE}/deploys/[a-f0-9]{{24}}/restore', path) and body is None,
-                    'Restore only')
+            require(body is None and path in {f'/sites/{SITE}/deploys/{target}/restore' for target in SAFE_ROLLBACKS},
+                    'Restore of a listed deploy only')
         elif method == 'POST':
             require(path == f'/sites/{SITE}/deploys' and body.get('draft') is (self.mode == 'draft'),
                     'Request does not match the mode')
@@ -933,11 +941,12 @@ def check(api, review, deploy):
 def rollback(api, target, expected):
     """Restore an earlier production deploy, only if the expected deploy is live now."""
     require(re.fullmatch('[a-f0-9]{24}', target) and target != expected, 'Invalid rollback target')
-    require(target not in UNSAFE_ROLLBACKS,
-            'Unsafe rollback: would expose survey answers. Redeploy the sanitized interim files instead.')
+    require(target in SAFE_ROLLBACKS,
+            'Unsafe rollback: not a listed deploy, could expose survey answers. Redeploy reviewed files instead.')
     require(published(api) == expected, 'Another deploy is live; stop')
     info = api.request('/deploys/' + target)
-    require(info['site_id'] == SITE and info['state'] == 'ready' and info['context'] == 'production',
+    require(info.get('id') == target and info['site_id'] == SITE and
+            info['state'] == 'ready' and info['context'] == 'production',
             'Target is not a finished production deploy')
     with report_live_on_failure(api):
         api.request(f'/sites/{SITE}/deploys/{target}/restore', 'POST')
