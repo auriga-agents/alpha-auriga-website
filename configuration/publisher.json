@@ -309,6 +309,7 @@
   },
   "scopes": {
     "mip": {
+      "branch": "main",
       "source": "en/labs/market-intelligence-pulse/",
       "prefix": "/labs/market-intelligence-pulse/",
       "formats": [
@@ -445,6 +446,11 @@
           "type": "^[1aAiI]$",
           "alt": "(?s)."
         }
+      },
+      "contents": {
+        "classes": [
+          "collapse"
+        ]
       },
       "finished": {
         "elements": [

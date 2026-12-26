@@ -588,6 +588,11 @@
         "description": "Pages that are published without a person reading them first",
         "type": "object",
         "properties": {
+          "branch": {
+            "description": "Branch with the commits of the scope. It can be the one of the repository or a branch of its own.",
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
           "source": {
             "type": "string",
             "pattern": "^(?:[^/].*/)$"
@@ -684,6 +689,7 @@
           }
         },
         "required": [
+          "branch",
           "source",
           "prefix",
           "formats",
@@ -789,6 +795,24 @@
               "elements",
               "classes",
               "attributes"
+            ],
+            "additionalProperties": false
+          },
+          "contents": {
+            "description": "Table of contents of a rendered page. It has the same rules as the text, and the classes named here in addition: the text of a report may not have them.",
+            "type": "object",
+            "properties": {
+              "classes": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              }
+            },
+            "required": [
+              "classes"
             ],
             "additionalProperties": false
           },
@@ -931,6 +955,7 @@
           "sourceCount",
           "claimAnchor",
           "article",
+          "contents",
           "finished",
           "figure",
           "pageLimit",

@@ -25,6 +25,7 @@ type rules struct {
 	SourceCount string
 	ClaimAnchor string
 	Article     allowed
+	Contents    struct{ Classes []string } // only in the table of contents
 	Finished    struct {
 		allowed
 		Metadata       pattern
@@ -499,12 +500,16 @@ func (r report) checkRendered(look *style, page, source, reference string) (stri
 	if err != nil {
 		return "", err
 	}
-	for _, part := range []string{article, contents} {
+	list := r.rules.Article
+	for i, part := range []string{article, contents} {
+		if i > 0 { // the program that renders writes these classes, not the report
+			list.Classes = slices.Concat(list.Classes, r.rules.Contents.Classes)
+		}
 		inside, err := tokenize(part, true)
 		if err != nil {
 			return "", err
 		}
-		err = r.rules.Article.checkElements(inside, r.figures, countIDs(tokens), func(token) error {
+		err = list.checkElements(inside, r.figures, countIDs(tokens), func(token) error {
 			return refuse("a script or style in the text of a report")
 		})
 		if err != nil {

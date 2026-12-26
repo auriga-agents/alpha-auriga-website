@@ -148,6 +148,7 @@ type scriptLoad struct {
 }
 
 type scope struct {
+	Branch         string // has the commits of the scope
 	Source, Prefix string
 	Formats        []string
 	Landing        string
@@ -357,6 +358,38 @@ func (c *config) scopeOf(p string) *scope {
 func (c *config) outputOf(source string) string {
 	l, _ := c.languageOf(source)
 	return l.Prefix + strings.TrimSuffix(strings.TrimPrefix(source, l.Directory+"/"), "."+formatQMD) + "." + formatHTML
+}
+
+// scopeOfSource returns the scope that a source belongs to, or nil.
+func (c *config) scopeOfSource(name string) *scope {
+	for _, s := range c.Scopes {
+		if strings.HasPrefix(name, s.Source) {
+			return s
+		}
+	}
+	return nil
+}
+
+// branches returns the branches that must have the commit of a selection. A scope can have its own branch. Its commits
+// bring no other page, and a commit of another branch brings no page of the scope.
+func (c *config) branches(s selection) (list []string) {
+	scopes := []*scope{c.Scopes[s.scope]}
+	if len(s.pages) > 0 {
+		scopes = nil
+		for _, name := range s.pages {
+			scopes = append(scopes, c.scopeOfSource(name))
+		}
+	}
+	for _, s := range scopes {
+		branch := c.Repository.Branch
+		if s != nil {
+			branch = s.Branch
+		}
+		if !slices.Contains(list, branch) {
+			list = append(list, branch)
+		}
+	}
+	return list
 }
 
 // isShared says whether a path is in a directory of shared files.

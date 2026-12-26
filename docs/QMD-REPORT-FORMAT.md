@@ -20,7 +20,7 @@ A market report can be a **finished HTML file** or a **QMD file**. Both formats 
 - `KEY` has only `a-z`, `0-9`, `.`, `_` and `-`, and starts with a letter or digit.
 - A page has one source: `index.html` and `index.qmd` in the same directory are refused.
 - There is no other file in this area, no link and no submodule. Each figure belongs to a report that shows it.
-- A report and the landing page that names it are in the same commit.
+- A report and the landing page that names it are in the same commit, on the branch that `branch` of the scope names.
 - **A published report never changes.** If its source or a file changes, disappears or is added, the run stops. A correction is a separate manual release with `--page`.
 
 ## Finished HTML
@@ -80,7 +80,7 @@ The landing page has only `title` and, optionally, `description`, and no such li
 
 ## Text
 
-Allowed: headings, paragraphs, `*emphasis*`, `**strong**`, `` `code` ``, links, lists, quotes, pipe tables, `***` as a line, and code blocks with three backticks and **no** language. A page has at least one `##` heading, because the table of contents is part of its frame.
+Allowed: headings, paragraphs, `*emphasis*`, `**strong**`, `` `code` ``, links, lists, quotes, pipe tables, `***` as a line, and code blocks with three backticks and **no** language. A page has at least one `##` heading, because the table of contents is part of its frame. Headings below it (`###` and deeper) are allowed; the table of contents shows them, too.
 
 Links go to `https://…`, `http://…`, a place on the same page (`#…`, which must exist) or a page of the site by a relative address. Such a page must be live already or be published in the same run. A full address of our own site is refused. `<https://…>` is allowed.
 

@@ -692,7 +692,7 @@ func (a *app) checkPublic(everything bool) error {
 	return nil
 }
 
-// watch is one pass of the automatic path: it publishes the new pages of a scope if the branch has any.
+// watch is one pass of the automatic path: it publishes the new pages of a scope if its branch has any.
 func (a *app) watch(name string, send bool) error {
 	if reason, ok := a.stopped(); ok {
 		fmt.Fprintf(a.out, "Stopped: %s\nTo lift this, look into the cause and then remove %s\n", reason, a.stateFile(a.config.State.Stop))
@@ -708,7 +708,7 @@ func (a *app) watch(name string, send bool) error {
 		return refuse("the configuration has no scope %q", name)
 	}
 	repo := a.repository()
-	head, err := repo.pushed(a.config.Repository.Remote, a.config.Repository.Branch)
+	head, err := repo.pushed(a.config.Repository.Remote, scope.Branch)
 	if err != nil {
 		return err
 	}
@@ -753,7 +753,7 @@ func (a *app) watch(name string, send bool) error {
 			continue
 		}
 		if ok, err := repo.contains(head, r.Commit); err != nil || !ok {
-			return errors.Join(refuse("the branch no longer has the published commit %s", r.Commit), err)
+			return errors.Join(refuse("the branch %s no longer has the published commit %s", scope.Branch, r.Commit), err)
 		}
 		if r.Scope == name {
 			last = r.Tree

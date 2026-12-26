@@ -95,14 +95,14 @@ func TestRealSite(t *testing.T) {
 	*text = strings.Replace(*text, `title: "Example report: Alpha & Beta – it's synthetic"`, `title: "A \"B\" <b> *x* {< env HOME >} $5 @c [d](e) #f: -- g\\h"`, 1)
 	*text = strings.Replace(*text, "Figure 1: Synthetic index values & no market data", `Figure 1: Costs \*rose\* from \$5 to \$6 \[est.\], a \< b, that is a caption with much more than eighty characters`, 1)
 	*text = strings.Replace(*text, `fig-alt="Two lines: Alpha rises, Beta doesn't"`, `fig-alt="A \"quote\", 1 < 2 & it's 5%"`, 1)
-	*text += "\n## Überblick & Größe\n\nMail @user, $5 and $6, 1 < 2, a_b_c, x -- y ... \"z\" <https://example.org/?a=1&b=2>\n\n1. One\n2. Two\n\n> Quote\n\n***\n\n`code {x}`\n"
+	*text += "\n## Überblick & Größe\n\n### Zinsen & Kurse\n\n#### Two years\n\nMail @user, $5 and $6, 1 < 2, a_b_c, x -- y ... \"z\" <https://example.org/?a=1&b=2>\n\n1. One\n2. Two\n\n> Quote\n\n***\n\n`code {x}`\n"
 	delete(special, landingFile)
 	maps.Copy(report, special)
 	*report[landingFile] += "- [Second](reports/2026/12/28/security-stock-ticker-xnas-a--b/){data-assembly-digest=\"" + regexpFind(*text, `(sha256:[0-9a-f]{64})`) + "\"}\n"
 	w.release("--commit", w.commit(report), "--scope", "mip")
 	page = w.liveFile(mipPrefix + "reports/2026/12/28/security-stock-ticker-xnas-a--b/index.html")
 	for _, part := range []string{`&lt;b&gt; *x* {&lt; env HOME &gt;} $5 @c [d](e) #f: -- g\h`, `alt="A &quot;quote&quot;, 1 &lt; 2 &amp; it&#39;s 5%"`,
-		`Figure 1: Costs *rose* from $5 to $6 [est.], a &lt; b, that is a caption with much more than eighty characters`, `x -- y ... "z"`, `<code>code {x}</code>`} {
+		`Figure 1: Costs *rose* from $5 to $6 [est.], a &lt; b, that is a caption with much more than eighty characters`, `x -- y ... "z"`, `<code>code {x}</code>`, `<ul class="collapse">`} {
 		if !strings.Contains(page, part) {
 			t.Errorf("missing in the second page: %s", part)
 		}

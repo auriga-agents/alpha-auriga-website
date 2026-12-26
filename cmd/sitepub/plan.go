@@ -74,22 +74,32 @@ type planner struct {
 	brought  []string          // shared files that only a selected page has
 }
 
+// pushed returns the full ID of a commit that all these branches have.
+func (a *app) pushed(repo repository, commit string, branches []string) (id string, err error) {
+	for _, branch := range branches {
+		head, err := repo.pushed(a.config.Repository.Remote, branch)
+		if err != nil {
+			return "", err
+		}
+		if id, err = repo.resolve(commit); err != nil {
+			return "", err
+		}
+		if ok, err := repo.contains(head, id); err != nil || !ok {
+			return "", errors.Join(refuse("commit %s is not pushed to %s", id, branch), err)
+		}
+	}
+	return id, nil
+}
+
 func (a *app) plan(s selection) (*plan, error) {
 	repo := a.repository()
-	head, err := repo.pushed(a.config.Repository.Remote, a.config.Repository.Branch)
+	commit, err := a.pushed(repo, s.commit, a.config.branches(s))
 	if err != nil {
 		return nil, err
 	}
-	var ids []string
-	for _, name := range []string{s.commit, a.config.Repository.ShellCommit} {
-		id, err := repo.resolve(name)
-		if err != nil {
-			return nil, err
-		}
-		if ok, err := repo.contains(head, id); err != nil || !ok {
-			return nil, errors.Join(refuse("commit %s is not pushed to %s", id, a.config.Repository.Branch), err)
-		}
-		ids = append(ids, id)
+	shell, err := a.pushed(repo, a.config.Repository.ShellCommit, []string{a.config.Repository.Branch})
+	if err != nil {
+		return nil, err
 	}
 	previous, err := a.netlify.published()
 	if err != nil {
@@ -106,9 +116,9 @@ func (a *app) plan(s selection) (*plan, error) {
 	if err := a.clear(journal, previous); err != nil {
 		return nil, err
 	}
-	p := &planner{config: a.config, repo: repo, journal: journal, live: live, commit: ids[0], files: map[string][]byte{},
+	p := &planner{config: a.config, repo: repo, journal: journal, live: live, commit: commit, files: map[string][]byte{},
 		sources: map[string]string{}, landings: map[*scope]bool{}, bindings: map[string]string{}}
-	result := &plan{Site: a.config.Site.ID, Commit: ids[0], Shell: ids[1], Scope: s.scope, Pages: s.pages, Previous: previous}
+	result := &plan{Site: a.config.Site.ID, Commit: commit, Shell: shell, Scope: s.scope, Pages: s.pages, Previous: previous}
 	scope := a.config.Scopes[s.scope]
 	switch {
 	case scope != nil && len(s.pages) == 0:
@@ -127,7 +137,7 @@ func (a *app) plan(s selection) (*plan, error) {
 	default:
 		return nil, refuse("name pages or a scope of the configuration")
 	}
-	if err := p.build(ids[1]); err != nil {
+	if err := p.build(shell); err != nil {
 		return nil, err
 	}
 	result.files, result.Sources, result.brought = p.files, p.sources, p.brought
@@ -163,13 +173,11 @@ func (p *planner) target(name string) (output, format string, s *scope, err erro
 		}
 		return output
 	}
-	for _, s := range p.config.Scopes {
-		if strings.HasPrefix(name, s.Source) {
-			if format != formatFile && !slices.Contains(s.Formats, format) {
-				return "", "", nil, refuse("scope %s does not take the format %s", s.name, format)
-			}
-			return address(s.Source, s.Prefix), format, s, nil
+	if s := p.config.scopeOfSource(name); s != nil {
+		if format != formatFile && !slices.Contains(s.Formats, format) {
+			return "", "", nil, refuse("scope %s does not take the format %s", s.name, format)
 		}
+		return address(s.Source, s.Prefix), format, s, nil
 	}
 	for _, x := range p.config.Sources {
 		depth := strings.Count(x.Directory, "/")
