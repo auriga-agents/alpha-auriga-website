@@ -703,3 +703,19 @@ func TestOverlayRollbackAgain(t *testing.T) {
 		w.expects(0, "Live: ", pageTool, watchArgs...)
 	}
 }
+
+// The answer to a rollback is lost, and it works a moment later: the next run says so, closes it and sends nothing.
+func TestRollbackWorkedLater(t *testing.T) {
+	w, _ := newStateWorld(t, scenario{tool: pageTool, prepare: func(w *stateWorld) []string { w.commit(finished()); return watchArgs }}, "later effect")
+	w.mustRun(pageTool, watchArgs...)
+	w.answer("/restore", 1, false)
+	w.expects(3, "rollback without a clear result", pageTool, "rollback")
+	w.netlify.hook = nil
+	w.netlify.live = first
+	count := len(w.writes())
+	w.expects(0, "The earlier rollback worked", pageTool, "rollback")
+	lines := w.journalLines()
+	if last := lines[len(lines)-1]; last["state"] != "rolled-back" || len(w.writes()) != count {
+		t.Errorf("closed as %v, sent %v", last["state"], w.writes()[count:])
+	}
+}
