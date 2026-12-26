@@ -57,7 +57,7 @@
   "repository": {
     "remote": "origin",
     "branch": "main",
-    "shellCommit": "50ab8ac9d8fde61e8fb894ab3a741c18364a12794c0a48b63f756504b5fabd04"
+    "shellCommit": "d60a1752e19173515ebd33f5afbb105a93c9ba7eb57dad272cdd1f5f174ea87a"
   },
   "state": {
     "lock": "site.lock",
@@ -627,6 +627,7 @@
         "from: markdown-yaml_metadata_block-smart-raw_tex-raw_attribute-tex_math_dollars-citations-task_lists-latex_macros-footnotes-inline_notes",
         "wrap: none",
         "toc: true",
+        "toc-depth: 3",
         "citation: false",
         "code-tools: false",
         "code-fold: false",
@@ -652,6 +653,7 @@
         "from: markdown-yaml_metadata_block-smart-raw_tex-raw_attribute-tex_math_dollars-citations-task_lists-latex_macros-footnotes-inline_notes",
         "wrap: none",
         "toc: true",
+        "toc-depth: 3",
         "citation: false",
         "code-tools: false",
         "code-fold: false",

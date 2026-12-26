@@ -282,6 +282,12 @@ func loadConfig(file, hostFile string) (config, error) {
 			return c, refuse("scope %s is not in the directory of a language", name)
 		}
 		s.landingPage = s.Prefix + s.Landing + "." + formatHTML
+		// The order of a map is random: a file in two scopes could get the branch of one and the rules of the other.
+		for other, x := range c.Scopes {
+			if other != name && (strings.HasPrefix(s.Source, x.Source) || strings.HasPrefix(s.Prefix, x.Prefix)) {
+				return c, refuse("scopes %s and %s overlap: one lies in the source or the address of the other", min(name, other), max(name, other))
+			}
+		}
 	}
 	for name, r := range c.Rules {
 		if err := r.compile(); err != nil {

@@ -80,7 +80,7 @@ The landing page has only `title` and, optionally, `description`, and no such li
 
 ## Text
 
-Allowed: headings, paragraphs, `*emphasis*`, `**strong**`, `` `code` ``, links, lists, quotes, pipe tables, `***` as a line, and code blocks with three backticks and **no** language. A page has at least one `##` heading, because the table of contents is part of its frame. Headings below it (`###` and deeper) are allowed; the table of contents shows them, too.
+Allowed: headings, paragraphs, `*emphasis*`, `**strong**`, `` `code` ``, links, lists, quotes, pipe tables, `***` as a line, and code blocks with three backticks and **no** language. A page has at least one `##` heading, because the table of contents is part of its frame. Headings below it are allowed. The table of contents shows `##` and `###`; deeper ones stand only in the text.
 
 Links go to `https://…`, `http://…`, a place on the same page (`#…`, which must exist) or a page of the site by a relative address. Such a page must be live already or be published in the same run. A full address of our own site is refused. `<https://…>` is allowed.
 
@@ -89,6 +89,8 @@ Links go to `https://…`, `http://…`, a place on the same page (`#…`, which
 | `<` before a letter, `/`, `!` or `?` | `\<`; in a data block `\u003c` |
 | `{{`, also escaped or as `&#123;` | Nothing. Quarto runs commands in it. In a data block write `\u007b` for both braces. |
 | A code block with a language or options, `` `{ `` , `{=` | A code block without a language |
+| A numbered list that starts above 999999 | A lower number |
+| A colon in a relative address, for example in `../01/#a:b` | `%3A`; a place on the same page (`#a:b`) can have one |
 | A line that ends with a separate `---`, or has only `...` | `***`; a table row ends with `\|` |
 | `:::` except for claim cards | |
 | Pictures except the figures below | |

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -56,16 +57,22 @@ func TestBranchOfAScope(t *testing.T) {
 
 	// The other pages come from the branch of the repository, also if the other branch has a file with this name.
 	page := str("---\ntitle: \"New\"\n---\n\nText\n")
-	onMain := w.commit(map[string]*string{"en/about.qmd": page})
+	decoy := second()
+	decoy["en/about.qmd"] = page
+	onMain := w.commit(decoy) // with a report, which nothing may publish from here
 	w.expect(0, "Nothing new", "watch", "--scope", "mip", "--publish")
 	w.expect(1, "is not pushed to "+reportBranch, "plan", "--commit", onMain, "--scope", "mip")
 	w.git("checkout", "-q", "-b", "next", base)
-	both := w.addOnBranch(reportBranch, map[string]*string{"en/about.qmd": page})
+	both := w.addOnBranch(reportBranch, map[string]*string{"en/about.qmd": str(strings.Replace(*page, "Text", "Planted", 1))})
 	w.expect(1, "is not pushed to main", "plan", "--commit", both, "--page", "en/about.qmd")
+	w.expect(1, "is not pushed to "+reportBranch, "plan", "--commit", onMain, "--page", reportQMD)
 	w.expect(1, "is not pushed to main", "plan", "--commit", both, "--page", reportQMD, "--page", "en/about.qmd")
 	w.expect(1, "is not pushed to "+reportBranch, "plan", "--commit", onMain, "--page", "en/about.qmd", "--page", reportQMD)
 	w.release("--commit", onMain, "--page", "en/about.qmd")
 	w.expect(0, "Nothing new", "watch", "--scope", "mip", "--publish")
+	if w.liveFile(secondPage) != "" {
+		t.Error("a report of the other branch is live")
+	}
 
 	// A correction by hand and the next report come from the branch of the scope.
 	fixed := edit(files, reportQMD, "This report is synthetic", "This corrected report is synthetic")
@@ -79,6 +86,9 @@ func TestBranchOfAScope(t *testing.T) {
 	w.expect(0, "Live: ", "watch", "--scope", "mip", "--publish")
 	if w.liveFile(secondPage) == "" || !strings.Contains(w.liveFile(reportPage), "corrected") {
 		t.Error("the second report or the correction is not live")
+	}
+	if about := w.liveFile("/about.html"); strings.Contains(about, "Planted") || !strings.Contains(about, "Text") {
+		t.Error("the branch of the scope changed another page")
 	}
 
 	// A branch that lost a published commit stops the run, and so does the commit of the website on the wrong branch.
@@ -128,4 +138,33 @@ func TestClassesOfTheContents(t *testing.T) {
 	if !slices.Equal(before, mip.rules.Article.Classes) {
 		t.Error("the check changed the list of the text")
 	}
+}
+
+// Invalid names of branches and overlapping scopes stop every command, also those that read no branch.
+func TestScopeSettings(t *testing.T) {
+	w := newWorld(t)
+	for _, part := range []map[string]any{w.config["repository"].(map[string]any), w.scope("mip")} {
+		before := part["branch"]
+		for _, name := range []string{"", "bad branch", ".hidden", "a..b", "a.", "-a", "a/-b", "/a", "a/", "a//b", "a/.b", "a:b", "a~1", "+a", "main\n"} {
+			part["branch"] = name
+			w.expect(1, "branch", "check")
+		}
+		part["branch"] = before
+	}
+	for _, name := range []string{"market-reports", "dione/page-publisher", "v1.2", "a_b"} {
+		w.scope("mip")["branch"] = name
+		w.expect(1, "the journal has no release", "check")
+	}
+	w.scope("mip")["branch"] = "main"
+	other := maps.Clone(w.scope("mip"))
+	w.config["scopes"].(map[string]any)["other"] = other
+	for _, x := range []struct{ source, prefix string }{
+		{"en/labs/market-intelligence-pulse/", "/other/"}, {"en/labs/market-intelligence-pulse/reports/", "/other/"}, {"en/labs/", "/other/"},
+		{"en/other/", "/labs/market-intelligence-pulse/"}, {"en/other/", "/labs/market-intelligence-pulse/reports/"}, {"en/other/", "/labs/"},
+	} {
+		other["source"], other["prefix"] = x.source, x.prefix
+		w.expect(1, "scopes mip and other overlap", "check")
+	}
+	other["source"], other["prefix"] = "en/labs/market-intelligence-pulse-2/", "/labs/market-intelligence-pulse-2/"
+	w.expect(1, "the journal has no release", "check")
 }

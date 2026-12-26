@@ -175,7 +175,7 @@
         },
         "branch": {
           "type": "string",
-          "pattern": "^(?:.+)$"
+          "pattern": "^(?:[A-Za-z0-9_][A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+)*(?:/[A-Za-z0-9_][A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+)*)*)$"
         },
         "shellCommit": {
           "description": "Last released website commit; gives menu, styles and scripts",
@@ -591,7 +591,7 @@
           "branch": {
             "description": "Branch with the commits of the scope. It can be the one of the repository or a branch of its own.",
             "type": "string",
-            "pattern": "^(?:.+)$"
+            "pattern": "^(?:[A-Za-z0-9_][A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+)*(?:/[A-Za-z0-9_][A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+)*)*)$"
           },
           "source": {
             "type": "string",
