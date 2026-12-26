@@ -366,11 +366,12 @@ func TestLateProcess(t *testing.T) {
 	defer s.close()
 	check(s.write("alone.html", []byte("good")))
 	check(s.write("group.html", []byte("good")))
+	check(s.command("", "", filepath.Join(w.dir, "bin/late"), "group.html", "group"))
 	check(s.command("", "", filepath.Join(w.dir, "bin/late"), "alone.html", "session"))
 	if data, ok := s.result("alone.html"); !ok || string(data) != "good" {
 		t.Fatalf("%s %v", data, ok)
 	}
-	check(s.command("", "", filepath.Join(w.dir, "bin/late"), "group.html", "group"))
+	check(s.write("go", nil)) // now they write, if they are still there
 	for range 100 {
 		if string(must(s.load("alone.html"))) != "good" {
 			break

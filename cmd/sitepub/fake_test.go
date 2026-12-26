@@ -161,8 +161,13 @@ func fakeQuarto() {
 // fakeLate leaves a process behind that writes a file later, in the group of this one or in a session of its own.
 func fakeLate() {
 	if os.Args[2] == "now" {
-		time.Sleep(500 * time.Millisecond)
-		check(os.WriteFile(os.Args[1], []byte("LATE"), 0o600))
+		for range 1000 { // until the test gives the sign
+			if _, err := os.Stat("go"); err == nil {
+				check(os.WriteFile(os.Args[1], []byte("LATE"), 0o600))
+				return
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
 		return
 	}
 	cmd := exec.Command(os.Args[0], os.Args[1], "now")
