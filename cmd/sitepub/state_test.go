@@ -719,3 +719,32 @@ func TestRollbackWorkedLater(t *testing.T) {
 		t.Errorf("closed as %v, sent %v", last["state"], w.writes()[count:])
 	}
 }
+
+// A wrong release gets live, and the program ends before it knows the ID. The next rollback must know that this deploy
+// is its own, or nobody could take it back.
+func TestLostIDAfterAnEnd(t *testing.T) {
+	for tool, request := range map[string]int{pageTool: 1, overlayTool: 0} { // sitepub makes its draft first
+		w, _ := newStateWorld(t, scenario{tool: tool, damage: "list", complete: true, prepare: func(w *stateWorld) []string { w.commit(finished()); return nil }}, "rollback after the end")
+		args := watchArgs
+		if tool == overlayTool {
+			args = w.publishOverlay()
+		}
+		hit, _, _, _ := w.strike(tool, args, request, fault{effect: true, kill: true}, func(r *http.Request) bool {
+			return r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/deploys")
+		})
+		made := w.netlify.live
+		if last := w.journalLines()[len(w.journalLines())-1]; !hit || made == first || last["state"] != "started" || last["deploy"] != nil {
+			t.Fatalf("%s: not the case of this test: live %s, last line %v", w.name, made, last)
+		}
+		back := []string{"rollback"}
+		if tool == overlayTool {
+			back = append(back, "--expect", made, "--to", first)
+		}
+		w.start(tool, back, false)
+		lines := w.journalLines()
+		own := slices.ContainsFunc(lines, func(line map[string]any) bool { return line["state"] == "created" && line["deploy"] == made })
+		if !own || w.netlify.live != first || lines[len(lines)-1]["state"] != "rolled-back" {
+			t.Errorf("%s: live %s, journal %v", w.name, w.netlify.live, lines)
+		}
+	}
+}
