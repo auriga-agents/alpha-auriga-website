@@ -75,6 +75,8 @@ website:
         menu:
           - text: "About"
             href: about.qmd
+          - text: "Our projects"
+            href: projects.qmd
           - text: "Development so far"
             href: development.html
           - text: "Meet us"

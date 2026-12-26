@@ -1,0 +1,111 @@
+/* The projects page: cosmic map and complete text version. tools/projects_page.py fills in all settings. */
+.aa-projects { color: ${ink}; line-height: ${lineHeight}; overflow-wrap: break-word; }
+.aa-projects * { box-sizing: border-box; }
+.aa-projects [hidden] { display: none !important; }
+.aa-projects .g-foundations { --g: ${galaxyFoundations}; }
+.aa-projects .g-hassaleh { --g: ${galaxyHassaleh}; }
+.aa-projects .g-public { --g: ${galaxyPublic}; }
+.aa-projects .g-research { --g: ${galaxyResearch}; }
+.aa-projects a, .aa-projects a:visited { color: ${link}; text-underline-offset: ${underlineOffset}; }
+.aa-projects :focus-visible { outline: ${focusWidth} solid ${focus}; outline-offset: ${focusOffset}; border-radius: ${radiusSm}; }
+.aa-projects .skip { position: absolute; left: ${skipLeft}; z-index: ${zTop}; background: ${skipBg}; color: ${bright}; padding: ${spaceSm} ${spaceMd}; border-radius: ${radiusSm}; text-decoration: none; font-weight: ${fontWeightHeavy}; }
+.aa-projects .skip:focus { left: ${skipFocusLeft}; }
+.aa-projects .kicker { margin: 0 0 ${spaceXs}; font-size: ${kickerSize}; font-weight: ${fontWeightHeavy}; letter-spacing: ${kickerTrack}; text-transform: uppercase; color: ${galaxyPublic}; }
+.aa-projects .lead { font-size: ${leadSize}; color: ${bright}; max-width: ${measure}; margin: 0 0 ${spaceSm}; }
+.aa-projects .intro p { max-width: ${measure}; margin: 0 0 ${spaceSm}; }
+.aa-projects .summary-line { font-size: ${smallSize}; color: ${muted}; margin: 0 0 ${spaceMd}; }
+.aa-projects section { margin: ${spaceLg} 0 0; }
+.aa-projects h2 { font-size: ${h2Size}; line-height: ${tightLine}; color: ${bright}; margin: 0 0 ${spaceSm}; border: 0; padding: 0; }
+.aa-projects h3 { font-size: ${h3Size}; line-height: ${tightLine}; color: ${bright}; margin: 0; border: 0; padding: 0; }
+.aa-projects .section-note { max-width: ${measure}; margin: 0 0 ${spaceSm}; color: ${muted}; font-size: ${smallSize}; }
+.aa-projects .hint { font-size: ${smallSize}; color: ${muted}; margin: 0 0 ${spaceSm}; max-width: ${measure}; }
+.aa-projects .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(${tileMinWidth}, 1fr)); gap: ${spaceSm}; margin: ${spaceMd} 0 0; padding: 0; list-style: none; }
+.aa-projects .tiles li { display: grid; }
+.aa-projects .tiles a { display: block; padding: ${spaceSm} ${spaceMd}; background: ${card}; border: ${borderPx} solid ${border}; border-left: ${accentPx} solid var(--g); border-radius: ${radiusMd}; color: ${muted}; text-decoration: none; font-size: ${smallSize}; line-height: ${tightLine}; }
+.aa-projects .tiles a:hover { background: ${cardHover}; }
+.aa-projects .tiles strong { display: block; color: ${bright}; font-size: ${bodySize}; margin: 0 0 ${spaceXs}; }
+.aa-projects .controls { display: flex; flex-wrap: wrap; gap: ${spaceSm} ${spaceMd}; align-items: center; margin: ${spaceMd} 0 ${spaceSm}; padding: ${spaceSm} ${spaceMd}; background: ${surface}; border: ${borderPx} solid ${border}; border-radius: ${radiusMd}; }
+.aa-projects .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: ${spaceXs}; }
+.aa-projects .control-label { font-size: ${smallSize}; font-weight: ${fontWeightHeavy}; color: ${bright}; margin-right: ${spaceXs}; }
+.aa-projects button { font: inherit; font-size: ${smallSize}; min-height: ${touchMin}; padding: ${spaceXs} ${spaceSm}; color: ${ink}; background: ${btnBg}; border: ${borderPx} solid ${btnBorder}; border-radius: ${radiusSm}; cursor: pointer; }
+.aa-projects button:hover { background: ${cardHover}; }
+.aa-projects button[aria-pressed=true] { color: ${bright}; background: ${btnActiveBg}; border-color: ${btnActiveBorder}; font-weight: ${fontWeightHeavy}; box-shadow: inset 0 calc(0 - ${accentPx}) ${btnActiveBorder}; }
+.aa-projects .status-line { margin: 0; font-size: ${smallSize}; color: ${muted}; flex-basis: 100%; }
+.aa-projects .key { display: flex; flex-wrap: wrap; gap: ${spaceXs} ${spaceMd}; margin: ${spaceSm} 0 ${spaceSm}; padding: 0; list-style: none; font-size: ${smallSize}; color: ${muted}; }
+.aa-projects .key li { display: flex; align-items: center; gap: ${spaceXs}; }
+.aa-projects .defs { position: absolute; width: 0; height: 0; }
+.aa-projects .s0 { stop-color: ${stopCore}; }
+.aa-projects .s1 { stop-color: var(--g); }
+.aa-projects .s2 { stop-color: ${stopRim}; }
+.aa-projects .atlas { position: relative; background: ${atlasBg}; border: ${borderPx} solid ${atlasBorder}; border-radius: ${radiusMd}; padding: ${spaceSm}; overflow: hidden; }
+.aa-projects .map { display: block; width: 100%; height: auto; }
+.aa-projects .map.phone { display: none; max-width: ${phoneMapMax}; margin: 0 auto; }
+.aa-projects .starfield circle { fill: ${starfieldFill}; opacity: ${starfieldOpacity}; }
+.aa-projects .nebula { fill: var(--g); fill-opacity: ${galaxyNebulaOpacity}; stroke: var(--g); stroke-opacity: ${galaxyStrokeOpacity}; stroke-width: ${borderPx}; }
+.aa-projects .galaxy-title { fill: var(--g); font-size: ${galaxyTitleSize}; font-weight: ${fontWeightHeavy}; }
+.aa-projects .phone-galaxy { fill: var(--g); font-size: ${phoneGalaxySize}; font-weight: ${fontWeightHeavy}; }
+.aa-projects .edge { fill: none; stroke: ${edgeColor}; stroke-width: ${edgeBuildsWidth}; opacity: ${edgeOpacity}; stroke-linecap: round; }
+.aa-projects .edge.subproject { stroke-dasharray: ${edgeSubDash}; }
+.aa-projects .edge.feeds { stroke-dasharray: ${edgeFeedsDash}; }
+.aa-projects .edge .head { fill: none; stroke-dasharray: none; }
+.aa-projects .edge .whole { display: none; }
+.aa-projects .edge.on .ends { display: none; }
+.aa-projects .edge.on .whole { display: inline; }
+.aa-projects .leader { fill: none; stroke: ${leaderStroke}; stroke-width: ${borderPx}; stroke-dasharray: ${leaderDash}; }
+.aa-projects .body-node { cursor: pointer; text-decoration: none; }
+.aa-projects .body-node .hit { fill: transparent; }
+.aa-projects .body-node .halo { fill: none; stroke: ${haloStroke}; stroke-opacity: ${haloOpacity}; stroke-width: ${borderPx}; }
+.aa-projects .body-node .dormant-ring { fill: none; stroke: var(--g); stroke-width: ${borderPx}; stroke-dasharray: ${dormantDash}; }
+.aa-projects .body-node .name { fill: ${bright}; font-size: ${labelSizeWide}; font-weight: ${fontWeightHeavy}; text-anchor: middle; paint-order: stroke; stroke: ${labelStroke}; stroke-width: ${labelStrokeWidth}; stroke-linejoin: round; }
+.aa-projects .body-node .name.align-start { text-anchor: start; }
+.aa-projects .body-node .name.align-end { text-anchor: end; }
+.aa-projects .map.phone .body-node .name { font-size: ${labelSizePhone}; text-anchor: start; }
+.aa-projects .atlas.active .body-node { opacity: ${dimNodeOpacity}; }
+.aa-projects .atlas.active .edge { opacity: ${dimEdgeOpacity}; }
+.aa-projects .atlas.active .body-node.on, .aa-projects .atlas.active .body-node.prev, .aa-projects .atlas.active .body-node.next { opacity: 1; }
+.aa-projects .atlas.active .body-node.on .halo { stroke: ${focus}; stroke-opacity: 1; stroke-width: ${edgeActiveWidth}; }
+.aa-projects .atlas.active .edge.on { opacity: ${edgeActiveOpacity}; stroke: var(--g); stroke-width: ${edgeActiveWidth}; }
+.aa-projects .peek { margin-top: ${spaceSm}; padding: ${spaceMd}; background: ${surfaceStrong}; border: ${borderPx} solid ${border}; border-left: ${accentPx} solid var(--g); border-radius: ${radiusMd}; max-height: ${peekMaxHeight}; overflow-y: auto; z-index: ${zPeek}; }
+.aa-projects .peek-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: ${spaceSm}; margin: 0 0 ${spaceSm}; }
+.aa-projects .peek p { margin: 0 0 ${spaceSm}; max-width: ${measure}; font-size: ${smallSize}; }
+.aa-projects .peek .go { display: flex; flex-wrap: wrap; align-items: center; gap: ${spaceXs}; margin: ${spaceSm} 0; }
+.aa-projects .peek .go-title { font-size: ${smallSize}; font-weight: ${fontWeightHeavy}; color: ${bright}; }
+.aa-projects .peek-links { display: flex; flex-wrap: wrap; gap: ${spaceSm} ${spaceMd}; align-items: center; margin: ${spaceSm} 0 0; }
+.aa-projects .galaxy-group { margin: ${spaceLg} 0 0; padding: ${spaceMd}; background: ${surface}; border: ${borderPx} solid ${borderSoft}; border-top: ${accentPx} solid var(--g); border-radius: ${radiusMd}; }
+.aa-projects .galaxy-group > h3 { font-size: ${h2Size}; color: var(--g); margin: 0 0 ${spaceXs}; }
+.aa-projects .galaxy-summary { margin: 0 0 ${spaceMd}; color: ${muted}; max-width: ${measure}; font-size: ${smallSize}; }
+.aa-projects .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(${cardMinWidth}, 1fr)); gap: ${spaceMd}; }
+.aa-projects .card { padding: ${spaceMd}; background: ${card}; border: ${borderPx} solid ${border}; border-left: ${accentPx} solid var(--g); border-radius: ${radiusMd}; display: flex; flex-direction: column; gap: ${spaceSm}; }
+.aa-projects .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: ${spaceXs} ${spaceSm}; }
+.aa-projects .card-head h4 { margin: 0; font-size: ${h3Size}; color: ${bright}; border: 0; padding: 0; }
+.aa-projects .badges { display: flex; flex-wrap: wrap; gap: ${spaceXs}; }
+.aa-projects .badge { display: inline-block; padding: ${spaceXs} ${spaceSm}; border-radius: ${radiusPill}; font-size: ${tinySize}; line-height: 1; color: ${bright}; border: ${borderPx} solid ${border}; }
+.aa-projects .badge-active { background: ${badgeActiveBg}; border-color: ${badgeActiveBorder}; }
+.aa-projects .badge-dormant { background: ${badgeDormantBg}; border-color: ${badgeDormantBorder}; }
+.aa-projects .badge-public { background: ${badgePublicBg}; border-color: ${badgePublicBorder}; }
+.aa-projects .card dl { margin: 0; display: grid; gap: ${spaceSm}; }
+.aa-projects .card dt { font-size: ${tinySize}; font-weight: ${fontWeightHeavy}; color: ${muted}; text-transform: uppercase; letter-spacing: ${kickerTrack}; margin: 0 0 ${spaceXs}; }
+.aa-projects .card dd { margin: 0; font-size: ${smallSize}; color: ${ink}; }
+.aa-projects .rel-links { display: flex; flex-wrap: wrap; gap: ${spaceXs} ${spaceSm}; margin: ${spaceXs} 0 0; padding: 0; list-style: none; font-size: ${tinySize}; }
+.aa-projects .public-links { display: flex; flex-wrap: wrap; gap: ${spaceSm}; margin: 0; padding: 0; list-style: none; font-size: ${smallSize}; }
+.aa-projects .card-foot { margin-top: auto; padding-top: ${spaceXs}; border-top: ${borderPx} solid ${borderSoft}; font-size: ${tinySize}; }
+.aa-projects .empty-note { padding: ${spaceMd}; background: ${surface}; border: ${borderPx} solid ${border}; border-radius: ${radiusMd}; color: ${bright}; }
+.aa-projects .end { margin: ${spaceLg} 0 0; padding-top: ${spaceSm}; border-top: ${borderPx} solid ${border}; font-size: ${smallSize}; color: ${muted}; }
+@media (max-width: ${wideBreak}) {
+  .aa-projects .map.wide { display: none; }
+  .aa-projects .map.phone { display: block; }
+}
+@media (max-width: ${phoneBreak}) {
+  .aa-projects .cards { grid-template-columns: 1fr; }
+  .aa-projects .tiles { grid-template-columns: 1fr; }
+  .aa-projects .galaxy-group { padding: ${spaceSm}; }
+  .aa-projects .card { padding: ${spaceSm}; }
+}
+@media (forced-colors: active) {
+  .aa-projects .atlas, .aa-projects .peek, .aa-projects .card, .aa-projects .galaxy-group, .aa-projects .controls { background: Canvas; border-color: CanvasText; }
+  .aa-projects .body-node .name { fill: CanvasText; stroke: Canvas; }
+  .aa-projects button[aria-pressed=true] { outline: ${focusWidth} solid Highlight; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aa-projects .body-node, .aa-projects .edge { transition: opacity ${fadeDuration}; }
+}

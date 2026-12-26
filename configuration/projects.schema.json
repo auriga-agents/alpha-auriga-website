@@ -1,0 +1,643 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings for the projects page",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^(?:\\./[a-z0-9._-]+\\.schema\\.json)$"
+    },
+    "data": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9._/-]+\\.json)$"
+    },
+    "reviewIntervalDays": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "siteUrl": {
+      "type": "string",
+      "pattern": "^(?:https://[a-z0-9.-]+/)$"
+    },
+    "svgNamespace": {
+      "type": "string",
+      "pattern": "^(?:http://www\\.w3\\.org/2000/svg)$"
+    },
+    "pageSlug": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9-]+)$"
+    },
+    "files": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "pattern": "^(?:[a-z0-9._/-]+\\.css)$"
+        },
+        "script": {
+          "type": "string",
+          "pattern": "^(?:[a-z0-9._/-]+\\.js)$"
+        }
+      },
+      "required": [
+        "style",
+        "script"
+      ],
+      "additionalProperties": false
+    },
+    "look": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[^\\r\\n]+)$"
+      }
+    },
+    "wideQuery": {
+      "type": "string",
+      "pattern": "^(?:\\(max-width: [0-9.]+(?:px|rem)\\))$"
+    },
+    "map": {
+      "type": "object",
+      "properties": {
+        "wideWidth": {
+          "type": "integer",
+          "minimum": 600
+        },
+        "wideHeight": {
+          "type": "integer",
+          "minimum": 400
+        },
+        "phoneWidth": {
+          "type": "integer",
+          "minimum": 280
+        },
+        "phoneColStart": {
+          "type": "integer",
+          "minimum": 16
+        },
+        "phoneColStep": {
+          "type": "integer",
+          "minimum": 12
+        },
+        "phoneHeadHeight": {
+          "type": "integer",
+          "minimum": 20
+        },
+        "phoneRowHeight": {
+          "type": "integer",
+          "minimum": 32
+        },
+        "phoneGalaxyGap": {
+          "type": "integer",
+          "minimum": 8
+        },
+        "phoneLeaderEnd": {
+          "type": "integer",
+          "minimum": 80
+        },
+        "phoneLabelX": {
+          "type": "integer",
+          "minimum": 90
+        },
+        "phoneLabelShiftY": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "phonePadBottom": {
+          "type": "integer",
+          "minimum": 8
+        },
+        "phoneHitHeight": {
+          "type": "integer",
+          "minimum": 24
+        },
+        "phoneFarSpan": {
+          "type": "integer",
+          "minimum": 80
+        },
+        "phoneEndDash": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "phoneCurveFactor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "phoneSameColBend": {
+          "type": "number",
+          "minimum": 4
+        },
+        "radiiWide": {
+          "type": "object",
+          "properties": {
+            "star": {
+              "type": "integer",
+              "minimum": 6
+            },
+            "planet": {
+              "type": "integer",
+              "minimum": 4
+            },
+            "moon": {
+              "type": "integer",
+              "minimum": 3
+            }
+          },
+          "required": [
+            "star",
+            "planet",
+            "moon"
+          ],
+          "additionalProperties": false
+        },
+        "radiiPhone": {
+          "type": "object",
+          "properties": {
+            "star": {
+              "type": "integer",
+              "minimum": 4
+            },
+            "planet": {
+              "type": "integer",
+              "minimum": 3
+            },
+            "moon": {
+              "type": "integer",
+              "minimum": 3
+            }
+          },
+          "required": [
+            "star",
+            "planet",
+            "moon"
+          ],
+          "additionalProperties": false
+        },
+        "ringOffset": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "dormantOffset": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "hitMinRadius": {
+          "type": "integer",
+          "minimum": 12
+        },
+        "hitExtra": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "labelGapAbove": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "labelGapBelow": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "labelGapSide": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "labelSideShiftY": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "curveBow": {
+          "type": "number",
+          "minimum": 0
+        },
+        "curveSamples": {
+          "type": "integer",
+          "minimum": 20
+        },
+        "edgeStartPad": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "edgeEndPad": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "arrowLength": {
+          "type": "number",
+          "minimum": 3
+        },
+        "arrowAngle": {
+          "type": "number",
+          "minimum": 0.1
+        },
+        "charWidthPx": {
+          "type": "number",
+          "minimum": 4
+        },
+        "labelHeightPx": {
+          "type": "number",
+          "minimum": 10
+        },
+        "labelPadPx": {
+          "type": "number",
+          "minimum": 1
+        },
+        "gradientCx": {
+          "type": "string",
+          "pattern": "^(?:[0-9]+%)$"
+        },
+        "gradientCy": {
+          "type": "string",
+          "pattern": "^(?:[0-9]+%)$"
+        },
+        "gradientR": {
+          "type": "string",
+          "pattern": "^(?:[0-9]+%)$"
+        },
+        "gradientMidOffset": {
+          "type": "string",
+          "pattern": "^(?:0\\.[0-9]+)$"
+        },
+        "starfield": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "r": {
+                "type": "number",
+                "minimum": 0.5
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "r"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "legendEdgeWidth": {
+          "type": "integer",
+          "minimum": 24
+        },
+        "legendEdgeHeight": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "legendBodyWidth": {
+          "type": "integer",
+          "minimum": 20
+        },
+        "legendBodyHeight": {
+          "type": "integer",
+          "minimum": 20
+        }
+      },
+      "required": [
+        "wideWidth",
+        "wideHeight",
+        "phoneWidth",
+        "phoneColStart",
+        "phoneColStep",
+        "phoneHeadHeight",
+        "phoneRowHeight",
+        "phoneGalaxyGap",
+        "phoneLeaderEnd",
+        "phoneLabelX",
+        "phoneLabelShiftY",
+        "phonePadBottom",
+        "phoneHitHeight",
+        "phoneFarSpan",
+        "phoneEndDash",
+        "phoneCurveFactor",
+        "phoneSameColBend",
+        "radiiWide",
+        "radiiPhone",
+        "ringOffset",
+        "dormantOffset",
+        "hitMinRadius",
+        "hitExtra",
+        "labelGapAbove",
+        "labelGapBelow",
+        "labelGapSide",
+        "labelSideShiftY",
+        "curveBow",
+        "curveSamples",
+        "edgeStartPad",
+        "edgeEndPad",
+        "arrowLength",
+        "arrowAngle",
+        "charWidthPx",
+        "labelHeightPx",
+        "labelPadPx",
+        "gradientCx",
+        "gradientCy",
+        "gradientR",
+        "gradientMidOffset",
+        "starfield",
+        "legendEdgeWidth",
+        "legendEdgeHeight",
+        "legendBodyWidth",
+        "legendBodyHeight"
+      ],
+      "additionalProperties": false
+    },
+    "languages": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9._/-]+\\.qmd)$"
+          },
+          "markdown": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9._/-]+\\.md)$"
+          },
+          "directory": {
+            "type": "string",
+            "pattern": "^(?:|[a-z]{2}/)$"
+          },
+          "title": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "kicker": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "mapHeading": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "mapLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "mapHint": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "mapKeys": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "skipMap": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "selectionLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "listHeading": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "listIntro": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "filterGalaxyLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "filterStatusLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "filterAll": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "filterStatusText": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "filterEmpty": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "resetLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "closeLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "toEntryLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "backToMapLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "incomingLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "outgoingLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "noLinksLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "purposeLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "relationsLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "stateLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "linksLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "visibilityLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "updatedLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "months": {
+            "type": "array",
+            "minItems": 12,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          },
+          "dateFormat": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "countSummary": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "bodies": {
+            "type": "object",
+            "properties": {
+              "star": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "planet": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "moon": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              }
+            },
+            "required": [
+              "star",
+              "planet",
+              "moon"
+            ],
+            "additionalProperties": false
+          },
+          "statuses": {
+            "type": "object",
+            "properties": {
+              "active": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "dormant": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              }
+            },
+            "required": [
+              "active",
+              "dormant"
+            ],
+            "additionalProperties": false
+          },
+          "visibilities": {
+            "type": "object",
+            "properties": {
+              "public": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "internal": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              }
+            },
+            "required": [
+              "public",
+              "internal"
+            ],
+            "additionalProperties": false
+          },
+          "edgeKinds": {
+            "type": "object",
+            "properties": {
+              "builds-on": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "subproject": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "feeds": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              }
+            },
+            "required": [
+              "builds-on",
+              "subproject",
+              "feeds"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "source",
+          "markdown",
+          "directory",
+          "title",
+          "kicker",
+          "mapHeading",
+          "mapLabel",
+          "mapHint",
+          "mapKeys",
+          "skipMap",
+          "selectionLabel",
+          "listHeading",
+          "listIntro",
+          "filterGalaxyLabel",
+          "filterStatusLabel",
+          "filterAll",
+          "filterStatusText",
+          "filterEmpty",
+          "resetLabel",
+          "closeLabel",
+          "toEntryLabel",
+          "backToMapLabel",
+          "incomingLabel",
+          "outgoingLabel",
+          "noLinksLabel",
+          "purposeLabel",
+          "relationsLabel",
+          "stateLabel",
+          "linksLabel",
+          "visibilityLabel",
+          "updatedLabel",
+          "months",
+          "dateFormat",
+          "countSummary",
+          "bodies",
+          "statuses",
+          "visibilities",
+          "edgeKinds"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "data",
+    "reviewIntervalDays",
+    "siteUrl",
+    "svgNamespace",
+    "pageSlug",
+    "files",
+    "look",
+    "wideQuery",
+    "map",
+    "languages"
+  ],
+  "additionalProperties": false
+}

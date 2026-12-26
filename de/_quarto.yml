@@ -70,6 +70,8 @@ website:
         menu:
           - text: "Über"
             href: about.qmd
+          - text: "Unsere Projekte"
+            href: projects.qmd
           - text: "Die bisherige Entwicklung"
             href: development.html
           - text: "Wer wir sind"
