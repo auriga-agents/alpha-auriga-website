@@ -14,6 +14,7 @@ NAVIGATION = RELEASES / '2026-12-24-navigation'
 PORTRAITS = RELEASES / '2026-12-24-portraits'
 HISTORY = RELEASES / '2026-12-25-history-library'  # needs the portraits in its inventory; see test_collection.py
 RESULTS = RELEASES / '2026-12-25-results'  # needs the history release in its inventory; see test_results.py
+FLOATING = RELEASES / '2026-12-26-floating'  # see test_results.py
 RINGS = RELEASES / '2026-12-26-rings'  # needs the results release in its inventory; see test_results.py
 LANGUAGES = ('/', '/de/')
 # Pages that the search indexes of the older releases name, but that not every release replaces.
@@ -60,10 +61,10 @@ class GateTest(unittest.TestCase):
 
     def test_every_release_is_valid_for_its_own_base_only(self):
         releases = sorted(p.parent for p in RELEASES.glob('*/' + d.OVERLAY_METADATA))
-        self.assertEqual(len(releases), 10)
-        self.assertLessEqual({HISTORY, RESULTS, RINGS}, set(releases))
+        self.assertEqual(len(releases), 11)
+        self.assertLessEqual({HISTORY, RESULTS, RINGS, FLOATING}, set(releases))
         for release in releases:
-            if release in (HISTORY, RESULTS, RINGS):
+            if release in (HISTORY, RESULTS, RINGS, FLOATING):
                 continue
             info = spec(release)
             with self.subTest(release=release.name):
@@ -78,7 +79,7 @@ class GateTest(unittest.TestCase):
 
     def test_one_changed_byte_in_any_other_file_is_refused(self):
         for release in sorted(p.parent for p in RELEASES.glob('*/' + d.OVERLAY_METADATA)):
-            if release in (HISTORY, RESULTS, RINGS):
+            if release in (HISTORY, RESULTS, RINGS, FLOATING):
                 continue
             base, live = spec(release)['baseDeploy'], inventory(release)
             root = self.folder(release)

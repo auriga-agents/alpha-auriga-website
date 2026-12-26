@@ -50,6 +50,8 @@ SAFE_ROLLBACKS = frozenset({
     '6b2e59797e89a3fd5f5d4f02',  # 2026-12-24-portraits
     '6b2e7986857b388b35c8a473',  # 2026-12-25-history-library
     '6b2e991ae88cafd8dd05f511',  # 2026-12-25-results
+    '6b2f80c9154096886a7b55cf',  # 2026-12-26-rings
+    '6b2f9f5f3ec230330a1b8bc2',  # 2026-12-26-floating
 })
 FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
 RUNTIME = 'provided.al2'
@@ -946,6 +948,7 @@ REVIEWED_FILES = {
     PORTRAIT_BASE: 'bc9ad74e8450d87cbc70b628c4c407fbc93d78ad601f9c6d8b660b97cb458111',
     '6b2e7986857b388b35c8a473': 'b461f3260651eb0355530ce4ed21ebca20287ae730c47a4a03782c50a400e170',
     '6b2e991ae88cafd8dd05f511': '9d1e5b4c8e38b6ba97e1cb3306aea562af35a84856c1e7e0f7dd8f216941c48a',
+    '6b2f80c9154096886a7b55cf': '52f7d130aede76893efba76aab707de713d52763a2a57b1f2ab1f529673c9701',
 }
 
 

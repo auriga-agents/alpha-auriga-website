@@ -9,7 +9,7 @@ from tools import navigation, results, settings
 
 ROOT = Path(__file__).resolve().parents[1]
 WORDS = settings.load(ROOT / 'configuration/german-words.json')
-RELEASE = ROOT / 'releases/2026-12-26-rings'
+RELEASE = ROOT / 'releases/2026-12-26-floating'
 PATTERN = re.compile('|'.join([rf'(?<![a-zäöüß]){word}[nrsm]?(?![a-zäöüß])' for word in WORDS['words']] + [entry['pattern'] for entry in WORDS['patterns']]))
 
 
@@ -43,11 +43,12 @@ class GermanWordsTest(unittest.TestCase):
 
     def test_the_forms_are_found(self):
         for text in ('Forschende fanden', 'von KI-Forschenden', 'anderer Forschender', 'mit 16 Teilnehmenden', 'Tetris-Spielenden', 'Studie\N{SOFT HYPHEN}rende',
-                     'Nutzer:innen', 'eine Forscher*in', 'NutzerInnen', '{n} Personen', '12 Personen',
+                     'Nutzer:innen', 'eine Forscher*in', 'NutzerInnen', 'Autorinnen und Autoren', 'Bewusstseinsforscherinnen und -forscher', 'Ärztinnen oder Ärzte',
+                     'Autoren und Autorinnen', 'Kollegen und Kolleginnen', '{n} Personen', '12 Personen',
                      *(f'von {n} Personen' for n in 'zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split()), 'Acht Personen'):
             self.assertTrue(found('de/x.qmd', text, set()), text)
         for text in ('Forscher fanden', 'lernende Maschinen', 'selbstfahrende Autos', 'Befragte', 'Personen-, Orts- und Organisationsnamen',
-                     'personenbezogene Daten', 'als Person', 'Teilnehmer', 'Lernende Maschinen waren', 'Autorinnen und Autoren', 'in den Niederlanden',
+                     'personenbezogene Daten', 'als Person', 'Teilnehmer', 'Lernende Maschinen waren', 'KI-Agentinnen und wurden', 'mit eingeschränkten Sinnen und einem', 'in den Niederlanden',
                      'Das macht Personen sichtbar', 'acht Menschen'):
             self.assertEqual(found('de/x.qmd', text, set()), [], text)
 
