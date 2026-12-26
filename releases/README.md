@@ -39,3 +39,5 @@ Release `2026-12-25-history-library` is live since 2026-12-25 15:11 CET as deplo
 Release `2026-12-25-results` is live since 2026-12-25 17:26 CET as deploy `6b2e991ae88cafd8dd05f511`.
 
 Release `2026-12-26-rings` is live since 2026-12-26 09:54 CET as deploy `6b2f80c9154096886a7b55cf`.
+
+Release `2026-12-26-floating` is live since 2026-12-26 12:05 CET as deploy `6b2f9f5f3ec230330a1b8bc2`.
