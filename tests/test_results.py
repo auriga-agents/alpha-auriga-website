@@ -362,7 +362,7 @@ class ReleaseTest(unittest.TestCase):
                 if not before['href'].startswith(changed):
                     self.assertEqual(before, after)
 
-    def test_only_the_ring_styles_and_five_phrases_change(self):
+    def test_only_the_ring_styles_and_six_phrases_change(self):
         prior, new = r.published(SURVEY.release), navigation.contents(RELEASE)
         self.assertEqual(new.keys(), {'results.html', 'de/results.html', 'de/bibliography.html', 'de/bibliography.md', 'de/search.json'})
         for path, data in new.items():
@@ -372,7 +372,7 @@ class ReleaseTest(unittest.TestCase):
                 self.assertEqual(re.subn(pattern, '', old, flags=re.S), (re.sub(pattern, '', now, flags=re.S), 1))
             else:
                 for pair, word in (('Autorinnen und Autoren', 'Autoren'), ('Sprecherinnen und Sprechern', 'Sprechern'),
-                                   ('Mathematikerinnen und Mathematiker', 'Mathematiker')):
+                                   ('Mathematikerinnen und Mathematiker', 'Mathematiker'), ('Bewusstseinsforscherinnen und -forscher', 'Bewusstseinsforscher')):
                     old = old.replace(pair, word)
                 self.assertTrue(old == now, path)
 

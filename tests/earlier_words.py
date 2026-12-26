@@ -65,6 +65,7 @@ BEFORE = {
         ('von {people} Menschen und Gruppen', 'von {people} Personen und Gruppen'),
     ),
     'data/library/works.json': (
+        ('sieben andere Bewusstseinsforscher in Science', 'sieben andere Bewusstseinsforscherinnen und -forscher in Science'),
         ('Mathematiker können Wahrheiten', 'Mathematikerinnen und Mathematiker können Wahrheiten'),
         ('übernehmen die Autoren aus WordNet', 'übernehmen die Autorinnen und Autoren aus WordNet'),
         ('Gemeinsam mit Sprechern schufen', 'Gemeinsam mit Sprecherinnen und Sprechern schufen'),

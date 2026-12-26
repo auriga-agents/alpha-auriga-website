@@ -135,6 +135,9 @@ fs.mkdirSync(shots, {recursive: true});
         return [color, 'none', 'none'].join();
       });
       assert.deepEqual([...new Set(behind)], [clear]);
+      // The numbers in the parts are sharp. The texts on the picture have a glow.
+      const glow = selector => page.locator(selector).evaluateAll(all => all.map(e => getComputedStyle(e).textShadow === 'none'));
+      assert.ok((await glow('.aa-ring g text')).every(none => none) && !(await glow('.aa-ring > text, .aa-rings h2, .aa-rings figcaption')).includes(true), 'glow');
       assert.equal(await page.locator('.aa-legend button').count(), js ? names.length : 0);
       const file = [pages.results, lang, width, ...(js ? [] : ['no-script'])].join('-');
       await page.screenshot({path: path.join(shots, file + '.png'), fullPage: true});

@@ -3993,7 +3993,7 @@ Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
-Der Übersichtsartikel holte die Frage nach bewussten Maschinen aus der Spekulation und machte daraus einen Vergleich der Informationsverarbeitung in Gehirn und Computer. 2018 antworteten sieben andere Bewusstseinsforscherinnen und -forscher in Science, und der Bericht von 2023 über Anzeichen von Bewusstsein bei KI bezieht sich auf ihn, wenn er fragt, ob heutige Systeme sich selbst überwachen.
+Der Übersichtsartikel holte die Frage nach bewussten Maschinen aus der Spekulation und machte daraus einen Vergleich der Informationsverarbeitung in Gehirn und Computer. 2018 antworteten sieben andere Bewusstseinsforscher in Science, und der Bericht von 2023 über Anzeichen von Bewusstsein bei KI bezieht sich auf ihn, wenn er fragt, ob heutige Systeme sich selbst überwachen.
 
 #### Kernaussagen
 

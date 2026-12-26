@@ -258,6 +258,8 @@ main.content { min-width: 0; overflow-wrap: anywhere; }
 .aa-rings output { display: block; margin-top: .5rem; font-size: .9rem; text-align: center; white-space: pre-line; }
 .aa-ready output { min-height: 5.5rem; }
 .aa-ready .aa-ring g { cursor: pointer; }
+/* A number on the full colour of its part needs no glow. */
+.aa-ring g:not(.aa-dim) text { text-shadow: none; }
 .aa-dim path { opacity: .2; }
 .aa-dim text { fill: #ffffff; }
 /* A forced-colors mode chooses the colour of the texts, so there they need an area of the colour that belongs to it. */

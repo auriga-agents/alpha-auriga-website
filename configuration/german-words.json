@@ -44,6 +44,14 @@
     {
       "pattern": "(?:\\d|\\}|(?<![A-Za-zÄÖÜäöüß])(?:[Zz]wei|[Dd]rei|[Vv]ier|[Ff]ünf|[Ss]echs|[Ss]ieben|[Aa]cht|[Nn]eun|[Zz]ehn|[Ee]lf|[Zz]wölf))\\s+Personen(?![a-zäöüß-])",
       "instead": "Menschen, for counted people"
+    },
+    {
+      "pattern": "(?P<first>[A-ZÄÖÜ][A-Za-zäöüß-]{2,}?)innen (?:und|oder) (?:-[a-zäöüß]|(?P=first))",
+      "instead": "the common word alone, not both forms"
+    },
+    {
+      "pattern": "(?P<second>[A-ZÄÖÜ][A-Za-zäöüß-]{2,}?)(?:en|e|n|s)? (?:und|oder) (?:-[a-zäöüß]+|(?P=second))innen",
+      "instead": "the common word alone, not both forms"
     }
   ],
   "exceptions": [
