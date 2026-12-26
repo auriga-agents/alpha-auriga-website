@@ -87,6 +87,26 @@ func (w *stateWorld) pending() bool {
 	return (last["state"] == "started" || last["state"] == "created") && w.netlify.live == before
 }
 
+// doubtElsewhere says that sitepub has an entry in doubt, and another deploy than the one of this entry is live.
+func (w *stateWorld) doubtElsewhere() bool {
+	doubt := map[any]bool{}
+	for _, line := range w.journalLines() {
+		if line["tool"] != pageTool {
+			continue
+		}
+		switch line["state"] {
+		case "unclear":
+			doubt[line["deploy"]] = true
+		case "rolled-back":
+			delete(doubt, line["deploy"])
+		case "accepted":
+			clear(doubt)
+		}
+	}
+	delete(doubt, w.netlify.live)
+	return len(doubt) > 0
+}
+
 func (w *stateWorld) wrong() bool { return w.netlify.bad[w.netlify.live] }
 
 // appear makes a deploy live that neither program made, with another page than before. It
@@ -164,6 +184,7 @@ func (w *stateWorld) step(tool string, args ...string) (code int, out string) {
 func (w *stateWorld) checked(tool string, args []string, run func() (later func(), code int, out string)) func() {
 	w.t.Helper()
 	wrong, pending, before := w.wrong(), w.pending() && w.wait != "0s", w.writes()
+	elsewhere := tool == pageTool && args[0] == "rollback" && w.doubtElsewhere()
 	later, code, out := run()
 	sent := w.writes()[len(before):]
 	complain := func(what string) {
@@ -171,6 +192,9 @@ func (w *stateWorld) checked(tool string, args []string, run func() (later func(
 	}
 	if pending && len(sent) > 0 {
 		complain("another request before the last one is clear")
+	}
+	if elsewhere && slices.ContainsFunc(sent, func(r string) bool { return strings.HasSuffix(r, "/restore") }) {
+		complain("took back a release while another one is in doubt")
 	}
 	if wrong && slices.ContainsFunc(sent, func(r string) bool { return strings.HasSuffix(r, "/deploys") }) {
 		complain("built on a wrong site")
@@ -230,6 +254,9 @@ func (w *stateWorld) recover() {
 			w.step(pageTool, "check")
 			w.step(overlayTool, append(w.publishOverlay(), "--despite-stop")...)
 			w.netlify.live = before
+			if w.doubtElsewhere() { // the good release from before is live again, and it must stay
+				w.step(pageTool, "rollback")
+			}
 			continue
 		}
 		theirs := strings.Contains(out, "of "+overlayTool)
@@ -747,4 +774,148 @@ func TestLostIDAfterAnEnd(t *testing.T) {
 			t.Errorf("%s: live %s, journal %v", w.name, w.netlify.live, lines)
 		}
 	}
+}
+
+// The ID of the new deploy cannot be written into the journal: no further request that writes, and the entry stays
+// open without the ID. The next run finds the deploy.
+func TestCreatedNotWritten(t *testing.T) {
+	for _, tool := range []string{pageTool, overlayTool} {
+		for _, complete := range []bool{false, true} {
+			w, _ := newStateWorld(t, scenario{tool: tool, damage: "list", complete: complete, prepare: func(w *stateWorld) []string { w.commit(finished()); return nil }}, fmt.Sprintf("complete %v", complete))
+			args, creates := watchArgs, map[string]int{pageTool: 2, overlayTool: 1}[tool]
+			if tool == overlayTool {
+				args = w.publishOverlay()
+			}
+			journal, requests := filepath.Join(w.dir, "state", settings.State.Journal), []string{}
+			w.netlify.hook = func(_ http.ResponseWriter, r *http.Request, _ func()) bool {
+				if creates == 0 {
+					requests = append(requests, r.Method+" "+r.URL.Path)
+				} else if isCreate(r) {
+					if creates--; creates == 0 {
+						check(os.Chmod(journal, 0o400))
+					}
+				}
+				return false
+			}
+			code, out := w.start(tool, args, false)
+			w.netlify.hook = nil
+			check(os.Chmod(journal, 0o600))
+			lines := w.journalLines()
+			if last := lines[len(lines)-1]; code == 0 || w.stopFile() == "" || last["state"] != "started" || last["deploy"] != nil {
+				t.Errorf("%s: code %d, stop %q, last line %v\n%s", w.name, code, w.stopFile(), last, out)
+			}
+			// tools/deploy.py reads once more what is live, for its message.
+			if tool == overlayTool && len(requests) == 1 && requests[0] == "GET /api/v1/sites/"+siteID {
+				requests = nil
+			}
+			if len(requests) > 0 {
+				t.Errorf("%s: requests after the lost line: %v", w.name, requests)
+			}
+			if tool == pageTool && !strings.Contains(out, "was created and could not be written into the journal") {
+				t.Errorf("%s: %s", w.name, out)
+			}
+			w.lift()
+			if made := w.netlify.live; complete { // it is live and wrong, and its program can take it back
+				w.expects(0, "", tool, map[string][]string{pageTool: {"rollback"}, overlayTool: {"rollback", "--expect", made, "--to", first}}[tool]...)
+				if w.netlify.live != first || made == first {
+					t.Errorf("%s: %s is live after the rollback of %s", w.name, w.netlify.live, made)
+				}
+			}
+		}
+	}
+}
+
+// A release is in doubt, and the good one before it is live again. The hint does not lead to a rollback, and a rollback
+// does not take back the good one. A person can still do it, in two steps.
+func TestDoubtAndOlderRelease(t *testing.T) {
+	w, args := newStateWorld(t, scenario{tool: pageTool, prepare: secondRelease}, "older release")
+	good := w.netlify.live
+	w.answer("/submit_post", 2, false)
+	w.expects(3, "no clear result of the release", pageTool, args...)
+	w.netlify.hook = nil
+	w.appear()
+	w.expects(3, "has no good result", pageTool, args...)
+	other := w.netlify.live
+	both := func(hint string) {
+		t.Helper()
+		for tool, args := range map[string][]string{pageTool: {"check"}, overlayTool: append(w.publishOverlay(), "--despite-stop")} {
+			w.expects(1, w.netlify.live+" is live; look at the site, then use "+hint+" of sitepub", tool, args...)
+		}
+	}
+	for _, live := range []string{other, good} {
+		w.netlify.live = live
+		both("resolve")
+		count, lines := len(w.writes()), len(w.journalLines())
+		w.expects(1, "nothing was taken back; look at the site, then use resolve --live "+live, pageTool, "rollback")
+		if w.netlify.live != live || len(w.writes()) != count || len(w.journalLines()) != lines {
+			t.Errorf("rollback with %s live: now %s, sent %v", live, w.netlify.live, w.writes()[count:])
+		}
+	}
+	w.expects(0, "Accepted: "+good, pageTool, "resolve", "--live", good)
+	w.expects(0, "are correct", pageTool, "check")
+	w.expects(0, "Live again: "+first, pageTool, "rollback")
+
+	// The release in doubt is live itself: the hint names rollback, and it takes this one back.
+	w, args = newStateWorld(t, scenario{tool: pageTool, prepare: secondRelease}, "own release")
+	good = w.netlify.live
+	w.expects(0, "Live: ", pageTool, args...)
+	_, set := w.journalRecord()
+	set(func(r *record) { r.State = unclear })
+	both("rollback or resolve")
+	w.expects(0, "Live again: "+good, pageTool, "rollback")
+	w.expects(0, "are correct", pageTool, "check")
+
+	// The same hints for an entry of tools/deploy.py. Its rollback names the deploy that is live, so it cannot take back
+	// another one.
+	w, _ = newStateWorld(t, scenario{tool: overlayTool, damage: "list", prepare: func(w *stateWorld) []string { w.commit(finished()); return nil }}, "other program")
+	w.expects(1, "Refused", overlayTool, w.publishOverlay()...)
+	bad := w.netlify.live
+	back := []string{"rollback", "--expect", bad, "--to", first, "--despite-stop"}
+	w.answer("/restore", 1, false)
+	w.expects(1, "Refused", overlayTool, back...)
+	w.netlify.hook = nil
+	w.appear()
+	w.expects(1, "has no good result", overlayTool, back...)
+	w.expects(0, "accepted", overlayTool, "resolve", "--live", w.netlify.live)
+	journal := filepath.Join(w.dir, "state", settings.State.Journal)
+	check(os.WriteFile(journal, append(must(os.ReadFile(journal)), `{"tool":"tools/deploy.py","action":"rollback","state":"unclear","deploy":"`+bad+`","previous":"`+first+`"}`+"\n"...), 0o600))
+	for live, hint := range map[string]string{w.netlify.live: "resolve", bad: "rollback or resolve"} {
+		w.netlify.live = live
+		w.expects(1, live+" is live; look at the site, then use "+hint+" of tools/deploy.py", pageTool, "check")
+		w.expects(1, live+" is live; look at the site, then use "+hint+" of tools/deploy.py", overlayTool, append(w.publishOverlay(), "--despite-stop")...)
+	}
+	w.netlify.live = first
+	count := len(w.writes())
+	w.expects(1, "Another deploy is live", overlayTool, back...)
+	if len(w.writes()) != count {
+		t.Errorf("sent: %v", w.writes()[count:])
+	}
+}
+
+// The other program has an open entry: the message names what it is, and does not lead a person to accept a wrong site.
+func TestHintForAnOpenEntry(t *testing.T) {
+	const byDesign = "look at the site; use its resolve only if the site is good, otherwise see DEPLOYER-DESIGN.md"
+	prepare := func(w *stateWorld) []string { w.commit(finished()); return nil }
+	w, _ := newStateWorld(t, scenario{tool: overlayTool, damage: "list", prepare: prepare}, "open entry")
+	w.expects(1, "Refused", overlayTool, w.publishOverlay()...)
+	w.expects(1, "the last publish of tools/deploy.py has no result yet; look at the site, then use its rollback or resolve", pageTool, "check")
+	w.answer("/restore", 1, false)
+	w.expects(1, "Refused", overlayTool, "rollback", "--expect", w.netlify.live, "--to", first)
+	w.netlify.hook = nil
+	for _, args := range [][]string{{"check"}, {"rollback"}, watchArgs} {
+		w.expects(1, "the last rollback of tools/deploy.py has no result yet; "+byDesign, pageTool, args...)
+	}
+	w.expects(1, "The last rollback of this tool has no result yet; look at the site; run resolve only if the site is good", overlayTool, append(w.publishOverlay(), "--despite-stop")...)
+
+	w, _ = newStateWorld(t, scenario{tool: pageTool, prepare: prepare}, "open entry")
+	w.answer("/submit_post", 2, false)
+	w.expects(3, "no clear result of the release", pageTool, watchArgs...)
+	w.netlify.hook = nil
+	w.expects(1, "The last publish of sitepub has no result yet; let a run of it that may publish read the result, or look at the site, then use its rollback or resolve", overlayTool, w.publishOverlay()...)
+	w, _ = newStateWorld(t, scenario{tool: pageTool, prepare: prepare}, "open rollback")
+	w.mustRun(pageTool, watchArgs...)
+	w.answer("/restore", 1, false)
+	w.expects(3, "rollback without a clear result", pageTool, "rollback")
+	w.netlify.hook = nil
+	w.expects(1, "The last rollback of sitepub has no result yet; let a run of it that may publish read the result, or "+byDesign, overlayTool, w.publishOverlay()...)
 }

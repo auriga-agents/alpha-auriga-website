@@ -361,17 +361,27 @@ def claim(state, live):
         note(state, 'publish', 'created', previous=entry['previous'], deploy=live, note='found live; the answer with the ID was lost')
 
 
+def way_out(entry, commands, resolve):
+    """The hint for an open entry. A rollback is not taken back, and nobody should accept a wrong site because of it."""
+    if entry['action'] == 'rollback':
+        return f'look at the site; {resolve} only if the site is good, otherwise see DEPLOYER-DESIGN.md'
+    return f'look at the site, then {commands}'
+
+
 def check_state(state, despite_stop, live, mode):
     """No release while another one has no result or is in doubt, or while watch is stopped and nobody has looked."""
     names, entries = SETTINGS['state'], journal(state)
-    require(not open_entry(entries, names['pageTool']), f'The last release of {names["pageTool"]} has no result yet; resolve it there first')
+    other = open_entry(entries, names['pageTool'])
+    require(not other, other and f'The last {other["action"]} of {names["pageTool"]} has no result yet; let a run of it that may publish '
+            'read the result, or ' + way_out(other, 'use its rollback or resolve', 'use its resolve'))
     own, doubt = open_entry(entries, names['overlayTool']), doubtful(entries)
     # The way back from an own release stays open. A request is never sent before the result of the last one is clear.
     back = mode == 'rollback' and own and own['action'] == 'publish' and own.get('deploy') == live
-    require(not own or back, 'The last release of this tool has no result yet; look at the site, then run resolve, or rollback if it is live')
-    require(not doubt or mode == 'rollback',
-            f'The site is in doubt since a {doubt and doubt["action"]} of {doubt and doubt["tool"]}; {live} is live; '
-            f'look at the site, then use rollback or resolve of {doubt and doubt["tool"]}')
+    require(not own or back, own and f'The last {own["action"]} of this tool has no result yet; ' +
+            way_out(own, 'run resolve, or rollback if it is live', 'run resolve'))
+    require(not doubt or mode == 'rollback', doubt and
+            f'The site is in doubt since a {doubt["action"]} of {doubt["tool"]}; {live} is live; look at the site, then use '
+            f'{"rollback or resolve" if doubt.get("deploy") == live else "resolve"} of {doubt["tool"]}')
     require(despite_stop or not os.path.lexists(state / names['stop']),
             f'{names["stop"]} is set; look into the cause first, then remove it or add --despite-stop')
 

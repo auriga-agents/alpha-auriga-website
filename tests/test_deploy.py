@@ -517,7 +517,7 @@ class PlanTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             state = Path(tmp)
             d.check_state(state, False, DEPLOY, 'publish')
-            for tool, hint in (('pageTool', 'resolve it there'), ('overlayTool', 'run resolve')):
+            for tool, hint in (('pageTool', 'The last publish of sitepub .* let a run of it .* use its rollback or resolve'), ('overlayTool', 'The last publish of this tool .* run resolve, or rollback')):
                 for result in ('started', 'created'):
                     self.entry(state, tool, None, result)
                     for despite in (False, True):

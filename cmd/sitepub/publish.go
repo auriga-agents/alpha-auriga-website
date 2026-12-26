@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -135,10 +136,15 @@ func (a *app) alarm(format string, args ...any) error {
 
 // others refuses while the other program has a release without a result.
 func (a *app) others(journal []record) error {
-	if tool := a.config.State.OverlayTool; openEntry(journal, tool) != nil {
-		return refuse("the last release of %s has no result yet; resolve it there first", tool)
+	open := openEntry(journal, a.config.State.OverlayTool)
+	if open == nil {
+		return nil
 	}
-	return nil
+	way := "look at the site, then use its rollback or resolve"
+	if open.Action == actionRollback {
+		way = "look at the site; use its resolve only if the site is good, otherwise see DEPLOYER-DESIGN.md"
+	}
+	return refuse("the last %s of %s has no result yet; %s", open.Action, open.Tool, way)
 }
 
 // clear refuses while the state of the site is not certain: an entry without a result, or one that a person still has to
@@ -151,7 +157,11 @@ func (a *app) clear(journal []record, current string) error {
 		return refuse("the last %s has no result yet; a run that may publish reads it", open.Action)
 	}
 	if r := doubtful(journal, ""); r != nil {
-		return refuse("the site is in doubt since a %s of %s (%s); %s is live; look at the site, then use rollback or resolve of %s", r.Action, r.Tool, r.Note, current, r.Tool)
+		way := "resolve" // a rollback closes the entry only if its own deploy is live
+		if r.Deploy == current {
+			way = "rollback or resolve"
+		}
+		return refuse("the site is in doubt since a %s of %s (%s); %s is live; look at the site, then use %s of %s", r.Action, r.Tool, r.Note, current, way, r.Tool)
 	}
 	return nil
 }
@@ -322,9 +332,10 @@ func (a *app) send(p *plan, entry record) error {
 	made, err := a.netlify.create(p.Want, false, p.Previous)
 	if err == nil { // an ID from an answer that was refused proves nothing
 		entry.Deploy, entry.State = made.ID, created
-		if err = a.note(entry); err == nil {
-			err = a.netlify.upload(made, p.Want, p.files, p.packages)
+		if err := a.note(entry); err != nil {
+			return alarmed("%s was created and could not be written into the journal: %v", made.ID, err)
 		}
+		err = a.netlify.upload(made, p.Want, p.files, p.packages)
 	}
 	// Whatever the answer was: only the live deploy tells what happened. Nothing is sent a second time.
 	current, found := a.await(entry, p.Previous)
@@ -450,7 +461,7 @@ func (a *app) owner(journal []record, deploy string) string {
 }
 
 // rollback undoes the last release of this program and stops watch, which would publish it again. It also takes a
-// release that never got a clear result, if exactly that one is live.
+// release that never got a clear result, if exactly that one is live. If another one is live, it refuses.
 func (a *app) rollback() error {
 	journal, err := a.journal()
 	if err != nil {
@@ -484,8 +495,15 @@ func (a *app) rollback() error {
 	if journal, err = a.journal(); err != nil {
 		return err
 	}
+	// Never go on to an older release by itself: a person first says what the live deploy is.
+	for _, r := range operations(journal) {
+		if r.Tool == a.config.State.PageTool && r.State == unclear && r.Deploy != current {
+			return refuse("the %s of %s is in doubt (%s), and %s is live, so nothing was taken back; look at the site, then use resolve --live %s",
+				r.Action, cmp.Or(r.Deploy, "a deploy without an ID"), r.Note, current, current)
+		}
+	}
 	for _, r := range slices.Backward(operations(journal)) {
-		if r.Tool != a.config.State.PageTool || r.Action != actionPublish || r.State == rolledBack || r.State == unclear && r.Deploy != current {
+		if r.Tool != a.config.State.PageTool || r.Action != actionPublish || r.State == rolledBack {
 			continue
 		}
 		if err := a.restore(r, "rollback command"); err != nil {
