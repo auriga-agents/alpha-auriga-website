@@ -264,13 +264,18 @@
           "bow": {
             "type": "number",
             "minimum": -200
+          },
+          "draw": {
+            "type": "string",
+            "pattern": "^(?:map|list-only)$"
           }
         },
         "required": [
           "from",
           "to",
           "kind",
-          "bow"
+          "bow",
+          "draw"
         ],
         "additionalProperties": false
       }

@@ -163,14 +163,21 @@ class Catalog:
     def script_text(self):
         return (ROOT / self.config['files']['script']).read_text(encoding='utf-8')
 
+    def drawn_relations(self):
+        return [rel for rel in self.relations if rel['draw'] == 'map']
+
     def neighbors(self, pid):
-        incoming, outgoing = [], []
+        subproject_of, incoming, subprojects, outgoing = [], [], [], []
         for rel in self.relations:
-            if rel['to'] == pid and rel['from'] not in incoming:
-                incoming.append(rel['from'])
-            if rel['from'] == pid and rel['to'] not in outgoing:
-                outgoing.append(rel['to'])
-        return incoming, outgoing
+            if rel['to'] == pid:
+                bucket = subproject_of if rel['kind'] == 'subproject' else incoming
+                if rel['from'] not in bucket:
+                    bucket.append(rel['from'])
+            if rel['from'] == pid:
+                bucket = subprojects if rel['kind'] == 'subproject' else outgoing
+                if rel['to'] not in bucket:
+                    bucket.append(rel['to'])
+        return subproject_of, incoming, subprojects, outgoing
 
     def svg_edge(self, rel, pts, r0, r1, far):
         m = self.map
@@ -217,7 +224,7 @@ class Catalog:
             out.append(f'<g class="g-{g["id"]}" aria-hidden="true">'
                        f'<ellipse class="nebula" cx="{g["cx"]}" cy="{g["cy"]}" rx="{g["rx"]}" ry="{g["ry"]}"/>'
                        f'<text class="galaxy-title" x="{g["labelX"]}" y="{g["labelY"]}">{gname}</text></g>')
-        for rel in self.relations:
+        for rel in self.drawn_relations():
             a, b = self.project_by_id[rel['from']], self.project_by_id[rel['to']]
             pa, pb = (a['wide']['x'], a['wide']['y']), (b['wide']['x'], b['wide']['y'])
             mid = quadratic_mid(pa, pb, rel['bow'])
@@ -267,7 +274,7 @@ class Catalog:
                 y += m['phoneRowHeight']
             y += m['phoneGalaxyGap']
         edges = []
-        for rel in self.relations:
+        for rel in self.drawn_relations():
             (x0, y0, r0), (x1, y1, r1) = pos[rel['from']], pos[rel['to']]
             dy = y1 - y0
             if x0 == x1:
@@ -291,7 +298,7 @@ class Catalog:
         items = []
         for body in ('star', 'planet', 'moon'):
             r = m['radiiPhone'][body]
-            halo = f'<circle class="halo" cx="{fmt(mid_b)}" cy="{fmt(mid_b)}" r="{r + m["ringOffset"] - 2}"/>' if body == 'star' else ''
+            halo = f'<circle class="halo" cx="{fmt(mid_b)}" cy="{fmt(mid_b)}" r="{r + m["legendStarRingOffset"]}"/>' if body == 'star' else ''
             icon = f'<svg width="{bw}" height="{bh}" aria-hidden="true">{halo}<circle cx="{fmt(mid_b)}" cy="{fmt(mid_b)}" r="{r}" fill="url(#pg-{first_galaxy})"/></svg>'
             items.append(f'<li>{icon}<span>{escape(t["bodies"][body])}</span></li>')
         dr = m['radiiPhone']['planet']
@@ -302,23 +309,30 @@ class Catalog:
         for kind in ('builds-on', 'subproject', 'feeds'):
             tip_x = ew - m['edgeEndPad']
             al = m['arrowLength']
+            px = m['legendEdgePadX']
+            py = m['legendArrowPadY']
             icon = (f'<svg width="{ew}" height="{eh}" aria-hidden="true"><g class="edge {kind}">'
-                    f'<path d="M2 {fmt(mid_e)}H{tip_x}"/>'
-                    f'<path class="head" d="M{tip_x - al} 2L{tip_x} {fmt(mid_e)}L{tip_x - al} {eh - 2}"/></g></svg>')
+                    f'<path d="M{px} {fmt(mid_e)}H{tip_x}"/>'
+                    f'<path class="head" d="M{tip_x - al} {py}L{tip_x} {fmt(mid_e)}L{tip_x - al} {eh - py}"/></g></svg>')
             items.append(f'<li>{icon}<span>{escape(t["edgeKinds"][kind])}</span></li>')
         return '<ul class="key">' + ''.join(items) + '</ul>'
 
     def card_html(self, project, lang):
         t = self.config['languages'][lang]
         text = project['texts'][lang]
-        incoming, outgoing = self.neighbors(project['id'])
+        subproject_of, incoming, subprojects, outgoing = self.neighbors(project['id'])
         badges = (f'<div class="badges">'
                   f'<span class="badge">{escape(t["bodies"][project["body"]])}</span>'
                   f'<span class="badge badge-{project["status"]}">{escape(t["statuses"][project["status"]])}</span>'
                   f'<span class="badge badge-{project["visibility"]}">{escape(t["visibilities"][project["visibility"]])}</span>'
                   f'</div>')
         rel_items = []
-        for label, group in ((t['incomingLabel'], incoming), (t['outgoingLabel'], outgoing)):
+        for label, group in (
+                (t['subprojectOfLabel'], subproject_of),
+                (t['incomingLabel'], incoming),
+                (t['subprojectsLabel'], subprojects),
+                (t['outgoingLabel'], outgoing),
+        ):
             if not group:
                 continue
             links = ', '.join(f'<a href="#p-{other}">{escape(self.project_by_id[other]["texts"][lang]["name"])}</a>' for other in group)
@@ -333,7 +347,11 @@ class Catalog:
                 f'data-galaxy-class="g-{project["galaxy"]}" '
                 f'data-name="{escape(text["name"], quote=True)}" '
                 f'data-purpose="{escape(text["purpose"], quote=True)}" '
-                f'data-state="{escape(text["state"], quote=True)}">'
+                f'data-state="{escape(text["state"], quote=True)}" '
+                f'data-subproject-of="{",".join(subproject_of)}" '
+                f'data-incoming="{",".join(incoming)}" '
+                f'data-subprojects="{",".join(subprojects)}" '
+                f'data-outgoing="{",".join(outgoing)}">'
                 f'<div class="card-head"><h4>{escape(text["name"])}</h4>{badges}</div>'
                 f'<dl>'
                 f'<div><dt>{escape(t["purposeLabel"])}</dt><dd>{escape(text["purpose"])}</dd></div>'
@@ -373,11 +391,17 @@ class Catalog:
                     f'<button type="button" data-reset="1">{escape(t["resetLabel"])}</button>'
                     f'<p class="status-line" role="status" data-template="{escape(t["filterStatusText"], quote=True)}" '
                     f'data-empty="{escape(t["filterEmpty"], quote=True)}"></p></div>')
+        panel = self.config['panel']
         atlas_attrs = ' '.join((
             'data-entry-prefix="p-"',
+            f'data-header-id="{escape(panel["headerId"], quote=True)}"',
+            f'data-clearance-px="{panel["clearancePx"]}"',
+            f'data-edge-px="{panel["edgePx"]}"',
             f'data-close-label="{escape(t["closeLabel"], quote=True)}"',
             f'data-to-entry-label="{escape(t["toEntryLabel"], quote=True)}"',
+            f'data-subproject-of-label="{escape(t["subprojectOfLabel"], quote=True)}"',
             f'data-incoming-label="{escape(t["incomingLabel"], quote=True)}"',
+            f'data-subprojects-label="{escape(t["subprojectsLabel"], quote=True)}"',
             f'data-outgoing-label="{escape(t["outgoingLabel"], quote=True)}"',
             f'data-no-links-label="{escape(t["noLinksLabel"], quote=True)}"',
         ))
@@ -389,11 +413,12 @@ class Catalog:
                 f'<h3 id="hg-{g["id"]}">{escape(g["texts"][lang]["name"])}</h3>'
                 f'<p class="galaxy-summary">{escape(g["texts"][lang]["summary"])}</p>'
                 f'<div class="cards">{cards}</div></section>')
-        updated = t['updatedLabel'].format(date=self.format_date(self.data['updated'], lang), days=self.config['reviewIntervalDays'])
+        updated = t['updatedLabel'].format(date=self.format_date(self.data['updated'], lang))
         root_cls = 'aa-' + self.config['pageSlug']
+        map_note = f'<p class="section-note map-note">{escape(t["omittedEdgesNote"])}</p>' if len(self.drawn_relations()) < len(self.relations) else ''
         return '\n'.join((
             f'<style>\n{self.style_text()}</style>',
-            f'<div class="{root_cls}" data-wide-query="{escape(self.config["wideQuery"], quote=True)}">',
+            f'<div class="{root_cls}" data-narrow-query="{escape(self.config["narrowQuery"], quote=True)}">',
             f'<a class="skip" href="#list">{escape(t["skipMap"])}</a>',
             f'<div class="intro">',
             f'<p class="kicker">{escape(t["kicker"])}</p>',
@@ -408,9 +433,10 @@ class Catalog:
             f'<p class="hint js-only" hidden>{escape(t["mapHint"])} {escape(t["mapKeys"])}</p>',
             f'<svg class="defs" width="0" height="0" aria-hidden="true"><defs>{defs}</defs></svg>',
             self.legend_html(lang),
+            *(part for part in (map_note,) if part),
             controls,
             f'<div class="atlas" {atlas_attrs}>{self.map_wide(lang)}{self.map_phone(lang)}'
-            f'<aside class="peek" hidden aria-live="polite" aria-label="{escape(t["selectionLabel"], quote=True)}"></aside></div>',
+            f'<div class="peek" role="region" hidden aria-live="polite" aria-label="{escape(t["selectionLabel"], quote=True)}"></div></div>',
             f'</section>',
             f'<section id="list" aria-labelledby="h-list">',
             f'<h2 id="h-list">{escape(t["listHeading"])}</h2>',
@@ -442,14 +468,24 @@ class Catalog:
                     continue
                 tx = p['texts'][lang]
                 meta = f'{t["bodies"][p["body"]]} · {t["statuses"][p["status"]]} · {t["visibilities"][p["visibility"]]}'
+                subproject_of, incoming, subprojects, outgoing = self.neighbors(p['id'])
                 lines += ['', f'### {tx["name"]}', '', f'*{meta}*', '',
                           f'- **{t["purposeLabel"]}:** {tx["purpose"]}',
-                          f'- **{t["relationsLabel"]}:** {tx["relations"]}',
-                          f'- **{t["stateLabel"]}:** {tx["state"]}']
+                          f'- **{t["relationsLabel"]}:** {tx["relations"]}']
+                for label, group in (
+                        (t['subprojectOfLabel'], subproject_of),
+                        (t['incomingLabel'], incoming),
+                        (t['subprojectsLabel'], subprojects),
+                        (t['outgoingLabel'], outgoing),
+                ):
+                    if group:
+                        names = ', '.join(self.project_by_id[other]['texts'][lang]['name'] for other in group)
+                        lines.append(f'- **{label}:** {names}')
+                lines.append(f'- **{t["stateLabel"]}:** {tx["state"]}')
                 if p['publicLinks']:
                     links = ', '.join(f'[{lk["label"][lang]}]({lk["url"]})' for lk in p['publicLinks'])
                     lines.append(f'- **{t["linksLabel"]}:** {links}')
-        updated = t['updatedLabel'].format(date=self.format_date(self.data['updated'], lang), days=self.config['reviewIntervalDays'])
+        updated = t['updatedLabel'].format(date=self.format_date(self.data['updated'], lang))
         lines += ['', updated, '']
         return '\n'.join(lines)
 

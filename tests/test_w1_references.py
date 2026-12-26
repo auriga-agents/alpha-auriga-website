@@ -2,9 +2,10 @@
 
 from pathlib import Path
 import re
+import tempfile
 import unittest
 
-from tools import collection, library_page
+from tools import collection, library_page, results
 
 ROOT = Path(__file__).resolve().parents[1]
 REMOVED_KEYS = (
@@ -83,10 +84,10 @@ class ReferencesTest(unittest.TestCase):
                 self.assertNotIn(key, html)
             for url in REMOVED_URLS:
                 self.assertNotIn(url, html)
-        # Rebuilding without the earlier source list works cleanly via collection.pages_with
+        # Default collection.pages omits the earlier source list without any flag
         prior = collection.published()
         for lang, prefix in collection.LANGUAGES:
-            built = dict((name, html) for name, _, html, _, _ in collection.pages_with(lang, prefix, prior, False))
+            built = dict((name, html) for name, _, html, _, _ in collection.pages(lang, prefix, prior))
             main = re.search(r'<main\b.*?</main>', built['bibliography'], flags=re.S)[0]
             self.assertNotIn('panel earlier', main)
             self.assertNotIn('class="csl-entry"', main)
@@ -94,6 +95,33 @@ class ReferencesTest(unittest.TestCase):
             self.assertIn('10.1016/j.tics.2025.06.002', main)
             for key in REMOVED_KEYS + PRESS_KEYS:
                 self.assertNotIn(key, main)
+            for url in REMOVED_URLS:
+                self.assertNotIn(url, main)
+
+    def test_results_build_omits_earlier_source_list_and_removed_references(self):
+        survey = results.Survey(ROOT / 'configuration/survey-2025.json')
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'out'
+            results.build(survey, out)
+            for prefix in ('', 'de/'):
+                html_path = out / f'{prefix}bibliography.html'
+                md_path = out / f'{prefix}bibliography.md'
+                self.assertTrue(html_path.exists(), f'Missing {html_path.name}')
+                self.assertTrue(md_path.exists(), f'Missing {md_path.name}')
+                html = html_path.read_text(encoding='utf-8')
+                md = md_path.read_text(encoding='utf-8')
+                main = re.search(r'<main\b.*?</main>', html, flags=re.S)[0]
+                self.assertNotIn('panel earlier', main)
+                self.assertNotIn('class="csl-entry"', main)
+                self.assertNotIn('id="refs"', main)
+                self.assertIn('10.1016/j.tics.2025.06.002', main)
+                self.assertIn('10.1016/j.tics.2025.06.002', md)
+                for key in REMOVED_KEYS + PRESS_KEYS:
+                    self.assertNotIn(key, main)
+                    self.assertNotIn(key, md)
+                for url in REMOVED_URLS:
+                    self.assertNotIn(url, main)
+                    self.assertNotIn(url, md)
 
 
 if __name__ == '__main__':

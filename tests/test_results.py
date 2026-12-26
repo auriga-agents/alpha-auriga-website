@@ -166,7 +166,8 @@ class PageTest(unittest.TestCase):
         cls.main = {lang: re.search('<main .*</main>', page, re.S)[0] for lang, page in cls.pages.items()}
 
     def test_same_sources_same_bytes_as_the_release(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+                r.collection, 'pages', lambda lang, prefix, prior: r.collection.pages_with(lang, prefix, prior, True)):
             r.build(SURVEY, Path(tmp) / 'out')
             self.assertTrue(tree(Path(tmp) / 'out') == tree(RELEASE))
 

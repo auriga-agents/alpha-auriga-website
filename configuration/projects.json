@@ -8,7 +8,12 @@
     "style": "assets/projects.css",
     "script": "assets/projects.js"
   },
-  "wideQuery": "(max-width: 900px)",
+  "narrowQuery": "(max-width: 900px)",
+  "panel": {
+    "headerId": "quarto-header",
+    "clearancePx": 16,
+    "edgePx": 10
+  },
   "look": {
     "wideBreak": "900px",
     "phoneBreak": "680px",
@@ -98,6 +103,12 @@
     "skipBg": "#173853",
     "zTop": "20",
     "zPeek": "8",
+    "peekMaxWidth": "56rem",
+    "peekMaxHeight": "min(40vh, 19rem)",
+    "peekMaxHeightPhone": "min(42vh, 19rem)",
+    "peekEdge": "0.625rem",
+    "peekGap": "0.6rem",
+    "peekShadow": "0 0.4rem 1.5rem rgba(0, 0, 0, 0.75)",
     "cardMinWidth": "20rem",
     "fontWeightHeavy": "700",
     "fontWeightNormal": "400"
@@ -172,7 +183,10 @@
     "legendEdgeWidth": 44,
     "legendEdgeHeight": 14,
     "legendBodyWidth": 28,
-    "legendBodyHeight": 28
+    "legendBodyHeight": 28,
+    "legendStarRingOffset": 3,
+    "legendEdgePadX": 2,
+    "legendArrowPadY": 2
   },
   "languages": {
     "en": {
@@ -200,13 +214,16 @@
       "backToMapLabel": "Back to map",
       "incomingLabel": "Builds on or receives from",
       "outgoingLabel": "Feeds into or used by",
+      "subprojectOfLabel": "Sub-project of",
+      "subprojectsLabel": "Has the sub-project",
+      "omittedEdgesNote": "To keep the map readable, some cross-galaxy foundation arrows from Project Scaffolder are omitted from the drawing; every relation appears in the selection panel and the text list below.",
       "noLinksLabel": "Works across the whole project family without a single upstream dependency.",
       "purposeLabel": "What it is for",
       "relationsLabel": "How it belongs to the others",
       "stateLabel": "Current state",
       "linksLabel": "Public pages",
       "visibilityLabel": "Access",
-      "updatedLabel": "Status as of {date}. Reviewed every {days} days.",
+      "updatedLabel": "Status as of {date}.",
       "months": [
         "January",
         "February",
@@ -234,12 +251,12 @@
       },
       "visibilities": {
         "public": "Public",
-        "internal": "Not public yet"
+        "internal": "Not public"
       },
       "edgeKinds": {
-        "builds-on": "Builds on standard or schema",
-        "subproject": "Sub-project of",
-        "feeds": "Produces for, feeds or connects"
+        "builds-on": "Foundation for",
+        "subproject": "Has the sub-project",
+        "feeds": "Feeds"
       }
     },
     "de": {
@@ -267,13 +284,16 @@
       "backToMapLabel": "Zurück zur Karte",
       "incomingLabel": "Baut auf oder erhält von",
       "outgoingLabel": "Liefert an oder trägt",
+      "subprojectOfLabel": "Teilprojekt von",
+      "subprojectsLabel": "Hat das Teilprojekt",
+      "omittedEdgesNote": "Für eine übersichtliche Karte sind einige galaxieübergreifende Grundlagenpfeile von Project Scaffolder nicht eingezeichnet; alle Beziehungen stehen im Auswahlfeld und in der Textliste unten.",
       "noLinksLabel": "Wirkt projektübergreifend ohne einzelne vorgelagerte Abhängigkeit.",
       "purposeLabel": "Wofür es da ist",
       "relationsLabel": "Wie es zu den anderen gehört",
       "stateLabel": "Stand",
       "linksLabel": "Öffentliche Seiten",
       "visibilityLabel": "Zugang",
-      "updatedLabel": "Stand: {date}. Wird alle {days} Tage geprüft.",
+      "updatedLabel": "Stand: {date}.",
       "months": [
         "Januar",
         "Februar",
@@ -301,12 +321,12 @@
       },
       "visibilities": {
         "public": "Öffentlich",
-        "internal": "Noch nicht öffentlich"
+        "internal": "Nicht öffentlich"
       },
       "edgeKinds": {
-        "builds-on": "Baut auf Standard oder Schema auf",
-        "subproject": "Teilprojekt von",
-        "feeds": "Erzeugt für, speist oder verbindet"
+        "builds-on": "Grundlage für",
+        "subproject": "Hat das Teilprojekt",
+        "feeds": "Liefert an"
       }
     }
   }

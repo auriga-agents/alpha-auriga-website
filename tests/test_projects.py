@@ -1,4 +1,4 @@
-"""Projects page (AW-PRJ-01 to 04): schema, zero literals, layout, completeness, accessibility and redaction."""
+"""Projects page (AW-PRJ-01 to 04): schema, zero literals, layout, relations, rendered HTML, completeness, accessibility and redaction."""
 
 import copy
 from html import unescape
@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import subprocess
 import tempfile
 import unittest
 
@@ -32,6 +33,59 @@ class HtmlCheck(HTMLParser):
         self.attrs.append((tag, attrs))
         if re.fullmatch(r'h[1-6]', tag):
             self.heads.append(int(tag[1]))
+
+
+def unlinked_relation_mentions(entries, relations, lang):
+    """Return (entry_id, mentioned_id) pairs where a relations text names a project not linked in relations."""
+    linked = set()
+    for rel in relations:
+        linked.add((rel['from'], rel['to']))
+        linked.add((rel['to'], rel['from']))
+    missing = []
+    for entry in entries:
+        text = entry['texts'][lang]['relations']
+        for other in entries:
+            if other['id'] == entry['id']:
+                continue
+            forms = {
+                other['texts'][lang]['name'],
+                other['texts'][lang]['shortName'],
+                other['texts'][lang]['name'].replace(' ', '-'),
+            }
+            if any(re.search(rf'(?<!\w){re.escape(form)}(?!\w)', text, flags=re.I) for form in forms):
+                if (entry['id'], other['id']) not in linked:
+                    missing.append((entry['id'], other['id']))
+    return missing
+
+
+def quarto_margin_findings(html):
+    """Return findings if Quarto injected margin-layout classes or <aside> into the projects root."""
+    match = re.search(r'<div class="[^"]*\baa-projects\b[^"]*"[^>]*>.*?(?=<script\b)', html, flags=re.S)
+    if not match:
+        return ['missing .aa-projects container']
+    parsed = HtmlCheck(match[0])
+    bad_classes = {'page-columns', 'page-full', 'column-margin', 'margin-sidebar'}
+    findings = []
+    saw_atlas = False
+    saw_peek = False
+    for tag, attrs in parsed.attrs:
+        classes = set((attrs.get('class') or '').split())
+        if tag == 'aside':
+            findings.append('unexpected <aside> inside .aa-projects')
+        overlap = classes & bad_classes
+        if overlap:
+            findings.append(f'Quarto layout classes {sorted(overlap)} on <{tag}>')
+        if 'atlas' in classes:
+            saw_atlas = True
+        if 'peek' in classes:
+            saw_peek = True
+            if tag != 'div' or attrs.get('role') != 'region':
+                findings.append(f'unexpected .peek element <{tag} role={attrs.get("role")!r}>')
+    if not saw_atlas:
+        findings.append('missing .atlas element')
+    if not saw_peek:
+        findings.append('missing .peek element')
+    return findings
 
 
 class ProjectsSchemaAndLiteralsTest(unittest.TestCase):
@@ -93,6 +147,7 @@ class ProjectsPageTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = pp.Catalog(CONFIG)
+        cls.raw_data = settings.read(DATA)
 
     def test_pages_match_sources_and_are_deterministic(self):
         second = pp.Catalog(CONFIG)
@@ -102,8 +157,9 @@ class ProjectsPageTest(unittest.TestCase):
             self.assertEqual((ROOT / t['source']).read_text(encoding='utf-8'), qmd)
 
     def test_all_projects_and_relations_present_in_html_and_markdown(self):
-        self.assertEqual(len(self.catalog.galaxies), 4)
-        self.assertEqual(len(self.catalog.items), 20)
+        self.assertEqual([g['id'] for g in self.catalog.galaxies], [g['id'] for g in self.raw_data['galaxies']])
+        self.assertEqual([p['id'] for p in self.catalog.items], [p['id'] for p in self.raw_data['entries']])
+        self.assertEqual(len(self.catalog.relations), len(self.raw_data['relations']))
         with tempfile.TemporaryDirectory() as tmp:
             self.catalog.write_markdown(Path(tmp))
             for lang, t in self.catalog.config['languages'].items():
@@ -134,6 +190,69 @@ class ProjectsPageTest(unittest.TestCase):
                     for link in p['publicLinks']:
                         self.assertIn(link['url'], html)
                         self.assertIn(link['url'], md)
+
+    def test_every_project_named_in_relations_text_has_a_relation(self):
+        for lang in self.catalog.config['languages']:
+            with self.subTest(lang=lang):
+                self.assertEqual(unlinked_relation_mentions(self.catalog.items, self.catalog.relations, lang), [])
+        # Negative control: dropping one relation is caught in both languages.
+        trimmed = [rel for rel in self.catalog.relations if not (rel['from'] == 'project-scaffolder' and rel['to'] == 'hassaleh-dars')]
+        for lang in self.catalog.config['languages']:
+            self.assertIn(('hassaleh-dars', 'project-scaffolder'), unlinked_relation_mentions(self.catalog.items, trimmed, lang))
+
+    def test_relation_direction_and_subproject_labels(self):
+        sub_edges = [rel for rel in self.catalog.relations if rel['kind'] == 'subproject']
+        self.assertTrue(sub_edges)
+        for lang, t in self.catalog.config['languages'].items():
+            html = self.catalog.html_body(lang)
+            for rel in sub_edges:
+                child_id, parent_id = rel['to'], rel['from']
+                parent_name = self.catalog.project_by_id[parent_id]['texts'][lang]['name']
+                child_name = self.catalog.project_by_id[child_id]['texts'][lang]['name']
+                child_card = re.search(rf'<article id="p-{re.escape(child_id)}"(?:\s|>).*?</article>', html, flags=re.S)[0]
+                parent_card = re.search(rf'<article id="p-{re.escape(parent_id)}"(?:\s|>).*?</article>', html, flags=re.S)[0]
+                self.assertIn(f'<strong>{t["subprojectOfLabel"]}:</strong> <a href="#p-{parent_id}">{parent_name}</a>', unescape(child_card))
+                inc_match = re.search(rf'<strong>{re.escape(t["incomingLabel"])}:</strong>.*?</li>', unescape(child_card))
+                if inc_match:
+                    self.assertNotIn(f'href="#p-{parent_id}"', inc_match[0])
+                self.assertIn(f'<strong>{t["subprojectsLabel"]}:</strong>', unescape(parent_card))
+                self.assertIn(f'<a href="#p-{child_id}">{child_name}</a>', unescape(parent_card))
+
+    def test_undrawn_relations_are_noted_and_stay_complete_in_lists(self):
+        drawn = self.catalog.drawn_relations()
+        omitted = [rel for rel in self.catalog.relations if rel['draw'] != 'map']
+        for lang, t in self.catalog.config['languages'].items():
+            html = self.catalog.html_body(lang)
+            self.assertEqual(html.count('data-from="'), len(drawn) * 2)  # wide SVG and phone SVG
+            if omitted:
+                self.assertIn(t['omittedEdgesNote'], unescape(html))
+                for rel in omitted:
+                    target_card = re.search(rf'<article id="p-{re.escape(rel["to"])}"(?:\s|>).*?</article>', html, flags=re.S)[0]
+                    source_card = re.search(rf'<article id="p-{re.escape(rel["from"])}"(?:\s|>).*?</article>', html, flags=re.S)[0]
+                    self.assertIn(f'href="#p-{rel["from"]}"', target_card)
+                    self.assertIn(f'href="#p-{rel["to"]}"', source_card)
+
+    def test_rendered_projects_pages_have_no_quarto_margin_classes(self):
+        # Negative controls prove Quarto margin classes and <aside> are caught.
+        self.assertTrue(quarto_margin_findings('<div class="aa-projects"><div class="atlas page-columns page-full"><div class="peek" role="region"></div></div></div><script></script>'))
+        self.assertTrue(quarto_margin_findings('<div class="aa-projects"><div class="atlas"><aside class="peek"></aside></div></div><script></script>'))
+        site_pages = {
+            lang: ROOT / '_site' / t['directory'] / (self.catalog.config['pageSlug'] + '.html')
+            for lang, t in self.catalog.config['languages'].items()
+        }
+        if all(path.exists() for path in site_pages.values()):
+            for lang, path in site_pages.items():
+                with self.subTest(lang=lang, path=path.name):
+                    self.assertEqual(quarto_margin_findings(path.read_text(encoding='utf-8')), [])
+        else:
+            for lang, t in self.catalog.config['languages'].items():
+                with tempfile.TemporaryDirectory() as tmp:
+                    out = Path(tmp) / 'projects.html'
+                    subprocess.run(
+                        ['quarto', 'render', str(ROOT / t['source']), '--to', 'html', '--output', out.name, '--output-dir', tmp],
+                        check=True, capture_output=True, text=True,
+                    )
+                    self.assertEqual(quarto_margin_findings(out.read_text(encoding='utf-8')), [])
 
     def test_no_foreign_loads_storage_network_or_leaked_internals(self):
         files = [ROOT / 'en/projects.qmd', ROOT / 'de/projects.qmd', ROOT / 'assets/projects.css', ROOT / 'assets/projects.js']

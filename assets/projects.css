@@ -37,7 +37,8 @@
 .aa-projects .s0 { stop-color: ${stopCore}; }
 .aa-projects .s1 { stop-color: var(--g); }
 .aa-projects .s2 { stop-color: ${stopRim}; }
-.aa-projects .atlas { position: relative; background: ${atlasBg}; border: ${borderPx} solid ${atlasBorder}; border-radius: ${radiusMd}; padding: ${spaceSm}; overflow: hidden; }
+.aa-projects .atlas { position: relative; isolation: isolate; background: ${atlasBg}; border: ${borderPx} solid ${atlasBorder}; border-radius: ${radiusMd}; padding: ${spaceSm}; }
+.aa-projects .atlas.active { display: flex; flex-direction: column; }
 .aa-projects .map { display: block; width: 100%; height: auto; }
 .aa-projects .map.phone { display: none; max-width: ${phoneMapMax}; margin: 0 auto; }
 .aa-projects .starfield circle { fill: ${starfieldFill}; opacity: ${starfieldOpacity}; }
@@ -65,7 +66,8 @@
 .aa-projects .atlas.active .body-node.on, .aa-projects .atlas.active .body-node.prev, .aa-projects .atlas.active .body-node.next { opacity: 1; }
 .aa-projects .atlas.active .body-node.on .halo { stroke: ${focus}; stroke-opacity: 1; stroke-width: ${edgeActiveWidth}; }
 .aa-projects .atlas.active .edge.on { opacity: ${edgeActiveOpacity}; stroke: var(--g); stroke-width: ${edgeActiveWidth}; }
-.aa-projects .peek { margin-top: ${spaceSm}; padding: ${spaceMd}; background: ${surfaceStrong}; border: ${borderPx} solid ${border}; border-left: ${accentPx} solid var(--g); border-radius: ${radiusMd}; color: ${ink}; z-index: ${zPeek}; }
+.aa-projects .peek { position: sticky; bottom: ${peekEdge}; z-index: ${zPeek}; margin: ${peekGap} ${peekEdge} ${peekEdge}; padding: ${spaceMd}; max-width: ${peekMaxWidth}; max-height: ${peekMaxHeight}; overflow: auto; background: ${surfaceStrong}; border: ${borderPx} solid var(--g); border-left: ${accentPx} solid var(--g); border-radius: ${radiusMd}; box-shadow: ${peekShadow}; color: ${ink}; }
+.aa-projects .peek.above { order: -1; top: var(--peek-top); bottom: auto; margin: ${peekEdge} ${peekEdge} calc(-1 * var(--peek) - ${peekEdge}); }
 .aa-projects .peek-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: ${spaceSm}; margin: 0 0 ${spaceSm}; }
 .aa-projects .peek p { margin: 0 0 ${spaceSm}; max-width: ${measure}; font-size: ${bodySize}; color: ${ink}; }
 .aa-projects .peek .go { display: flex; flex-wrap: wrap; align-items: center; gap: ${spaceXs}; margin: ${spaceSm} 0; }
@@ -98,6 +100,7 @@
 @media (max-width: ${phoneBreak}) {
   .aa-projects .cards { grid-template-columns: 1fr; }
   .aa-projects .tiles { grid-template-columns: 1fr; }
+  .aa-projects .peek { max-height: ${peekMaxHeightPhone}; padding: ${spaceSm}; }
   .aa-projects .galaxy-group { padding: ${spaceSm}; }
   .aa-projects .card { padding: ${spaceSm}; }
 }

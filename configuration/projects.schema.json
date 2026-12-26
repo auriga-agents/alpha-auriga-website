@@ -50,9 +50,32 @@
         "pattern": "^(?:[^\\r\\n]+)$"
       }
     },
-    "wideQuery": {
+    "narrowQuery": {
       "type": "string",
       "pattern": "^(?:\\(max-width: [0-9.]+(?:px|rem)\\))$"
+    },
+    "panel": {
+      "type": "object",
+      "properties": {
+        "headerId": {
+          "type": "string",
+          "pattern": "^(?:[a-z0-9-]+)$"
+        },
+        "clearancePx": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "edgePx": {
+          "type": "integer",
+          "minimum": 4
+        }
+      },
+      "required": [
+        "headerId",
+        "clearancePx",
+        "edgePx"
+      ],
+      "additionalProperties": false
     },
     "map": {
       "type": "object",
@@ -297,6 +320,18 @@
         "legendBodyHeight": {
           "type": "integer",
           "minimum": 20
+        },
+        "legendStarRingOffset": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "legendEdgePadX": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "legendArrowPadY": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "required": [
@@ -344,7 +379,10 @@
         "legendEdgeWidth",
         "legendEdgeHeight",
         "legendBodyWidth",
-        "legendBodyHeight"
+        "legendBodyHeight",
+        "legendStarRingOffset",
+        "legendEdgePadX",
+        "legendArrowPadY"
       ],
       "additionalProperties": false
     },
@@ -448,6 +486,18 @@
             "pattern": "^(?:.+)$"
           },
           "outgoingLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "subprojectOfLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "subprojectsLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "omittedEdgesNote": {
             "type": "string",
             "pattern": "^(?:.+)$"
           },
@@ -603,6 +653,9 @@
           "backToMapLabel",
           "incomingLabel",
           "outgoingLabel",
+          "subprojectOfLabel",
+          "subprojectsLabel",
+          "omittedEdgesNote",
           "noLinksLabel",
           "purposeLabel",
           "relationsLabel",
@@ -630,7 +683,8 @@
     "pageSlug",
     "files",
     "look",
-    "wideQuery",
+    "narrowQuery",
+    "panel",
     "map",
     "languages"
   ],

@@ -154,11 +154,11 @@ def entries(name, title, rows):
 
 def pages(lang, prefix, prior):
     """The two pages of one language: name, label, page, text copy and search entries."""
-    return pages_with(lang, prefix, prior, True)
+    return pages_with(lang, prefix, prior, False)
 
 
 def pages_with(lang, prefix, prior, include_earlier):
-    """Build both collection pages, optionally omitting the retired earlier source list."""
+    """Build both collection pages, optionally including the retired earlier source list for historical rebuilds."""
     home = (navigation.SETTINGS / prefix / 'index.html').read_text()  # the header before `menu` adds its groups
     old_refs = earlier(prior[prefix + 'bibliography.html'].decode()) if include_earlier else ''
     for name, root, (title, article, info, own) in (
@@ -172,7 +172,7 @@ def pages_with(lang, prefix, prior, include_earlier):
 
 
 def build(out):
-    build_with(out, True)
+    build_with(out, False)
 
 
 def build_with(out, include_earlier):
@@ -207,6 +207,6 @@ def build_with(out, include_earlier):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('output', type=Path, help='new directory')
-    parser.add_argument('--without-earlier', action='store_true', help='omit the retired earlier source list from the bibliography')
+    parser.add_argument('--with-earlier', action='store_true', help='include the retired earlier source list for rebuilding historical releases')
     args = parser.parse_args()
-    build_with(args.output, not args.without_earlier)
+    build_with(args.output, args.with_earlier)

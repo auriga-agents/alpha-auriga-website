@@ -1,14 +1,14 @@
 {
   "$schema": "./projects.schema.json",
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "overview": {
     "en": {
-      "lead": "Auriga Agents builds a connected family of open-source tools, research databases, learning platforms and public studies under the design authority of Ingo Giebel.",
+      "lead": "Auriga Agents builds a connected family of tools, research databases, learning platforms and public studies under the design authority of Ingo Giebel.",
       "whole": "Together, these projects aim to make autonomous AI work verifiable, traceable and durable — from common repository standards and structured memory databases to public research, daily evidence-backed reports and study material.",
       "howToRead": "Each galaxy groups closely related projects. Almost every project shares a common repository layout checked by Project Scaffolder, and many share unified database schemas from Hassaleh Canon. Active projects are currently being developed; dormant projects pause until their prerequisites are ready."
     },
     "de": {
-      "lead": "Auriga Agents entwickelt unter der Design-Autorität von Ingo Giebel eine verbundene Familie aus Open-Source-Werkzeugen, Forschungsdatenbanken, Lernplattformen und öffentlichen Studien.",
+      "lead": "Auriga Agents entwickelt unter der Design-Autorität von Ingo Giebel eine verbundene Familie aus Werkzeugen, Forschungsdatenbanken, Lernplattformen und öffentlichen Studien.",
       "whole": "Zusammen sollen diese Projekte autonome KI-Arbeit überprüfbar, nachvollziehbar und dauerhaft machen – von gemeinsamen Projektstandards und strukturierten Gedächtnisdatenbanken bis zu öffentlicher Forschung, quellenbasierten Berichten und Lernmaterial.",
       "howToRead": "Jede Galaxie fasst eng verbundene Projekte zusammen. Fast jedes Projekt folgt einer gemeinsamen Struktur, die Project Scaffolder prüft, und viele teilen einheitliche Datenbankschemata aus Hassaleh Canon. Aktive Projekte werden derzeit weiterentwickelt; ruhende Projekte pausieren, bis ihre Voraussetzungen bereit sind."
     }
@@ -111,14 +111,14 @@
           "shortName": "Project Scaffolder",
           "purpose": "Creates and maintains Git repositories with a common layout and checks existing projects against that shared standard for code, documentation, sources and open decisions.",
           "relations": "Forms the structural foundation for almost every other project in the family and will progressively adopt Git and archive capabilities from É.DUB.BA.A.",
-          "state": "Active, with release 2.0.2 published internally and further calibration milestones in progress."
+          "state": "Active; release 2.0.2 is published internally, extraction and fleet milestones are accepted internally, and the artifact-quality and release-qualification milestone is current."
         },
         "de": {
           "name": "Project Scaffolder",
           "shortName": "Project Scaffolder",
           "purpose": "Erzeugt und pflegt Git-Repositories mit einer einheitlichen Struktur und prüft bestehende Projekte gegen diesen gemeinsamen Standard für Code, Dokumentation, Quellen und offene Entscheidungen.",
           "relations": "Bildet das strukturelle Fundament für fast jedes andere Projekt der Familie und übernimmt schrittweise Git- und Archivfunktionen aus É.DUB.BA.A.",
-          "state": "Aktiv; Version 2.0.2 ist intern veröffentlicht, weitere Kalibrierungs-Meilensteine sind in Arbeit."
+          "state": "Aktiv; Version 2.0.2 ist intern veröffentlicht, die Meilensteine für Auslagerung und Flottenbetrieb sind intern abgenommen, und der Meilenstein für Artefaktqualität und Freigabeprüfung läuft."
         }
       }
     },
@@ -201,14 +201,14 @@
           "shortName": "House operations",
           "purpose": "Coordinates recurring operational checks, shared open-item registers, periodic memory consolidation and overall system health across the workspace.",
           "relations": "Runs independently across all projects and uses Project Scaffolder’s register checker to keep open decisions and follow-ups aligned.",
-          "state": "Active in daily operation with scheduled health and open-item reviews."
+          "state": "Active in daily operation with scheduled open-item reviews and standing house operations."
         },
         "de": {
           "name": "Hausbetrieb",
           "shortName": "Hausbetrieb",
           "purpose": "Koordiniert wiederkehrende Betriebsprüfungen, gemeinsame Register offener Punkte, regelmäßige Gedächtnispflege und die allgemeine Systemgesundheit über alle Arbeitsbereiche hinweg.",
           "relations": "Läuft eigenständig projektübergreifend und nutzt den Registerprüfer von Project Scaffolder, um offene Entscheidungen und Folgeaufgaben aktuell zu halten.",
-          "state": "Aktiv im täglichen Betrieb mit planmäßigen Prüfungen der Systemgesundheit und offener Punkte."
+          "state": "Aktiv im täglichen Betrieb mit planmäßigen Prüfungen offener Punkte und laufendem Hausbetrieb."
         }
       }
     },
@@ -231,14 +231,14 @@
           "shortName": "Mac AI Codex",
           "purpose": "A practical architecture and operations guide, searchable knowledge base and planned multi-volume book on running serious AI workflows on Apple Silicon Macs.",
           "relations": "Builds on Project Scaffolder, Hassaleh Episteme, Hassaleh Canon and its sub-projects including VIGIL.",
-          "state": "Dormant until Project Scaffolder and its other prerequisites are ready for alignment."
+          "state": "Dormant; planned to be reworked under the Project Scaffolder standards once its prerequisites are ready."
         },
         "de": {
           "name": "Mac AI Codex",
           "shortName": "Mac AI Codex",
           "purpose": "Ein praktisches Architektur- und Betriebshandbuch, eine durchsuchbare Wissensbasis und ein geplantes mehrbändiges Buch über anspruchsvolle KI-Arbeitsabläufe auf Macs mit Apple Silicon.",
           "relations": "Baut auf Project Scaffolder, Hassaleh Episteme, Hassaleh Canon sowie seinen Teilprojekten einschließlich VIGIL auf.",
-          "state": "Ruhend, bis Project Scaffolder und die übrigen Voraussetzungen für die Angleichung bereit sind."
+          "state": "Ruhend; eine Überarbeitung nach den Standards von Project Scaffolder ist vorgesehen, sobald die Voraussetzungen bereit sind."
         }
       }
     },
@@ -261,14 +261,14 @@
           "shortName": "VIGIL",
           "purpose": "A proposed supervision service on macOS that isolates registered WebAssembly components and lets callers reconnect to durable invocation results.",
           "relations": "A sub-project of Mac AI Codex that is planned as an isolation layer for IDAO and for future integration ports of Hassaleh Nig-kas.",
-          "state": "Active in early preparation; the concept milestone is accepted and the first pilot comes next."
+          "state": "Active in early preparation; the concept and requirements milestone is accepted, and the macOS feasibility pilot awaits scheduling."
         },
         "de": {
           "name": "VIGIL",
           "shortName": "VIGIL",
           "purpose": "Ein geplanter Überwachungsdienst unter macOS, der registrierte WebAssembly-Komponenten isoliert ausführt und Aufrufern den erneuten Zugriff auf dauerhaft gespeicherte Ergebnisse ermöglicht.",
           "relations": "Ein Teilprojekt von Mac AI Codex, das als Isolationsschicht für IDAO und für künftige Schnittstellen von Hassaleh Nig-kas vorgesehen ist.",
-          "state": "Aktiv in der frühen Vorbereitung; der Konzept-Meilenstein ist abgenommen, als Nächstes folgt der erste Pilot."
+          "state": "Aktiv in der frühen Vorbereitung; der Konzept- und Anforderungs-Meilenstein ist abgenommen, der macOS-Machbarkeitspilot wartet auf die Terminierung."
         }
       }
     },
@@ -321,14 +321,14 @@
           "shortName": "Hassaleh Episteme",
           "purpose": "A Rust knowledge-management service for source integrity, study validity and structured evaluation of claims over shared research databases.",
           "relations": "Builds on Project Scaffolder and Hassaleh Canon, feeds shared knowledge into Mac AI Codex and has a planned integration port with Hassaleh Nig-kas.",
-          "state": "Active; the concept milestone is accepted and the first Rust implementation milestone is being prepared."
+          "state": "Active; the initial concept milestone is accepted, and the re-baseline milestone for shared schemas and JSON contracts is current."
         },
         "de": {
           "name": "Hassaleh Episteme",
           "shortName": "Hassaleh Episteme",
           "purpose": "Ein in Rust entwickelter Wissensdienst für Quellenintegrität, Studienvalidität und strukturierte Prüfung von Aussagen auf Basis gemeinsamer Forschungsdatenbanken.",
           "relations": "Baut auf Project Scaffolder und Hassaleh Canon auf, speist gemeinsames Wissen in Mac AI Codex ein und sieht eine Schnittstelle zu Hassaleh Nig-kas vor.",
-          "state": "Aktiv; der Konzept-Meilenstein ist abgenommen, der erste Rust-Umsetzungsmeilenstein befindet sich in Vorbereitung."
+          "state": "Aktiv; der erste Konzept-Meilenstein ist abgenommen, und der Meilenstein für Neuausrichtung, gemeinsame Schemata und JSON-Verträge läuft."
         }
       }
     },
@@ -351,14 +351,14 @@
           "shortName": "Hassaleh Habitat",
           "purpose": "Persistent personal runtime for autonomous AI agents that preserves each agent’s identity and private memory across restarts and checks caller permissions before actions run.",
           "relations": "Builds on Project Scaffolder and Hassaleh Canon, receives memory-organization results from MUL.AL.LUL and connects to Hassaleh Nig-kas for controlled economic actions.",
-          "state": "Active; the concept and restart-continuity milestones are accepted, and read-only gateway work comes next."
+          "state": "Active; the concept and restart-continuity milestones are accepted, and the read-only access and handover milestone is current."
         },
         "de": {
           "name": "Hassaleh Habitat",
           "shortName": "Hassaleh Habitat",
           "purpose": "Dauerhafte persönliche Laufzeitumgebung für autonome KI-Agenten, die Identität und privates Gedächtnis jedes Agenten über Neustarts hinweg bewahrt und Berechtigungen vor jeder Ausführung prüft.",
           "relations": "Baut auf Project Scaffolder und Hassaleh Canon auf, übernimmt Ergebnisse zur Gedächtnisorganisation aus MUL.AL.LUL und verbindet sich für kontrollierte Wirtschaftsaktionen mit Hassaleh Nig-kas.",
-          "state": "Aktiv; die Meilensteine für Konzept und Neustart-Kontinuität sind abgenommen, als Nächstes folgt das schreibgeschützte Gateway."
+          "state": "Aktiv; die Meilensteine für Konzept und Neustart-Kontinuität sind abgenommen, und der Meilenstein für schreibgeschützten Zugriff und Übergabe läuft."
         }
       }
     },
@@ -380,15 +380,15 @@
           "name": "Hassaleh Nig-kas",
           "shortName": "Hassaleh Nig-kas",
           "purpose": "An agent-native economic control plane, obligation ledger and verifiable clearing and settlement layer that keeps policy checks separate from model outputs.",
-          "relations": "Builds on Project Scaffolder and defines typed integration ports toward Hassaleh Habitat, Hassaleh Episteme and Mac AI Codex sub-project VIGIL.",
-          "state": "Active; its first three foundation milestones are accepted and the next integration milestone is in progress."
+          "relations": "Builds on Project Scaffolder and defines typed integration ports toward Hassaleh Habitat, Hassaleh Episteme and VIGIL.",
+          "state": "Active; its first three milestones are accepted, and the fourth milestone is currently on hold."
         },
         "de": {
           "name": "Hassaleh Nig-kas",
           "shortName": "Hassaleh Nig-kas",
           "purpose": "Eine auf Agenten zugeschnittene wirtschaftliche Steuerungsebene mit Verbindlichkeiten-Ledger sowie nachprüfbarer Verrechnung und Abwicklung, die Regelprüfungen strikt von Modellausgaben trennt.",
-          "relations": "Baut auf Project Scaffolder auf und definiert typisierte Schnittstellen zu Hassaleh Habitat, Hassaleh Episteme und dem Mac-AI-Codex-Teilprojekt VIGIL.",
-          "state": "Aktiv; die ersten drei Grundlagen-Meilensteine sind abgenommen, der nächste Integrations-Meilenstein ist in Arbeit."
+          "relations": "Baut auf Project Scaffolder auf und definiert typisierte Schnittstellen zu Hassaleh Habitat, Hassaleh Episteme und VIGIL.",
+          "state": "Aktiv; die ersten drei Meilensteine sind abgenommen, der vierte Meilenstein ist derzeit angehalten."
         }
       }
     },
@@ -410,14 +410,14 @@
           "name": "Hassaleh DB",
           "shortName": "Hassaleh DB",
           "purpose": "A planned Rust hyper-relational database engine designed for embedded and server use on strongly typed knowledge graphs.",
-          "relations": "Builds on Project Scaffolder and is intended as a future database foundation for Hassaleh projects and Xenolinguistics.",
+          "relations": "Builds on Project Scaffolder and is planned as a future database foundation for strongly typed knowledge graphs.",
           "state": "Dormant; design concepts and an experimental primitive-value library exist, with no database engine release yet."
         },
         "de": {
           "name": "Hassaleh DB",
           "shortName": "Hassaleh DB",
           "purpose": "Eine geplante hyperrelationale Datenbank-Engine in Rust für eingebetteten Einsatz und Serverbetrieb auf streng typisierten Wissensgraphen.",
-          "relations": "Baut auf Project Scaffolder auf und ist als künftige Datenbankgrundlage für Hassaleh-Projekte und Xenolinguistics gedacht.",
+          "relations": "Baut auf Project Scaffolder auf und ist als künftige Datenbankgrundlage für streng typisierte Wissensgraphen gedacht.",
           "state": "Ruhend; Entwürfe und eine experimentelle Bibliothek für Grunddatentypen liegen vor, eine fertige Datenbank-Engine gibt es noch nicht."
         }
       }
@@ -440,15 +440,15 @@
           "name": "IDAO",
           "shortName": "IDAO",
           "purpose": "Issue-driven agent orchestration engine that coordinates authorized agent tasks, tracks review gates and recovers interrupted runs using Git-recorded evidence.",
-          "relations": "Builds on Project Scaffolder and targets Mac AI Codex sub-project VIGIL for future component isolation; it serves as the production engine for Market Intelligence Pulse.",
-          "state": "Active; the orchestration engine is in operation while publication migration to the main website is completed."
+          "relations": "Builds on Project Scaffolder, targets VIGIL for future component isolation and serves as the production engine for Market Intelligence Pulse.",
+          "state": "Active; the orchestration engine is built and has produced earlier editions, while daily production is paused at present."
         },
         "de": {
           "name": "IDAO",
           "shortName": "IDAO",
           "purpose": "Eine auf Issues gestützte Orchestrierungs-Engine, die freigegebene Aufgaben für Agenten steuert, Prüfschritte verfolgt und unterbrochene Läufe anhand von Git-Nachweisen fortsetzt.",
-          "relations": "Baut auf Project Scaffolder auf, zielt für künftige Komponenten-Isolation auf das Mac-AI-Codex-Teilprojekt VIGIL und dient als Produktions-Engine für Market Intelligence Pulse.",
-          "state": "Aktiv; die Orchestrierungs-Engine ist im Einsatz, während die Umstellung der Veröffentlichung auf die Hauptwebsite abgeschlossen wird."
+          "relations": "Baut auf Project Scaffolder auf, zielt für künftige Komponenten-Isolation auf VIGIL und dient als Produktions-Engine für Market Intelligence Pulse.",
+          "state": "Aktiv; die Orchestrierungs-Engine ist aufgebaut und hat frühere Ausgaben erzeugt, die tägliche Produktion pausiert derzeit."
         }
       }
     },
@@ -479,14 +479,14 @@
           "shortName": "Market Intelligence Pulse",
           "purpose": "Source-backed daily market intelligence reports across five market areas where every published claim links to structured evidence, references and independent review checks.",
           "relations": "Produced by IDAO, supplies report pages to the Alpha Auriga website and defines a report-project type supported by Project Scaffolder.",
-          "state": "Active; the public report repository holds earlier completed editions, while daily publication is paused during migration to the website."
+          "state": "Active; the public repository holds earlier completed editions, daily publication is paused at present, and future reports are to appear on this website later."
         },
         "de": {
           "name": "Market Intelligence Pulse",
           "shortName": "Market Intelligence Pulse",
           "purpose": "Quellenbasierte tägliche Marktberichte über fünf Marktbereiche, in denen jede veröffentlichte Aussage auf strukturierte Belege, Quellen und unabhängige Prüfungen verweist.",
           "relations": "Wird von IDAO erzeugt, liefert Berichtsseiten an die Alpha-Auriga-Website und prägt einen eigenen Projekttyp für Project Scaffolder.",
-          "state": "Aktiv; das öffentliche Berichts-Repository enthält frühere abgeschlossene Ausgaben, während die tägliche Veröffentlichung für den Umzug auf die Website pausiert."
+          "state": "Aktiv; das öffentliche Repository enthält frühere abgeschlossene Ausgaben, die tägliche Veröffentlichung pausiert derzeit, und künftige Berichte sollen später auf dieser Website erscheinen."
         }
       }
     },
@@ -554,14 +554,14 @@
           "shortName": "Hassaleh Dars",
           "purpose": "A modular learning platform combining a reusable study engine with subject packages that connect explanations, traceable sources, interactive exercises, feedback and progress.",
           "relations": "Builds on Project Scaffolder and Hassaleh Canon and provides the shared engine for its content sub-projects such as the FiSi Study Lab.",
-          "state": "Active; core engine capabilities are complete and bilingual subject packages are under active authoring."
+          "state": "Active; an earlier public Study Lab example exists, the engine prerequisites for the current milestone are complete, and bilingual subject content is being written."
         },
         "de": {
           "name": "Hassaleh Dars",
           "shortName": "Hassaleh Dars",
           "purpose": "Eine modulare Lernplattform aus wiederverwendbarer Lern-Engine und Fachpaketen, die Erklärungen, nachvollziehbare Quellen, interaktive Übungen, Rückmeldungen und Lernfortschritt verbindet.",
           "relations": "Baut auf Project Scaffolder und Hassaleh Canon auf und liefert die gemeinsame Engine für seine Inhaltsteilprojekte wie das FiSi Study Lab.",
-          "state": "Aktiv; die Kernfunktionen der Engine sind fertiggestellt, und zweisprachige Fachpakete entstehen laufend."
+          "state": "Aktiv; ein früheres öffentliches Study-Lab-Beispiel liegt vor, die Engine-Voraussetzungen für den laufenden Meilenstein sind fertiggestellt, und zweisprachige Fachinhalte werden ausgearbeitet."
         }
       }
     },
@@ -614,14 +614,14 @@
           "shortName": "MUL.AL.LUL",
           "purpose": "An OpenClaw derivative maintained as a curated patch series, build script and documentation repository for researching how autonomous agents organize long-term memory.",
           "relations": "Builds on Project Scaffolder and Hassaleh Canon’s memory schemas and feeds its research findings into Hassaleh Habitat.",
-          "state": "Active; initial repository foundation and automated checks are in place ahead of the first release milestone."
+          "state": "Active; repository foundation, documentation reviews and automated checks are complete ahead of acceptance of the first milestone."
         },
         "de": {
           "name": "MUL.AL.LUL",
           "shortName": "MUL.AL.LUL",
           "purpose": "Ein OpenClaw-Derivat in Form eines gepflegten Patch-Repositories mit Bau-Skript und Dokumentation zur Erforschung der Organisation von Langzeitgedächtnis bei autonomen Agenten.",
           "relations": "Baut auf Project Scaffolder und den Gedächtnisschemata von Hassaleh Canon auf und speist seine Forschungsergebnisse in Hassaleh Habitat ein.",
-          "state": "Aktiv; die Repository-Grundlage und automatisierte Prüfungen stehen vor dem ersten Freigabe-Meilenstein."
+          "state": "Aktiv; Repository-Grundlage, Dokumentationsprüfungen und automatisierte Prüfungen sind vor der Abnahme des ersten Meilensteins abgeschlossen."
         }
       }
     },
@@ -689,7 +689,7 @@
           "shortName": "PoW Security Models",
           "purpose": "An open-source Rust and Python quantitative risk, simulation and empirical backtesting framework examining systemic vulnerabilities and forecast models around Bitcoin’s Proof-of-Work security model.",
           "relations": "Builds on Project Scaffolder’s repository and verification standards as a standalone public research project.",
-          "state": "Active; version 2.1.0 is publicly released with a Rust simulation engine, empirical backtests and a full monograph, and prospective live forecast evaluation is next."
+          "state": "Active; version 2.1.0 is publicly released with a Rust simulation engine, empirical backtests and an accompanying paper, and prospective live forecast evaluation is next."
         },
         "de": {
           "name": "PoW Security Models",
@@ -732,33 +732,40 @@
     }
   ],
   "relations": [
-    { "from": "project-scaffolder", "to": "e-dub-ba-a", "kind": "builds-on", "bow": -18 },
-    { "from": "e-dub-ba-a", "to": "project-scaffolder", "kind": "feeds", "bow": -18 },
-    { "from": "project-scaffolder", "to": "house-operations", "kind": "feeds", "bow": 16 },
-    { "from": "project-scaffolder", "to": "bamaup", "kind": "builds-on", "bow": -16 },
-    { "from": "project-scaffolder", "to": "mac-ai-codex", "kind": "builds-on", "bow": 18 },
-    { "from": "project-scaffolder", "to": "hassaleh-canon", "kind": "builds-on", "bow": 64 },
-    { "from": "project-scaffolder", "to": "idao", "kind": "builds-on", "bow": 26 },
-    { "from": "project-scaffolder", "to": "alpha-auriga-website", "kind": "builds-on", "bow": 28 },
-    { "from": "project-scaffolder", "to": "powsec-models", "kind": "builds-on", "bow": 22 },
-    { "from": "project-scaffolder", "to": "kisib", "kind": "builds-on", "bow": 36 },
-    { "from": "project-scaffolder", "to": "hassaleh-db", "kind": "builds-on", "bow": -42 },
-    { "from": "hassaleh-canon", "to": "bamaup", "kind": "builds-on", "bow": -22 },
-    { "from": "hassaleh-canon", "to": "mac-ai-codex", "kind": "builds-on", "bow": 16 },
-    { "from": "hassaleh-canon", "to": "hassaleh-episteme", "kind": "builds-on", "bow": -16 },
-    { "from": "hassaleh-canon", "to": "hassaleh-habitat", "kind": "builds-on", "bow": 18 },
-    { "from": "hassaleh-canon", "to": "hassaleh-dars", "kind": "builds-on", "bow": 24 },
-    { "from": "hassaleh-canon", "to": "mul-al-lul", "kind": "builds-on", "bow": -74 },
-    { "from": "hassaleh-canon", "to": "xenolinguistics", "kind": "builds-on", "bow": -145 },
-    { "from": "hassaleh-episteme", "to": "mac-ai-codex", "kind": "feeds", "bow": -26 },
-    { "from": "hassaleh-episteme", "to": "hassaleh-nig-kas", "kind": "feeds", "bow": 20 },
-    { "from": "hassaleh-habitat", "to": "hassaleh-nig-kas", "kind": "feeds", "bow": 16 },
-    { "from": "mul-al-lul", "to": "hassaleh-habitat", "kind": "feeds", "bow": 22 },
-    { "from": "mac-ai-codex", "to": "vigil", "kind": "subproject", "bow": -14 },
-    { "from": "vigil", "to": "idao", "kind": "builds-on", "bow": 22 },
-    { "from": "vigil", "to": "hassaleh-nig-kas", "kind": "feeds", "bow": -14 },
-    { "from": "idao", "to": "market-intelligence-pulse", "kind": "feeds", "bow": 16 },
-    { "from": "market-intelligence-pulse", "to": "alpha-auriga-website", "kind": "feeds", "bow": 16 },
-    { "from": "hassaleh-dars", "to": "fisi-study-lab", "kind": "subproject", "bow": -14 }
+    { "from": "project-scaffolder", "to": "e-dub-ba-a", "kind": "builds-on", "bow": -18, "draw": "map" },
+    { "from": "e-dub-ba-a", "to": "project-scaffolder", "kind": "feeds", "bow": -18, "draw": "map" },
+    { "from": "project-scaffolder", "to": "house-operations", "kind": "feeds", "bow": 16, "draw": "map" },
+    { "from": "project-scaffolder", "to": "bamaup", "kind": "builds-on", "bow": -16, "draw": "map" },
+    { "from": "project-scaffolder", "to": "mac-ai-codex", "kind": "builds-on", "bow": 18, "draw": "map" },
+    { "from": "project-scaffolder", "to": "hassaleh-canon", "kind": "builds-on", "bow": 64, "draw": "map" },
+    { "from": "project-scaffolder", "to": "hassaleh-episteme", "kind": "builds-on", "bow": 18, "draw": "list-only" },
+    { "from": "project-scaffolder", "to": "hassaleh-habitat", "kind": "builds-on", "bow": 18, "draw": "list-only" },
+    { "from": "project-scaffolder", "to": "hassaleh-nig-kas", "kind": "builds-on", "bow": 18, "draw": "list-only" },
+    { "from": "project-scaffolder", "to": "hassaleh-db", "kind": "builds-on", "bow": -42, "draw": "map" },
+    { "from": "project-scaffolder", "to": "idao", "kind": "builds-on", "bow": 26, "draw": "map" },
+    { "from": "project-scaffolder", "to": "market-intelligence-pulse", "kind": "builds-on", "bow": 24, "draw": "list-only" },
+    { "from": "project-scaffolder", "to": "alpha-auriga-website", "kind": "builds-on", "bow": 28, "draw": "list-only" },
+    { "from": "project-scaffolder", "to": "hassaleh-dars", "kind": "builds-on", "bow": 18, "draw": "list-only" },
+    { "from": "project-scaffolder", "to": "mul-al-lul", "kind": "builds-on", "bow": 22, "draw": "list-only" },
+    { "from": "project-scaffolder", "to": "xenolinguistics", "kind": "builds-on", "bow": 22, "draw": "list-only" },
+    { "from": "project-scaffolder", "to": "powsec-models", "kind": "builds-on", "bow": 22, "draw": "map" },
+    { "from": "project-scaffolder", "to": "kisib", "kind": "builds-on", "bow": 36, "draw": "map" },
+    { "from": "hassaleh-canon", "to": "bamaup", "kind": "builds-on", "bow": -22, "draw": "map" },
+    { "from": "hassaleh-canon", "to": "mac-ai-codex", "kind": "builds-on", "bow": 16, "draw": "map" },
+    { "from": "hassaleh-canon", "to": "hassaleh-episteme", "kind": "builds-on", "bow": -16, "draw": "map" },
+    { "from": "hassaleh-canon", "to": "hassaleh-habitat", "kind": "builds-on", "bow": 18, "draw": "map" },
+    { "from": "hassaleh-canon", "to": "hassaleh-dars", "kind": "builds-on", "bow": 24, "draw": "map" },
+    { "from": "hassaleh-canon", "to": "mul-al-lul", "kind": "builds-on", "bow": -74, "draw": "map" },
+    { "from": "hassaleh-canon", "to": "xenolinguistics", "kind": "builds-on", "bow": -145, "draw": "map" },
+    { "from": "hassaleh-episteme", "to": "mac-ai-codex", "kind": "feeds", "bow": -26, "draw": "map" },
+    { "from": "hassaleh-episteme", "to": "hassaleh-nig-kas", "kind": "feeds", "bow": 20, "draw": "map" },
+    { "from": "hassaleh-habitat", "to": "hassaleh-nig-kas", "kind": "feeds", "bow": 16, "draw": "map" },
+    { "from": "mul-al-lul", "to": "hassaleh-habitat", "kind": "feeds", "bow": 22, "draw": "map" },
+    { "from": "mac-ai-codex", "to": "vigil", "kind": "subproject", "bow": -14, "draw": "map" },
+    { "from": "vigil", "to": "idao", "kind": "builds-on", "bow": 22, "draw": "map" },
+    { "from": "vigil", "to": "hassaleh-nig-kas", "kind": "feeds", "bow": -14, "draw": "map" },
+    { "from": "idao", "to": "market-intelligence-pulse", "kind": "feeds", "bow": 16, "draw": "map" },
+    { "from": "market-intelligence-pulse", "to": "alpha-auriga-website", "kind": "feeds", "bow": 16, "draw": "map" },
+    { "from": "hassaleh-dars", "to": "fisi-study-lab", "kind": "subproject", "bow": -14, "draw": "map" }
   ]
 }
