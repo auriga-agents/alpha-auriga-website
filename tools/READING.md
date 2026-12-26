@@ -21,7 +21,7 @@ The builder reuses the closed pages, updates only the selected home tip and time
 
 The last step adds what the portrait release changed:
 
-- **Introductions:** `with_portraits` checks the plain page with all reading rules and then adds the disclosure and the three pictures at fixed places. The lines are in `tools/deploy.py`, so that the planner checks the same bytes; the pictures are in `images/` and must have the approved digests. The Markdown copies and the search entries come from the plain page. The original addition-only release has no pictures.
+- **Introductions:** `with_portraits` checks the plain page with all reading rules and then adds the disclosure and the three pictures at fixed places. The lines are in `tools/deploy.py`, so that the planner checks the same bytes; the pictures come from `releases/2026-12-24-portraits/images/` and must have the approved digests; `images/` has the current ones. The Markdown copies and the search entries come from the plain page. The original addition-only release has no pictures.
 - **Concept page:** the menu entry “Deutsch” leads to `./de/?aaLang=de`. The page has no language script. In the Quarto source the address is in `en/_quarto.yml`.
 - **Slides:** the rule for the cookie notice on narrow screens is in `en/_slide-notice.html`. The Quarto source includes the same file.
 

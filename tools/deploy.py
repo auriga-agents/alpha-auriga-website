@@ -52,6 +52,7 @@ SAFE_ROLLBACKS = frozenset({
     '6b2e991ae88cafd8dd05f511',  # 2026-12-25-results
     '6b2f80c9154096886a7b55cf',  # 2026-12-26-rings
     '6b2f9f5f3ec230330a1b8bc2',  # 2026-12-26-floating
+    '6b300b1342e71ccad1d13a53',  # 2026-12-26-inanna-portrait
 })
 FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
 RUNTIME = 'provided.al2'
@@ -460,7 +461,7 @@ def rendered():
             check_collection('/' + path, result['/' + path])
         elif READING_PATH.fullmatch('/' + path):
             check_reading('/' + path, result['/' + path])
-        if '/' + path in PORTRAITS:
+        if '/' + path in CURRENT_PORTRAITS:
             check_portrait('/' + path, result['/' + path])
     return result
 

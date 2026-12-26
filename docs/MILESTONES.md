@@ -55,6 +55,7 @@ This page puts the [requirements](REQUIREMENTS.md) into delivery steps. The desi
 - A tool or a service that is not on the list is refused.
 - A second planted leak, of a kind that the threat model of W4b names, does not come out either.
 - The switch closes the access at once.
+- The box of Inanna shows her chosen portrait.
 - A report that comes from a visitor's question carries the mark of AW-BOX-18.
 - The notice of the three boxes says in general terms that requests can go to Anthropic, Google, OpenAI or Z.ai. It names no model, points to the box without memory, and names the memory and the search services.
 - While our own work needs the computer, a question waits in the order of its arrival, and the visitor is told so at once.
