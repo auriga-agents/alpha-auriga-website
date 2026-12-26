@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -251,7 +252,9 @@ func styleAddresses(css string, exact bool) ([][2]int, error) {
 		return found, err
 	}
 	plain := withoutEscapes(css)
-	if !utf8.ValidString(css) || strings.ContainsRune(css, 0) || cssOther.MatchString(plain) {
+	// In some character sets a control character makes the ones behind it disappear, and a style can choose its set.
+	control := strings.ContainsFunc(css, func(r rune) bool { return unicode.IsControl(r) && !strings.ContainsRune("\t\n\f\r", r) })
+	if !utf8.ValidString(css) || control || cssOther.MatchString(plain) {
 		return nil, refuse("a style loads in a form that is not supported")
 	}
 	other, err := read(plain)
@@ -363,6 +366,9 @@ func (c *config) references(tokens []token, exact bool) ([]reference, error) {
 			for _, a := range t.attrs {
 				if err := c.checkAttribute(t, a); err != nil {
 					return nil, err
+				}
+				if t.name == "script" && strings.HasPrefix(strings.ToLower(strings.TrimSpace(a.value)), "data:") {
+					return nil, refuse("a script in an address, which nobody reads")
 				}
 			}
 		}

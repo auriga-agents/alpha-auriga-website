@@ -113,7 +113,7 @@ func TestRealSite(t *testing.T) {
 	// Every page that the program takes as QMD, in one plan: their styles, drawings and shared files pass all rules.
 	refused := map[string]string{"en/discussion.qmd": "is not allowed", "en/survey.qmd": "survey.js loads",
 		"en/events.qmd": "only a part", "de/meet.qmd": "only a part", "en/bibliography.qmd": "only a part", "en/survey-concept.qmd": "metadata",
-		"en/survey-presentation.qmd": "an embedded style loads"} // without a network, the import of a font stays in the theme
+		"en/survey-presentation.qmd": "a script in an address"} // and without a network, the import of a font stays in its theme
 	all := []string{"plan", "--commit", source}
 	for _, dir := range []string{"en", "de"} {
 		for _, file := range must(filepath.Glob(filepath.Join(w.work, dir, "*.qmd"))) {

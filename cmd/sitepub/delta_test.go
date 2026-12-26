@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -148,14 +149,14 @@ func TestOtherLoadsInStyles(t *testing.T) {
 		`a{background:\75rl("x.png")}`, `a{background:u\72 l(x.png)}`, `a{background:\55 RL(x.png)}`, `@\69mport "x.css";`, `a{background:im\61ge-set("x.png" 1x)}`, `a{background:url("https:\2f\2f example.org/x.png")}`,
 		`a{background:url(a/*)} b{background:url(https://example.org/x.png)} c{background:url(*/b)}`, `a{background:u\72l(a/*)} b{background:url(https://example.org/x.png)} c{background:url(*/b)}`}
 	hidden := []string{`a{content:"/*"} b{background:url(https://example.org/x.png)} c{content:"*/"}`, `a{content:'\'/*'} b{background:url(https://example.org/x.png)} c{content:"*/"}`, `a\/*{} b{background:url(https://example.org/x.png)} /**/`}
-	good := []string{`a::before{content:"\f123"}`, `.a\:b{color:red}`, `a{content:"\"/*"}`, `a{content:"\\"}`}
+	good := []string{`a::before{content:"\f123"}`, "a{\r\n\tcolor:red;\f}", `.a\:b{color:red}`, `a{content:"\"/*"}`, `a{content:"\\"}`}
 	// The program does not decide where a comment or a string ends, so an address in one of them counts, too.
 	bad = append(bad, `/* url(https://example.org/x.png) */`, `/* image-set( */`, `a{content:"url(https://example.org/x.png)"}`,
 		`@import"https://example.org/x.css";`, `@import'https://example.org/x.css';`, `@import/**/"https://example.org/x.css";`, `@import/**/url(https://example.org/x.css);`,
 		`body{background:url("https://example.org/x.png#\"")}`, `body{background:url('https://example.org/x.png#\'')}`, `body{background:url(https://example.org/x.png#\")}`,
 		"a{content:\"\f\"/*\"} body{background:url(https://example.org/x.png)} /*\"*/", "a{content:\"\r\"/*\"} body{background:url(https://example.org/x.png)} /*\"*/",
 		`a{background:url(a /*)} body{background:url(https://example.org/x.png)} c{background:url(*/b)}`, "a{background:url(a\t/*)} body{background:url(https://example.org/x.png)} c{background:url(*/b)}",
-		`a{background:url(https://example.org/x.png`, `a{background:\75rl(https://example.org/x.png`, `a{background:\75rl(a b)}`, `a{background:url("x.png" x)}`, "a{color:red}\x00", "\xfe\xff\x00a")
+		`a{background:url(https://example.org/x.png`, `a{background:\75rl(https://example.org/x.png`, `a{background:\75rl(a b)}`, `a{background:url("x.png" x)}`, "a{color:red}\x00", "a{color:red}\x1b(B", "a{color:red}\u009b", "a{color:red}\xff", "\xfe\xff\x00a")
 	inPage := func(css string) error {
 		return settings.checkLinks("<html><head><style>"+css+"</style></head></html>", "/x.html", map[string]string{"/x.html": "1"}, true)
 	}
@@ -206,6 +207,9 @@ func TestOtherLoadsInStyles(t *testing.T) {
 // or of another version of it, and in the texts for search engines.
 func TestForeignAddresses(t *testing.T) {
 	b64 := func(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }
+	// In the character set ISO-2022-JP these three bytes disappear, so a browser reads an import here.
+	const gone = "\x1b(B"
+	hidden := "@im" + gone + "port \"ht" + gone + "tps:/" + gone + "/example.org/x.css\";"
 	read := func(html string) error {
 		return settings.checkLinks(html, "/x.html", map[string]string{"/x.html": "1", "/x.png": "1"}, true)
 	}
@@ -220,6 +224,10 @@ func TestForeignAddresses(t *testing.T) {
 		`<link rel="stylesheet" href="data:text/css,@import%20%22https://example.org/x.css%22;">`, `<link rel="stylesheet" href="data:text/css;charset=utf-8;base64,` + b64(`@import "https://example.org/x.css";`) + `">`,
 		`<link rel="stylesheet" href="DATA:text/css;BASE64,` + b64(`a{background:url(x.png)}`) + `">`, `<link rel="stylesheet" href="data:text/css;base64,%%">`,
 		`<style>@import "data:text/css;base64,` + b64(`@import "https://example.org/x.css";`) + `";</style>`, `<link rel="stylesheet" href="data:text/css,@import 'data:text/css,a';">`,
+		`<link rel="stylesheet" href="data:text/css;charset=iso-2022-jp;base64,` + b64(hidden) + `">`, `<link rel="stylesheet" href="data:text/css;base64,` + b64(`@charset "iso-2022-jp";`+hidden) + `">`,
+		`<style>@import "data:text/css;charset=iso-2022-jp;base64,` + b64(hidden) + `";</style>`, `<link rel="stylesheet" href="data:text/css;charset=iso-2022-jp,` + url.PathEscape(hidden) + `">`,
+		`<script src="data:text/javascript;base64,` + b64(`fetch("https://example.org/x")`) + `"></script>`, `<script type="module" src="DATA:text/javascript,x"></script>`, `<script src=" data:text/javascript,x"></script>`,
+		`<svg><script href="data:text/javascript,x"></script></svg>`, `<svg><script xlink:href="data:text/javascript,x"/></svg>`,
 		`<p data-x="data:x;base64,ab https://example.org">x</p>`, `<p data-x="data:x;base64,ab, //example.org/x.png 1x">x</p>`,
 		`<svg><rect fill="url(https://example.org/x.svg#a)"/></svg>`, `<svg><rect filter='\75rl(\68ttps:\2f\2f example.org)'/></svg>`, `<meta content="https://example.org/">`, `<form action="https://example.org/"></form>`,
 	} {

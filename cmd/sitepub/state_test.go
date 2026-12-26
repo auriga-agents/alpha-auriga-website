@@ -57,7 +57,8 @@ type stateWorld struct {
 	wait    string // unclearWait
 	child   *os.Process
 	overlay int
-	before  string // what was live before another deploy appeared
+	before  map[string]string // for each deploy that neither program made: what was live before it
+	other   string            // the last of them
 }
 
 // journalLines reads the journal without the code under test.
@@ -88,21 +89,22 @@ func (w *stateWorld) pending() bool {
 
 func (w *stateWorld) wrong() bool { return w.netlify.bad[w.netlify.live] }
 
-// otherDeploy is the ID of a deploy that neither program made. appear makes it live, with another page than before. It
+// appear makes a deploy live that neither program made, with another page than before. It
 // counts as wrong if an entry is open or in doubt: otherwise no program can know that somebody still has to look.
-var otherDeploy = strings.Repeat("e", 24)
 
 func (w *stateWorld) appear() {
 	d := *w.netlify.deploys[w.netlify.live]
 	other := []byte("Another program")
 	d.Files = maps.Clone(d.Files)
 	d.Files["/search.json"], w.netlify.bytes[fileDigest(other)] = fileDigest(other), other
-	if w.netlify.live != otherDeploy {
-		w.before = w.netlify.live
+	if w.before == nil {
+		w.before = map[string]string{}
 	}
-	w.netlify.deploys[otherDeploy], w.netlify.live = &d, otherDeploy
+	w.other = fmt.Sprintf("%s%02d", strings.Repeat("e", 22), len(w.before)) // a new deploy always has a new ID
+	w.before[w.other] = w.netlify.live
+	w.netlify.deploys[w.other], w.netlify.live = &d, w.other
 	lines := w.journalLines()
-	w.netlify.bad[otherDeploy] = len(lines) > 0 && slices.Contains([]any{"started", "created", "unclear"}, lines[len(lines)-1]["state"])
+	w.netlify.bad[w.other] = len(lines) > 0 && slices.Contains([]any{"started", "created", "unclear"}, lines[len(lines)-1]["state"])
 }
 
 // start runs one of the programs. With kill it is a process of its own.
@@ -223,11 +225,11 @@ func (w *stateWorld) recover() {
 			}
 			return
 		}
-		if live == otherDeploy && w.wrong() {
+		if before := w.before[live]; before != "" && w.wrong() {
 			// Nobody builds on it. A person takes it back in the interface of the hosting service; the entry stays.
 			w.step(pageTool, "check")
 			w.step(overlayTool, append(w.publishOverlay(), "--despite-stop")...)
-			w.netlify.live = w.before
+			w.netlify.live = before
 			continue
 		}
 		theirs := strings.Contains(out, "of "+overlayTool)
@@ -418,7 +420,7 @@ func (w *stateWorld) strike(tool string, args []string, at int, f fault, counts 
 	code, out = w.start(tool, args, f.kill)
 	w.netlify.hook = nil
 	if lines := w.journalLines(); f.other && len(lines) > 0 && lines[len(lines)-1]["state"] == "failed" {
-		w.netlify.bad[otherDeploy] = false // the run saw that production moved, before it sent anything
+		w.netlify.bad[w.other] = false // the run saw that production moved, before it sent anything
 	}
 	return hit, later, code, out
 }
@@ -616,7 +618,7 @@ func TestDoubtBlocks(t *testing.T) {
 			w.expects(3, "is in doubt", pageTool, watchArgs...)
 			w.expects(1, "is in doubt", overlayTool, append(w.publishOverlay(), "--despite-stop")...)
 			w.expects(1, "resolve it there", overlayTool, "resolve", "--live", w.netlify.live)
-			w.netlify.live = w.before // the same when the good deploy is back
+			w.netlify.live = w.before[w.other] // the same when the good deploy is back
 		}
 		if len(w.writes()) != count {
 			t.Errorf("%s: a blocked run wrote: %v", name, w.writes()[count:])
