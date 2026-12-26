@@ -61,7 +61,7 @@ class GateTest(unittest.TestCase):
 
     def test_every_release_is_valid_for_its_own_base_only(self):
         releases = sorted(p.parent for p in RELEASES.glob('*/' + d.OVERLAY_METADATA))
-        self.assertEqual(len(releases), 12)
+        self.assertEqual(len(releases), 13)
         self.assertLessEqual({HISTORY, RESULTS, RINGS, FLOATING}, set(releases))
         for release in releases:
             if release in (HISTORY, RESULTS, RINGS, FLOATING):

@@ -1,0 +1,8 @@
+{
+  "baseDeploy": "6b300b1342e71ccad1d13a53",
+  "delete": {},
+  "replace": {
+    "/de/images/inanna-background.webp": "150c66536bbdc6dea6bc889ea90594fecd5f126d",
+    "/images/inanna-background.webp": "150c66536bbdc6dea6bc889ea90594fecd5f126d"
+  }
+}

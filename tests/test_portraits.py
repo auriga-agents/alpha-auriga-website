@@ -14,6 +14,7 @@ OLD = d.ROOT / 'releases/2026-12-24-navigation'
 NEW = d.ROOT / 'releases/2026-12-24-portraits'
 BASE = '6b2d664f830c93c37c254ca3'
 CHANGE = d.ROOT / 'releases/2026-12-26-inanna-portrait'
+BACKGROUND = d.ROOT / 'releases/2026-12-26-inanna-background'
 NAMES = ('dione', 'inanna', 'nisaba')
 
 
@@ -109,6 +110,16 @@ class PortraitTest(unittest.TestCase):
         n = int.from_bytes(data[16:20], 'little')
         self.assertEqual(len(data), 20 + n + n % 2)  # one image chunk, no metadata
         self.assertEqual(data[26:30], b'\x80\x01\x80\x01')
+
+    def test_page_picture_is_the_same_in_both_languages_and_in_the_sources(self):
+        spec = json.loads((BACKGROUND / d.OVERLAY_METADATA).read_bytes())
+        files, _ = d.overlay(BACKGROUND, spec['baseDeploy'], spec['replace'])
+        self.assertEqual(files.keys(), {'/images/inanna-background.webp', '/de/images/inanna-background.webp'})
+        self.assertEqual(set(files.values()), {(d.ROOT / 'images/inanna-background.webp').read_bytes()})
+        data = files['/images/inanna-background.webp']
+        self.assertEqual(data[:4] + data[8:16], b'RIFFWEBPVP8 ')
+        n = int.from_bytes(data[16:20], 'little')
+        self.assertEqual(len(data), 20 + n + n % 2)  # one image chunk, no metadata
 
     def test_only_this_portrait_can_change_and_only_on_its_base(self):
         name, other = '/images/inanna.webp', '/images/dione.webp'

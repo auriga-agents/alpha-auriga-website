@@ -16,6 +16,7 @@ Each directory holds byte-for-byte replacements and a private `.overlay.json` fo
 | `2026-12-26-rings` | `6b2e991ae88cafd8dd05f511` | The results page shows the same counts as rings: a large one for everybody and a small one for each group. Selecting an answer highlights it in all rings. Style and script are part of the page. The labels of the AI familiarity have no number in front. Both languages, with text copies and search indexes. The German history page, bibliography and results page use the common words for people, such as Forscher and Teilnehmer. Replacements only. |
 | `2026-12-26-floating` | `6b2f80c9154096886a7b55cf` | The rings stand directly on the page picture, with equal buttons in both languages. Shorter German terms in the bibliography, its text copy and search index. Five replacements only. |
 | `2026-12-26-inanna-portrait` | `6b2f9f5f3ec230330a1b8bc2` | The new portrait of Inanna on both introductions: the same character, standing and looking at the viewer. One replacement, `/images/inanna.webp`; the pages do not change. |
+| `2026-12-26-inanna-background` | `6b300b1342e71ccad1d13a53` | The page picture with the kneeling Inanna of the fiction, corrected: elbow, rear foot, interface as light conductors under the skin, a slight golden shimmer on the skin. Two replacements with the same bytes, `/images/inanna-background.webp` and its German copy; no page and no style changes. |
 
 Release `2026-12-23-discussion` is live since 2026-12-23 22:01 CET as deploy `6b2c3663dc57e89e77762e3d`.
 
