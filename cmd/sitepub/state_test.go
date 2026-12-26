@@ -129,6 +129,10 @@ func (w *stateWorld) appear() {
 
 // start runs one of the programs. With kill it is a process of its own.
 func (w *stateWorld) start(tool string, args []string, child bool) (int, string) {
+	defer func() { // the last request can still run on the server after the program has ended
+		w.netlify.Lock()
+		defer w.netlify.Unlock()
+	}()
 	var cmd *exec.Cmd
 	host := w.file("host.json")
 	if tool == settings.State.PageTool {
