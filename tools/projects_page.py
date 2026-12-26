@@ -393,7 +393,7 @@ class Catalog:
         root_cls = 'aa-' + self.config['pageSlug']
         return '\n'.join((
             f'<style>\n{self.style_text()}</style>',
-            f'<div class="{root_cls}" data-svg-ns="{escape(self.config["svgNamespace"], quote=True)}" data-wide-query="{escape(self.config["wideQuery"], quote=True)}">',
+            f'<div class="{root_cls}" data-wide-query="{escape(self.config["wideQuery"], quote=True)}">',
             f'<a class="skip" href="#list">{escape(t["skipMap"])}</a>',
             f'<div class="intro">',
             f'<p class="kicker">{escape(t["kicker"])}</p>',

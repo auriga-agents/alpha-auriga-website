@@ -19,10 +19,6 @@
       "type": "string",
       "pattern": "^(?:https://[a-z0-9.-]+/)$"
     },
-    "svgNamespace": {
-      "type": "string",
-      "pattern": "^(?:http://www\\.w3\\.org/2000/svg)$"
-    },
     "pageSlug": {
       "type": "string",
       "pattern": "^(?:[a-z0-9-]+)$"
@@ -631,7 +627,6 @@
     "data",
     "reviewIntervalDays",
     "siteUrl",
-    "svgNamespace",
     "pageSlug",
     "files",
     "look",

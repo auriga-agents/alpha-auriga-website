@@ -3,7 +3,6 @@
   "data": "data/projects/projects.json",
   "reviewIntervalDays": 14,
   "siteUrl": "https://alpha-auriga.com/",
-  "svgNamespace": "http://www.w3.org/2000/svg",
   "pageSlug": "projects",
   "files": {
     "style": "assets/projects.css",

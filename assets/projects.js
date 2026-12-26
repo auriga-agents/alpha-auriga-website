@@ -16,14 +16,13 @@
   const statusEl = root.querySelector('.status-line')
   const emptyNote = root.querySelector('.empty-note')
   const say = atlas.dataset
-  const svgNs = root.dataset.svgNs
   let chosen = null
   let activeGalaxy = ''
   let activeStatus = ''
 
   // Turn SVG anchor nodes into keyboard buttons; links to full entries remain inside the panel and list.
   for (const link of all('.body-node', atlas)) {
-    const node = document.createElementNS(svgNs, 'g')
+    const node = document.createElementNS(link.namespaceURI, 'g')
     for (const {name, value} of link.attributes) {
       if (name !== 'href') node.setAttribute(name, value)
     }
