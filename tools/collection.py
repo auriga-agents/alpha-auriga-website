@@ -154,10 +154,16 @@ def entries(name, title, rows):
 
 def pages(lang, prefix, prior):
     """The two pages of one language: name, label, page, text copy and search entries."""
+    return pages_with(lang, prefix, prior, True)
+
+
+def pages_with(lang, prefix, prior, include_earlier):
+    """Build both collection pages, optionally omitting the retired earlier source list."""
     home = (navigation.SETTINGS / prefix / 'index.html').read_text()  # the header before `menu` adds its groups
+    old_refs = earlier(prior[prefix + 'bibliography.html'].decode()) if include_earlier else ''
     for name, root, (title, article, info, own) in (
             ('events', 'aa-history', history(lang)),
-            ('bibliography', 'aa-library', library(lang, earlier(prior[prefix + 'bibliography.html'].decode())))):
+            ('bibliography', 'aa-library', library(lang, old_refs))):
         path = prefix + name
         info = {'@context': 'https://schema.org', '@type': 'WebPage', 'url': f'{reading.SITE}{path}.html', 'name': title,
                 'inLanguage': lang, 'genre': 'Nonfiction', **info}
@@ -166,13 +172,17 @@ def pages(lang, prefix, prior):
 
 
 def build(out):
+    build_with(out, True)
+
+
+def build_with(out, include_earlier):
     prior = published()
     files = {'assets/' + f: (ROOT / 'assets' / f).read_bytes() for f in ('history.js', 'library.css', 'library.js')}
     files['assets/history.css'] = history_page.stylesheet().encode()
     listing = prior['llms.txt'].decode()
     for lang, prefix in LANGUAGES:
         rows = json.loads(prior[prefix + 'search.json'])
-        for name, label, html, text, own in pages(lang, prefix, prior):
+        for name, label, html, text, own in pages_with(lang, prefix, prior, include_earlier):
             path = prefix + name
             files[path + '.html'], files[path + '.md'] = html.encode(), text.encode()
             listing = navigation.replace(r'- \[[^]\n]+\]\(' + re.escape(f'{reading.SITE}{path}.md') + r'\)',
@@ -197,4 +207,6 @@ def build(out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('output', type=Path, help='new directory')
-    build(parser.parse_args().output)
+    parser.add_argument('--without-earlier', action='store_true', help='omit the retired earlier source list from the bibliography')
+    args = parser.parse_args()
+    build_with(args.output, not args.without_earlier)

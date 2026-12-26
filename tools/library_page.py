@@ -191,9 +191,10 @@ def article(works, lang, earlier):
       f'<p class="count" role="status">{t["count"].format(n=num(n), m=num(n))}</p>')
     last = datetime.date.fromisoformat(max(w['checkedOn'] for w in works))
     second = c('readBasis', 'secondary')
+    old_block = f'\n<details class="panel earlier"><summary>{t["earlier"]}</summary><div>{earlier}</div></details>' if earlier else ''
     return (f'<p class="kicker">{t["kicker"]}</p>\n<h1>{t["title"].format(n=num(n))}</h1>\n'
       f'<p class="lead">{t["lead"].format(paper=num(c("type", "paper")), book=num(c("type", "book")), sf=num(c("type", "science-fiction")), entry=num(c("entry", True)))} <a href="#list">{t["jump"]}</a></p>'
       f'<div class="read"><p>{t["short"].format(a=num(n - second), b=num(second))}</p><details class="panel"><summary>{t["readh"]}</summary><div><p>{t["ai"]} {t["readp"]}</p><dl>{read}</dl><p>{t["nolink"]}</p></div></details></div>\n'
       f'{shelf(works, lang)}\n<section class="list" aria-labelledby="list"><h2 id="list" tabindex="-1">{t["list"]}</h2>{form}\n'
       f'<div class="rows"><table class="works" role="table" aria-labelledby="list"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">{t["year"]}</th><th role="columnheader" scope="col">{t["work"]}</th><th role="columnheader" scope="col">{t["kt"]}</th></tr></thead><tbody role="rowgroup">\n'
-      + '\n'.join(row(w, lang, ctx) for w in works) + f'\n</tbody></table><a class="up" href="#list">{t["up"]}</a></div></section>\n<details class="panel earlier"><summary>{t["earlier"]}</summary><div>{earlier}</div></details>\n<p class="end">{t["foot"].format(date(last.day, last.month - 1, last.year, lang))}</p>')
+      + '\n'.join(row(w, lang, ctx) for w in works) + f'\n</tbody></table><a class="up" href="#list">{t["up"]}</a></div></section>{old_block}\n<p class="end">{t["foot"].format(date(last.day, last.month - 1, last.year, lang))}</p>')

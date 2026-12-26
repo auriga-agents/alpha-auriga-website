@@ -19,10 +19,6 @@ eol: lf
 resource-path:
   - .
   - data
-bibliography: bibliography.bib
-bibliographystyle: american-psychological-association
-nocite: |
-  @*
 toc: true
 toc-depth: 3
 number-sections: false
@@ -209,9 +205,3 @@ This project bridges AI, ethics, and public perception. By combining outreach wi
 - Public engagement with abstract scientific and ethical topics,
 - Scientific literacy about the distinction between intelligence and consciousness,
 - Critical thinking on the societal implications of advanced AI.
-
-
-# Bibliography {.unnumbered}
-
-::: {#refs}
-:::
