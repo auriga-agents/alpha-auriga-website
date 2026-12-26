@@ -2,7 +2,7 @@
 
 This page says what the website has to do next: the boxes for questions, the survey, the comments, the interface for bots, the page about our projects and the protected area. [MILESTONES.md](MILESTONES.md) puts every requirement into a delivery step. Nothing on this page is built yet unless the milestone says so.
 
-**Status:** version 0.4.1, 2026-12-26. Design authority: Ingo Giebel. Project lead: Dione.
+**Status:** version 0.5.0, 2026-12-26. Design authority: Ingo Giebel. Project lead: Dione.
 
 ## How to read this page
 
@@ -105,7 +105,8 @@ This page says what the website has to do next: the boxes for questions, the sur
 
 - **AW-REF-01** The five old references that no text cites MUST be removed, also from the lists of the survey concept and the presentation. (Decision)
 - **AW-REF-02** Three old references are used only by the presentation of the survey. Caviola et al. (2025) MUST move into the new bibliography, and the two press articles MUST stay only with the presentation. (Decision)
-- **AW-POR-01** Inanna MUST get a new portrait: the same character, clothes and scene in another pose. (Decision) The design authority chooses the picture. (Proposal)
+- **AW-POR-01** Inanna MUST get a new portrait: the same character, clothes and scene in another pose. (Decision) The design authority chose it on 2026-12-26; it is `images/inanna.webp`. (Decision)
+- **AW-POR-02** The box of Inanna (AW-BOX-01) MUST show this portrait as her avatar. (Decision) The boxes of Dione and Nisaba show their portraits from the introductions in the same way. (Proposal)
 - **AW-PRJ-01** A public page MUST present our current projects briefly: what each is for, how they belong together and what the whole is for. (Decision) The menu links to it, and the project lead checks at the configured interval that it is current. (Proposal)
 - **AW-PRJ-02** The page SHOULD show the projects as planets, stars or galaxies with their relations, in the manner of our page "What has happened". (Decision)
 - **AW-PRJ-03** The same contents MUST be readable as text, on a small screen, with the keyboard and by a screen reader, and the page MUST NOT load anything from foreign hosts. (Proposal)

@@ -4,11 +4,11 @@ This page puts the [requirements](REQUIREMENTS.md) into delivery steps. The desi
 
 | Step | Contents | Requirements |
 |---|---|---|
-| **W1** Projects, references, portrait | Page about our projects, old references removed, new portrait of Inanna | AW-PRJ, AW-REF, AW-POR |
+| **W1** Projects, references, portrait | Page about our projects, old references removed, new portrait of Inanna | AW-PRJ, AW-REF, AW-POR-01 |
 | **W2** Survey | New questions, humans and AIs, encryption, holding area, collection, evaluation, first part of the interface | AW-SUR, AW-SEC-01 to 04, AW-API |
 | **W3** Comments | Comments for people and bots, check by an AI, deletion | AW-COM, AW-API |
 | **W4a** Box without memory | Box at Netlify, limits, interface, test of a local model | AW-ANO, AW-SEC-04, AW-API |
-| **W4b** Boxes of the entities | Access to the own computer, three boxes, check by Auriga, tools, limits, memory | AW-BOX, AW-SEC-05 to 07, AW-API |
+| **W4b** Boxes of the entities | Access to the own computer, three boxes, check by Auriga, tools, limits, memory | AW-BOX, AW-POR-02, AW-SEC-05 to 07, AW-API |
 | **W5** Protected area | Accounts, status reports, discussion | AW-PRO, AW-SEC-04 |
 
 ## A step is done when

@@ -16,6 +16,7 @@ from tools import deploy as d, navigation as n, reading as r
 NAVIGATION = d.ROOT / 'releases/2026-12-24-navigation'
 PORTRAITS = d.ROOT / 'releases/2026-12-24-portraits'
 NAMES = ('dione', 'inanna', 'nisaba')
+IMAGES = d.ROOT / 'images'
 LINK = b'<a class="dropdown-item" href="./de/?aaLang=de">'
 
 
@@ -123,8 +124,9 @@ class RebuildTest(unittest.TestCase):
                     r.with_portraits(path, bad)
 
     def test_sources_have_the_approved_pictures(self):
-        for name in NAMES:
-            self.assertEqual((d.ROOT / f'images/{name}.webp').read_bytes(), (PORTRAITS / f'images/{name}.webp').read_bytes())
+        self.assertEqual({f'/images/{name}.webp' for name in NAMES}, d.CURRENT_PORTRAITS.keys())
+        for path in d.CURRENT_PORTRAITS:
+            d.check_portrait(path, (d.ROOT / path[1:]).read_bytes())
 
     def test_a_changed_picture_stops_the_build(self):
         images = self.tmp / 'images'
@@ -140,6 +142,11 @@ class RebuildTest(unittest.TestCase):
         site.mkdir(parents=True)
         with patch.object(d, 'ROOT', self.tmp):
             (site / 'dione.webp').write_bytes((PORTRAITS / 'images/dione.webp').read_bytes())
+            d.rendered()
+            (site / 'inanna.webp').write_bytes((PORTRAITS / 'images/inanna.webp').read_bytes())
+            with self.assertRaisesRegex(d.Refusal, 'portrait'):
+                d.rendered()  # the picture before the change
+            shutil.copyfile(IMAGES / 'inanna.webp', site / 'inanna.webp')
             d.rendered()
             (site / 'dione.webp').write_bytes(b'other')
             with self.assertRaisesRegex(d.Refusal, 'portrait'):

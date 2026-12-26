@@ -15,7 +15,7 @@ TEXTS = ROOT / 'releases/2026-12-24-settings-texts'
 READING = ROOT / 'releases/2026-12-24-reading'
 NAVIGATION = ROOT / 'releases/2026-12-24-navigation'
 SCRIPTS = ROOT / 'js'
-IMAGES = ROOT / 'images'
+IMAGES = ROOT / 'releases/2026-12-24-portraits/images'  # the pictures of that release; images/ has the current ones
 BASE = '6b2cf7c4c985eac52788bc64'
 
 
@@ -163,7 +163,7 @@ def add_portraits(files):
     """The portrait release: introductions, German link of the concept page and cookie notice on the slides."""
     for path in deploy.PORTRAITS:
         data = (IMAGES / Path(path).name).read_bytes()
-        deploy.check_portrait(path, data)
+        deploy.check_portrait(path, data, deploy.PORTRAITS)
         files[path[1:]] = data
     for path in deploy.PORTRAIT_TEXTS:
         files[path[1:]] = reading.with_portraits(path, files[path[1:]].decode()).encode()

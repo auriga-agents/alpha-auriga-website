@@ -756,6 +756,11 @@ PORTRAITS = {
     '/images/inanna.webp': '92932a5eb8eab730a3a60d87905958979d67efe87a4bdde2c1719a684358581c',
     '/images/nisaba.webp': '3b9945c84ab46fd452e872ce5755cfc76417ea4d78bcfb6cbf2ad3ea6fc6049f',
 }
+# The new portrait of Inanna, chosen by the design authority on 26 December 2026. Only the overlay on this base may
+# replace a portrait, and only this one. PORTRAITS stays as it is, so the first portrait release can be rebuilt.
+PORTRAIT_CHANGE_BASE = '6b2f9f5f3ec230330a1b8bc2'
+PORTRAIT_CHANGE = {'/images/inanna.webp': 'fd1a2e82b1fc8f5a4ee1f38aa6c4306505b401f1e6d10371919dcc9924482f0f'}
+CURRENT_PORTRAITS = PORTRAITS | PORTRAIT_CHANGE
 # The disclosure and the alternative text on the two introduction pages.
 PORTRAIT_TEXTS = {
     '/meet.html': ('These AI-generated portraits show AI agents.', 'AI-generated portrait of {}, an AI agent'),
@@ -763,8 +768,8 @@ PORTRAIT_TEXTS = {
 }
 
 
-def check_portrait(path, data):
-    require(sha256(data) == PORTRAITS[path], f'Unreviewed portrait: {path}')
+def check_portrait(path, data, approved=CURRENT_PORTRAITS):
+    require(sha256(data) == approved[path], f'Unreviewed portrait: {path}')
 
 
 def portrait_lines(path):
@@ -949,6 +954,7 @@ REVIEWED_FILES = {
     '6b2e7986857b388b35c8a473': 'b461f3260651eb0355530ce4ed21ebca20287ae730c47a4a03782c50a400e170',
     '6b2e991ae88cafd8dd05f511': '9d1e5b4c8e38b6ba97e1cb3306aea562af35a84856c1e7e0f7dd8f216941c48a',
     '6b2f80c9154096886a7b55cf': '52f7d130aede76893efba76aab707de713d52763a2a57b1f2ab1f529673c9701',
+    PORTRAIT_CHANGE_BASE: '54315d47de8d97ce16dec4460984f137c9e7497d00d69589de2f7596054ee8f0',
 }
 
 
@@ -992,7 +998,9 @@ def overlay(directory, previous, live):
     additions = spec.get('add', {})
     portraits = isinstance(additions, dict) and additions.keys() == PORTRAITS.keys()
     collection = isinstance(additions, dict) and additions.keys() == COLLECTION_FILES.keys()
-    require(not (changes.keys() | deletions.keys()) & PORTRAITS.keys(), 'Protected portrait path')
+    portrait_change = (previous == PORTRAIT_CHANGE_BASE and changes.keys() == PORTRAIT_CHANGE.keys() and
+                       not deletions and 'add' not in spec)
+    require(portrait_change or not (changes.keys() | deletions.keys()) & PORTRAITS.keys(), 'Protected portrait path')
     # Without all four styles and scripts nothing would ask for them any more, so no deletion at all.
     require(not deletions.keys() & (COLLECTION_FILES.keys() | COLLECTION_ROOTS.keys()),
             'Protected path of the history page or bibliography')
@@ -1026,6 +1034,8 @@ def overlay(directory, previous, live):
             require(file_digest(data) == additions[path], f'Digest mismatch of an added file: {path}')
         else:
             require(file_digest(data) != changes[path], f'Overlay must change the file: {path}')
+        if portrait_change:
+            check_portrait(path, data)
         result[path] = data
     require(result.keys() == changes.keys() | additions.keys(), 'Missing overlay replacement or addition')
     published = {p: d for p, d in (live | {p: file_digest(data) for p, data in result.items()}).items()

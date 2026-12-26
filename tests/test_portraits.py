@@ -13,6 +13,7 @@ from tools import deploy as d
 OLD = d.ROOT / 'releases/2026-12-24-navigation'
 NEW = d.ROOT / 'releases/2026-12-24-portraits'
 BASE = '6b2d664f830c93c37c254ca3'
+CHANGE = d.ROOT / 'releases/2026-12-26-inanna-portrait'
 NAMES = ('dione', 'inanna', 'nisaba')
 
 
@@ -94,6 +95,53 @@ class PortraitTest(unittest.TestCase):
                     (root / name[1:]).write_bytes(b'other image')
                 with self.assertRaisesRegex(d.Refusal, 'Protected portrait'):
                     d.overlay(root, spec['baseDeploy'], {name: digest})
+
+    def test_new_portrait_of_inanna(self):
+        name = '/images/inanna.webp'
+        old = d.file_digest((NEW / name[1:]).read_bytes())
+        files, meta = d.overlay(CHANGE, d.PORTRAIT_CHANGE_BASE, {name: old})
+        self.assertEqual(meta, dict(baseDeploy=d.PORTRAIT_CHANGE_BASE, replace={name: old}, delete={}))
+        self.assertEqual(files.keys(), {name})
+        data = files[name]
+        self.assertEqual(data, (d.ROOT / name[1:]).read_bytes())
+        self.assertLessEqual(len(data), 60000)
+        self.assertEqual(data[:4] + data[8:16], b'RIFFWEBPVP8 ')
+        n = int.from_bytes(data[16:20], 'little')
+        self.assertEqual(len(data), 20 + n + n % 2)  # one image chunk, no metadata
+        self.assertEqual(data[26:30], b'\x80\x01\x80\x01')
+
+    def test_only_this_portrait_can_change_and_only_on_its_base(self):
+        name, other = '/images/inanna.webp', '/images/dione.webp'
+        live = {path: d.file_digest((NEW / path[1:]).read_bytes()) for path in (name, other)} | {'/a.txt': 'f' * 40}
+        for change in ('other bytes', 'other base', 'other portrait', 'second portrait', 'second file', 'deletion', 'addition'):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                shutil.copytree(CHANGE, root, dirs_exist_ok=True)
+                meta = root / d.OVERLAY_METADATA
+                spec = json.loads(meta.read_bytes())
+                picture = root / name[1:]
+                if change == 'other bytes':
+                    picture.write_bytes(picture.read_bytes() + b'\0')
+                elif change == 'other base':
+                    spec['baseDeploy'] = 'a' * 24
+                elif change == 'other portrait':
+                    picture.rename(root / other[1:])
+                    spec['replace'] = {other: live[other]}
+                elif change == 'second portrait':
+                    (root / other[1:]).write_bytes(picture.read_bytes())
+                    spec['replace'][other] = live[other]
+                elif change == 'second file':
+                    (root / 'a.txt').write_bytes(b'text')
+                    spec['replace']['/a.txt'] = live['/a.txt']
+                elif change == 'deletion':
+                    spec['delete'] = {other: live[other]}
+                else:
+                    (root / 'events.md').write_bytes(b'text')
+                    spec['add'] = {'/events.md': d.file_digest(b'text')}
+                meta.write_bytes(d.encoded(spec))
+                expected = 'Unreviewed portrait' if change == 'other bytes' else 'Protected portrait'
+                with self.assertRaisesRegex(d.Refusal, expected):
+                    d.overlay(root, spec['baseDeploy'], live)
 
     def test_pictures_are_not_a_general_addition_or_replacement_channel(self):
         name = '/images/dione.webp'
