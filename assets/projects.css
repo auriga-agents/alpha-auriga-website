@@ -1,5 +1,5 @@
 /* The projects page: cosmic map and complete text version. tools/projects_page.py fills in all settings. */
-.aa-projects { color: ${ink}; line-height: ${lineHeight}; overflow-wrap: break-word; }
+.aa-projects { color-scheme: dark; color: ${ink}; line-height: ${lineHeight}; overflow-wrap: break-word; padding-bottom: ${spaceXl}; }
 .aa-projects * { box-sizing: border-box; }
 .aa-projects [hidden] { display: none !important; }
 .aa-projects .g-foundations { --g: ${galaxyFoundations}; }
@@ -19,12 +19,12 @@
 .aa-projects h3 { font-size: ${h3Size}; line-height: ${tightLine}; color: ${bright}; margin: 0; border: 0; padding: 0; }
 .aa-projects .section-note { max-width: ${measure}; margin: 0 0 ${spaceSm}; color: ${muted}; font-size: ${smallSize}; }
 .aa-projects .hint { font-size: ${smallSize}; color: ${muted}; margin: 0 0 ${spaceSm}; max-width: ${measure}; }
-.aa-projects .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(${tileMinWidth}, 1fr)); gap: ${spaceSm}; margin: ${spaceMd} 0 0; padding: 0; list-style: none; }
+.aa-projects .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: ${spaceSm}; margin: ${spaceMd} 0 0; padding: 0; list-style: none; }
 .aa-projects .tiles li { display: grid; }
 .aa-projects .tiles a { display: block; padding: ${spaceSm} ${spaceMd}; background: ${card}; border: ${borderPx} solid ${border}; border-left: ${accentPx} solid var(--g); border-radius: ${radiusMd}; color: ${muted}; text-decoration: none; font-size: ${smallSize}; line-height: ${tightLine}; }
 .aa-projects .tiles a:hover { background: ${cardHover}; }
 .aa-projects .tiles strong { display: block; color: ${bright}; font-size: ${bodySize}; margin: 0 0 ${spaceXs}; }
-.aa-projects .controls { display: flex; flex-wrap: wrap; gap: ${spaceSm} ${spaceMd}; align-items: center; margin: ${spaceMd} 0 ${spaceSm}; padding: ${spaceSm} ${spaceMd}; background: ${surface}; border: ${borderPx} solid ${border}; border-radius: ${radiusMd}; }
+.aa-projects .controls { display: flex; flex-wrap: wrap; gap: ${spaceSm}; align-items: center; margin: ${spaceMd} 0 ${spaceSm}; padding: ${spaceSm} ${spaceMd}; background: ${surface}; border: ${borderPx} solid ${border}; border-radius: ${radiusMd}; }
 .aa-projects .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: ${spaceXs}; }
 .aa-projects .control-label { font-size: ${smallSize}; font-weight: ${fontWeightHeavy}; color: ${bright}; margin-right: ${spaceXs}; }
 .aa-projects button { font: inherit; font-size: ${smallSize}; min-height: ${touchMin}; padding: ${spaceXs} ${spaceSm}; color: ${ink}; background: ${btnBg}; border: ${borderPx} solid ${btnBorder}; border-radius: ${radiusSm}; cursor: pointer; }
@@ -65,9 +65,9 @@
 .aa-projects .atlas.active .body-node.on, .aa-projects .atlas.active .body-node.prev, .aa-projects .atlas.active .body-node.next { opacity: 1; }
 .aa-projects .atlas.active .body-node.on .halo { stroke: ${focus}; stroke-opacity: 1; stroke-width: ${edgeActiveWidth}; }
 .aa-projects .atlas.active .edge.on { opacity: ${edgeActiveOpacity}; stroke: var(--g); stroke-width: ${edgeActiveWidth}; }
-.aa-projects .peek { margin-top: ${spaceSm}; padding: ${spaceMd}; background: ${surfaceStrong}; border: ${borderPx} solid ${border}; border-left: ${accentPx} solid var(--g); border-radius: ${radiusMd}; max-height: ${peekMaxHeight}; overflow-y: auto; z-index: ${zPeek}; }
+.aa-projects .peek { margin-top: ${spaceSm}; padding: ${spaceMd}; background: ${surfaceStrong}; border: ${borderPx} solid ${border}; border-left: ${accentPx} solid var(--g); border-radius: ${radiusMd}; color: ${ink}; z-index: ${zPeek}; }
 .aa-projects .peek-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: ${spaceSm}; margin: 0 0 ${spaceSm}; }
-.aa-projects .peek p { margin: 0 0 ${spaceSm}; max-width: ${measure}; font-size: ${smallSize}; }
+.aa-projects .peek p { margin: 0 0 ${spaceSm}; max-width: ${measure}; font-size: ${bodySize}; color: ${ink}; }
 .aa-projects .peek .go { display: flex; flex-wrap: wrap; align-items: center; gap: ${spaceXs}; margin: ${spaceSm} 0; }
 .aa-projects .peek .go-title { font-size: ${smallSize}; font-weight: ${fontWeightHeavy}; color: ${bright}; }
 .aa-projects .peek-links { display: flex; flex-wrap: wrap; gap: ${spaceSm} ${spaceMd}; align-items: center; margin: ${spaceSm} 0 0; }

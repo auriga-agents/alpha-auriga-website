@@ -250,7 +250,7 @@ class Catalog:
         heads, nodes = [], []
         for g in self.galaxies:
             gname = escape(g['texts'][lang]['name'], quote=True)
-            heads.append(f'<text class="phone-galaxy g-{g["id"]}" x="{m["phoneColStart"]}" y="{y + m["phoneHeadHeight"] / 2}">{gname}</text>')
+            heads.append(f'<text class="phone-galaxy g-{g["id"]}" x="{m["phoneLabelX"]}" y="{y + m["phoneHeadHeight"] / 2}">{gname}</text>')
             y += m['phoneHeadHeight']
             for p in self.items:
                 if p['galaxy'] != g['id']:

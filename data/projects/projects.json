@@ -160,8 +160,8 @@
       "visibility": "internal",
       "parent": "",
       "wide": {
-        "x": 415,
-        "y": 118,
+        "x": 395,
+        "y": 140,
         "side": "above"
       },
       "publicLinks": [],
@@ -310,8 +310,8 @@
       "visibility": "internal",
       "parent": "",
       "wide": {
-        "x": 815,
-        "y": 112,
+        "x": 818,
+        "y": 128,
         "side": "above"
       },
       "publicLinks": [],
@@ -340,8 +340,8 @@
       "visibility": "internal",
       "parent": "",
       "wide": {
-        "x": 795,
-        "y": 270,
+        "x": 755,
+        "y": 265,
         "side": "below"
       },
       "publicLinks": [],
@@ -370,8 +370,8 @@
       "visibility": "internal",
       "parent": "",
       "wide": {
-        "x": 615,
-        "y": 282,
+        "x": 588,
+        "y": 276,
         "side": "below"
       },
       "publicLinks": [],
@@ -400,8 +400,8 @@
       "visibility": "internal",
       "parent": "",
       "wide": {
-        "x": 900,
-        "y": 195,
+        "x": 888,
+        "y": 200,
         "side": "below"
       },
       "publicLinks": [],
@@ -605,7 +605,7 @@
       "wide": {
         "x": 615,
         "y": 505,
-        "side": "above"
+        "side": "below"
       },
       "publicLinks": [],
       "texts": {
@@ -635,7 +635,7 @@
       "wide": {
         "x": 825,
         "y": 498,
-        "side": "above"
+        "side": "below"
       },
       "publicLinks": [],
       "texts": {
@@ -737,7 +737,7 @@
     { "from": "project-scaffolder", "to": "house-operations", "kind": "feeds", "bow": 16 },
     { "from": "project-scaffolder", "to": "bamaup", "kind": "builds-on", "bow": -16 },
     { "from": "project-scaffolder", "to": "mac-ai-codex", "kind": "builds-on", "bow": 18 },
-    { "from": "project-scaffolder", "to": "hassaleh-canon", "kind": "builds-on", "bow": -24 },
+    { "from": "project-scaffolder", "to": "hassaleh-canon", "kind": "builds-on", "bow": 64 },
     { "from": "project-scaffolder", "to": "idao", "kind": "builds-on", "bow": 26 },
     { "from": "project-scaffolder", "to": "alpha-auriga-website", "kind": "builds-on", "bow": 28 },
     { "from": "project-scaffolder", "to": "powsec-models", "kind": "builds-on", "bow": 22 },
@@ -748,8 +748,8 @@
     { "from": "hassaleh-canon", "to": "hassaleh-episteme", "kind": "builds-on", "bow": -16 },
     { "from": "hassaleh-canon", "to": "hassaleh-habitat", "kind": "builds-on", "bow": 18 },
     { "from": "hassaleh-canon", "to": "hassaleh-dars", "kind": "builds-on", "bow": 24 },
-    { "from": "hassaleh-canon", "to": "mul-al-lul", "kind": "builds-on", "bow": -16 },
-    { "from": "hassaleh-canon", "to": "xenolinguistics", "kind": "builds-on", "bow": -22 },
+    { "from": "hassaleh-canon", "to": "mul-al-lul", "kind": "builds-on", "bow": -74 },
+    { "from": "hassaleh-canon", "to": "xenolinguistics", "kind": "builds-on", "bow": -145 },
     { "from": "hassaleh-episteme", "to": "mac-ai-codex", "kind": "feeds", "bow": -26 },
     { "from": "hassaleh-episteme", "to": "hassaleh-nig-kas", "kind": "feeds", "bow": 20 },
     { "from": "hassaleh-habitat", "to": "hassaleh-nig-kas", "kind": "feeds", "bow": 16 },
