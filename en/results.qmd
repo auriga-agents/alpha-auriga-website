@@ -9,8 +9,9 @@ title: "Survey results"
 ```{=html}
 <style>
 /* The survey rings. tools/results.py fills in the settings and writes this style into the results page. */
+/* The rings stand free on the picture of the page, so all texts around them have the lightest colour and a dark glow. */
 .aa-room { container-type: inline-size; }
-.aa-rings { display: grid; gap: 1rem; padding: .75rem; background: rgba(0,0,0,.65); border-radius: .5rem; }
+.aa-rings { display: grid; gap: 1rem; color: #ffffff; text-shadow: 0 0 .25rem #000000, 0 0 .25rem #000000; }
 .aa-rings h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
 .aa-rings figure { margin: 0; }
 .aa-rings figcaption { margin-top: .5rem; font-size: 1rem; text-align: center; color: inherit; }
@@ -19,10 +20,13 @@ title: "Survey results"
 .aa-pair .aa-ring { max-width: 15rem; }
 .aa-ring path { stroke: #adafae; }
 .aa-ring text { pointer-events: none; }
-.aa-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
-.aa-legend [data-answers] { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid transparent; border-radius: 2.75rem; background: none; color: inherit; font-size: 1rem; }
+/* All buttons have the same size in every language. The last one of an odd number stands in the middle. */
+.aa-legend { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: .5rem; max-width: 24rem; margin: 1rem auto 0; padding: 0; list-style: none; }
+.aa-legend li { display: grid; }
+.aa-legend li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - .5rem) / 2); }
+.aa-legend [data-answers] { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: 0 .25rem; border: 1px solid transparent; border-radius: 2.75rem; background: none; color: inherit; font-size: clamp(.875rem, 2cqi, 1rem); line-height: 1.2; text-align: center; }
 .aa-legend svg { flex: none; width: .875rem; height: .875rem; border: 1px solid #adafae; }
-.aa-legend button[data-answers] { border-color: #adafae; background: #151b2b; cursor: pointer; }
+.aa-legend button[data-answers] { border-color: #adafae; background: #151b2b; text-shadow: none; cursor: pointer; }
 /* The underline stays when a forced-colors mode replaces the colours. It needs no room. */
 .aa-legend [aria-pressed=true][data-answers] { background: #e9ecef; color: #111111; text-decoration: underline 2px; text-underline-offset: 4px; }
 .aa-legend button:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 1px; }
@@ -30,8 +34,12 @@ title: "Survey results"
 .aa-ready output { min-height: 5.5rem; }
 .aa-ready .aa-ring g { cursor: pointer; }
 .aa-dim path { opacity: .2; }
-.aa-dim text { fill: #e9ecef; }
-@media (forced-colors: active) { .aa-dim text { fill: CanvasText; } }
+.aa-dim text { fill: #ffffff; }
+/* A forced-colors mode chooses the colour of the texts, so there they need an area of the colour that belongs to it. */
+@media (forced-colors: active) {
+  .aa-rings { background: Canvas; outline: .5rem solid Canvas; }
+  .aa-dim text { fill: CanvasText; }
+}
 @media (prefers-reduced-motion: no-preference) { .aa-ring path { transition: opacity .2s; } }
 @container (min-width: 35rem) {
   .aa-rings { grid-template: auto 1fr / 1fr 1fr; }

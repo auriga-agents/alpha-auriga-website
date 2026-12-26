@@ -18,7 +18,8 @@ from tests.test_collection import inventory as before, tree
 from tests.test_foreign import scan
 from tools import deploy as d, navigation, results as r
 
-RELEASE = d.ROOT / 'releases/2026-12-26-rings'
+RELEASE = d.ROOT / 'releases/2026-12-26-floating'
+RINGS = d.ROOT / 'releases/2026-12-26-rings'
 BARS = d.ROOT / 'releases/2026-12-25-results'  # the release before, with bars instead of rings
 HISTORY = d.ROOT / 'releases/2026-12-25-history-library'
 CONFIGURATION = d.ROOT / 'configuration/survey-2025.json'
@@ -35,8 +36,10 @@ def live(release=RELEASE):
     """The published paths before a release, as far as it needs them."""
     new = {path: d.file_digest((HISTORY / path[1:]).read_bytes()) for path in d.COLLECTION_CHANGES | d.COLLECTION_FILES.keys()}
     files = before() | new | spec(BARS)['replace']
-    if release == RELEASE:
-        files |= {path: d.file_digest((BARS / path[1:]).read_bytes()) for path in spec(BARS)['replace']}
+    for older in (BARS, RINGS, RELEASE):
+        if older == release:
+            break
+        files |= {path: d.file_digest((older / path[1:]).read_bytes()) for path in spec(older)['replace']}
     return files | spec(release)['replace']
 
 
@@ -286,8 +289,9 @@ class PageTest(unittest.TestCase):
 
     def test_every_form_has_the_same_counts_and_nothing_more(self):
         for lang, prefix in LANGUAGES.items():
-            text = (RELEASE / f'{prefix}results.md').read_text()
-            rows = [row for row in json.loads((RELEASE / f'{prefix}search.json').read_text()) if row['href'].startswith('results.html')]
+            site = r.published(SURVEY.release) | navigation.contents(RELEASE)
+            text = site[f'{prefix}results.md'].decode()
+            rows = [row for row in json.loads(site[f'{prefix}search.json']) if row['href'].startswith('results.html')]
             self.assertEqual([row['href'] for row in rows], ['results.html', *(f'results.html#{chart}' for chart in SURVEY.languages[lang]['charts'])])
             for chart, row in zip(SURVEY.languages[lang]['charts'], rows[1:]):
                 self.assertIn(f'<section id="{chart}"', self.main[lang])
@@ -331,7 +335,8 @@ class ReleaseTest(unittest.TestCase):
         return Path(tmp.name)
 
     def test_only_replacements_on_the_release_before(self):
-        for release, count, earlier in ((BARS, 21, SURVEY.release['earlier'][:-1]), (RELEASE, 10, SURVEY.release['earlier'])):
+        for release, count, earlier in ((BARS, 21, SURVEY.release['earlier'][:-2]), (RINGS, 10, SURVEY.release['earlier'][:-1]),
+                                        (RELEASE, 5, SURVEY.release['earlier'])):
             with self.subTest(release=release.name):
                 files, info = d.overlay(release, spec(release)['baseDeploy'], live(release))
                 self.assertEqual((len(files), info['delete'], 'add' in info), (count, {}, False))
@@ -344,7 +349,7 @@ class ReleaseTest(unittest.TestCase):
 
     def test_nothing_changes_but_the_charts_and_the_german_words(self):
         """tests/test_collection.py shows that the German pages were the same with the earlier words."""
-        prior, new = r.published(SURVEY.release), navigation.contents(RELEASE)
+        prior, new = r.published({'earlier': SURVEY.release['earlier'][:-1]}), navigation.contents(RINGS)
         self.assertEqual(new.keys(), {prefix + name for prefix in LANGUAGES.values() for name in ('results.html', 'results.md', 'search.json')}
                          | {'de/events.html', 'de/events.md', 'de/bibliography.html', 'de/bibliography.md'})
         for prefix in LANGUAGES.values():
@@ -357,8 +362,23 @@ class ReleaseTest(unittest.TestCase):
                 if not before['href'].startswith(changed):
                     self.assertEqual(before, after)
 
+    def test_only_the_ring_styles_and_five_phrases_change(self):
+        prior, new = r.published(SURVEY.release), navigation.contents(RELEASE)
+        self.assertEqual(new.keys(), {'results.html', 'de/results.html', 'de/bibliography.html', 'de/bibliography.md', 'de/search.json'})
+        for path, data in new.items():
+            old, now = prior[path].decode(), data.decode()
+            if path.endswith('results.html'):
+                pattern = r'<style>\s*/\* The survey rings.*?</style>'
+                self.assertEqual(re.subn(pattern, '', old, flags=re.S), (re.sub(pattern, '', now, flags=re.S), 1))
+            else:
+                for pair, word in (('Autorinnen und Autoren', 'Autoren'), ('Sprecherinnen und Sprechern', 'Sprechern'),
+                                   ('Mathematikerinnen und Mathematiker', 'Mathematiker')):
+                    old = old.replace(pair, word)
+                self.assertTrue(old == now, path)
+
     def test_without_the_approval_or_with_one_changed_byte_it_is_refused(self):
-        for release, names in ((BARS, ('results.html', 'about.html', 'index.html')), (RELEASE, ('results.html', 'events.html', 'bibliography.html'))):
+        for release, names in ((BARS, ('results.html', 'about.html', 'index.html')), (RINGS, ('results.html', 'events.html', 'bibliography.html')),
+                               (RELEASE, ('results.html', 'bibliography.html'))):
             base = spec(release)['baseDeploy']
             with patch.dict(d.REVIEWED_FILES):
                 del d.REVIEWED_FILES[base]

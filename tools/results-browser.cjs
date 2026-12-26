@@ -74,6 +74,9 @@ fs.mkdirSync(shots, {recursive: true});
   // The parts of all rings in the order of the page, as the answers that they stand for.
   const parts = [...names.map(id => [id]), ...groups.flatMap(({row}) => settings.merged.filter(entry => row[entry.id]).map(entry => entry.of))];
   const expect = async (page, lang, chosen, tops) => {
+    // The page can handle an input a moment later. One without effect still fails below.
+    await page.waitForFunction(pressed => [...document.querySelectorAll('.aa-legend button')].map(b => b.getAttribute('aria-pressed')).join() === pressed,
+      names.map(id => chosen.includes(id)).join()).catch(() => {});
     const now = await state(page);
     assert.deepEqual(now.pressed, names.map(id => chosen.includes(id)));
     assert.deepEqual(now.dim, parts.map(of => chosen.length > 0 && !of.some(id => chosen.includes(id))));
@@ -84,6 +87,7 @@ fs.mkdirSync(shots, {recursive: true});
   const widest = limits.sizes.reduce((a, b) => a.width > b.width ? a : b);
   const narrowest = limits.sizes.reduce((a, b) => a.width < b.width ? a : b);
 
+  const sameSize = {};
   for (const [lang, texts] of Object.entries(languages)) for (const viewport of limits.sizes) {
     const {width} = viewport;
     for (const js of [true, false]) {
@@ -108,8 +112,29 @@ fs.mkdirSync(shots, {recursive: true});
       const paint = await page.evaluate(all => all.map(color => { const {style} = document.createElement('i'); style.color = color; return style.color; }), settings.answers.map(answer => answer.fill));
       assert.deepEqual(colors, paint.map(color => [color, 'none']));
       assert.equal(await main.getByRole('img', {name: /\d/}).count(), small.length + 1);
-      const chips = await page.locator('.aa-legend [data-answers]').evaluateAll(all => all.map(e => ({height: e.getBoundingClientRect().height, width: e.getBoundingClientRect().width, size: parseFloat(getComputedStyle(e).fontSize)})));
+      const chips = await page.locator('.aa-legend [data-answers]').evaluateAll(all => all.map(e => {
+        const {left, top, width, height} = e.getBoundingClientRect(), range = document.createRange();
+        range.selectNodeContents(e.lastChild);
+        return {width, height, top, middle: left + width / 2, lines: new Set([...range.getClientRects()].map(box => Math.round(box.top))).size, size: parseFloat(getComputedStyle(e).fontSize)};
+      }));
       for (const chip of chips) assert.ok(Math.min(chip.height, chip.width) >= limits.touchTarget && chip.size >= limits.smallestText, JSON.stringify(chip));
+      // The buttons are equal in every language, two in a row and the last one in the middle, and each label has one line.
+      if (!(width in sameSize)) sameSize[width] = [chips[0].width, chips[0].height].map(Math.round);
+      assert.deepEqual(chips.map(chip => [chip.width, chip.height].map(Math.round)), names.map(() => sameSize[width]), 'size of the buttons');
+      assert.ok(chips.every(chip => chip.lines === 1), 'labels with two lines');
+      assert.deepEqual(chips.map(chip => Math.round((chip.top - chips[0].top) / (chips[2].top - chips[0].top))), names.map((_, i) => Math.floor(i / 2)));
+      assert.ok(Math.abs(chips.at(-1).middle - (chips[0].middle + chips[1].middle) / 2) <= limits.edge, 'the last button in the middle');
+      // The rings stand free on the picture of the page.
+      const behind = await page.locator('.aa-room, .aa-room *:not(button, svg *)').evaluateAll(all => all.map(e => getComputedStyle(e)).map(s => [s.backgroundColor, s.backgroundImage, s.boxShadow].join()));
+      const clear = await page.evaluate(() => {
+        const probe = document.createElement('span');
+        probe.style.background = 'transparent';
+        document.body.append(probe);
+        const color = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return [color, 'none', 'none'].join();
+      });
+      assert.deepEqual([...new Set(behind)], [clear]);
       assert.equal(await page.locator('.aa-legend button').count(), js ? names.length : 0);
       const file = [pages.results, lang, width, ...(js ? [] : ['no-script'])].join('-');
       await page.screenshot({path: path.join(shots, file + '.png'), fullPage: true});
@@ -166,21 +191,24 @@ fs.mkdirSync(shots, {recursive: true});
     ok(`highlight by mouse, touch and keyboard ${lang} ${width}`);
   }
 
-  // Lowest contrast of each number in the rings. The colour of the text is the computed one, and the picture shows that it is
-  // painted. What is behind comes from a second picture without the numbers, and the worst pixel in the box of the number counts.
+  // Lowest contrast of each number in the rings and of each text around them. The colour of the text is the computed one, and the picture shows that it is
+  // painted. What is behind comes from a second picture without the texts but with their glow, and the worst pixel in the box of the text counts.
   const reader = await (await browser.newContext()).newPage();
-  const contrasts = async page => {
+  // The background picture stands still while the page moves, so a text can lie on any part of it: look at several places.
+  const contrasts = async (page, block) => {
     const found = [];
-    for (const ring of await page.locator('.aa-ring').all()) {
-      const texts = await ring.evaluate(svg => {
-        svg.scrollIntoView({block: 'center', behavior: 'instant'});
-        return [...svg.querySelectorAll('text')].map(e => {
-          const {left, top, right, bottom} = e.getBoundingClientRect(), color = getComputedStyle(e).fill;
-          return {text: e.textContent, dim: !!e.closest('.aa-dim'), color, box: [Math.floor(left), Math.floor(top), Math.ceil(right), Math.ceil(bottom)]};
+    for (const place of await page.locator('.aa-ring, .aa-rings h2, .aa-rings figcaption, .aa-rings output:not(:empty)').all()) {
+      const texts = await place.evaluate((element, block) => {
+        element.scrollIntoView({block, behavior: 'instant'});
+        return (element.matches('svg') ? [...element.querySelectorAll('text')] : [element]).map(e => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          const {left, top, right, bottom} = (e === element ? range : e).getBoundingClientRect(), color = getComputedStyle(e)[e === element ? 'color' : 'fill'];
+          return {text: e.textContent, dim: !!e.closest('.aa-dim'), color, box: [left, top, right, bottom].map((v, i) => Math.min(Math.max(i < 2 ? Math.floor(v) : Math.ceil(v), 0), i % 2 ? innerHeight : innerWidth))};
         });
-      });
+      }, block);
       await page.waitForTimeout(limits.settleMs);
-      const show = value => ring.evaluate((svg, value) => { for (const e of svg.querySelectorAll('text')) e.style.visibility = value; }, value);
+      const show = value => place.evaluate((element, value) => { for (const e of element.matches('svg') ? element.querySelectorAll('text') : [element]) { if (value && !matchMedia('(forced-colors: active)').matches && !e.matches('text')) e.style.color = 'transparent'; else Object.assign(e.style, {visibility: value, color: ''}); } }, value);
       const full = await page.screenshot();
       await show('hidden');
       const empty = await page.screenshot();
@@ -212,19 +240,31 @@ fs.mkdirSync(shots, {recursive: true});
     await page.evaluate(() => scrollTo(0, 0));
     return found;
   };
-  const readable = async (page, what) => {
-    const all = await contrasts(page), low = all.reduce((a, b) => a.ratio < b.ratio ? a : b);
-    console.log(`   ${what}: ${all.length} numbers, ${all.filter(one => one.dim).length} dimmed, smallest contrast ${low.ratio.toFixed(2)} (${low.text}, ${low.color})`);
+  const readable = async (page, what, block) => {
+    const all = await contrasts(page, block), low = all.reduce((a, b) => a.ratio < b.ratio ? a : b);
+    console.log(`   ${what}: ${all.length} texts, ${all.filter(one => one.dim).length} dimmed, smallest contrast ${low.ratio.toFixed(2)} (${low.text}, ${low.color})`);
     assert.ok(all.every(one => one.painted), JSON.stringify(all.filter(one => !one.painted)));
     assert.ok(low.ratio >= limits.contrast.smallest, JSON.stringify(all.filter(one => one.ratio < limits.contrast.smallest)));
   };
+
+  for (const lang of Object.keys(languages)) for (const viewport of limits.sizes) {
+    const {page, close} = await open(lang, pages.results, viewport, true, {});
+    const file = [pages.results, lang, viewport.width, 'on the picture'].join('-');
+    for (const id of [null, ...names]) {
+      if (id) await page.locator('.aa-legend button').nth(names.indexOf(id)).click();
+      await page.mouse.move(0, 0);
+      for (const block of ['start', 'center', 'end']) await readable(page, `${file}, ${id ? languages[lang].answers[id] : 'no highlight'}, ${block}`, block);
+    }
+    await close();
+    ok(file);
+  }
 
   // A forced-colors mode replaces the colours of the buttons. The pressed one must still look different, and nothing may move.
   for (const lang of Object.keys(languages)) for (const viewport of [narrowest, widest]) for (const colorScheme of ['light', 'dark']) {
     const {page, close} = await open(lang, pages.results, viewport, true, {forcedColors: 'active', colorScheme});
     assert.ok(await page.evaluate(() => matchMedia('(forced-colors: active)').matches));
     const file = [pages.results, lang, viewport.width, 'forced-colors', colorScheme].join('-');
-    await readable(page, file + ', no highlight');
+    await readable(page, file + ', no highlight', 'center');
     const buttons = () => page.locator('.aa-legend button').evaluateAll(all => all.map(e => {
       const {x, y, width, height} = e.getBoundingClientRect(), style = getComputedStyle(e);
       return {box: [x + scrollX, y + scrollY, width, height], back: style.backgroundColor, line: style.textDecorationLine, thickness: style.textDecorationThickness};
@@ -241,7 +281,7 @@ fs.mkdirSync(shots, {recursive: true});
     assert.deepEqual(now.map(button => button.line), names.map(id => id === chosen ? 'underline' : 'none'));
     assert.equal(now[place].thickness, look.pressedLine);
     await page.waitForTimeout(limits.settleMs);
-    await readable(page, file + ', highlight');
+    await readable(page, file + ', highlight', 'center');
     await page.screenshot({path: path.join(shots, file + '.png'), fullPage: true});
     await page.locator('.aa-legend').screenshot({path: path.join(shots, file + '-legend.png')});
     await page.locator('.aa-legend button').nth(place).click();
@@ -250,7 +290,7 @@ fs.mkdirSync(shots, {recursive: true});
     const other = names.find(id => merged(id) !== merged(chosen));
     await page.locator('.aa-legend button').nth(names.indexOf(other)).click();
     await expect(page, lang, [other], null);
-    await readable(page, file + ', other highlight');
+    await readable(page, file + ', other highlight', 'center');
     await close();
     ok(file);
   }

@@ -65,6 +65,11 @@ BEFORE = {
         ('von {people} Menschen und Gruppen', 'von {people} Personen und Gruppen'),
     ),
     'data/library/works.json': (
+        ('Mathematiker können Wahrheiten', 'Mathematikerinnen und Mathematiker können Wahrheiten'),
+        ('übernehmen die Autoren aus WordNet', 'übernehmen die Autorinnen und Autoren aus WordNet'),
+        ('Gemeinsam mit Sprechern schufen', 'Gemeinsam mit Sprecherinnen und Sprechern schufen'),
+        ('Die Autoren empfehlen deshalb zu untersuchen', 'Die Autorinnen und Autoren empfehlen deshalb zu untersuchen'),
+        ('Darin sehen die Autoren einen Grund', 'Darin sehen die Autorinnen und Autoren einen Grund'),
         ('wenn der Fragesteller es so will', 'wenn der Fragende es so will'),
         ('Redner warnen vor eigenen Eindrücken', 'Vortragende warnen vor eigenen Eindrücken'),
         ('durchschnittliche Fragesteller sie nach fünf Minuten', 'durchschnittliche Fragende sie nach fünf Minuten'),

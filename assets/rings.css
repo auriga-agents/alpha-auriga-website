@@ -1,6 +1,7 @@
 /* The survey rings. tools/results.py fills in the settings and writes this style into the results page. */
+/* The rings stand free on the picture of the page, so all texts around them have the lightest colour and a dark glow. */
 .aa-room { container-type: inline-size; }
-.aa-rings { display: grid; gap: ${gap}; padding: ${padding}; background: ${background}; border-radius: ${corner}; }
+.aa-rings { display: grid; gap: ${gap}; color: ${text}; text-shadow: 0 0 ${glow} ${glowColor}, 0 0 ${glow} ${glowColor}; }
 .aa-rings h2 { margin: 0 0 ${space}; font-size: ${headingSize}; }
 .aa-rings figure { margin: 0; }
 .aa-rings figcaption { margin-top: ${space}; font-size: ${textSize}; text-align: center; color: inherit; }
@@ -9,10 +10,13 @@
 .aa-pair .aa-ring { max-width: ${largestSmall}; }
 .aa-ring path { stroke: ${outline}; }
 .aa-ring text { pointer-events: none; }
-.aa-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: ${space}; margin: ${gap} 0 0; padding: 0; list-style: none; }
-.aa-legend [data-answers] { display: flex; align-items: center; gap: ${space}; min-height: ${touch}; padding: 0 ${padding}; border: ${line} solid transparent; border-radius: ${touch}; background: none; color: inherit; font-size: ${textSize}; }
+/* All buttons have the same size in every language. The last one of an odd number stands in the middle. */
+.aa-legend { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: ${space}; max-width: ${largest}; margin: ${gap} auto 0; padding: 0; list-style: none; }
+.aa-legend li { display: grid; }
+.aa-legend li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - ${space}) / 2); }
+.aa-legend [data-answers] { display: flex; align-items: center; justify-content: center; gap: ${space}; min-height: ${touch}; padding: 0 ${chipPadding}; border: ${line} solid transparent; border-radius: ${touch}; background: none; color: inherit; font-size: clamp(${chipSize}, ${chipGrow}, ${textSize}); line-height: ${chipLine}; text-align: center; }
 .aa-legend svg { flex: none; width: ${swatch}; height: ${swatch}; border: ${line} solid ${outline}; }
-.aa-legend button[data-answers] { border-color: ${outline}; background: ${chip}; cursor: pointer; }
+.aa-legend button[data-answers] { border-color: ${outline}; background: ${chip}; text-shadow: none; cursor: pointer; }
 /* The underline stays when a forced-colors mode replaces the colours. It needs no room. */
 .aa-legend [aria-pressed=true][data-answers] { background: ${pressed}; color: ${pressedText}; text-decoration: underline ${pressedLine}; text-underline-offset: ${pressedGap}; }
 .aa-legend button:focus-visible { outline: ${focusLine} solid ${focus}; outline-offset: ${line}; }
@@ -21,7 +25,11 @@
 .aa-ready .aa-ring g { cursor: pointer; }
 .aa-dim path { opacity: ${dim}; }
 .aa-dim text { fill: ${dimText}; }
-@media (forced-colors: active) { .aa-dim text { fill: CanvasText; } }
+/* A forced-colors mode chooses the colour of the texts, so there they need an area of the colour that belongs to it. */
+@media (forced-colors: active) {
+  .aa-rings { background: Canvas; outline: ${space} solid Canvas; }
+  .aa-dim text { fill: CanvasText; }
+}
 @media (prefers-reduced-motion: no-preference) { .aa-ring path { transition: opacity ${fade}; } }
 @container (min-width: ${wide}) {
   .aa-rings { grid-template: auto 1fr / 1fr 1fr; }

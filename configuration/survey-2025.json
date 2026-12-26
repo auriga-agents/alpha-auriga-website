@@ -177,11 +177,13 @@
       "largestSmall": "15rem",
       "gap": "1rem",
       "space": ".5rem",
-      "padding": ".75rem",
-      "corner": ".5rem",
       "headingSize": "1.25rem",
       "textSize": "1rem",
       "touch": "2.75rem",
+      "chipSize": ".875rem",
+      "chipGrow": "2cqi",
+      "chipPadding": ".25rem",
+      "chipLine": "1.2",
       "swatch": ".875rem",
       "line": "1px",
       "focusLine": "3px",
@@ -189,8 +191,10 @@
       "countsHeight": "5.5rem",
       "fade": ".2s",
       "dim": ".2",
-      "dimText": "#e9ecef",
-      "background": "rgba(0,0,0,.65)",
+      "dimText": "#ffffff",
+      "text": "#ffffff",
+      "glow": ".25rem",
+      "glowColor": "#000000",
       "outline": "#adafae",
       "chip": "#151b2b",
       "pressed": "#e9ecef",
@@ -237,14 +241,15 @@
     }
   },
   "release": {
-    "baseDeploy": "6b2e991ae88cafd8dd05f511",
+    "baseDeploy": "6b2f80c9154096886a7b55cf",
     "earlier": [
       "releases/2026-12-24-settings",
       "releases/2026-12-24-reading",
       "releases/2026-12-24-navigation",
       "releases/2026-12-24-portraits",
       "releases/2026-12-25-history-library",
-      "releases/2026-12-25-results"
+      "releases/2026-12-25-results",
+      "releases/2026-12-26-rings"
     ],
     "searchIndex": "search.json",
     "pages": {

@@ -63,7 +63,7 @@ The corrected sentence on inner speech is in `data/reading/events.json`. The reb
 python3 -m tools.results configuration/survey-2025.json count ANSWERS   # private file outside the repository
 python3 -m tools.results configuration/survey-2025.json pages           # en/results.qmd and de/results.qmd
 python3 -m tools.results configuration/survey-2025.json build ../rings-overlay
-diff -qr releases/2026-12-26-rings ../rings-overlay
+diff -qr releases/2026-12-26-floating ../rings-overlay
 python3 -m unittest tests.test_results tests.test_literals
 node tools/results-browser.cjs configuration/survey-2025.json SNAPSHOT ../rings-overlay SCREENSHOTS
 ```
@@ -75,6 +75,7 @@ node tools/results-browser.cjs configuration/survey-2025.json SNAPSHOT ../rings-
 - **The rule for the count** (`certain`): no answer may be certain for a reader who has all charts and knows who took part and the shown characteristics of everyone, not even if this reader took part too. `count` stops otherwise. Run it again before you add a chart, split a group or split an answer: one more chart can be harmless alone and tell an answer together with the others.
 - **Charts.** Static SVG rings with the counts in the parts and the number of people in the middle. The colours of the answers are those of the original charts. The text alternative, the text copy and the search entries have the same counts.
 - **Highlight.** `assets/rings.js` makes buttons of the legend. A click or a tap on an answer, in the legend or in a ring, highlights it in all rings and shows its counts by group; a second one removes the highlight. The keyboard uses the legend. The script shows only counts that the rings have too, so it needs no new check. Without it the page has the same content. The browser test measures the contrast of every number with forced colours, in a light and a dark scheme.
+- **Background and legend.** The rings have no backdrop except the system canvas in forced colors. The buttons use two equal columns, equal rows and a centered last button. Long labels can wrap on narrow screens. The browser check compares sizes in both languages and samples text contrast at different scroll positions.
 - **Large ring on the left.** The style asks for the width of the text column, not of the window, because the column is narrower on a tablet than on a large phone.
 - **The release with bars** (`2026-12-25-results`) can no longer be rebuilt, because the code draws rings now. Its files stay in `releases/`.
 

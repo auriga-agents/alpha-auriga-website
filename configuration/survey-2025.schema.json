@@ -284,14 +284,6 @@
               "type": "string",
               "pattern": "^(?:[\\d.]+rem)$"
             },
-            "padding": {
-              "type": "string",
-              "pattern": "^(?:[\\d.]+rem)$"
-            },
-            "corner": {
-              "type": "string",
-              "pattern": "^(?:[\\d.]+rem)$"
-            },
             "headingSize": {
               "type": "string",
               "pattern": "^(?:[\\d.]+rem)$"
@@ -304,6 +296,25 @@
               "description": "Height of a button.",
               "type": "string",
               "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "chipSize": {
+              "description": "Smallest text of a button. The largest is `textSize`.",
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "chipGrow": {
+              "description": "Text of a button between these two, as a part of the width of the text column.",
+              "type": "string",
+              "pattern": "^(?:[\\d.]+cqi)$"
+            },
+            "chipPadding": {
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "chipLine": {
+              "description": "Line height in a button, for a label that needs two lines.",
+              "type": "string",
+              "pattern": "^(?:[\\d.]+)$"
             },
             "swatch": {
               "type": "string",
@@ -339,9 +350,18 @@
               "type": "string",
               "pattern": "^(?:#[0-9a-f]{6})$"
             },
-            "background": {
+            "text": {
               "type": "string",
-              "pattern": "^(?:rgba\\([\\d,.]+\\))$"
+              "pattern": "^(?:#[0-9a-f]{6})$"
+            },
+            "glow": {
+              "description": "Width of the glow around the texts. There is no area behind them.",
+              "type": "string",
+              "pattern": "^(?:[\\d.]+rem)$"
+            },
+            "glowColor": {
+              "type": "string",
+              "pattern": "^(?:#[0-9a-f]{6})$"
             },
             "outline": {
               "type": "string",
@@ -380,11 +400,13 @@
             "largestSmall",
             "gap",
             "space",
-            "padding",
-            "corner",
             "headingSize",
             "textSize",
             "touch",
+            "chipSize",
+            "chipGrow",
+            "chipPadding",
+            "chipLine",
             "swatch",
             "line",
             "focusLine",
@@ -393,7 +415,9 @@
             "fade",
             "dim",
             "dimText",
-            "background",
+            "text",
+            "glow",
+            "glowColor",
             "outline",
             "chip",
             "pressed",

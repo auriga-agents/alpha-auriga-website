@@ -9,7 +9,7 @@ from tools import navigation, results, settings
 
 ROOT = Path(__file__).resolve().parents[1]
 WORDS = settings.load(ROOT / 'configuration/german-words.json')
-RELEASE = ROOT / 'releases/2026-12-26-rings'
+RELEASE = ROOT / 'releases/2026-12-26-floating'
 PATTERN = re.compile('|'.join([rf'(?<![a-zäöüß]){word}[nrsm]?(?![a-zäöüß])' for word in WORDS['words']] + [entry['pattern'] for entry in WORDS['patterns']]))
 
 

@@ -17,6 +17,7 @@ from tests.test_gate import inventory as before
 from tools import collection as c, deploy as d, history_page as h, library_page as l, reading
 
 RELEASE = d.ROOT / 'releases/2026-12-25-history-library'
+LATEST = d.ROOT / 'releases/2026-12-26-floating'
 NEWER = d.ROOT / 'releases/2026-12-26-rings'  # the German pages with other words
 PORTRAITS = d.ROOT / 'releases/2026-12-24-portraits'
 NAVIGATION = d.ROOT / 'releases/2026-12-24-navigation'
@@ -30,7 +31,7 @@ def tree(root):
 
 def newest(path):
     """A file of these pages as it was published last."""
-    return next(root / path for root in (NEWER, RELEASE) if (root / path).exists())
+    return next(root / path for root in (LATEST, NEWER, RELEASE) if (root / path).exists())
 
 
 def spec(root):
@@ -279,7 +280,8 @@ class ContentTest(unittest.TestCase):
 
     def test_text_copies_and_search_entries(self):
         for lang, prefix in LANGUAGES.items():
-            rows, before = (json.loads((root / prefix / 'search.json').read_text()) for root in (NEWER, RELEASE))
+            rows = json.loads(newest(prefix + 'search.json').read_text())
+            before = json.loads((RELEASE / prefix / 'search.json').read_text())
             older = json.loads((NAVIGATION / prefix / 'search.json').read_text())
             for name in PAGES:
                 own = [r for r in rows if r['href'].split('#')[0] == name + '.html']

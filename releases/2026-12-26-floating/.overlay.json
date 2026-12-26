@@ -1,0 +1,11 @@
+{
+  "baseDeploy": "6b2f80c9154096886a7b55cf",
+  "delete": {},
+  "replace": {
+    "/de/bibliography.html": "57e0ef2614ea43acfec05dc8e3a658e7d12c5305",
+    "/de/bibliography.md": "06d0fc35d914b73df48172685eb76fbe02a50311",
+    "/de/results.html": "8d3752c5b22ac2a24a81b6eaef8db6fbd4a6e6f6",
+    "/de/search.json": "2c3cfc0f6432b95fc84d8eaceb7ea41751f65cdf",
+    "/results.html": "5b06dc20c34a5673dbfbced07f690315ba2ca276"
+  }
+}

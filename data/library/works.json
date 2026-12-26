@@ -3069,7 +3069,7 @@
   "de": {
    "significance": "Penrose trug ein Argument aus der mathematischen Logik in die Debatte über KI. Nach der Internet Encyclopedia of Philosophy belebte das Buch einen Gedankengang neu, den der Philosoph J. R. Lucas 1961 vorgelegt hatte. Die Zeitschrift Behavioral and Brain Sciences druckte 1990 eine Zusammenfassung des Buches samt Erwiderungen, darunter „Why you’ll never know whether Roger Penrose is a computer“; 1993 folgten weitere.",
    "core": [
-    "Mathematikerinnen und Mathematiker können Wahrheiten erkennen, die kein festes Rechenverfahren beweisen kann. Daraus schließt Penrose, dass menschliches Verstehen mehr ist als das Ausführen eines Programms.",
+    "Mathematiker können Wahrheiten erkennen, die kein festes Rechenverfahren beweisen kann. Daraus schließt Penrose, dass menschliches Verstehen mehr ist als das Ausführen eines Programms.",
     "Penrose wendet sich gegen die „starke KI“, also gegen die Ansicht, Denken sei bloß das Abarbeiten eines Verfahrens. Penrose geht weiter als John Searle: Nicht einmal die äußeren Anzeichen bewussten Denkens lassen sich demnach durch Rechnen richtig nachbilden.",
     "Wo Quantenphysik und klassische Physik aufeinandertreffen, klafft laut Penrose eine Lücke, die nur eine neue Physik schließen kann. Wie das bewusste Gehirn diese nutzen könnte, darüber spekuliert das Buch, wie Penrose selbst sagt."
    ],
@@ -4513,7 +4513,7 @@
   "de": {
    "significance": "ImageNet gab der Bilderkennung Millionen Bilder in guter Auflösung, deren Zuordnung zu Kategorien Menschen geprüft hatten. Ein jährlicher Wettbewerb mit einem Teil der Bilder machte Verfahren vergleichbar. Die Veranstalter beschreiben 2012 als Wendepunkt, als ein großes neuronales Netz klar gewann.",
    "core": [
-    "Fortschritte in der Bilderkennung brauchen eine große, sorgfältig geordnete Bildsammlung. Ihre Kategorien übernehmen die Autorinnen und Autoren aus WordNet, einem Wörterbuch, das Begriffe nach Bedeutung ordnet.",
+    "Fortschritte in der Bilderkennung brauchen eine große, sorgfältig geordnete Bildsammlung. Ihre Kategorien übernehmen die Autoren aus WordNet, einem Wörterbuch, das Begriffe nach Bedeutung ordnet.",
     "Eine solche Sammlung lässt sich mit Suchmaschinen und vielen bezahlten Helfern im Internet aufbauen. Mehrere Menschen prüfen jedes Bild, und schwierige Begriffe verlangen mehr Übereinstimmung als leichte.",
     "Im Jahr 2009 umfasste die Sammlung 3,2 Millionen Bilder in 5.247 Kategorien. In einer Stichprobe von 80 Kategorien waren im Schnitt 99,7 Prozent der Bilder richtig zugeordnet."
    ],
@@ -7984,7 +7984,7 @@
    "limits": "Ten languages stand for a small part of the more than 2,000 on the continent, and the texts come only from news. Names of four or more words and names absent from the training data remained difficult; the agreement between annotators was high partly because they settled differences together."
   },
   "de": {
-   "significance": "Viele Sprachwerkzeuge funktionieren für afrikanische Sprachen kaum, auch weil geprüfte Beispieldaten fehlen. Gemeinsam mit Sprecherinnen und Sprechern schufen die Beteiligten die erste große, frei verfügbare Sammlung, mit der sich das Erkennen von Personen-, Orts- und Organisationsnamen in zehn afrikanischen Sprachen trainieren und prüfen lässt. Ein Folgeprojekt weitete die Arbeit 2022 auf 20 Sprachen aus.",
+   "significance": "Viele Sprachwerkzeuge funktionieren für afrikanische Sprachen kaum, auch weil geprüfte Beispieldaten fehlen. Gemeinsam mit Sprechern schufen die Beteiligten die erste große, frei verfügbare Sammlung, mit der sich das Erkennen von Personen-, Orts- und Organisationsnamen in zehn afrikanischen Sprachen trainieren und prüfen lässt. Ein Folgeprojekt weitete die Arbeit 2022 auf 20 Sprachen aus.",
    "core": [
     "Gute Daten für vernachlässigte Sprachen lassen sich schaffen, wenn Menschen, die sie sprechen, mit Fachleuten für Sprache und Informatik zusammenarbeiten. Freiwillige aus den jeweiligen Regionen kennzeichneten Namen in lokalen Nachrichten, besprachen Abweichungen in Workshops und werden als Mitverfasser des Aufsatzes genannt.",
     "Modelle, die bereits mit vielen Sprachen trainiert wurden, sind ein brauchbarer Ausgangspunkt; zusätzliches Training mit unbeschrifteten Texten der Zielsprache verbessert die Ergebnisse meist weiter. Sprachen, die schon im ursprünglichen Training vorkamen, schneiden tendenziell besser ab.",
@@ -8510,7 +8510,7 @@
   "de": {
    "significance": "Der Bericht ersetzte die allgemeine Frage, ob KI Bewusstsein hat, durch eine Prüfliste, die sich auf den Aufbau eines bestimmten Systems anwenden lässt. Die Verfasser entwickelten das Verfahren mit anderen in einem Zeitschriftenartikel weiter, und ein Aufsatz von 2025, der einen Autor mit dem Bericht teilt, beschreibt, dass Fachleute solche Merkmalsverfahren zunehmend befürworten.",
    "core": [
-    "Wie sich ein KI-System verhält, sagt wenig aus, weil es darauf trainiert werden kann, Menschen nachzuahmen. Die Autorinnen und Autoren empfehlen deshalb zu untersuchen, wie das System im Inneren arbeitet.",
+    "Wie sich ein KI-System verhält, sagt wenig aus, weil es darauf trainiert werden kann, Menschen nachzuahmen. Die Autoren empfehlen deshalb zu untersuchen, wie das System im Inneren arbeitet.",
     "Aus mehreren wissenschaftlichen Theorien leiten sie vierzehn Merkmale ab, etwa einen gemeinsamen Arbeitsraum mit begrenztem Platz oder die Überwachung der eigenen Wahrnehmungen. Je mehr davon ein System besitzt, desto ernster sollte man es als Kandidaten für Bewusstsein nehmen.",
     "Keines der bis 2023 untersuchten Systeme erschien als starker Kandidat. Zugleich sehen sie kein offensichtliches technisches Hindernis, Systeme mit diesen Merkmalen zu bauen, und warnen vor zwei Fehlern: Bewusstsein zu übersehen und es dort zu sehen, wo keines ist."
    ],
@@ -8646,7 +8646,7 @@
   "de": {
    "significance": "Der Artikel gab einer neuen Forschungsrichtung Namen und Programm: Organoid-Intelligenz, der Versuch, mit kleinen, im Labor gezüchteten Verbänden menschlicher Hirnzellen zu rechnen. Drei der Beteiligten verwendeten den Begriff seither in einem Artikel über die ethischen, rechtlichen und gesellschaftlichen Fragen, die solche Kulturen aufwerfen.",
    "core": [
-    "Gehirne brauchen zum Lernen viel weniger Energie und viel weniger Beispiele als Computer. Darin sehen die Autorinnen und Autoren einen Grund, lebende Hirnzellen neben Silizium als Rechenmedium zu nutzen.",
+    "Gehirne brauchen zum Lernen viel weniger Energie und viel weniger Beispiele als Computer. Darin sehen die Autoren einen Grund, lebende Hirnzellen neben Silizium als Rechenmedium zu nutzen.",
     "Heutige Zellverbände sind dafür zu klein und zu schlecht mit Nährstoffen versorgt. Der Artikel beschreibt, was nötig wäre: größere Kulturen mit einem Versorgungssystem, Elektroden, die sie umschließen, und ein Training mit Signalen und Rückmeldung.",
     "Ethik soll von Anfang an zur Forschung gehören. Fachleute für Ethik, Forscher und die Öffentlichkeit sollen gemeinsam erörtern, ob solche Kulturen etwas empfinden könnten und welche Rechte die Menschen haben, von denen die Zellen stammen."
    ],
