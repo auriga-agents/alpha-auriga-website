@@ -898,7 +898,7 @@ func TestDoubtAndOlderRelease(t *testing.T) {
 
 // The other program has an open entry: the message names what it is, and does not lead a person to accept a wrong site.
 func TestHintForAnOpenEntry(t *testing.T) {
-	const byDesign = "look at the site; use its resolve only if the site is good, otherwise see DEPLOYER-DESIGN.md"
+	const byDesign = "look at the site; start the same rollback again, or use its resolve only if the site is good"
 	prepare := func(w *stateWorld) []string { w.commit(finished()); return nil }
 	w, _ := newStateWorld(t, scenario{tool: overlayTool, damage: "list", prepare: prepare}, "open entry")
 	w.expects(1, "Refused", overlayTool, w.publishOverlay()...)
@@ -909,7 +909,7 @@ func TestHintForAnOpenEntry(t *testing.T) {
 	for _, args := range [][]string{{"check"}, {"rollback"}, watchArgs} {
 		w.expects(1, "the last rollback of tools/deploy.py has no result yet; "+byDesign, pageTool, args...)
 	}
-	w.expects(1, "The last rollback of this tool has no result yet; look at the site; run resolve only if the site is good", overlayTool, append(w.publishOverlay(), "--despite-stop")...)
+	w.expects(1, "The last rollback of this tool has no result yet; look at the site; start the same rollback again, or run resolve only if the site is good", overlayTool, append(w.publishOverlay(), "--despite-stop")...)
 
 	w, _ = newStateWorld(t, scenario{tool: pageTool, prepare: prepare}, "open entry")
 	w.answer("/submit_post", 2, false)

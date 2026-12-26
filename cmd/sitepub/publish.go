@@ -142,7 +142,7 @@ func (a *app) others(journal []record) error {
 	}
 	way := "look at the site, then use its rollback or resolve"
 	if open.Action == actionRollback {
-		way = "look at the site; use its resolve only if the site is good, otherwise see DEPLOYER-DESIGN.md"
+		way = "look at the site; start the same rollback again, or use its resolve only if the site is good"
 	}
 	return refuse("the last %s of %s has no result yet; %s", open.Action, open.Tool, way)
 }

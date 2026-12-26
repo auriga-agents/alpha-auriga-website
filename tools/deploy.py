@@ -364,7 +364,7 @@ def claim(state, live):
 def way_out(entry, commands, resolve):
     """The hint for an open entry. A rollback is not taken back, and nobody should accept a wrong site because of it."""
     if entry['action'] == 'rollback':
-        return f'look at the site; {resolve} only if the site is good, otherwise see DEPLOYER-DESIGN.md'
+        return f'look at the site; start the same rollback again, or {resolve} only if the site is good'
     return f'look at the site, then {commands}'
 
 
