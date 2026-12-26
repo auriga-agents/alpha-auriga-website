@@ -120,6 +120,7 @@ class PortraitTest(unittest.TestCase):
         self.assertEqual(data[:4] + data[8:16], b'RIFFWEBPVP8 ')
         n = int.from_bytes(data[16:20], 'little')
         self.assertEqual(len(data), 20 + n + n % 2)  # one image chunk, no metadata
+        self.assertEqual(data[26:30], b'\xe6\x04\xe6\x04')  # 1254 x 1254
 
     def test_only_this_portrait_can_change_and_only_on_its_base(self):
         name, other = '/images/inanna.webp', '/images/dione.webp'

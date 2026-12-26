@@ -45,3 +45,5 @@ Release `2026-12-26-rings` is live since 2026-12-26 09:54 CET as deploy `6b2f80c
 Release `2026-12-26-floating` is live since 2026-12-26 12:05 CET as deploy `6b2f9f5f3ec230330a1b8bc2`.
 
 Release `2026-12-26-inanna-portrait` is live since 2026-12-26 19:44 CET as deploy `6b300b1342e71ccad1d13a53`.
+
+Release `2026-12-26-inanna-background` is live since 2026-12-26 20:56 CET as deploy `6b301be902a86bf8d7afede2`.

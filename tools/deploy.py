@@ -53,6 +53,7 @@ SAFE_ROLLBACKS = frozenset({
     '6b2f80c9154096886a7b55cf',  # 2026-12-26-rings
     '6b2f9f5f3ec230330a1b8bc2',  # 2026-12-26-floating
     '6b300b1342e71ccad1d13a53',  # 2026-12-26-inanna-portrait
+    '6b301be902a86bf8d7afede2',  # 2026-12-26-inanna-background
 })
 FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
 RUNTIME = 'provided.al2'
