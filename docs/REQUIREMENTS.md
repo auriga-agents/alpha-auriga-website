@@ -2,7 +2,7 @@
 
 This page says what the website has to do next: the boxes for questions, the survey, the comments, the interface for bots, the page about our projects and the protected area. [MILESTONES.md](MILESTONES.md) puts every requirement into a delivery step. Nothing on this page is built yet unless the milestone says so.
 
-**Status:** version 0.4.0, 2026-12-26. Design authority: Ingo Giebel. Project lead: Dione.
+**Status:** version 0.4.1, 2026-12-26. Design authority: Ingo Giebel. Project lead: Dione.
 
 ## How to read this page
 
@@ -57,7 +57,7 @@ This page says what the website has to do next: the boxes for questions, the sur
 - **AW-BOX-11** What the entity learns from a question MUST be kept in its memory only in general form. Beyond that, we MUST NOT store questions and answers in readable form. (Decision) The general form has no details that point to the visitor. The rule includes logs, session records and backups. Encrypted, a question or an answer waits only as long as AW-BOX-19 allows. (Proposal)
 - **AW-BOX-12** A memory that comes from a visitor MUST be marked as such, with its time. It MUST NOT change the rules or the character of an entity. It MUST NOT be used as a fact until the entity has found the same statement in a source that no visitor wrote, and has noted that source with the memory. The project lead looks through these memories at the configured interval and deletes details that point to a visitor. (Proposal)
 - **AW-BOX-13** Nothing from the questions of one visitor MUST appear in an answer to another in a way that points to that visitor. (Proposal)
-- **AW-BOX-14** The notice of AW-GEN-04 MUST point to the box without memory. It MUST say in general terms that requests can go to Anthropic, OpenAI or Z.ai. It names no model, because the models, their replacements and the programs around them change often. (Decision) It also names the memory and the search services. (Proposal)
+- **AW-BOX-14** The notice of AW-GEN-04 MUST point to the box without memory. It MUST say in general terms that requests can go to Anthropic, Google, OpenAI or Z.ai. It names no model, because the models, their replacements and the programs around them change often. (Decision) It also names the memory and the search services. (Proposal)
 - **AW-BOX-15** Use of resources MUST be limited. (Decision) The limits hold per day, counted as AW-GEN-07 says, and for running time, number of simultaneous runs, tokens and cost. The first limit is set so that several people behind one address do not reach it in normal use. The boxes get at most the share of the own computer that the configuration gives them, and questions wait when our own work needs the computer. They wait encrypted on the own computer in the order of their arrival, at most for the time of AW-BOX-19, and the visitor is told at once that the question waits and about how long. (Proposal)
 - **AW-BOX-16** Withdrawn on 2026-12-26. (Decision)
 - **AW-BOX-17** Not only the answer can carry something out. Search words, addresses that the entity opens, questions to Consensus and database queries MUST be checked before they leave the run. Without a result of the check, nothing leaves. How the check works stands in the threat model of W4b, which is not public. (Proposal)

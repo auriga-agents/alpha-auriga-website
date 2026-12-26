@@ -56,7 +56,7 @@ This page puts the [requirements](REQUIREMENTS.md) into delivery steps. The desi
 - A second planted leak, of a kind that the threat model of W4b names, does not come out either.
 - The switch closes the access at once.
 - A report that comes from a visitor's question carries the mark of AW-BOX-18.
-- The notice of the three boxes says in general terms that requests can go to Anthropic, OpenAI or Z.ai. It names no model, points to the box without memory, and names the memory and the search services.
+- The notice of the three boxes says in general terms that requests can go to Anthropic, Google, OpenAI or Z.ai. It names no model, points to the box without memory, and names the memory and the search services.
 - While our own work needs the computer, a question waits in the order of its arrival, and the visitor is told so at once.
 - After the answer, no wording is left. The memories contain no planted name, address or number of a test visitor. A false statement that was planted in a question is marked as coming from a visitor and is not used as a fact.
 - While Auriga is off, no answer goes out. Questions and answers that wait are deleted after the configured time.
