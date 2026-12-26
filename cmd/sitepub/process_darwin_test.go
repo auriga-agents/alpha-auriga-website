@@ -66,13 +66,17 @@ func TestSandboxSeesNoProcess(t *testing.T) {
 		check(os.Symlink(must(os.Executable()), filepath.Join(w.dir, "bin", name)))
 	}
 	other := exec.Command(filepath.Join(w.dir, "bin/wait"), "--"+invented)
-	other.Env = []string{"X=" + invented}
+	other.Env = []string{"X=" + invented, "HOME=" + w.dir} // without a home directory this binary ends at once
 	check(other.Start())
 	defer func() { other.Process.Kill(); other.Wait() }()
 	look, pid := filepath.Join(w.dir, "bin/look"), strconv.Itoa(other.Process.Pid)
-	if out := string(must(exec.Command(look, pid).Output())); strings.Count(out, "SAW") != 6 || strings.Count(out, "value true") != 2 {
-		t.Fatalf("outside the sandbox the test must see everything:\n%s", out)
+	outside := func() {
+		t.Helper()
+		if out := string(must(exec.Command(look, pid).Output())); strings.Count(out, "SAW") != 6 || strings.Count(out, "value true") != 2 {
+			t.Fatalf("outside the sandbox the test must see everything:\n%s", out)
+		}
 	}
+	outside()
 	s := must(newSite(must(loadWorld(w)), time.Unix(1, 0)))
 	defer s.close()
 	if err := s.command("", "", "/bin/sh", "-c", look+" "+pid+" > seen.txt"); err != nil {
@@ -81,6 +85,7 @@ func TestSandboxSeesNoProcess(t *testing.T) {
 	if seen := string(must(s.load("seen.txt"))); seen != "" {
 		t.Errorf("in the sandbox:\n%s", seen)
 	}
+	outside() // the process is still there, so the empty answer means something
 	// The schema of the host file refuses a value of the processes.
 	sandbox := w.host["sandbox"].(map[string]any)
 	list := sandbox["sysctl"].([]any)
