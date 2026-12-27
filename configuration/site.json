@@ -1,0 +1,209 @@
+{
+  "$schema": "./site.schema.json",
+  "output": "_site",
+  "publisher": "configuration/publisher.json",
+  "surveySettings": "configuration/survey-2025.json",
+  "projectsSettings": "configuration/projects.json",
+  "eventsData": "data/reading/events.json",
+  "searchIndex": "search.json",
+  "listing": "llms.txt",
+  "listingHead": "# Alpha Auriga\n\n> Reading copies of the website. Genesis ASI is fiction.\n",
+  "repositoryAddress": "https://github.com/auriga-agents/alpha-auriga-website",
+  "headEnd": "<meta property=\"og:title\"",
+  "homeSource": "index.qmd",
+  "homeModified": "2025-07-16",
+  "chat": {
+    "container": "chatbot-container",
+    "script": "chatbot.js",
+    "notice": "<aside id=\"chat-notice\" class=\"border-top mt-4 pt-3 small\"><p>{text}</p></aside>",
+    "closedNotice": "<p class=\"lead\" id=\"section-notice\">"
+  },
+  "retiredScripts": [
+    "chatbot.js",
+    "discussion.js",
+    "meta.js",
+    "survey.js"
+  ],
+  "retiredText": "// Retired: no collection, storage or network requests.\n",
+  "unused": [
+    "site_libs/bootstrap/images"
+  ],
+  "switch": "  <a href=\"\" class=\"quarto-color-scheme-toggle quarto-navigation-tool  px-1\" onclick=\"window.quartoToggleColorScheme(); return false;\" title=\"Toggle dark mode\"><i class=\"bi\"></i></a>",
+  "historical": {
+    "before": "Survey and discussion closed; results withdrawn",
+    "after": "Survey and discussion closed"
+  },
+  "markup": [
+    {
+      "page": "survey-concept",
+      "rendered": "<p class=\"subtitle lead\">Scientific outreach project for QBio405 – Science Ethics and Communication</p>",
+      "shown": "<p class=\"subtitle lead\"></p><p>Scientific outreach project for QBio405 – Science Ethics and Communication</p><p></p>"
+    },
+    {
+      "page": "survey-concept",
+      "rendered": "</span> July 16. <a",
+      "shown": "</span> July 16, 2025. <a"
+    }
+  ],
+  "sourceDialog": [
+    {
+      "page": "404",
+      "source": "include-in-header:",
+      "shown": " "
+    },
+    {
+      "page": "404",
+      "source": "  - text: |",
+      "shown": " "
+    },
+    {
+      "page": "404",
+      "source": "      <meta name=\"aa-error-page\" content=\"true\">",
+      "shown": " "
+    },
+    {
+      "page": "survey-concept",
+      "source": "date: 2025-07-16",
+      "shown": "date: today"
+    },
+    {
+      "page": "survey-concept",
+      "source": "brand: false",
+      "shown": " "
+    },
+    {
+      "page": "survey-concept",
+      "source": "    include-after-body: _stored-settings.html",
+      "shown": " "
+    },
+    {
+      "page": "survey-concept",
+      "source": "    css: quarto-look.css",
+      "shown": " "
+    }
+  ],
+  "plainSource": [
+    {
+      "page": "index",
+      "lines": "^1\\. "
+    },
+    {
+      "page": "timeline",
+      "lines": "Fiction|Fiktion|fiction\\.|erfunden\\."
+    }
+  ],
+  "assets": [
+    "history.js",
+    "library.css",
+    "library.js"
+  ],
+  "historyStyle": "assets/history.css",
+  "menus": [
+    {
+      "opens": "timeline",
+      "marks": [
+        "events",
+        "timeline"
+      ]
+    },
+    {
+      "opens": "about",
+      "marks": [
+        "about",
+        "development",
+        "meet"
+      ]
+    }
+  ],
+  "pages": {
+    "article": [
+      "development",
+      "meet"
+    ],
+    "collection": [
+      "events",
+      "bibliography"
+    ],
+    "markdownLink": [
+      "404",
+      "about",
+      "discussion",
+      "index",
+      "results",
+      "survey",
+      "survey-concept",
+      "survey-presentation",
+      "timeline"
+    ],
+    "chatNotice": [
+      "404",
+      "about",
+      "discussion",
+      "index",
+      "results",
+      "survey",
+      "timeline"
+    ],
+    "closed": [
+      "discussion",
+      "survey"
+    ],
+    "fiction": [
+      "timeline"
+    ],
+    "ownLanguageLink": [
+      "survey-concept",
+      "survey-presentation"
+    ],
+    "ownAddress": [
+      "projects"
+    ],
+    "ownMenu": [
+      "projects"
+    ],
+    "emptyMargin": [
+      "results"
+    ],
+    "skipLink": [
+      "projects"
+    ]
+  },
+  "searchOrder": [
+    "timeline",
+    "survey-presentation",
+    "results",
+    "discussion",
+    "about",
+    "bibliography",
+    "index",
+    "survey-concept",
+    "survey",
+    "development",
+    "events",
+    "meet",
+    "projects"
+  ],
+  "languages": {
+    "en": {
+      "section": "English",
+      "chatNotice": "The project chat is taking a break while we rebuild it.",
+      "fiction": "Fiction",
+      "sourceLink": "View source",
+      "homeTitle": "Alpha Auriga",
+      "homeSearch": "Explore the project timeline and bibliography. The survey, discussion and chat are being rebuilt.",
+      "switch": [
+        "discussion",
+        "results"
+      ]
+    },
+    "de": {
+      "section": "Deutsch",
+      "chatNotice": "Der Projektchat pausiert, während wir ihn überarbeiten.",
+      "fiction": "Fiktion",
+      "sourceLink": "Quellcode anzeigen",
+      "homeTitle": "Alpha Auriga",
+      "homeSearch": "Erkunden Sie die Zeitlinie und das Literaturverzeichnis. Wir überarbeiten die Umfrage, die Diskussion und den Chat.",
+      "switch": []
+    }
+  }
+}

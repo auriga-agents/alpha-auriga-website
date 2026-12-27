@@ -598,6 +598,14 @@ class Catalog:
         lines += ['', updated, '']
         return '\n'.join(lines)
 
+    def search_rows(self, lang):
+        """The search entries: one for the page and one for each project."""
+        t, ov, page = self.config['languages'][lang], self.data['overview'][lang], self.config['pageSlug'] + Path(self.config['menuAfter']).suffix
+        yield dict(objectID=page, href=page, title=t['title'], section='', text=f'{ov["lead"]} {ov["whole"]}')
+        for p in self.items:
+            tx, href = p['texts'][lang], f'{page}#{self.config["panel"]["entryPrefix"]}{p["id"]}'
+            yield dict(objectID=href, href=href, title=t['title'], section=tx['name'], text=f'{tx["purpose"]} {tx["relations"]} {tx["state"]}')
+
     def with_menu_entry(self, html, lang):
         """A finished page of the site whose menu also leads to the projects page. Everything else stays byte for byte."""
         t = self.config['languages'][lang]

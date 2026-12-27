@@ -61,11 +61,11 @@ def menu(html, name, de):
                    f'<a class="dropdown-item" hreflang="{lang}" href="{target}?aaLang={lang}">', html)
 
 
-def shared(html, home, de):
+def shared(html, home, de, end='<link rel="stylesheet" href="styles.css">'):
     # The reviewed home header, search options, citation dialog and footer. No
     # home article, code viewer or page-specific social metadata on these pages.
     start = home.index('<script src="site_libs/')
-    head = home[start:home.index('<link rel="stylesheet" href="styles.css">')]
+    head = home[start:home.index(end)]
     head = head.replace('<script src="auto-lang-redirect.js"></script>', '')
     head = '<script src="/auto-lang-redirect.js"></script>\n' + head
     header = home[home.index('<div id="quarto-search-results"'):home.index('<div id="quarto-content"')]

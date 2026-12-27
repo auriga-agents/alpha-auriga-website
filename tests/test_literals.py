@@ -12,6 +12,7 @@ from tools import settings
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGURATION = ROOT / 'configuration/survey-2025.json'
+SITE = ROOT / 'configuration/site.json'
 CODE = ('tools/results.py', 'tools/settings.py', 'tools/results-browser.cjs', 'assets/rings.js', 'assets/rings.css')
 SETTING = re.compile(r'''https?://|\b\d{1,3}(?:\.\d{1,3}){3}\b|\#[0-9a-f]{6}\b|rgba?\(|\b[0-9a-f]{24,}\b|\d(?:px|rem|em)\b|
                          \w\.(?:json|md|html|qmd|txt|js|css|webp)\b|\b\d{4}-\d{2}-\d{2}\b|^(?:en|de)$''', re.X | re.I)
@@ -93,6 +94,11 @@ class LiteralTest(unittest.TestCase):
         for name in CODE:
             with self.subTest(name=name):
                 self.assertEqual(findings(name, (ROOT / name).read_text(), self.known), [])
+
+    def test_no_settings_in_the_step_that_completes_the_website(self):
+        known = set(values(settings.read(SITE)))
+        self.assertEqual(findings('site.py', (ROOT / 'tools/site.py').read_text(), known), [])
+        self.assertTrue(findings('site.py', "PAGE = 'survey-concept'", known))
 
     def test_a_setting_in_the_code_is_found(self):
         for line in ("BASE = '6b2e7986857b388b35c8a473'", "SMALLEST = 3", "SITE = 'https://example.org/'", "FILE = ROOT / 'data/other.json'",

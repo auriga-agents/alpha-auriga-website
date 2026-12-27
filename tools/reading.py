@@ -7,7 +7,6 @@ from html import escape, unescape
 import json
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import tempfile
 import unicodedata
@@ -117,14 +116,13 @@ def article(html, path):
 
 
 def render(work, data):
-    # No website config, inherited _environment, notebooks, JS, or npm install.
-    shutil.copyfile(ROOT / 'theme.scss', work / 'theme.scss')
+    # No website config, inherited _environment, notebooks, JS, or npm install. Only the article is used, so no own style.
     (work / '_quarto.yml').write_text('''project:
   type: default
 from: markdown-smart
 format:
   html:
-    theme: [cyborg, theme.scss]
+    theme: cyborg
     anchor-sections: false
 execute:
   enabled: false

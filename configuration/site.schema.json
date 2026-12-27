@@ -1,0 +1,539 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The step that completes a Quarto render to the website",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "output": {
+      "description": "Directory of the render.",
+      "type": "string",
+      "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+    },
+    "publisher": {
+      "description": "Settings of cmd/sitepub: state of the chat, languages and addresses.",
+      "type": "string",
+      "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+    },
+    "surveySettings": {
+      "type": "string",
+      "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+    },
+    "projectsSettings": {
+      "type": "string",
+      "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+    },
+    "eventsData": {
+      "type": "string",
+      "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+    },
+    "searchIndex": {
+      "type": "string",
+      "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+    },
+    "listing": {
+      "description": "List of the text copies.",
+      "type": "string",
+      "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+    },
+    "listingHead": {
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "repositoryAddress": {
+      "type": "string",
+      "pattern": "^(?:https://\\S+)$"
+    },
+    "headEnd": {
+      "description": "The shared head of a page ends in front of this text.",
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "homeSource": {
+      "type": "string",
+      "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+    },
+    "homeModified": {
+      "description": "Date of the last change of the text on the home page. The page shows it.",
+      "type": "string",
+      "pattern": "^(?:\\d{4}-\\d{2}-\\d{2})$"
+    },
+    "chat": {
+      "type": "object",
+      "properties": {
+        "container": {
+          "description": "ID of the chat window.",
+          "type": "string",
+          "pattern": "^(?:[a-z0-9-]+)$"
+        },
+        "script": {
+          "type": "string",
+          "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+        },
+        "notice": {
+          "description": "Markup of the notice on the chat.",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "closedNotice": {
+          "description": "Start of the first paragraph on a closed page.",
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        }
+      },
+      "required": [
+        "container",
+        "script",
+        "notice",
+        "closedNotice"
+      ],
+      "additionalProperties": false
+    },
+    "retiredScripts": {
+      "description": "Scripts that must not run while the survey, the discussion and the chat are closed.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+      }
+    },
+    "retiredText": {
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "assets": {
+      "description": "Files of assets/ that the history page and the bibliography load.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+      }
+    },
+    "historyStyle": {
+      "description": "Written from the template in assets/.",
+      "type": "string",
+      "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+    },
+    "menus": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "opens": {
+            "description": "Page that the menu opens without scripts.",
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          },
+          "marks": {
+            "description": "Pages on which the menu is marked.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[a-z0-9-]+)$"
+            }
+          }
+        },
+        "required": [
+          "opens",
+          "marks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pages": {
+      "description": "Which page gets what. The names are the same in all languages.",
+      "type": "object",
+      "properties": {
+        "article": {
+          "description": "Reading pages without contents list and code dialog.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        },
+        "collection": {
+          "description": "Pages of tools/collection.py.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        },
+        "markdownLink": {
+          "description": "Pages with a link to their text copy above the title.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        },
+        "chatNotice": {
+          "description": "Pages with the notice on the chat.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        },
+        "closed": {
+          "description": "Pages whose first paragraph says that they are closed.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        },
+        "fiction": {
+          "description": "Pages whose figures have the label of the fiction.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        },
+        "ownLanguageLink": {
+          "description": "Documents that keep their link to the other home page.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        },
+        "ownAddress": {
+          "description": "Pages that name the current address of the site in the citation.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        },
+        "ownMenu": {
+          "description": "Pages whose menu stays as Quarto writes it.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        },
+        "emptyMargin": {
+          "description": "Pages without a contents list whose text stays on the left.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        },
+        "skipLink": {
+          "description": "Pages with the link that leads the keyboard to the text. The other released pages do not have it yet.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        }
+      },
+      "required": [
+        "article",
+        "collection",
+        "markdownLink",
+        "chatNotice",
+        "closed",
+        "fiction",
+        "ownLanguageLink",
+        "ownAddress",
+        "ownMenu",
+        "emptyMargin",
+        "skipLink"
+      ],
+      "additionalProperties": false
+    },
+    "searchOrder": {
+      "description": "Order of the pages in the search index.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:[a-z0-9-]+)$"
+      }
+    },
+    "languages": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "object",
+          "properties": {
+            "section": {
+              "description": "Heading in the listing.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "chatNotice": {
+              "description": "Shown while the chat is closed.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "fiction": {
+              "description": "Label of the fiction, in front of the number of a figure.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "sourceLink": {
+              "description": "Link to the repository in the footer of the reading pages.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "homeTitle": {
+              "description": "Title of the home page in the search.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "homeSearch": {
+              "description": "Second sentence of the home page in the search.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "switch": {
+              "description": "Pages with the switch that has no function.",
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "pattern": "^(?:[a-z0-9-]+)$"
+              }
+            }
+          },
+          "required": [
+            "section",
+            "chatNotice",
+            "fiction",
+            "sourceLink",
+            "homeTitle",
+            "homeSearch",
+            "switch"
+          ],
+          "additionalProperties": false
+        },
+        "de": {
+          "type": "object",
+          "properties": {
+            "section": {
+              "description": "Heading in the listing.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "chatNotice": {
+              "description": "Shown while the chat is closed.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "fiction": {
+              "description": "Label of the fiction, in front of the number of a figure.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "sourceLink": {
+              "description": "Link to the repository in the footer of the reading pages.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "homeTitle": {
+              "description": "Title of the home page in the search.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "homeSearch": {
+              "description": "Second sentence of the home page in the search.",
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            },
+            "switch": {
+              "description": "Pages with the switch that has no function.",
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "pattern": "^(?:[a-z0-9-]+)$"
+              }
+            }
+          },
+          "required": [
+            "section",
+            "chatNotice",
+            "fiction",
+            "sourceLink",
+            "homeTitle",
+            "homeSearch",
+            "switch"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "en",
+        "de"
+      ],
+      "additionalProperties": false
+    },
+    "unused": {
+      "description": "Directories that Quarto copies and no page uses.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+      }
+    },
+    "switch": {
+      "description": "Markup of the switch for a second colour scheme. The released pages under languages.*.switch still have it, and it has no function.",
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "historical": {
+      "description": "The label of the historical documents in their text copies, as tools/reading.py writes it and as it is published.",
+      "type": "object",
+      "properties": {
+        "before": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        },
+        "after": {
+          "type": "string",
+          "pattern": "^(?:.+)$"
+        }
+      },
+      "required": [
+        "before",
+        "after"
+      ],
+      "additionalProperties": false
+    },
+    "sourceDialog": {
+      "description": "Lines of a source that the dialog with the source of the released page shows in another form, or not at all (one space).",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "shown": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "required": [
+          "page",
+          "source",
+          "shown"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "markup": {
+      "description": "Places that Quarto 1.11 writes in another form than the released page. Each one must be there exactly once.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          },
+          "rendered": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "shown": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "required": [
+          "page",
+          "rendered",
+          "shown"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "plainSource": {
+      "description": "Lines (a pattern) that the dialog shows without colours, because an earlier release changed them by hand.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          },
+          "lines": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "required": [
+          "page",
+          "lines"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "output",
+    "publisher",
+    "surveySettings",
+    "projectsSettings",
+    "eventsData",
+    "searchIndex",
+    "listing",
+    "listingHead",
+    "repositoryAddress",
+    "headEnd",
+    "homeSource",
+    "homeModified",
+    "chat",
+    "retiredScripts",
+    "retiredText",
+    "assets",
+    "historyStyle",
+    "menus",
+    "pages",
+    "searchOrder",
+    "languages",
+    "unused",
+    "switch",
+    "historical",
+    "sourceDialog",
+    "markup",
+    "plainSource"
+  ],
+  "additionalProperties": false
+}

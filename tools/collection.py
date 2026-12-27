@@ -153,6 +153,12 @@ def entries(name, title, rows):
         yield dict(objectID=href, href=href, title=title, section=' '.join(section.split()), text=' '.join(text.split()))
 
 
+def described(path, lang, title, info):
+    """The structured data of a page."""
+    return {'@context': 'https://schema.org', '@type': 'WebPage', 'url': f'{reading.SITE}{path}.html', 'name': title,
+            'inLanguage': lang, 'genre': 'Nonfiction', **info}
+
+
 def pages(lang, prefix, prior):
     """The two pages of one language: name, label, page, text copy and search entries."""
     return pages_with(lang, prefix, prior, False)
@@ -166,8 +172,7 @@ def pages_with(lang, prefix, prior, include_earlier):
             ('events', 'aa-history', history(lang)),
             ('bibliography', 'aa-library', library(lang, old_refs))):
         path = prefix + name
-        info = {'@context': 'https://schema.org', '@type': 'WebPage', 'url': f'{reading.SITE}{path}.html', 'name': title,
-                'inLanguage': lang, 'genre': 'Nonfiction', **info}
+        info = described(path, lang, title, info)
         label, text = reading.companion(reading.document(name, lang, escape(title), info, f'<main>{plain(article, lang)}</main>'), path)
         html = shell(name, lang, title, info, article, root, home)
         if not include_earlier:

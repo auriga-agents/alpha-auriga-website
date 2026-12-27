@@ -26,9 +26,7 @@ Für einen idealen Überblick empfehlen wir folgende Schritte:
 
 1. Beginnen Sie mit [Was geschehen ist](events.html), einer Zeitlinie mit Quellen. [Genesis – eine erfundene Zukunft](timeline.qmd) ist dagegen Fiktion.
 
-2. Anschließend laden wir Sie ein, Ihre Perspektive in unserer [Umfrage zum KI-Bewusstsein](survey.qmd#question-consciousness) zu teilen.
-
-3. Sehen Sie sich die [Ergebnisse](results.qmd) der Umfrage an und nehmen Sie an der öffentlichen [Diskussion](discussion.qmd) teil, um Ihre Standpunkte zu teilen und die Standpunkte anderer kennenzulernen.
+2. Wir überarbeiten die [Umfrage](survey.qmd) und die [Diskussionsseite](discussion.qmd).
 
 Unser [Literaturverzeichnis](bibliography.qmd) bietet eine Auswahl aktueller wissenschaftlicher Publikationen zu den Themen dieses Projekts.
 
@@ -37,3 +35,5 @@ Unser [Literaturverzeichnis](bibliography.qmd) bietet eine Auswahl aktueller wis
 Die Entwicklung von künstlicher Superintelligenz ist kein ferner Traum, sondern eine sich abzeichnende Realität. Das Verständnis der öffentlichen Wahrnehmung ist entscheidend für die Gestaltung einer Zukunft, in der Menschen und KIs sicher und auf einer ethischen bewussten Grundlage koexistieren können. Ihre Teilnahme hilft zu verstehen, wie unsere Gesellschaft das Potenzial für KI-Bewusstsein sieht und welche Faktoren diese Überzeugungen beeinflussen.
 
 Vielen Dank, dass Sie diese wichtige Diskussion mitgestalten.
+
+Der Projektchat pausiert, während wir ihn überarbeiten.
