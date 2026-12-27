@@ -41,6 +41,11 @@
       "page": "survey-concept",
       "rendered": "</span> July 16. <a",
       "shown": "</span> July 16, 2025. <a"
+    },
+    {
+      "page": "survey-presentation",
+      "rendered": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">",
+      "shown": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui\">"
     }
   ],
   "sourceDialog": [

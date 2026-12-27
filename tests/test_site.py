@@ -144,8 +144,8 @@ class BuildTest(unittest.TestCase):
                     if 'name="generator"' not in tag}
         for file in [*BUILD.glob('*.html'), *BUILD.glob('de/*.html')]:
             path = file.relative_to(BUILD)
-            if file.stem in ('projects', 'survey-presentation'):
-                continue  # published by cmd/sitepub without a copy here; the slides have the newer viewport of Quarto 1.11
+            if file.stem == 'projects':
+                continue  # published by cmd/sitepub without a copy here
             with self.subTest(path=str(path)):
                 self.assertEqual(tags(file.read_text()), tags(released(path).read_text()))
 
