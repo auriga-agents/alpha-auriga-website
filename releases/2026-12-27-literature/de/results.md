@@ -2,7 +2,7 @@
 
 2025 · 16 Teilnehmer
 
-Gruppen mit weniger als 3 Menschen werden nicht gezeigt.
+Gruppen nach Geschlecht oder KI-Vertrautheit mit weniger als 3 Menschen werden nicht gezeigt.
 
 # So haben die Teilnehmer auf „Kann KI bewusst sein?“ geantwortet
 

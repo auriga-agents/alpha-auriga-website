@@ -85,6 +85,9 @@ class ContentTest(unittest.TestCase):
                 patched = patch.object(module, name, data / path)
                 patched.start()
                 self.addCleanup(patched.stop)
+            introduction = patch.object(l, 'T', earlier_words.introduction(l.T))
+            introduction.start()
+            self.addCleanup(introduction.stop)
             for name in ('one', 'two'):
                 c.build_with(Path(tmp) / name, include_earlier=True)
                 built = tree(Path(tmp) / name)
@@ -141,6 +144,17 @@ class ContentTest(unittest.TestCase):
             self.assertEqual(old.count('class="csl-entry"'), 8)
             self.assertIn(old, (RELEASE / LANGUAGES[lang] / 'bibliography.html').read_text())
             self.assertNotIn('class="csl-entry"', self.main['bibliography', lang])
+
+    def test_the_introduction_counts_what_was_read(self):
+        read = {basis: sum(w['readBasis'] == basis for w in self.works) for basis in ('full-text', 'excerpt', 'abstract', 'secondary')}
+        self.assertEqual(read, {'full-text': 121, 'excerpt': 3, 'abstract': 7, 'secondary': 17})
+        for lang in LANGUAGES:
+            main, t = self.main['bibliography', lang], l.T[lang]
+            self.assertIn(t['short'].format(a=131, b=17), main)
+            self.assertIn(t['ai'], main)
+            for basis, n in read.items():
+                self.assertIn(f'<dt>{t["read"][basis]}</dt><dd>{n} {t["works"][1]}, {t["readx"][basis]}</dd>', main)
+                self.assertEqual(main.count(f'<p class="basis">{t["read"][basis]}</p>'), n)
 
     def test_old_addresses_of_the_events_still_lead_to_their_entry(self):
         old = [e['id'] for e in json.loads((reading.DATA / 'events.json').read_text())['events']]

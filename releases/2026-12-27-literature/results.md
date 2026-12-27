@@ -2,7 +2,7 @@
 
 2025 · 16 participants
 
-Groups of fewer than 3 people are not shown.
+Groups by sex or AI familiarity with fewer than 3 people are not shown.
 
 # This is how participants answered the question ‘Can AI be conscious?’
 

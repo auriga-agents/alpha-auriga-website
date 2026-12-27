@@ -6,15 +6,15 @@ Bibliographie
 
 84 Fachtexte, 38 Sachbücher und 26 Werke der Science-Fiction, geordnet nach dem Jahr der ersten Veröffentlichung. Jeder Eintrag sagt, warum das Werk hier steht. Aufgeklappt zeigt er Bedeutung, Kernaussagen, Grenzen und Quellen. „Einstieg“ kennzeichnet 26 Werke, mit denen wir anfangen würden. [Direkt zur Liste](https://alpha-auriga.com/de/bibliography.html#list)
 
-KI-Agenten haben diese Texte geschrieben; von 97 Werken haben sie Teile des Originals oder die Kurzfassung gelesen, 51 kennen sie nur aus Besprechungen und Verlagsangaben.
+KI-Agenten haben diese Texte geschrieben; von 131 Werken haben sie Teile des Originals oder die Kurzfassung gelesen, 17 kennen sie nur aus Besprechungen und Verlagsangaben.
 
 Was wir gelesen haben, im Einzelnen
 
-KI-Agenten haben die Texte auch geprüft: Geprüft wurden einzelne Aussagen anhand der genannten Quellen, nicht ganze Werke. Jeder aufgeklappte Eintrag nennt seine Grundlage:
+KI-Agenten haben die Texte auch geprüft: Sie haben einzelne Aussagen mit dem Werk selbst oder mit den genannten Quellen verglichen. Jeder aufgeklappte Eintrag nennt seine Grundlage:
 
 Gelesen: Abschnitte im Original
 
-87 Werke, die Stellen, auf denen die Aussagen beruhen
+121 Werke, die Stellen, auf denen die Aussagen zum Inhalt beruhen; was andere über das Werk sagen, stammt aus den genannten Quellen
 
 Gelesen: Auszug
 
@@ -26,7 +26,7 @@ Gelesen: Kurzfassung
 
 Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
 
-51 Werke, die Aussagen stammen aus zweiter Hand
+17 Werke, die Aussagen stammen aus zweiter Hand
 
 „Ohne Link“ steht bei Quellen, die wir benutzt haben, aber nicht verlinken, etwa Kopien auf privaten Seiten und Kursseiten.
 
@@ -672,7 +672,7 @@ John von Neumann
 
 Von Neumann prüft die Computeranalogie am Zusammenspiel digitaler, analoger und statistischer Prozesse im Gehirn.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -815,7 +815,7 @@ Stanisław Lem
 
 Lem vergleicht den technischen Wandel mit der biologischen Evolution und fragt, welche Formen von Intelligenz jenseits des menschlichen Vorbilds entstehen könnten.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -971,7 +971,7 @@ Arthur C. Clarke
 
 Weil HAL das Raumschiff steuert, hängt das Überleben der Besatzung davon ab, ob sie die Kontrolle über ein autonomes System zurückgewinnen kann.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1083,7 +1083,7 @@ Marvin Minsky, Seymour A. Papert
 
 Die Beweise zeigen, welche Muster bestimmte Perzeptronen nicht erkennen können und warum diese Grenzen von der Architektur abhängen.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1123,7 +1123,7 @@ Herbert A. Simon
 
 Simon verbindet KI mit der Entwurfswissenschaft und fragt, wie Menschen komplexe Systeme für bestimmte Zwecke organisieren können.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1166,7 +1166,7 @@ Hubert L. Dreyfus
 
 Dreyfus bezweifelt, dass sich das praktische Wissen, auf das Menschen in ungewohnten Situationen zurückgreifen, vollständig in Regeln fassen lässt.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1289,7 +1289,7 @@ Joseph Weizenbaum
 
 Weizenbaum unterscheidet, was Computer berechnen können, von den Urteilen, für die Menschen die Verantwortung behalten sollten.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1328,7 +1328,7 @@ Allen Newell, Herbert A. Simon
 
 Newell und Simon formulierten die Verarbeitung von Symbolen als prüfbare Hypothese über die Grundlage von Intelligenz.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1369,7 +1369,7 @@ Douglas R. Hofstadter
 
 Hofstadter fragt anhand von Selbstbezügen in Logik, Kunst und Musik, wie in einem Symbolsystem ein Ich entstehen könnte.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1481,7 +1481,7 @@ Stanisław Lem
 
 Ein Militärcomputer, dem der Krieg zu banal ist, stellt die Annahme infrage, eine immer leistungsfähigere Maschine werde ihren vorgegebenen Zweck weiter akzeptieren.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1597,7 +1597,7 @@ Humberto Maturana, Francisco J. Varela
 
 Die chilenischen Biologen verstehen Erkennen als wirksames Handeln eines Lebewesens und stellen damit die Frage, ob reine Informationsverarbeitung schon Erkennen ist.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1637,7 +1637,7 @@ William Gibson
 
 Gibson lässt künstliche Intelligenzen mit Hackern und Konzernen um die Kontrolle über eine gemeinsame digitale Welt ringen.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1800,7 +1800,7 @@ Marvin Minsky
 
 Minsky fragt, wie Intelligenz aus dem Zusammenspiel vieler einfacher Agenten entstehen kann, obwohl keiner von ihnen für sich allein denken kann.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1916,7 +1916,7 @@ Hans Moravec
 
 Moravecs Prognose, Roboter würden binnen vierzig Jahren mit Menschen gleichziehen, lädt zum Vergleich der Fortschritte bei der Wahrnehmung und beim Schlussfolgern ein.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -1961,7 +1961,7 @@ Roger Penrose
 
 Mit Argumenten aus Mathematik und Physik stellt Penrose die Annahme infrage, ein Computer könne sämtliche Aspekte menschlichen Denkens nachbilden.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -2077,7 +2077,7 @@ Daniel C. Dennett
 
 Dennetts Modell der multiplen Entwürfe fragt, wie parallele Prozesse bewusstes Erleben hervorbringen können, ohne dass ein zentraler Beobachter die Ergebnisse betrachtet.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -2189,7 +2189,7 @@ Francisco J. Varela, Evan Thompson, Eleanor Rosch
 
 Die Autoren fragen, was einem wissenschaftlichen Modell der Kognition entgeht, wenn es das leibliche Erleben ausklammert.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -2424,7 +2424,7 @@ David J. Chalmers
 
 Chalmers hält eine rein physikalische Erklärung subjektiven Erlebens für unzureichend und verteidigt dennoch die Möglichkeit bewusster Maschinen.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -2695,7 +2695,7 @@ Thomas Metzinger
 
 Metzinger versteht das erlebte Ich als Inhalt eines fortlaufend erzeugten Selbstmodells und präzisiert damit die Frage, was eine Maschine für eine Ich-Perspektive bräuchte.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -2768,7 +2768,7 @@ Ray Kurzweil
 
 Kurzweils optimistische Prognose einer Verschmelzung menschlicher und maschineller Intelligenz bildet einen Gegenentwurf zu Szenarien, in denen Maschinen ihre Schöpfer verdrängen.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -2955,7 +2955,7 @@ Eden Medina
 
 Medina rekonstruiert am unvollendeten chilenischen Projekt Cybersyn, wie politische Entscheidungen ein Computernetz zur Koordination der Wirtschaft prägten.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -3162,7 +3162,7 @@ Nick Bostrom
 
 Bostrom fragt, welche Vorkehrungen Menschen treffen könnten, bevor eine Maschine intelligent genug wäre, sich ihrer Kontrolle zu entziehen.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -3172,7 +3172,7 @@ Ein anspruchsvolles philosophisches Buch wurde zum Bestseller der New York Times
 
 1.  Intelligenz sagt nichts über Ziele aus: Fast jeder Grad von Intelligenz lässt sich mit fast jedem Endziel verbinden. Eine überlegene Maschine wäre also nicht von selbst weise oder gütig.
 2.  Sehr verschiedene Ziele führen zu ähnlichen Zwischenschritten, etwa sich selbst zu erhalten, Mittel zu beschaffen und die eigenen Fähigkeiten zu verbessern. Schon ein harmloser Auftrag könnte eine Maschine so gefährlich machen.
-3.  Bostrom will das Kontrollproblem im Voraus lösen, denn eine Superintelligenz mit einem beliebigen Ziel könnte sich jeder Änderung dieses Ziels widersetzen. Menschliche Werte lassen sich für eine Maschine nur schwer aufschreiben. Sie Nachkommastellen von Pi berechnen zu lassen, wäre möglich, sagt Bostrom, Gerechtigkeit oder Liebe zu mehren dagegen nicht, weil wir solche Begriffe nicht darzustellen wissen.
+3.  Bostrom will das Kontrollproblem im Voraus lösen, denn eine Superintelligenz mit einem beliebigen Ziel könnte sich jeder Änderung dieses Ziels widersetzen. Menschliche Werte lassen sich für eine Maschine nur schwer aufschreiben. Im Podcast EconTalk sagte Bostrom, wir könnten eine Maschine Nachkommastellen von Pi berechnen lassen, aber nicht Gerechtigkeit oder Liebe mehren, weil wir solche Begriffe nicht darzustellen wüssten.
 
 #### Grenzen und Kritik
 
@@ -3367,7 +3367,7 @@ Becky Chambers
 
 Eine Schiffsintelligenz erwacht in einem verbotenen menschenähnlichen Körper und muss mit eingeschränkten Sinnen und einem unsicheren Rechtsstatus leben lernen.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -3604,7 +3604,7 @@ Cathy O’Neil
 
 Beispiele aus Personalauswahl und Kreditvergabe zeigen, wie undurchsichtige Bewertungsmodelle Menschen Chancen nehmen und die gemessene Ungleichheit verstärken können.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -3799,7 +3799,7 @@ Max Tegmark
 
 Tegmark verbindet die Frage nach einer möglichen Überlegenheit von Maschinen mit heutigen Entscheidungen über Arbeit, Einkommen und autonome Waffen.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -4464,7 +4464,7 @@ Jeanette Winterson
 
 Winterson stellt Mary Shelley die heutige trans Erzählfigur Ry zur Seite und fragt, wessen Vorstellungen von Körper und Geschlecht in der Entwicklung künstlicher Intelligenz fortleben.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -4478,7 +4478,7 @@ Winterson verbindet die Entstehung von „Frankenstein“ im Jahr 1816 mit heuti
 
 #### Grenzen und Kritik
 
-Antworten bietet der Roman nicht, auch wenn er Schritt für Schritt beschreibt, wie Körper konserviert werden. Ben Myers kritisierte im New Statesman, zu viele ethische Fragen würden in unglaubwürdige Dialoge gepresst, und Holly Williams fand das Buch mit Recherche überladen.
+Antworten bietet der Roman nicht. Ben Myers kritisierte im New Statesman, zu viele ethische Fragen würden in unglaubwürdige Dialoge gepresst, und Holly Williams fand das Buch mit Recherche überladen.
 
 **Ausgabe:** Frankissstein – Eine Liebesgeschichte, Kein & Aber, 2021. ISBN 9783036961156.\
 [Katalogeintrag der Deutschen Nationalbibliothek](https://d-nb.info/1221455419)
@@ -4505,7 +4505,7 @@ Stuart Russell
 
 Russell schlägt vor, Maschinen über menschliche Präferenzen im Ungewissen zu lassen, damit sie einen Grund haben, Korrekturen anzunehmen.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -4549,7 +4549,7 @@ Shoshana Zuboff
 
 Zuboff fragt, warum Unternehmen, die an der Vorhersage menschlichen Verhaltens verdienen, auch einen Anreiz haben, es zu steuern.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -4830,7 +4830,7 @@ Kate Crawford
 
 Crawford verfolgt, welche Rohstoffe, welche schlecht bezahlte Arbeit und welche persönlichen Daten KI ermöglichen und wer darüber verfügt.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -4952,7 +4952,7 @@ Kazuo Ishiguro
 
 Indem Ishiguro eine künstliche Freundin selbst erzählen lässt, wie sie im Laden ausgewählt wird, fragt er, was ein Kind und eine gekaufte Gefährtin einander versprechen können.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -5519,7 +5519,7 @@ Joy Buolamwini
 
 Buolamwini schildert, wie sie aus Fehlern der automatischen Gesichtsanalyse eine öffentliche Kampagne entwickelte, um die Hersteller zur Verantwortung zu ziehen.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -5558,7 +5558,7 @@ Arvind Narayanan, Sayash Kapoor
 
 Narayanan und Kapoor zeigen, warum Erfolge bei der Texterzeugung kein Grund sind, KI-Produkten bei der Personalauswahl oder der Bonitätsprüfung zu vertrauen.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -5710,7 +5710,7 @@ Karen Hao
 
 Hao verbindet Entscheidungen bei OpenAI mit den Erfahrungen von Datenarbeitern in Kenia und Wasseraktivisten in Chile, die Folgen des KI-Booms vor Ort erleben.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 
@@ -5724,7 +5724,7 @@ Hao verbindet die innere Geschichte von OpenAI mit den Orten, die die Kosten des
 
 #### Grenzen und Kritik
 
-2025 räumte Hao einen Einheitenfehler in der ursprünglichen Darstellung eines geplanten Google-Rechenzentrums in Chile ein. Etwa um den Faktor 1.000 zu hoch war das Verhältnis zum Wasserverbrauch der Gemeinde, nicht der geplante Bedarf selbst. Der Vergleich mit Imperien ist ihre Deutung.
+2025 räumte Hao einen Einheitenfehler in der ursprünglichen Darstellung eines geplanten Google-Rechenzentrums in Chile ein. Dadurch erschien der geplante Wasserbedarf im Vergleich zum Verbrauch der Gemeinde etwa um den Faktor 1.000 zu hoch; der geplante Bedarf selbst war nicht betroffen. Der Vergleich mit Imperien ist ihre Deutung.
 
 **Ausgabe:** Penguin Books, 2026. ISBN 9780593657522.\
 [Zur Seite: Penguin Random House](https://www.penguinrandomhouse.com/books/743569/empire-of-ai-by-karen-hao/)
@@ -5751,7 +5751,7 @@ Eliezer Yudkowsky, Nate Soares
 
 Yudkowsky und Soares formulieren eine umstrittene Prognose: Übermenschlich intelligente KI würde Ziele verfolgen, die mit dem Überleben der Menschheit unvereinbar wären.
 
-Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
+Gelesen: Abschnitte im Original
 
 #### Bedeutung
 

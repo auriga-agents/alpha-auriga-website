@@ -3,9 +3,11 @@
 That release replaced nouns such as "Forschende" by the common words. The tests rebuild the older releases from
 the sources with the earlier words. Each pair has the words of today first. `restore` puts the earlier ones back.
 `earlier-library.json` has, in the same order, the passages of the bibliography that the release of 27 December 2026
-with the corrected literature texts changed. `library` alone puts only these back.
+with the corrected literature texts changed. `library` alone puts only these back, and `introduction` gives the
+earlier sentences on what was read and checked.
 """
 
+import copy
 import json
 from pathlib import Path
 import shutil
@@ -128,6 +130,18 @@ BEFORE = {
         ('Was haben Forscher herausgefunden?', 'Was haben Forschende herausgefunden?'),
     ),
 }
+
+
+def introduction(texts):
+    """The texts of tools/library_page.py with the sentences on reading and checking before the corrections."""
+    texts = copy.deepcopy(texts)
+    for lang, (check, passages) in {
+            'de': ('KI-Agenten haben die Texte auch geprüft: Geprüft wurden einzelne Aussagen anhand der genannten Quellen, nicht ganze Werke.',
+                   'die Stellen, auf denen die Aussagen beruhen'),
+            'en': ('AI agents also checked the texts. The check compared individual statements with the sources named, not whole works.',
+                   'the passages on which the statements rest')}.items():
+        texts[lang]['ai'], texts[lang]['readx']['full-text'] = check, passages
+    return texts
 
 
 def library(file):

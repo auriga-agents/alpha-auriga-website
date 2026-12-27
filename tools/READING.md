@@ -51,7 +51,7 @@ The browser suite runs in Chromium; a fourth argument names another installed Pl
 - **Links.** Only `https`, no UUID in an address (it looks like a visitor ID and is refused), no copies on course pages. Prefer the DOI, the publisher or a repository.
 - **Quarto sources.** `bibliography.qmd` holds only the title and a place for the article. `events.qmd` is unchanged, because the older releases are rebuilt from it. The planner refuses a plain render of both pages.
 
-The corrected sentence on inner speech is in `data/reading/events.json`. The rebuild tests of the older releases put the published sentence back first. They also put back the German words for people that were used until 25 December 2026 (`tests/earlier_words.py`) and the passages of the bibliography before the corrections of 27 December 2026 (`tests/earlier-library.json`).
+The corrected sentence on inner speech is in `data/reading/events.json`. The rebuild tests of the older releases put the published sentence back first. They also put back the German words for people that were used until 25 December 2026 (`tests/earlier_words.py`) and the passages of the bibliography and its introduction before the corrections of 27 December 2026 (`tests/earlier-library.json`, `introduction` in `tests/earlier_words.py`).
 
 `tools.results build` renders both pages again and adds each one that differs from the published page to the release. Shorter words can make a graphic lower, because its lines break in other places.
 

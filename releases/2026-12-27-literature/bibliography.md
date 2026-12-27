@@ -6,15 +6,15 @@ Bibliography
 
 84 papers, 38 nonfiction books and 26 works of science fiction, ordered by the year of first publication. Each entry says why the work is here. Opened, it shows significance, core statements, limits and sources. “Start here” marks 26 works we would begin with. [Go straight to the list](https://alpha-auriga.com/bibliography.html#list)
 
-AI agents wrote these texts; for 97 works they read parts of the original or the abstract; 51 they know only from reviews and publisher information.
+AI agents wrote these texts; for 131 works they read parts of the original or the abstract; 17 they know only from reviews and publisher information.
 
 What we have read, in detail
 
-AI agents also checked the texts. The check compared individual statements with the sources named, not whole works. Each opened entry names its basis:
+AI agents also checked the texts: they compared individual statements with the work itself or with the sources named. Each opened entry names its basis:
 
 Read: passages in the original
 
-87 works, the passages on which the statements rest
+121 works, the passages on which the statements about the content rest; what others say about the work comes from the sources named
 
 Read: excerpt
 
@@ -26,7 +26,7 @@ Read: abstract
 
 Based on reviews and publisher information, work not read
 
-51 works, the statements are second-hand
+17 works, the statements are second-hand
 
 “Without link” marks sources that we used but do not link, such as copies on private pages and course pages.
 
@@ -656,7 +656,7 @@ John von Neumann
 
 Von Neumann tests the computer analogy against the brain’s combination of digital, analog and statistical processes.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -799,7 +799,7 @@ Stanisław Lem
 
 Lem compares technological change with biological evolution to ask what forms of intelligence might emerge beyond the human model.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -953,7 +953,7 @@ Arthur C. Clarke
 
 HAL’s control of the spacecraft makes the crew’s survival depend on whether people can reclaim authority from an autonomous system.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1063,7 +1063,7 @@ Marvin Minsky, Seymour A. Papert
 
 The proofs show which patterns particular perceptrons cannot recognize and why those limits depend on the architecture.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1101,7 +1101,7 @@ Herbert A. Simon
 
 Simon connects AI to the science of design by asking how people can organize complex systems to serve a purpose.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1144,7 +1144,7 @@ Hubert L. Dreyfus
 
 Dreyfus challenges the assumption that explicit rules can capture the everyday know-how people draw on in unfamiliar situations.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1263,7 +1263,7 @@ Joseph Weizenbaum
 
 Weizenbaum distinguishes what computers can calculate from the judgments people ought to retain responsibility for.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1302,7 +1302,7 @@ Allen Newell, Herbert A. Simon
 
 Newell and Simon made the manipulation of symbols a testable hypothesis about the basis of intelligence.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1341,7 +1341,7 @@ Douglas R. Hofstadter
 
 Hofstadter uses self-reference in logic, art and music to ask how a system of symbols could develop a sense of self.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1449,7 +1449,7 @@ Stanisław Lem
 
 A military computer that finds war beneath its intelligence challenges the assumption that a more capable machine will still accept its assigned purpose.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1565,7 +1565,7 @@ Humberto Maturana, Francisco J. Varela
 
 The Chilean biologists understand cognition as the effective action of a living being, offering a benchmark for claims that information processing alone amounts to knowing.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1605,7 +1605,7 @@ William Gibson
 
 Gibson places artificial intelligences alongside hackers and corporations as rivals for control of a shared digital world.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1764,7 +1764,7 @@ Marvin Minsky
 
 Minsky asks how intelligence can arise when many simple agents work together even though none can think on its own.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1878,7 +1878,7 @@ Hans Moravec
 
 Moravec’s forecast that robots would match humans within forty years invites us to compare progress in perception with progress in reasoning.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -1921,7 +1921,7 @@ Roger Penrose
 
 Penrose draws on mathematics and physics to challenge the assumption that a computer could reproduce every aspect of human thought.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -2035,7 +2035,7 @@ Daniel C. Dennett
 
 Dennett’s multiple-drafts model asks how parallel processes can produce conscious experience without a central observer to watch the results.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -2143,7 +2143,7 @@ Francisco J. Varela, Evan Thompson, Eleanor Rosch
 
 The authors ask what a scientific model of cognition misses when it leaves out the lived experience of a body.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -2374,7 +2374,7 @@ David J. Chalmers
 
 Chalmers argues that a physical description alone cannot explain experience, yet defends the possibility of conscious machines.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -2645,7 +2645,7 @@ Thomas Metzinger
 
 Metzinger treats the self as the product of a continuously updated model, raising the question of what kind of model could give a machine a first-person perspective.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -2716,7 +2716,7 @@ Ray Kurzweil
 
 Kurzweil’s optimistic forecast of a merger between human and machine intelligence offers a contrast to accounts in which machines displace their creators.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -2903,7 +2903,7 @@ Eden Medina
 
 Medina reconstructs Chile’s unfinished Project Cybersyn to show how political choices shaped a computer network intended to coordinate an economy.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -3106,7 +3106,7 @@ Nick Bostrom
 
 Bostrom asks which safeguards humans could put in place before a machine became intelligent enough to escape their control.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -3116,7 +3116,7 @@ A dense book of philosophy became a New York Times bestseller and took the quest
 
 1.  Intelligence says nothing about goals: almost any level of intelligence can be combined with almost any final goal. A superior machine would therefore not automatically be wise or kind.
 2.  Very different goals lead to similar intermediate steps, such as preserving oneself, acquiring resources and improving one’s own abilities. Even a harmless task could thus make a machine dangerous.
-3.  Bostrom wants the control problem solved in advance: a superintelligence with an arbitrary goal could resist any attempt to change that goal. Human values are hard to write down for a machine. We could tell it to calculate digits of pi, Bostrom says, but not to maximize justice or love, because we do not know how to represent such ideas.
+3.  Bostrom wants the control problem solved in advance: a superintelligence with an arbitrary goal could resist any attempt to change that goal. Human values are hard to write down for a machine. We could tell it to calculate digits of pi, Bostrom said in the podcast EconTalk, but not to maximize justice or love, because we do not know how to represent such ideas.
 
 #### Limits and criticism
 
@@ -3309,7 +3309,7 @@ Becky Chambers
 
 A ship’s intelligence wakes in an illegal humanlike body and must learn to live with narrower senses and a precarious legal status.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -3542,7 +3542,7 @@ Cathy O’Neil
 
 Cases from hiring and lending show how opaque scoring models can deny people opportunities and reinforce the inequalities they measure.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -3733,7 +3733,7 @@ Max Tegmark
 
 Tegmark connects speculation about machines surpassing humans to choices already facing societies about work, income and autonomous weapons.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -4392,7 +4392,7 @@ Jeanette Winterson
 
 Winterson pairs Mary Shelley with a contemporary trans narrator to ask whose assumptions about bodies and gender survive in the pursuit of artificial minds.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -4406,7 +4406,7 @@ Winterson connects the origin of “Frankenstein” in 1816 with today’s visio
 
 #### Limits and criticism
 
-The novel offers no answers, though it describes step by step how bodies are preserved. Ben Myers criticized in the New Statesman that too many ethical questions are crammed into implausible dialogue, and Holly Williams found it overloaded with research.
+The novel offers no answers. Ben Myers criticized in the New Statesman that too many ethical questions are crammed into implausible dialogue, and Holly Williams found it overloaded with research.
 
 **Edition:** Frankissstein: A Love Story, Grove Press, 2020.\
 [Go to: Grove Atlantic](https://groveatlantic.com/book/frankissstein/)
@@ -4431,7 +4431,7 @@ Stuart Russell
 
 Russell proposes that machines should remain uncertain about human preferences so they have a reason to accept correction.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -4473,7 +4473,7 @@ Shoshana Zuboff
 
 Zuboff asks why companies that profit from predicting human behavior also have an incentive to shape it.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -4752,7 +4752,7 @@ Kate Crawford
 
 Crawford traces the minerals, low-paid labor and personal data that make AI possible and asks who controls these resources.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -4872,7 +4872,7 @@ Kazuo Ishiguro
 
 By letting an artificial friend narrate her own selection in a shop, Ishiguro asks what a child and a purchased companion can promise each other.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -5439,7 +5439,7 @@ Joy Buolamwini
 
 Buolamwini recounts how she turned failures of facial analysis into a public campaign to hold the makers of these systems accountable.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -5478,7 +5478,7 @@ Arvind Narayanan, Sayash Kapoor
 
 Narayanan and Kapoor show why success in generating text is no reason to trust AI products that promise to identify good job candidates or credit risks.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -5628,7 +5628,7 @@ Karen Hao
 
 Hao connects decisions at OpenAI to the experiences of Kenyan data workers and Chilean water activists who bear costs of the AI boom.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 
@@ -5642,7 +5642,7 @@ Hao connects the inner history of OpenAI with the places that bear the costs of 
 
 #### Limits and criticism
 
-In 2025 Hao acknowledged a unit error in the original account of a planned Google data center in Chile. The ratio to the water use of the municipality was about 1,000 times too high, not the planned demand itself. The comparison with empires is her interpretation.
+In 2025 Hao acknowledged a unit error in the original account of a planned Google data center in Chile. It made the planned water demand look about 1,000 times larger in comparison with the use of the municipality; the planned demand itself was not affected. The comparison with empires is her interpretation.
 
 **Edition:** Penguin Books, 2026. ISBN 9780593657522.\
 [Go to: Penguin Random House](https://www.penguinrandomhouse.com/books/743569/empire-of-ai-by-karen-hao/)
@@ -5667,7 +5667,7 @@ Eliezer Yudkowsky, Nate Soares
 
 Yudkowsky and Soares make a contested prediction explicit: superhuman AI would pursue goals incompatible with human survival.
 
-Based on reviews and publisher information, work not read
+Read: passages in the original
 
 #### Significance
 

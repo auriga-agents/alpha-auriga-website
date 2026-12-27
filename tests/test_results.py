@@ -29,7 +29,8 @@ CONFIGURATION = d.ROOT / 'configuration/survey-2025.json'
 SURVEY = r.Survey(CONFIGURATION)
 BASE = SURVEY.release['baseDeploy']
 LANGUAGES = {'en': '', 'de': 'de/'}
-SMALL = {'en': 'Groups of fewer than 3 people are not shown.', 'de': 'Gruppen mit weniger als 3 Menschen werden nicht gezeigt.'}
+SMALL = {'en': 'Groups by sex or AI familiarity with fewer than 3 people are not shown.',
+         'de': 'Gruppen nach Geschlecht oder KI-Vertrautheit mit weniger als 3 Menschen werden nicht gezeigt.'}
 
 
 def spec(root):
@@ -173,7 +174,8 @@ class PageTest(unittest.TestCase):
         """The release before the sentence on small groups, the corrected literature and the projects page."""
         with tempfile.TemporaryDirectory() as tmp, patch.object(
                 r.collection, 'pages', lambda lang, prefix, prior: r.collection.pages_with(lang, prefix, prior, include_earlier=True)), patch.object(
-                r.Pages, 'facts', lambda shown, lang: [shown.count_line(lang)]), patch.object(library_page, 'DATA', Path(tmp) / 'library'):
+                r.Pages, 'facts', lambda shown, lang: [shown.count_line(lang)]), patch.object(library_page, 'DATA', Path(tmp) / 'library'), patch.object(
+                library_page, 'T', earlier_words.introduction(library_page.T)):
             shutil.copytree(d.ROOT / 'data/library', library_page.DATA)
             earlier_words.library(library_page.DATA / 'works.json')
             r.build(SURVEY, Path(tmp) / 'out')

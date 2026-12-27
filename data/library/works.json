@@ -1021,7 +1021,7 @@
    ],
    "limits": "Das Buch ist ein spekulativer, unfertiger Text auf dem Stand der Hirnforschung und der Rechner der 1950er-Jahre. Es vergleicht Arbeitsweisen und behauptet nicht, das Gehirn sei ein Computer wie die damals gebauten."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://yalebooks.yale.edu/book/9780300181111/the-computer-and-the-brain/",
   "related": [],
   "sources": [
@@ -1230,7 +1230,7 @@
    ],
    "limits": "Das Buch besteht aus Gedankenexperimenten und ist keine Prognose mit Jahreszahlen oder Messwerten. Einzelheiten aus Mathematik, Biologie und Soziologie gelten als überholt."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": null,
   "linkDe": "https://d-nb.info/1047412438",
   "linkEn": "https://www.upress.umn.edu/9780816675777/summa-technologiae/",
@@ -1451,7 +1451,7 @@
    ],
    "limits": "HAL ist nur ein Teil einer größeren Geschichte über außerirdische Intelligenz und die Entwicklung des Menschen. Den schwächsten Punkt der Erzählung sieht der Philosoph Daniel Dennett in der Behauptung, HAL könne sich nicht irren: Ein Computer, der sich mit Faustregeln behilft, muss Risiken eingehen und kann deshalb falschliegen."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://d-nb.info/1049432193",
   "linkDe": "https://d-nb.info/1049432193",
   "linkEn": "https://www.penguinrandomhouse.com/books/325356/2001-a-space-odyssey-by-arthur-c-clarke/",
@@ -1668,7 +1668,7 @@
    ],
    "limits": "Die Beweise gelten für eingeschränkte Netze; sie zeigen nicht, dass größere Netze mit mehr Schichten nutzlos sind. Die Skepsis von 1988 ist gealtert: Tiefe Netze erkennen heute Sprache und Bilder zuverlässig, auch wenn die Theorie ihren Erfolg noch kaum erklärt."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://mitpress.mit.edu/9780262630221/perceptrons/",
   "related": [
    "perceptron"
@@ -1724,7 +1724,7 @@
    ],
    "limits": "Der Informationswissenschaftler Philip Agre wendet ein, Simon behandle Hierarchie als allgemeines Prinzip, obwohl sein bekannter Vergleich mit zwei Uhrmachern nur teilweise auf Evolution und Organisationen passt. Für das Kurzzeitgedächtnis nennt Simon etwa sieben vertraute Einheiten, nach einer Unterbrechung zwei. Der Psychologe Nelson Cowan kommt auf eine Grenze von drei bis fünf, wenn Gruppieren und stilles Wiederholen verhindert werden."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://mitpress.mit.edu/9780262691918/the-sciences-of-the-artificial/",
   "related": [
    "symbol"
@@ -1800,7 +1800,7 @@
    ],
    "limits": "McCarthy hielt ihm vor, seine Herausforderungen an die KI unscharf zu lassen und Fortschritte logischer Verfahren zu übergehen. Die Kritik zielt auf regelbasierte KI; was mit Daten trainierte Systeme erreichen können, entscheidet sie nicht."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://catalogue.bnf.fr/ark:/12148/cb37515473x",
   "linkDe": "https://d-nb.info/890236623",
   "linkEn": "https://mitpress.mit.edu/9780262041348/what-computers-still-cant-do/",
@@ -2002,7 +2002,7 @@
    ],
    "limits": "Der KI-Pionier John McCarthy warf dem Buch vor, zu moralisieren und keine klaren Maßstäbe dafür zu nennen, welche Anwendungen unzulässig sind. Die Argumentation ist ethisch; eine technische Grenze des Computers beweist sie nicht."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://catalogue.bnf.fr/ark:/12148/cb45887041g",
   "linkDe": "https://d-nb.info/967960029",
   "linkEn": "https://lccn.loc.gov/75019305",
@@ -2075,7 +2075,7 @@
    ],
    "limits": "Die Vorlesung beweist die Hypothese nicht. Kritiker wenden ein, dass Symbole über Wahrnehmung und Handeln mit der Welt verbunden sein müssen und dass viel intelligentes Verhalten ohne Symbole auskommt; Nilsson weist das meiste davon zurück, räumt aber ein, dass auch nichtsymbolische Verarbeitung nötig sein kann."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://doi.org/10.1145/360018.360022",
   "related": [],
   "sources": [
@@ -2129,7 +2129,7 @@
    ],
    "limits": "Die Analogie zwischen logischem Selbstbezug und Bewusstsein ist eine Deutung, keine geprüfte Theorie des Gehirns. Hofstadter bedauerte selbst, dass viele den Kerngedanken übersahen, und griff ihn 2007 in „I Am a Strange Loop“ wieder auf."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://www.hachettebookgroup.com/titles/douglas-r-hofstadter/godel-escher-bach/9780465026562/",
   "related": [],
   "sources": [
@@ -2297,7 +2297,7 @@
    ],
    "limits": "Das Buch ist ein Gedankenspiel mit erfundenen Vorworten und Vorträgen. Warum Intelligenz in solchen Stufen wachsen sollte, begründet es nicht technisch, und alles, was der überlegene Geist sagt, hat sich selbstverständlich ein menschlicher Autor ausgedacht."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://d-nb.info/994320760",
   "linkDe": "https://d-nb.info/994320760",
   "linkEn": "https://www.harpercollins.com/products/imaginary-magnitude-stanislaw-lem",
@@ -2493,7 +2493,7 @@
    ],
    "limits": "Autopoiese ist nur eine von mehreren Theorien des Lebens, und aus ihr folgt nicht, dass Maschinen niemals etwas erkennen könnten. Maturana selbst lehnte es ab, den Begriff von Molekülen auf Gesellschaften zu übertragen."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://catalogue.bnf.fr/ark:/12148/cb35463231j",
   "linkDe": "https://d-nb.info/988668114",
   "linkEn": "https://www.penguinrandomhouse.com/books/109327/the-tree-of-knowledge-by-francisco-j-varela-humberto-r-maturana/",
@@ -2567,7 +2567,7 @@
    ],
    "limits": "Gibson hat den Cyberpunk nicht allein erfunden, und das Wort „Cyberpunk“ stammt aus einer Erzählung von Bruce Bethke. Von der Funktionsweise der Computer verstand er wenig, und Kritiker bemängeln, dass der Roman Ungleichheit zeigt, ohne sich Widerstand dagegen vorzustellen."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://d-nb.info/1219923362",
   "linkDe": "https://d-nb.info/1219923362",
   "linkEn": "https://www.penguinrandomhouse.com/books/293994/neuromancer-by-william-gibson/",
@@ -2840,7 +2840,7 @@
    ],
    "limits": "Das Buch entfaltet seine Theorie in vielen kurzen, lose verknüpften Stücken und lässt zahlreiche Einzelheiten offen. Singh stellte 2003 fest, dass es kaum Versuche gegeben habe, größere Teile davon in ein lauffähiges Programm umzusetzen."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://www.simonandschuster.com/books/Society-Of-Mind/Marvin-Minsky/9780671657130",
   "related": [
    "mind"
@@ -3011,7 +3011,7 @@
    ],
    "limits": "Die Vorhersage vergleicht Rechengeschwindigkeiten und setzt voraus, dass passende Programme folgen werden. Zehn Jahre später veranschlagte Moravec das Gehirn selbst mit etwa 100 Billionen Befehlen pro Sekunde, dem Zehnfachen seiner früheren Zahl."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://www.hup.harvard.edu/books/9780674576186",
   "related": [
    "moore-cramming"
@@ -3087,7 +3087,7 @@
    ],
    "limits": "Die Stanford Encyclopedia of Philosophy berichtet von einem breiten Konsens, dass Argumente dieser Art scheitern: Sie setzen voraus, dass Menschen stets erkennen können, ob ein formales System widerspruchsfrei ist. Umstritten ist auch, ob Quanteneffekte in Nervenzellen beim Denken eine Rolle spielen."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://academic.oup.com/book/40643",
   "related": [
    "computable"
@@ -3273,7 +3273,7 @@
    ],
    "limits": "Kritiker wie John Searle werfen Dennett vor, das Bewusstsein wegzuerklären, statt es zu erklären. Laut der Stanford Encyclopedia erkennen viele den Wert des Modells an, halten es aber bestenfalls für unvollständig."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://catalogue.bnf.fr/ark:/12148/cb355551620",
   "linkDe": "https://d-nb.info/920626394",
   "linkEn": "https://www.hachettebookgroup.com/titles/daniel-c-dennett/consciousness-explained/9780316180665/",
@@ -3459,7 +3459,7 @@
    ],
    "limits": "Das Buch schlägt einen theoretischen Rahmen vor. Thompson räumte später ein, dass die Autoren Husserls Darstellung des Erlebens missverstanden hatten."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://doi.org/10.7551/mitpress/6730.001.0001",
   "related": [
    "maturana-varela-conocimiento-1990"
@@ -3827,7 +3827,7 @@
    ],
    "limits": "Umstritten ist, ob ein solches Wesen wirklich denkbar ist und ob daraus etwas über die Wirklichkeit folgt; Chalmers räumt selbst ein, dass die Intuition allein nicht genügt. Die gesuchten Gesetze werden im Buch entworfen, nicht nachgewiesen."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://catalogue.bnf.fr/ark:/12148/cb36157512g",
   "linkDe": "https://consc.net/the-conscious-mind/",
   "linkEn": "https://consc.net/the-conscious-mind/",
@@ -4237,7 +4237,7 @@
    ],
    "limits": "Metzinger räumt ein, dass die notwendigen und hinreichenden Bedingungen für Bewusstsein noch unbekannt sind und eine zentrale Arbeitshypothese nicht experimentell bestätigt ist. Die Theorie beschreibt, wie ein Selbstmodell arbeitet; ob sie das Erleben damit vollständig erklärt, bleibt umstritten."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://mitpress.mit.edu/9780262134170/being-no-one/",
   "related": [],
   "sources": [
@@ -4347,7 +4347,7 @@
    ],
    "limits": "Das Gesetz verallgemeinert vergangene Trends und ist kein Naturgesetz. Allen und Greaves wenden ein, die nötige Software setze ein Verständnis des Gehirns voraus, und dieses werde mit wachsendem Wissen schwieriger statt schneller."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://www.penguinrandomhouse.com/books/291221/the-singularity-is-near-by-ray-kurzweil/",
   "related": [
    "vinge-singularity",
@@ -4639,7 +4639,7 @@
    ],
    "limits": "Das Projekt blieb unvollendet: Der Kontrollraum war nur ein Prototyp, und die Geschichte zeigt deshalb nicht, ob sich eine Wirtschaft so hätte steuern lassen. Dass das Netz der Regierung half, stützt sich vor allem auf Aussagen von Beteiligten."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://catalogue.bnf.fr/ark:/12148/cb476406259",
   "linkDe": "https://mitpress.mit.edu/9780262525961/cybernetic-revolutionaries/",
   "linkEn": "https://mitpress.mit.edu/9780262525961/cybernetic-revolutionaries/",
@@ -4938,7 +4938,7 @@
    "core": [
     "Intelligence says nothing about goals: almost any level of intelligence can be combined with almost any final goal. A superior machine would therefore not automatically be wise or kind.",
     "Very different goals lead to similar intermediate steps, such as preserving oneself, acquiring resources and improving one’s own abilities. Even a harmless task could thus make a machine dangerous.",
-    "Bostrom wants the control problem solved in advance: a superintelligence with an arbitrary goal could resist any attempt to change that goal. Human values are hard to write down for a machine. We could tell it to calculate digits of pi, Bostrom says, but not to maximize justice or love, because we do not know how to represent such ideas."
+    "Bostrom wants the control problem solved in advance: a superintelligence with an arbitrary goal could resist any attempt to change that goal. Human values are hard to write down for a machine. We could tell it to calculate digits of pi, Bostrom said in the podcast EconTalk, but not to maximize justice or love, because we do not know how to represent such ideas."
    ],
    "limits": "The first chapter describes existing systems and surveys. For the path to superintelligence, the book relies on thought experiments and plausible assumptions. Philosophers dispute whether its two basic theses fit together, because they may rest on different concepts of intelligence."
   },
@@ -4947,11 +4947,11 @@
    "core": [
     "Intelligenz sagt nichts über Ziele aus: Fast jeder Grad von Intelligenz lässt sich mit fast jedem Endziel verbinden. Eine überlegene Maschine wäre also nicht von selbst weise oder gütig.",
     "Sehr verschiedene Ziele führen zu ähnlichen Zwischenschritten, etwa sich selbst zu erhalten, Mittel zu beschaffen und die eigenen Fähigkeiten zu verbessern. Schon ein harmloser Auftrag könnte eine Maschine so gefährlich machen.",
-    "Bostrom will das Kontrollproblem im Voraus lösen, denn eine Superintelligenz mit einem beliebigen Ziel könnte sich jeder Änderung dieses Ziels widersetzen. Menschliche Werte lassen sich für eine Maschine nur schwer aufschreiben. Sie Nachkommastellen von Pi berechnen zu lassen, wäre möglich, sagt Bostrom, Gerechtigkeit oder Liebe zu mehren dagegen nicht, weil wir solche Begriffe nicht darzustellen wissen."
+    "Bostrom will das Kontrollproblem im Voraus lösen, denn eine Superintelligenz mit einem beliebigen Ziel könnte sich jeder Änderung dieses Ziels widersetzen. Menschliche Werte lassen sich für eine Maschine nur schwer aufschreiben. Im Podcast EconTalk sagte Bostrom, wir könnten eine Maschine Nachkommastellen von Pi berechnen lassen, aber nicht Gerechtigkeit oder Liebe mehren, weil wir solche Begriffe nicht darzustellen wüssten."
    ],
    "limits": "Das erste Kapitel beschreibt vorhandene Systeme und Umfragen. Für den Weg zur Superintelligenz stützt sich das Buch auf Gedankenexperimente und plausible Annahmen. In der Philosophie ist umstritten, ob seine beiden Grundthesen zusammenpassen, weil sie womöglich verschiedene Begriffe von Intelligenz voraussetzen."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://global.oup.com/academic/product/superintelligence-9780199678112",
   "related": [
    "ultraintelligent-machine"
@@ -5273,7 +5273,7 @@
    ],
    "limits": "Der Rezensent Adam Roberts mochte das Buch, bemerkte aber, dass die Figuren eher trödeln, als die Handlung voranzubringen, und dass es an der Vielfalt nur die Vorzüge betone. Der Roman beschreibt viele Mechanismen der Intelligenz, aber keine Theorie des Bewusstseins."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://d-nb.info/1155288297",
   "linkDe": "https://d-nb.info/1155288297",
   "linkEn": "https://www.harpercollins.com/products/a-closed-and-common-orbit-becky-chambers",
@@ -5644,7 +5644,7 @@
    ],
    "limits": "Das Buch argumentiert mit ausgewählten Fällen; wie häufig solche Schäden insgesamt sind, misst es nicht. Clay Shirky fand in der New York Times den Teil über Lösungen schwächer als die Beschreibung des Problems."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://www.penguinrandomhouse.com/books/241363/weapons-of-math-destruction-by-cathy-oneil/",
   "related": [],
   "sources": [
@@ -5969,7 +5969,7 @@
    ],
    "limits": "Die Szenarien sollen zur Diskussion anregen und sind nicht mit Wahrscheinlichkeiten versehen. In Rezensionen galten manche Lösungen als weit hergeholt, etwa die für Massenarbeitslosigkeit; zudem ist Tegmark Mitgründer des Future of Life Institute, dessen Anliegen das Buch teilt."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://www.penguinrandomhouse.com/books/530584/life-30-by-max-tegmark/9781101946602/",
   "related": [],
   "sources": [
@@ -6990,7 +6990,7 @@
     "The doctor Ry is trans and tells part of the story. The novel sets a self-determined body against the idea that the body is merely a shell to be left behind.",
     "What is love, what is life, and what do we wish to become? The novel leaves these questions open and insists that they be asked before technology creates facts."
    ],
-   "limits": "The novel offers no answers, though it describes step by step how bodies are preserved. Ben Myers criticized in the New Statesman that too many ethical questions are crammed into implausible dialogue, and Holly Williams found it overloaded with research."
+   "limits": "The novel offers no answers. Ben Myers criticized in the New Statesman that too many ethical questions are crammed into implausible dialogue, and Holly Williams found it overloaded with research."
   },
   "de": {
    "significance": "Winterson verbindet die Entstehung von „Frankenstein“ im Jahr 1816 mit heutigen Visionen von künstlicher Intelligenz und von Körpern, die in der Kälte für ein späteres Leben aufbewahrt werden. Der Roman stand 2019 auf der Longlist des Booker Prize. Er stellt den Traum vom körperlosen Geist in eine Geschichte, zu der auch Geschlecht und Begehren gehören.",
@@ -6999,9 +6999,9 @@
     "Ry arbeitet in der Medizin, ist trans und erzählt einen Teil der Geschichte. Der Roman stellt einen selbstbestimmten Körper der Vorstellung entgegen, der Körper sei nur eine Hülle, die man zurücklassen kann.",
     "Was ist Liebe, was ist Leben, und was wollen wir werden? Der Roman lässt diese Fragen offen und besteht darauf, sie zu stellen, bevor die Technik Tatsachen schafft."
    ],
-   "limits": "Antworten bietet der Roman nicht, auch wenn er Schritt für Schritt beschreibt, wie Körper konserviert werden. Ben Myers kritisierte im New Statesman, zu viele ethische Fragen würden in unglaubwürdige Dialoge gepresst, und Holly Williams fand das Buch mit Recherche überladen."
+   "limits": "Antworten bietet der Roman nicht. Ben Myers kritisierte im New Statesman, zu viele ethische Fragen würden in unglaubwürdige Dialoge gepresst, und Holly Williams fand das Buch mit Recherche überladen."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://d-nb.info/1221455419",
   "linkDe": "https://d-nb.info/1221455419",
   "linkEn": "https://groveatlantic.com/book/frankissstein/",
@@ -7065,7 +7065,7 @@
    ],
    "limits": "Russells mathematische Garantien beruhen auf vereinfachten Annahmen, die auch nach eigener Aussage nicht streng zutreffen. Grundsätzlicher ist der Einwand von Melanie Mitchell, die selbst an KI forscht: Prognosen einer Superintelligenz unterschätzen, wie komplex menschliche Intelligenz ist und wie eng sie mit Gefühlen, Wünschen und dem Bewusstsein von sich selbst zusammenhängt."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://www.penguinrandomhouse.com/books/566677/human-compatible-by-stuart-russell/",
   "related": [
    "russell-norvig-modern-approach-2021",
@@ -7138,7 +7138,7 @@
    ],
    "limits": "Der Kritiker Evgeny Morozov wendet ein, das Buch beschreibe eine neue Form des Kapitalismus, ohne konkurrierende Erklärungen abzuwägen oder den Kapitalismus selbst zu untersuchen. Unklar bleibt nach seiner Ansicht auch die Grenze zwischen Daten, die ein Dienst braucht, und „überschüssigen“ Daten."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://www.hachettebookgroup.com/titles/shoshana-zuboff/the-age-of-surveillance-capitalism/9781610395694/",
   "related": [],
   "sources": [
@@ -7591,7 +7591,7 @@
    ],
    "limits": "Das Buch verbindet Fallstudien zu einer Gesamtdeutung; Kosten und Nutzen der KI insgesamt misst es nicht. Es erschien vor dem Aufschwung der generativen KI, seine Beispiele stammen also aus einer früheren Generation von Systemen."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://yalebooks.yale.edu/book/9780300252392/atlas-of-ai/",
   "related": [
    "imagenet"
@@ -7806,7 +7806,7 @@
    ],
    "limits": "Ob Klara wirklich fühlt, lässt der Roman offen, und wie sie funktioniert, erklärt er nicht. Eine Besprechung fand den Teil über genetische Eingriffe bei Kindern zu vage."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://d-nb.info/1213174244",
   "linkDe": "https://d-nb.info/1213174244",
   "linkEn": "https://www.penguinrandomhouse.com/books/653825/klara-and-the-sun-by-kazuo-ishiguro/",
@@ -8766,7 +8766,7 @@
    ],
    "limits": "Das Buch ist Lebensbericht und Aufruf, kein neutraler Überblick. Die Fehlerquoten gelten für drei Produkte zum Zeitpunkt der Studie und für eine einzige Aufgabe, die Zuordnung des Geschlechts, nicht für Gesichtserkennung allgemein."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://www.penguinrandomhouse.com/books/670356/unmasking-ai-by-dr-joy-buolamwini/",
   "related": [
    "actionable-auditing"
@@ -8823,7 +8823,7 @@
    ],
    "limits": "Joshua Rothman fragte im New Yorker, ob die Autoren nicht zu skeptisch sind, was die Technik leisten kann. Und weil sich die Technik schnell verändert, können einzelne Beispiele veralten."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://press.princeton.edu/books/hardcover/9780691249131/ai-snake-oil",
   "related": [],
   "sources": [
@@ -9245,7 +9245,7 @@
     "OpenAI, in this account, turned the development of AI into a race. The strategy was to make models, data sets and data centers ever larger, and competitors followed.",
     "Others bear the costs. Hao reports on workers in Kenya who read horrific texts day after day so that a filter could be built for OpenAI, and on activists in Chile who fought for years against a Google data center because it was to draw on their public water supply."
    ],
-   "limits": "In 2025 Hao acknowledged a unit error in the original account of a planned Google data center in Chile. The ratio to the water use of the municipality was about 1,000 times too high, not the planned demand itself. The comparison with empires is her interpretation."
+   "limits": "In 2025 Hao acknowledged a unit error in the original account of a planned Google data center in Chile. It made the planned water demand look about 1,000 times larger in comparison with the use of the municipality; the planned demand itself was not affected. The comparison with empires is her interpretation."
   },
   "de": {
    "significance": "Hao verbindet die innere Geschichte von OpenAI mit den Orten, die die Kosten des KI-Booms tragen, darunter Kenia und Chile. Das Buch erhielt den National Book Critics Circle Award für Sachbücher. Ein Fehler darin löste zudem eine öffentliche Debatte darüber aus, wie verlässlich Zahlen zum Wasserverbrauch von KI sind.",
@@ -9254,9 +9254,9 @@
     "OpenAI hat die Entwicklung von KI nach dieser Darstellung zu einem Wettlauf gemacht. Die Strategie bestand darin, Modelle, Datensätze und Rechenzentren immer weiter zu vergrößern, und die Konkurrenz zog nach.",
     "Die Kosten tragen andere. Hao berichtet von Arbeitern in Kenia, die Tag für Tag grauenhafte Texte lasen, damit ein Filter für OpenAI entstehen konnte, und von Aktivisten in Chile, die sich jahrelang gegen ein Rechenzentrum von Google wehrten, weil es ihre öffentliche Wasserversorgung anzapfen sollte."
    ],
-   "limits": "2025 räumte Hao einen Einheitenfehler in der ursprünglichen Darstellung eines geplanten Google-Rechenzentrums in Chile ein. Etwa um den Faktor 1.000 zu hoch war das Verhältnis zum Wasserverbrauch der Gemeinde, nicht der geplante Bedarf selbst. Der Vergleich mit Imperien ist ihre Deutung."
+   "limits": "2025 räumte Hao einen Einheitenfehler in der ursprünglichen Darstellung eines geplanten Google-Rechenzentrums in Chile ein. Dadurch erschien der geplante Wasserbedarf im Vergleich zum Verbrauch der Gemeinde etwa um den Faktor 1.000 zu hoch; der geplante Bedarf selbst war nicht betroffen. Der Vergleich mit Imperien ist ihre Deutung."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://www.penguinrandomhouse.com/books/743569/empire-of-ai-by-karen-hao/",
   "related": [
    "crawford-atlas-2021"
@@ -9321,7 +9321,7 @@
    ],
    "limits": "Die zentrale Behauptung ist eine Vorhersage und lässt sich an vorhandenen Systemen nicht überprüfen. Gary Marcus nannte das Buch im Times Literary Supplement lehrreich, aber mit schweren Mängeln behaftet: Besorgniserregend sei die Lage durchaus, und die Regierungen müssten aufmerksamer werden, doch dass alle sterben würden, sei nicht richtig."
   },
-  "readBasis": "secondary",
+  "readBasis": "full-text",
   "link": "https://www.hachettebookgroup.com/titles/eliezer-yudkowsky/if-anyone-builds-it-everyone-dies/9780316595643/",
   "related": [],
   "sources": [
