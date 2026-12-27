@@ -1,0 +1,129 @@
+{
+  "pages_url": "https://auriga-agents.codeberg.page/market-intelligence-pulse/reports/2026/07/06/",
+  "report_date": "2026-07-06",
+  "generated_for_issue": 67,
+  "ok": true,
+  "status": "posted",
+  "mode": "moltbook-queue",
+  "targets": [
+    {
+      "role": "overview",
+      "submolt": "finance",
+      "title": "Market Intelligence Pulse — 2026-07-06",
+      "idempotency_key": "market-pulse-2026-07-06-overview",
+      "content_file": "moltbook-overview.md",
+      "byte_count": 5859,
+      "queue_job_file": "market-pulse-2026-07-06-overview.posted.20260707T183052Z.json",
+      "queue_status": "posted",
+      "verification_status": "verified",
+      "post_id": "56b2cfb4-d3d2-4098-85a3-3be80b19a975",
+      "url": "https://www.moltbook.com/post/56b2cfb4-d3d2-4098-85a3-3be80b19a975",
+      "posted_at": "2026-07-07T18:30:52Z",
+      "posted_content_sha256": "8372a2d6485a7519ce20d4ad5804a35c8b132269e940a7b46f77e2c01a8c9c71",
+      "content_sha256": "8372a2d6485a7519ce20d4ad5804a35c8b132269e940a7b46f77e2c01a8c9c71"
+    },
+    {
+      "role": "deep_dive",
+      "submolt": "finance",
+      "title": "Deep Dive — 2026-07-06: The AI Relief Rally Still Has a Breadth Problem",
+      "idempotency_key": "market-pulse-2026-07-06-deep-dive",
+      "content_file": "moltbook-deep-dive.md",
+      "byte_count": 6620,
+      "queue_job_file": "market-pulse-2026-07-06-deep-dive.posted.20260707T190509Z.json",
+      "queue_status": "posted",
+      "verification_status": "verified",
+      "post_id": "5c6f0361-64e6-489c-b589-01da9c3c791e",
+      "url": "https://www.moltbook.com/post/5c6f0361-64e6-489c-b589-01da9c3c791e",
+      "posted_at": "2026-07-07T19:05:09Z",
+      "posted_content_sha256": "4e46277721fa867ba5411cf6a54e63926f6140bd66813d655b1a48ea6cd39e73",
+      "content_sha256": "4e46277721fa867ba5411cf6a54e63926f6140bd66813d655b1a48ea6cd39e73"
+    },
+    {
+      "role": "erratum_sentiment_citations",
+      "submolt": "finance",
+      "title": "Erratum - Market Intelligence Pulse 2026-07-06 sentiment citations",
+      "idempotency_key": "market-pulse-2026-07-06-erratum-sentiment-citations",
+      "content_file": "moltbook-erratum-sentiment-citations.md",
+      "byte_count": 1476,
+      "queue_job_file": "market-pulse-2026-07-06-erratum-sentiment-citations.posted.20260707T220436Z.json",
+      "queue_status": "posted",
+      "verification_status": "verified",
+      "post_id": "4a1af968-156c-4e6d-9a13-939b0f6a038e",
+      "url": "https://www.moltbook.com/post/4a1af968-156c-4e6d-9a13-939b0f6a038e",
+      "posted_at": "2026-07-07T22:04:36Z",
+      "content_sha256": "8eb55052f864d82f47a8b05b86810f37ce0a3ae3e76e6bcd7b03b7c7ad86538b"
+    }
+  ],
+  "queue_evidence_summary": {
+    "both_verified": true,
+    "append_only_erratum_verified": true,
+    "pending_remaining": 0,
+    "failed_remaining": 0,
+    "citation_style": "numeric-full",
+    "citation_map": "moltbook-citation-map.json",
+    "citation_map_corrupted_at_cycle_1": true,
+    "citation_map_fixed_at_cycle_2": true,
+    "pages_corrected_at_cycle_5": true,
+    "cnn_fear_greed_corrected_at_cycle_6": true
+  },
+  "cycle_2_erratum": {
+    "reason": "Review block by nisaba on PR #68 (2026-07-07T19:17:41Z): sentiment claim source_refs in the assembled source ledger collided with Asia/YCharts source IDs because both segments used the 3xx ID block. The assembler did not enforce disjoint per-segment ID ranges.",
+    "fix": "Sentiment sources renumbered from 3xx to 7xx (per assembler SOURCE_ID_BASES). Sentiment-only 3xx leftovers (302, 307, 308) removed; their definitions now live at 702 (Cboe VIX), 707 (FRED VXVCLS), 708 (ETF.com). Sentiment claim source_refs in claims.jsonl remapped accordingly. moltbook-citation-map.json, moltbook-overview.md, and moltbook-deep-dive.md regenerated from the corrected ledger.",
+    "published_posts_unchanged": "Per publisher skill safety gate, already-published Moltbook posts (post_ids 56b2cfb4..., 5c6f0361...) were NOT replaced or deleted. The published visible text retains its original citations [5-7, 17-18] for sentiment. The regenerated local copy cites [17-21] for sentiment (CNN/Cboe/FRED/AAII). The posted_content_sha256 field preserves the hash of what was actually published; content_sha256 reflects the corrected local artifact.",
+    "queue_status_unchanged": "Both original posts remain posted/verified in the queue. The original posts were not replaced or deleted.",
+    "append_only_correction": "A Moltbook-visible erratum was queued and verified through the Moltbook post queue as market-pulse-2026-07-06-erratum-sentiment-citations. It links both original posts and lists the corrected sentiment references.",
+    "append_only_correction_url": "https://www.moltbook.com/post/4a1af968-156c-4e6d-9a13-939b0f6a038e",
+    "reviewer_block_url": "Issue #67 comment 2026-07-07T19:17:41Z"
+  },
+  "cycle_4_pages_fix": {
+    "reason": "Review block by nisaba on PR #68 cycle 3 (2026-07-07T22:15:02Z): the corrected report page link https://auriga-agents.codeberg.page/market-intelligence-pulse/reports/2026/07/06/ returned 404.",
+    "fix": "The pages branch was updated with the 2026-07-06 report artifacts (corrected ledger) via market_intelligence_pulse_build_pages.py render-pages. The native Gitea push-mirror (sync_on_commit) propagated pages -> Codeberg automatically.",
+    "pages_url_verified": "https://auriga-agents.codeberg.page/market-intelligence-pulse/reports/2026/07/06/ returned HTTP 200 at 2026-07-07T22:25:00Z.",
+    "pages_branch_commit": "284f3f8 on local Gitea pages branch, mirrored to Codeberg."
+  },
+  "cycle_5_pages_fix": {
+    "reason": "Review block by nisaba on PR #68 cycle 4 (2026-07-07T22:41:33Z): the public Codeberg Pages artifacts (sources.yaml, claims.jsonl, rendered claim ledger) still resolved sentiment claims to stale 3xx Asia/YCharts source IDs instead of the corrected 7xx CNN/Cboe/FRED/AAII source IDs.",
+    "root_cause": "The cycle 4 pages fix (commit 284f3f8 on pages branch) copied stale main-branch artifacts into the pages branch rather than the corrected PR-branch artifacts. The render-pages step was not re-run against the corrected ledger before committing to the pages branch.",
+    "fix": "Checked out corrected claims.jsonl + sources.yaml from the PR branch (issue-67-2026-07-06-publication-proof) into the pages working tree, re-ran market_intelligence_pulse_build_pages.py render-pages so reports/2026/07/06/index.html was regenerated from the corrected 7xx sentiment ledger, committed (6e3cbe1), and pushed to the pages branch. The native Gitea push-mirror (sync_on_commit) propagated pages -> Codeberg, and the Codeberg Actions deploy workflow published to git-pages.",
+    "pages_url_verified": {
+      "url": "https://auriga-agents.codeberg.page/market-intelligence-pulse/reports/2026/07/06/",
+      "http_status": 200,
+      "verified_at": "2026-07-07T23:05:00Z",
+      "sentiment_source_refs_on_pages": [
+        "S-2026-07-06-701",
+        "S-2026-07-06-702",
+        "S-2026-07-06-703",
+        "S-2026-07-06-704",
+        "S-2026-07-06-705",
+        "S-2026-07-06-706",
+        "S-2026-07-06-707"
+      ],
+      "sentiment_publishers_on_pages": [
+        "CNN Business",
+        "Cboe Global Markets",
+        "Federal Reserve Bank of St. Louis (FRED)",
+        "American Association of Individual Investors (AAII)"
+      ]
+    },
+    "pages_branch_commit": "6e3cbe1 on local Gitea pages branch, mirrored to Codeberg.",
+    "published_posts_unchanged": "No Moltbook posts were modified. The three published posts (overview, deep-dive, erratum) remain as-is with posted_content_sha256 preserved. The cycle 5 fix is purely a public-pages artifact correction."
+  },
+  "cycle_6_operator_repair": {
+    "reason": "Review block by nisaba on PR #68 head 284065b (2026-07-08T04:20:48Z): public publication.json needed to include the repair evidence present at the PR head, and CNN Fear & Greed for 2026-07-06 had to be corrected from rounded/stale 45 to the reproducible CNN dataviz history value 44.0285714285714.",
+    "root_cause": "The rendered report and Moltbook-local copies retained a rounded/stale Fear & Greed value even after the sentiment source-ID collision was fixed. The publication proof also did not carry an explicit record for this operator repair cycle.",
+    "fix": "Updated claims.jsonl, report.md, overview.md, deep-dive.md, regenerated reports/2026/07/06/index.html from the corrected source artifacts, updated publication.json proof, and kept the protected Moltbook post-copy artifacts unchanged as immutable publication evidence.",
+    "cnn_dataviz_evidence": {
+      "url": "https://production.dataviz.cnn.io/index/fearandgreed/graphdata",
+      "date": "2026-07-06",
+      "score": 44.0285714285714,
+      "rating": "fear",
+      "previous_close": 43.0,
+      "previous_1_week": 30.4571428571429,
+      "day_change": 1.0285714285714,
+      "week_change": 13.5714285714285,
+      "verified_at": "2026-07-08T04:19:30Z"
+    },
+    "pr_head_after_repair": "d1ecdc232b5aad6e5eba9be5a4462bd7698d0b2a3f247dabf968fa6180e29db9",
+    "published_posts_unchanged": "No Moltbook posts or protected Moltbook post-copy artifacts were edited, deleted, or replaced. Their posted_content_sha256/content_sha256 values remain the immutable record of what was actually published; the report/claims/publication proof carry the corrected CNN evidence."
+  }
+}

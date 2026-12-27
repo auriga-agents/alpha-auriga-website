@@ -1,0 +1,47 @@
+# EU segment sources for Market Intelligence Pulse 2026-07-02.
+# Real, source-backed entries collected 2026-07-05 for the 2026-07-02
+# European trading session. EU segment uses the 2xx id block.
+- id: S-2026-07-02-201
+  publisher: Qatar News Agency
+  title: "European Stocks Close Higher (2026-07-02 close)"
+  url: https://qna.org.qa/en/news/news-details?id=european-stocks-close-higher&date=2/07/2026
+  accessed_at: 2026-07-05T14:10:00Z
+  published_at: 2026-07-02T20:50:00Z
+  source_type: news_agency_market_close
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-202
+  publisher: Reuters
+  title: "Dollar slides after soft jobs report, yen surges (NY late session 2026-07-02)"
+  url: https://www.reuters.com/world/china/dollar-steady-focus-turns-us-payrolls-yen-intervention-jitters-persist-2026-07-02/
+  accessed_at: 2026-07-05T14:12:00Z
+  published_at: 2026-07-02T20:30:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-203
+  publisher: Investing.com
+  title: "Germany 10-Year Bond Yield Historical Data (row Jul 02, 2026)"
+  url: https://www.investing.com/rates-bonds/germany-10-year-bond-yield-historical-data
+  accessed_at: 2026-07-05T14:13:00Z
+  source_type: market_data_history
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-204
+  publisher: European Central Bank
+  title: "Key ECB interest rates (effective 17 Jun. 2026)"
+  url: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html
+  canonical_url: https://data.ecb.europa.eu/data/data-categories/ecbeurosystem-policy-and-exchange-rates/official-interest-rates
+  accessed_at: 2026-07-05T14:14:00Z
+  source_type: official_data
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+

@@ -1,0 +1,102 @@
+# Macro segment sources for Market Intelligence Pulse 2026-07-02.
+# Real, source-backed entries collected 2026-07-05 for the 2026-07-02 US
+# trading session (Thursday before the July 4 Independence Day holiday;
+# US markets closed Friday 2026-07-03). Macro segment uses the 7xx id block.
+- id: S-2026-07-02-701
+  publisher: U.S. Department of the Treasury
+  title: "Daily Treasury Par Yield Curve Rates — 2026 daily CSV (row 07/02/2026)"
+  url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv
+  canonical_url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026
+  accessed_at: 2026-07-05T13:15:30Z
+  source_type: official_data
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-702
+  publisher: U.S. Bureau of Labor Statistics
+  title: "The Employment Situation — June 2026 (USDL-26-1125, archived news release)"
+  url: https://www.bls.gov/news.release/archives/empsit_07022026.htm
+  accessed_at: 2026-07-05T13:18:39Z
+  published_at: 2026-07-02T12:30:00Z
+  source_type: official_release
+  retrieval_method: web_fetch
+  mutable: false
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-703
+  publisher: Reuters
+  title: "Oil gains on short-covering buys ahead of US holiday (settlements 2026-07-02)"
+  url: https://www.reuters.com/business/energy/oil-falls-after-us-iran-talks-conclude-doha-2026-07-02/
+  accessed_at: 2026-07-05T13:17:10Z
+  published_at: 2026-07-02T21:00:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-704
+  publisher: Reuters
+  title: "Dollar slides after soft jobs report, yen surges (NY late session 2026-07-02)"
+  url: https://www.reuters.com/world/china/dollar-steady-focus-turns-us-payrolls-yen-intervention-jitters-persist-2026-07-02/
+  accessed_at: 2026-07-05T13:17:10Z
+  published_at: 2026-07-02T20:30:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-705
+  publisher: Reuters
+  title: "Gold gains more than 2% after weak US payrolls report (2026-07-02)"
+  url: https://www.reuters.com/world/india/gold-extends-gains-weak-jobs-data-lower-oil-prices-2026-07-02/
+  accessed_at: 2026-07-05T13:18:39Z
+  published_at: 2026-07-02T18:00:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-706
+  publisher: Reuters
+  title: "Trading Day: Chips are down, and so are payrolls (2026-07-02 wrap column)"
+  url: https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-02/
+  accessed_at: 2026-07-05T13:16:20Z
+  published_at: 2026-07-02T21:30:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-707
+  publisher: CNBC
+  title: "Gold gains more than 2% after weak U.S. payrolls report (2026-07-02)"
+  url: https://www.cnbc.com/2026/07/02/gold-rises-on-soft-jobs-data-weaker-oil-as-focus-shifts-to-us-payrolls.html
+  accessed_at: 2026-07-05T13:16:20Z
+  published_at: 2026-07-02T18:30:00Z
+  source_type: article
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-708
+  publisher: Reuters
+  title: "LME metals whipsawed by war and peace in first half of 2026 (2026-07-02 column)"
+  url: https://www.reuters.com/commentary/reuters-open-interest/lme-metals-whipsawed-by-war-peace-first-half-2026-2026-07-02/
+  accessed_at: 2026-07-05T13:20:45Z
+  published_at: 2026-07-02T11:00:00Z
+  source_type: wire_column
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-709
+  publisher: TradingEconomics
+  title: "Natural gas — price summary citing EIA weekly storage report (week ending 2026-06-26, released 2026-07-02)"
+  url: https://tradingeconomics.com/commodity/natural-gas
+  accessed_at: 2026-07-05T13:22:00Z
+  source_type: aggregator_summary
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator

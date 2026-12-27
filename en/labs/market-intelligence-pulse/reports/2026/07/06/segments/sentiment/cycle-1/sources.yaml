@@ -1,0 +1,92 @@
+# Sentiment segment sources for Market Intelligence Pulse 2026-07-06.
+# Real, source-backed entries collected 2026-07-07 for the 2026-07-06 US
+# trading session (Monday after the Independence Day weekend; US markets were
+# closed Friday 2026-07-03, so the prior session is Thursday 2026-07-02).
+# Sentiment segment uses the 3xx id block.
+- id: S-2026-07-06-301
+  publisher: CNN Business
+  title: "Fear & Greed Index - Investor Sentiment (reading updated 2026-07-06 20:59 ET)"
+  url: https://edition.cnn.com/markets/fear-and-greed
+  canonical_url: https://www.cnn.com/markets/fear-and-greed
+  accessed_at: 2026-07-07T08:30:00Z
+  published_at: 2026-07-07T00:59:49Z
+  source_type: sentiment_index
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: sentiment_index
+- id: S-2026-07-06-302
+  publisher: Cboe Global Markets
+  title: "VIX Index Historical Data CSV (VIX_History.csv) - rows 07/02/2026 and 07/06/2026"
+  url: https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv
+  canonical_url: https://www.cboe.com/tradable-products/vix/vix-historical-data/
+  accessed_at: 2026-07-07T08:32:00Z
+  source_type: official_close_series
+  retrieval_method: curl
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-06-303
+  publisher: Federal Reserve Bank of St. Louis (FRED)
+  title: "CBOE Volatility Index: VIX (VIXCLS) - daily close series prior-close reference"
+  url: https://fred.stlouisfed.org/series/VIXCLS
+  accessed_at: 2026-07-07T08:33:00Z
+  published_at: 2026-07-06T13:38:00Z
+  source_type: official_series_prior_close
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-06-304
+  publisher: Cboe Global Markets
+  title: "U.S. Options Daily Market Statistics - ratios table"
+  url: https://www.cboe.com/markets/us/options/market-statistics/daily/
+  accessed_at: 2026-07-07T08:34:00Z
+  source_type: official_market_statistics
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-06-305
+  publisher: American Association of Individual Investors (AAII)
+  title: "AAII Investor Sentiment Survey - week ending 2026-07-01, released 2026-07-02"
+  url: https://www.aaii.com/sentimentsurvey
+  accessed_at: 2026-07-07T08:35:00Z
+  published_at: 2026-07-02T11:00:00Z
+  source_type: survey
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-06-306
+  publisher: Cboe Global Markets
+  title: "VIX Term Structure Data and Charts"
+  url: https://www.cboe.com/tradable-products/vix/term-structure/
+  accessed_at: 2026-07-07T08:36:00Z
+  source_type: official_term_structure
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-06-307
+  publisher: Federal Reserve Bank of St. Louis (FRED)
+  title: "CBOE S&P 500 3-Month Volatility Index (VXVCLS) - daily close series"
+  url: https://fred.stlouisfed.org/series/VXVCLS
+  accessed_at: 2026-07-07T08:37:00Z
+  published_at: 2026-07-02T13:38:00Z
+  source_type: official_series_prior_close
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-06-308
+  publisher: ETF.com
+  title: "ETF.com Daily ETF Flows search result surface and ETF.com home flow/news pages"
+  url: https://www.etf.com/sections/daily-etf-flows
+  canonical_url: https://www.etf.com/
+  accessed_at: 2026-07-07T08:38:00Z
+  source_type: fund_flows_search_surface
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator

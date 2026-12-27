@@ -1,0 +1,1412 @@
+{
+  "deep_dive": {
+    "citation_group_count": 10,
+    "claim_map": {
+      "C-2026-07-02-ASIA-CHIPDRIVER": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-302",
+            "source_key": "S302",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/china/global-markets-wrapup-1-2026-07-02",
+            "visible_reference_number": 1
+          }
+        ],
+        "visible_reference_numbers": [
+          1
+        ]
+      },
+      "C-2026-07-02-ASIA-HANGSENG": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "money & banking magazine|https://en.moneyandbanking.co.th/2026/254112",
+            "visible_reference_number": 2
+          },
+          {
+            "source_id": "S-2026-07-02-303",
+            "source_key": "S303",
+            "support": "direct",
+            "visible_reference_key": "armenpress|https://armenpress.am/en/article/1254601",
+            "visible_reference_number": 3
+          },
+          {
+            "source_id": "S-2026-07-02-306",
+            "source_key": "S306",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://gbcode.rthk.hk/tunis/news.rthk.hk/rthk/en/component/k2/1860759-20260702.htm",
+            "visible_reference_number": 8
+          }
+        ],
+        "visible_reference_numbers": [
+          2,
+          3,
+          8
+        ]
+      },
+      "C-2026-07-02-ASIA-KOSPI": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "money & banking magazine|https://en.moneyandbanking.co.th/2026/254112",
+            "visible_reference_number": 2
+          },
+          {
+            "source_id": "S-2026-07-02-302",
+            "source_key": "S302",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/china/global-markets-wrapup-1-2026-07-02",
+            "visible_reference_number": 1
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          2
+        ]
+      },
+      "C-2026-07-02-ASIA-NIKKEI": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "money & banking magazine|https://en.moneyandbanking.co.th/2026/254112",
+            "visible_reference_number": 2
+          },
+          {
+            "source_id": "S-2026-07-02-303",
+            "source_key": "S303",
+            "support": "direct",
+            "visible_reference_key": "armenpress|https://armenpress.am/en/article/1254601",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          2,
+          3
+        ]
+      },
+      "C-2026-07-02-ASIA-SAMSUNG": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "money & banking magazine|https://en.moneyandbanking.co.th/2026/254112",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          2
+        ]
+      },
+      "C-2026-07-02-ASIA-SKHYNIX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "money & banking magazine|https://en.moneyandbanking.co.th/2026/254112",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          2
+        ]
+      },
+      "C-2026-07-02-ASIA-TOPIX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-303",
+            "source_key": "S303",
+            "support": "direct",
+            "visible_reference_key": "armenpress|https://armenpress.am/en/article/1254601",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          3
+        ]
+      },
+      "C-2026-07-02-SENT-FLOWS-QQQ": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-6",
+            "source_key": "S006",
+            "support": "direct",
+            "visible_reference_key": "etf.com|https://www.etf.com/sections/daily-etf-flows/daily-etf-flows-inflows-11b-lqd",
+            "visible_reference_number": 13
+          }
+        ],
+        "visible_reference_numbers": [
+          13
+        ]
+      },
+      "C-2026-07-02-SENT-FLOWS-SPY": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-6",
+            "source_key": "S006",
+            "support": "direct",
+            "visible_reference_key": "etf.com|https://www.etf.com/sections/daily-etf-flows/daily-etf-flows-inflows-11b-lqd",
+            "visible_reference_number": 13
+          }
+        ],
+        "visible_reference_numbers": [
+          13
+        ]
+      },
+      "C-2026-07-02-SENT-FLOWS-TLT": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-6",
+            "source_key": "S006",
+            "support": "direct",
+            "visible_reference_key": "etf.com|https://www.etf.com/sections/daily-etf-flows/daily-etf-flows-inflows-11b-lqd",
+            "visible_reference_number": 13
+          }
+        ],
+        "visible_reference_numbers": [
+          13
+        ]
+      },
+      "C-2026-07-02-SENT-PUTCALL": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-4",
+            "source_key": "S004",
+            "support": "direct",
+            "visible_reference_key": "ycharts (via cboe daily market statistics)|https://ycharts.com/indicators/cboe_equity_put_call_ratio",
+            "visible_reference_number": 12
+          }
+        ],
+        "visible_reference_numbers": [
+          12
+        ]
+      },
+      "C-2026-07-02-SENT-VIX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-2",
+            "source_key": "S002",
+            "support": "direct",
+            "visible_reference_key": "cboe global markets|https://www.cboe.com/tradable-products/vix",
+            "visible_reference_number": 10
+          },
+          {
+            "source_id": "S-2026-07-02-3",
+            "source_key": "S003",
+            "support": "inference_base",
+            "visible_reference_key": "federal reserve bank of st. louis (fred)|https://fred.stlouisfed.org/series/vixcls",
+            "visible_reference_number": 11
+          }
+        ],
+        "visible_reference_numbers": [
+          10,
+          11
+        ]
+      },
+      "C-2026-07-02-SENT-VIX-CHANGE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-2",
+            "source_key": "S002",
+            "support": "direct",
+            "visible_reference_key": "cboe global markets|https://www.cboe.com/tradable-products/vix",
+            "visible_reference_number": 10
+          }
+        ],
+        "visible_reference_numbers": [
+          10
+        ]
+      },
+      "C-2026-07-02-US-CHIP-MOVERS": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02",
+            "visible_reference_number": 4
+          },
+          {
+            "source_id": "S-2026-07-02-102",
+            "source_key": "S102",
+            "support": "direct",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277",
+            "visible_reference_number": 6
+          }
+        ],
+        "visible_reference_numbers": [
+          4,
+          6
+        ]
+      },
+      "C-2026-07-02-US-COMP-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02",
+            "visible_reference_number": 4
+          },
+          {
+            "source_id": "S-2026-07-02-102",
+            "source_key": "S102",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277",
+            "visible_reference_number": 6
+          }
+        ],
+        "visible_reference_numbers": [
+          4,
+          6
+        ]
+      },
+      "C-2026-07-02-US-DJI-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02",
+            "visible_reference_number": 4
+          },
+          {
+            "source_id": "S-2026-07-02-102",
+            "source_key": "S102",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277",
+            "visible_reference_number": 6
+          }
+        ],
+        "visible_reference_numbers": [
+          4,
+          6
+        ]
+      },
+      "C-2026-07-02-US-NDX-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-104",
+            "source_key": "S104",
+            "support": "direct",
+            "visible_reference_key": "yahoo finance|https://finance.yahoo.com/quote/%5endx/history",
+            "visible_reference_number": 7
+          }
+        ],
+        "visible_reference_numbers": [
+          7
+        ]
+      },
+      "C-2026-07-02-US-RUT-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-103",
+            "source_key": "S103",
+            "support": "direct",
+            "visible_reference_key": "yahoo finance|https://finance.yahoo.com/quote/%5erut/history",
+            "visible_reference_number": 9
+          }
+        ],
+        "visible_reference_numbers": [
+          9
+        ]
+      },
+      "C-2026-07-02-US-SOX-DAY": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02",
+            "visible_reference_number": 4
+          },
+          {
+            "source_id": "S-2026-07-02-108",
+            "source_key": "S108",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-02",
+            "visible_reference_number": 5
+          }
+        ],
+        "visible_reference_numbers": [
+          4,
+          5
+        ]
+      },
+      "C-2026-07-02-US-SPX-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02",
+            "visible_reference_number": 4
+          },
+          {
+            "source_id": "S-2026-07-02-102",
+            "source_key": "S102",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277",
+            "visible_reference_number": 6
+          }
+        ],
+        "visible_reference_numbers": [
+          4,
+          6
+        ]
+      }
+    },
+    "errors": [],
+    "fits_hard_limit": true,
+    "fits_safe_limit": true,
+    "generated_at": "2026-07-06T03:33:04Z",
+    "limits": {
+      "hard_post_json_body_bytes": 8191,
+      "safe_post_json_body_bytes": 7600
+    },
+    "post_json_body_bytes": 6177,
+    "reference_count": 13,
+    "references": [
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-302": "2026-07-06T00:52:00Z"
+        },
+        "number": 1,
+        "published_at": "2026-07-02T21:00:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-02-302",
+        "source_ids": [
+          "S-2026-07-02-302"
+        ],
+        "title": "Dollar slides after jobs data, chipmakers weigh on stocks (2026-07-02 global wrap)",
+        "url": "https://www.reuters.com/world/china/global-markets-wrapup-1-2026-07-02/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-301": "2026-07-06T00:50:00Z"
+        },
+        "number": 2,
+        "published_at": "2026-07-02T09:37:00Z",
+        "publisher": "Money & Banking Magazine",
+        "selected_source_id": "S-2026-07-02-301",
+        "source_ids": [
+          "S-2026-07-02-301"
+        ],
+        "title": "Asian stock markets closed mixed — KOSPI plunged nearly 8%, Hang Seng bucked trend (2026-07-02 close)",
+        "url": "https://en.moneyandbanking.co.th/2026/254112/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-303": "2026-07-06T00:52:00Z"
+        },
+        "number": 3,
+        "published_at": "2026-07-02T13:36:00Z",
+        "publisher": "Armenpress",
+        "selected_source_id": "S-2026-07-02-303",
+        "source_ids": [
+          "S-2026-07-02-303"
+        ],
+        "title": "Asian Stocks — 02-07-26 (index closes table)",
+        "url": "https://armenpress.am/en/article/1254601"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-101": "2026-07-05T21:24:30Z"
+        },
+        "number": 4,
+        "published_at": "2026-07-02T21:00:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-02-101",
+        "source_ids": [
+          "S-2026-07-02-101"
+        ],
+        "title": "Dow jumps to record closing high after soft US jobs data, Nasdaq down with chip shares (2026-07-02 close wrap)",
+        "url": "https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-108": "2026-07-05T21:20:30Z",
+          "S-2026-07-02-706": "2026-07-05T13:16:20Z"
+        },
+        "number": 5,
+        "published_at": "2026-07-02T21:30:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-02-108",
+        "source_ids": [
+          "S-2026-07-02-108",
+          "S-2026-07-02-706"
+        ],
+        "title": "Trading Day: Chips are down, and so are payrolls (2026-07-02 wrap column)",
+        "url": "https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-02/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-102": "2026-07-05T21:24:30Z"
+        },
+        "number": 6,
+        "published_at": "2026-07-02T21:00:00Z",
+        "publisher": "Investopedia",
+        "selected_source_id": "S-2026-07-02-102",
+        "source_ids": [
+          "S-2026-07-02-102"
+        ],
+        "title": "Markets News, July 2, 2026: Dow Jumps 600 Points to Record, While Tech Stock Sell-Off Sends Nasdaq Lower; Major Indexes Post Gains for the Week",
+        "url": "https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-104": "2026-07-05T21:26:00Z"
+        },
+        "number": 7,
+        "published_at": null,
+        "publisher": "Yahoo Finance",
+        "selected_source_id": "S-2026-07-02-104",
+        "source_ids": [
+          "S-2026-07-02-104"
+        ],
+        "title": "NASDAQ-100 (^NDX) Historical Data — daily close table (rows 2026-06-26 to 2026-07-02)",
+        "url": "https://finance.yahoo.com/quote/%5ENDX/history/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-306": "2026-07-06T00:54:00Z"
+        },
+        "number": 8,
+        "published_at": "2026-07-02T16:00:00Z",
+        "publisher": "RTHK Hong Kong",
+        "selected_source_id": "S-2026-07-02-306",
+        "source_ids": [
+          "S-2026-07-02-306"
+        ],
+        "title": "HSI rebounds on rally by internet heavyweights (2026-07-02)",
+        "url": "https://gbcode.rthk.hk/TuniS/news.rthk.hk/rthk/en/component/k2/1860759-20260702.htm"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-103": "2026-07-05T21:26:00Z"
+        },
+        "number": 9,
+        "published_at": null,
+        "publisher": "Yahoo Finance",
+        "selected_source_id": "S-2026-07-02-103",
+        "source_ids": [
+          "S-2026-07-02-103"
+        ],
+        "title": "Russell 2000 Index (^RUT) Historical Data — daily close table (rows 2026-06-26 to 2026-07-02)",
+        "url": "https://finance.yahoo.com/quote/%5ERUT/history/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-2": "2026-07-05T12:42:00Z"
+        },
+        "number": 10,
+        "published_at": null,
+        "publisher": "Cboe Global Markets",
+        "selected_source_id": "S-2026-07-02-2",
+        "source_ids": [
+          "S-2026-07-02-2"
+        ],
+        "title": "VIX Volatility Products — VIX Spot Price (settlement as of 2026-07-02)",
+        "url": "https://www.cboe.com/tradable-products/vix/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-3": "2026-07-05T12:43:32Z"
+        },
+        "number": 11,
+        "published_at": "2026-07-02T13:38:00Z",
+        "publisher": "Federal Reserve Bank of St. Louis (FRED)",
+        "selected_source_id": "S-2026-07-02-3",
+        "source_ids": [
+          "S-2026-07-02-3"
+        ],
+        "title": "CBOE Volatility Index: VIX (VIXCLS) — daily series, prior-close reference available at collection time",
+        "url": "https://fred.stlouisfed.org/series/VIXCLS"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-4": "2026-07-05T12:43:00Z"
+        },
+        "number": 12,
+        "published_at": "2026-07-03T02:22:00Z",
+        "publisher": "YCharts (via CBOE Daily Market Statistics)",
+        "selected_source_id": "S-2026-07-02-4",
+        "source_ids": [
+          "S-2026-07-02-4"
+        ],
+        "title": "CBOE Equity Put/Call Ratio (Market Daily) — 2026-07-02 observation",
+        "url": "https://ycharts.com/indicators/cboe_equity_put_call_ratio"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-6": "2026-07-05T12:44:00Z"
+        },
+        "number": 13,
+        "published_at": "2026-07-02T10:00:00Z",
+        "publisher": "ETF.com",
+        "selected_source_id": "S-2026-07-02-6",
+        "source_ids": [
+          "S-2026-07-02-6"
+        ],
+        "title": "Daily ETF Flows — creations/redemptions published 2026-07-02 (covering 2026-07-01 session)",
+        "url": "https://www.etf.com/sections/daily-etf-flows/daily-etf-flows-inflows-11b-lqd"
+      }
+    ],
+    "report_date": "2026-07-02",
+    "style": "numeric-full",
+    "title": "Deep Dive — 2026-07-02: The Global Semiconductor Unwind, Day Two",
+    "warnings": []
+  },
+  "generated_at": "2026-07-06T03:33:04Z",
+  "overview": {
+    "citation_group_count": 15,
+    "claim_map": {
+      "C-2026-07-02-ASIA-CHIPDRIVER": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-302",
+            "source_key": "S302",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/china/global-markets-wrapup-1-2026-07-02",
+            "visible_reference_number": 11
+          }
+        ],
+        "visible_reference_numbers": [
+          11
+        ]
+      },
+      "C-2026-07-02-ASIA-KOSPI": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "money & banking magazine|https://en.moneyandbanking.co.th/2026/254112",
+            "visible_reference_number": 10
+          },
+          {
+            "source_id": "S-2026-07-02-302",
+            "source_key": "S302",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/china/global-markets-wrapup-1-2026-07-02",
+            "visible_reference_number": 11
+          }
+        ],
+        "visible_reference_numbers": [
+          10,
+          11
+        ]
+      },
+      "C-2026-07-02-ASIA-NIKKEI": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "money & banking magazine|https://en.moneyandbanking.co.th/2026/254112",
+            "visible_reference_number": 10
+          },
+          {
+            "source_id": "S-2026-07-02-303",
+            "source_key": "S303",
+            "support": "direct",
+            "visible_reference_key": "armenpress|https://armenpress.am/en/article/1254601",
+            "visible_reference_number": 12
+          }
+        ],
+        "visible_reference_numbers": [
+          10,
+          12
+        ]
+      },
+      "C-2026-07-02-ASIA-SAMSUNG": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "money & banking magazine|https://en.moneyandbanking.co.th/2026/254112",
+            "visible_reference_number": 10
+          }
+        ],
+        "visible_reference_numbers": [
+          10
+        ]
+      },
+      "C-2026-07-02-ASIA-SKHYNIX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "money & banking magazine|https://en.moneyandbanking.co.th/2026/254112",
+            "visible_reference_number": 10
+          }
+        ],
+        "visible_reference_numbers": [
+          10
+        ]
+      },
+      "C-2026-07-02-ASIA-TOPIX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-303",
+            "source_key": "S303",
+            "support": "direct",
+            "visible_reference_key": "armenpress|https://armenpress.am/en/article/1254601",
+            "visible_reference_number": 12
+          }
+        ],
+        "visible_reference_numbers": [
+          12
+        ]
+      },
+      "C-2026-07-02-EU-DAX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-201",
+            "source_key": "S201",
+            "support": "direct",
+            "visible_reference_key": "qatar news agency|https://qna.org.qa/en/news/news-details?id=european-stocks-close-higher&date=2/07/2026",
+            "visible_reference_number": 9
+          }
+        ],
+        "visible_reference_numbers": [
+          9
+        ]
+      },
+      "C-2026-07-02-EU-EURUSD": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-202",
+            "source_key": "S202",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/china/dollar-steady-focus-turns-us-payrolls-yen-intervention-jitters-persist-2026-07-02",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          2
+        ]
+      },
+      "C-2026-07-02-EU-STOXX600": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-201",
+            "source_key": "S201",
+            "support": "direct",
+            "visible_reference_key": "qatar news agency|https://qna.org.qa/en/news/news-details?id=european-stocks-close-higher&date=2/07/2026",
+            "visible_reference_number": 9
+          }
+        ],
+        "visible_reference_numbers": [
+          9
+        ]
+      },
+      "C-2026-07-02-MACRO-DXY": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-704",
+            "source_key": "S704",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/china/dollar-steady-focus-turns-us-payrolls-yen-intervention-jitters-persist-2026-07-02",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          2
+        ]
+      },
+      "C-2026-07-02-MACRO-FED-SEPT-HIKE-ODDS": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-704",
+            "source_key": "S704",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/china/dollar-steady-focus-turns-us-payrolls-yen-intervention-jitters-persist-2026-07-02",
+            "visible_reference_number": 2
+          },
+          {
+            "source_id": "S-2026-07-02-707",
+            "source_key": "S707",
+            "support": "context",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/02/gold-rises-on-soft-jobs-data-weaker-oil-as-focus-shifts-to-us-payrolls.html",
+            "visible_reference_number": 4
+          }
+        ],
+        "visible_reference_numbers": [
+          2,
+          4
+        ]
+      },
+      "C-2026-07-02-MACRO-GOLD-SETTLE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-705",
+            "source_key": "S705",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/india/gold-extends-gains-weak-jobs-data-lower-oil-prices-2026-07-02",
+            "visible_reference_number": 6
+          },
+          {
+            "source_id": "S-2026-07-02-707",
+            "source_key": "S707",
+            "support": "context",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/02/gold-rises-on-soft-jobs-data-weaker-oil-as-focus-shifts-to-us-payrolls.html",
+            "visible_reference_number": 4
+          }
+        ],
+        "visible_reference_numbers": [
+          4,
+          6
+        ]
+      },
+      "C-2026-07-02-MACRO-LFPR-JUNE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-702",
+            "source_key": "S702",
+            "support": "direct",
+            "visible_reference_key": "u.s. bureau of labor statistics|https://www.bls.gov/news.release/archives/empsit_07022026.htm",
+            "visible_reference_number": 1
+          }
+        ],
+        "visible_reference_numbers": [
+          1
+        ]
+      },
+      "C-2026-07-02-MACRO-NFP-JUNE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-702",
+            "source_key": "S702",
+            "support": "direct",
+            "visible_reference_key": "u.s. bureau of labor statistics|https://www.bls.gov/news.release/archives/empsit_07022026.htm",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-02-704",
+            "source_key": "S704",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/china/dollar-steady-focus-turns-us-payrolls-yen-intervention-jitters-persist-2026-07-02",
+            "visible_reference_number": 2
+          },
+          {
+            "source_id": "S-2026-07-02-706",
+            "source_key": "S706",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-02",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          2,
+          3
+        ]
+      },
+      "C-2026-07-02-MACRO-UNRATE-JUNE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-702",
+            "source_key": "S702",
+            "support": "direct",
+            "visible_reference_key": "u.s. bureau of labor statistics|https://www.bls.gov/news.release/archives/empsit_07022026.htm",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-02-704",
+            "source_key": "S704",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/china/dollar-steady-focus-turns-us-payrolls-yen-intervention-jitters-persist-2026-07-02",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          2
+        ]
+      },
+      "C-2026-07-02-MACRO-UST-2S10S": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-701",
+            "source_key": "S701",
+            "support": "direct",
+            "visible_reference_key": "u.s. department of the treasury|https://home.treasury.gov/resource-center/data-chart-center/interest-rates/textview?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+            "visible_reference_number": 5
+          }
+        ],
+        "visible_reference_numbers": [
+          5
+        ]
+      },
+      "C-2026-07-02-MACRO-UST-2Y": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-701",
+            "source_key": "S701",
+            "support": "direct",
+            "visible_reference_key": "u.s. department of the treasury|https://home.treasury.gov/resource-center/data-chart-center/interest-rates/textview?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+            "visible_reference_number": 5
+          }
+        ],
+        "visible_reference_numbers": [
+          5
+        ]
+      },
+      "C-2026-07-02-MACRO-WTI-SETTLE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-703",
+            "source_key": "S703",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/energy/oil-falls-after-us-iran-talks-conclude-doha-2026-07-02",
+            "visible_reference_number": 20
+          },
+          {
+            "source_id": "S-2026-07-02-706",
+            "source_key": "S706",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-02",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          3,
+          20
+        ]
+      },
+      "C-2026-07-02-SENT-AAII-SPREAD": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-5",
+            "source_key": "S005",
+            "support": "direct",
+            "visible_reference_key": "american association of individual investors (aaii)|https://www.aaii.com/sentimentsurvey",
+            "visible_reference_number": 15
+          }
+        ],
+        "visible_reference_numbers": [
+          15
+        ]
+      },
+      "C-2026-07-02-SENT-FEAR-GREED": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-1",
+            "source_key": "S001",
+            "support": "direct",
+            "visible_reference_key": "cnn business|https://www.cnn.com/markets/fear-and-greed",
+            "visible_reference_number": 14
+          }
+        ],
+        "visible_reference_numbers": [
+          14
+        ]
+      },
+      "C-2026-07-02-SENT-FLOWS-QQQ": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-6",
+            "source_key": "S006",
+            "support": "direct",
+            "visible_reference_key": "etf.com|https://www.etf.com/sections/daily-etf-flows/daily-etf-flows-inflows-11b-lqd",
+            "visible_reference_number": 19
+          }
+        ],
+        "visible_reference_numbers": [
+          19
+        ]
+      },
+      "C-2026-07-02-SENT-FLOWS-TLT": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-6",
+            "source_key": "S006",
+            "support": "direct",
+            "visible_reference_key": "etf.com|https://www.etf.com/sections/daily-etf-flows/daily-etf-flows-inflows-11b-lqd",
+            "visible_reference_number": 19
+          }
+        ],
+        "visible_reference_numbers": [
+          19
+        ]
+      },
+      "C-2026-07-02-SENT-PUTCALL": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-4",
+            "source_key": "S004",
+            "support": "direct",
+            "visible_reference_key": "ycharts (via cboe daily market statistics)|https://ycharts.com/indicators/cboe_equity_put_call_ratio",
+            "visible_reference_number": 18
+          }
+        ],
+        "visible_reference_numbers": [
+          18
+        ]
+      },
+      "C-2026-07-02-SENT-VIX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-2",
+            "source_key": "S002",
+            "support": "direct",
+            "visible_reference_key": "cboe global markets|https://www.cboe.com/tradable-products/vix",
+            "visible_reference_number": 16
+          },
+          {
+            "source_id": "S-2026-07-02-3",
+            "source_key": "S003",
+            "support": "inference_base",
+            "visible_reference_key": "federal reserve bank of st. louis (fred)|https://fred.stlouisfed.org/series/vixcls",
+            "visible_reference_number": 17
+          }
+        ],
+        "visible_reference_numbers": [
+          16,
+          17
+        ]
+      },
+      "C-2026-07-02-US-CHIP-MOVERS": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02",
+            "visible_reference_number": 7
+          },
+          {
+            "source_id": "S-2026-07-02-102",
+            "source_key": "S102",
+            "support": "direct",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277",
+            "visible_reference_number": 8
+          }
+        ],
+        "visible_reference_numbers": [
+          7,
+          8
+        ]
+      },
+      "C-2026-07-02-US-COMP-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02",
+            "visible_reference_number": 7
+          },
+          {
+            "source_id": "S-2026-07-02-102",
+            "source_key": "S102",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277",
+            "visible_reference_number": 8
+          }
+        ],
+        "visible_reference_numbers": [
+          7,
+          8
+        ]
+      },
+      "C-2026-07-02-US-DJI-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02",
+            "visible_reference_number": 7
+          },
+          {
+            "source_id": "S-2026-07-02-102",
+            "source_key": "S102",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277",
+            "visible_reference_number": 8
+          }
+        ],
+        "visible_reference_numbers": [
+          7,
+          8
+        ]
+      },
+      "C-2026-07-02-US-RUT-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-103",
+            "source_key": "S103",
+            "support": "direct",
+            "visible_reference_key": "yahoo finance|https://finance.yahoo.com/quote/%5erut/history",
+            "visible_reference_number": 13
+          }
+        ],
+        "visible_reference_numbers": [
+          13
+        ]
+      },
+      "C-2026-07-02-US-SOX-DAY": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02",
+            "visible_reference_number": 7
+          },
+          {
+            "source_id": "S-2026-07-02-108",
+            "source_key": "S108",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-02",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          3,
+          7
+        ]
+      },
+      "C-2026-07-02-US-SPX-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-02-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02",
+            "visible_reference_number": 7
+          },
+          {
+            "source_id": "S-2026-07-02-102",
+            "source_key": "S102",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277",
+            "visible_reference_number": 8
+          }
+        ],
+        "visible_reference_numbers": [
+          7,
+          8
+        ]
+      }
+    },
+    "errors": [],
+    "fits_hard_limit": true,
+    "fits_safe_limit": true,
+    "generated_at": "2026-07-06T03:33:04Z",
+    "limits": {
+      "hard_post_json_body_bytes": 8191,
+      "safe_post_json_body_bytes": 7600
+    },
+    "post_json_body_bytes": 7037,
+    "reference_count": 20,
+    "references": [
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-107": "2026-07-05T21:26:00Z",
+          "S-2026-07-02-702": "2026-07-05T13:18:39Z"
+        },
+        "number": 1,
+        "published_at": "2026-07-02T12:30:00Z",
+        "publisher": "U.S. Bureau of Labor Statistics",
+        "selected_source_id": "S-2026-07-02-107",
+        "source_ids": [
+          "S-2026-07-02-107",
+          "S-2026-07-02-702"
+        ],
+        "title": "The Employment Situation — June 2026 (USDL-26-1125, archived news release)",
+        "url": "https://www.bls.gov/news.release/archives/empsit_07022026.htm"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-202": "2026-07-05T14:12:00Z",
+          "S-2026-07-02-704": "2026-07-05T13:17:10Z"
+        },
+        "number": 2,
+        "published_at": "2026-07-02T20:30:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-02-202",
+        "source_ids": [
+          "S-2026-07-02-202",
+          "S-2026-07-02-704"
+        ],
+        "title": "Dollar slides after soft jobs report, yen surges (NY late session 2026-07-02)",
+        "url": "https://www.reuters.com/world/china/dollar-steady-focus-turns-us-payrolls-yen-intervention-jitters-persist-2026-07-02/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-108": "2026-07-05T21:20:30Z",
+          "S-2026-07-02-706": "2026-07-05T13:16:20Z"
+        },
+        "number": 3,
+        "published_at": "2026-07-02T21:30:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-02-108",
+        "source_ids": [
+          "S-2026-07-02-108",
+          "S-2026-07-02-706"
+        ],
+        "title": "Trading Day: Chips are down, and so are payrolls (2026-07-02 wrap column)",
+        "url": "https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-02/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-707": "2026-07-05T13:16:20Z"
+        },
+        "number": 4,
+        "published_at": "2026-07-02T18:30:00Z",
+        "publisher": "CNBC",
+        "selected_source_id": "S-2026-07-02-707",
+        "source_ids": [
+          "S-2026-07-02-707"
+        ],
+        "title": "Gold gains more than 2% after weak U.S. payrolls report (2026-07-02)",
+        "url": "https://www.cnbc.com/2026/07/02/gold-rises-on-soft-jobs-data-weaker-oil-as-focus-shifts-to-us-payrolls.html"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-106": "2026-07-05T21:21:30Z",
+          "S-2026-07-02-701": "2026-07-05T13:15:30Z"
+        },
+        "number": 5,
+        "published_at": null,
+        "publisher": "U.S. Department of the Treasury",
+        "selected_source_id": "S-2026-07-02-106",
+        "source_ids": [
+          "S-2026-07-02-106",
+          "S-2026-07-02-701"
+        ],
+        "title": "Daily Treasury Par Yield Curve Rates — 2026 daily CSV (rows 07/01/2026 and 07/02/2026)",
+        "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-705": "2026-07-05T13:18:39Z"
+        },
+        "number": 6,
+        "published_at": "2026-07-02T18:00:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-02-705",
+        "source_ids": [
+          "S-2026-07-02-705"
+        ],
+        "title": "Gold gains more than 2% after weak US payrolls report (2026-07-02)",
+        "url": "https://www.reuters.com/world/india/gold-extends-gains-weak-jobs-data-lower-oil-prices-2026-07-02/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-101": "2026-07-05T21:24:30Z"
+        },
+        "number": 7,
+        "published_at": "2026-07-02T21:00:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-02-101",
+        "source_ids": [
+          "S-2026-07-02-101"
+        ],
+        "title": "Dow jumps to record closing high after soft US jobs data, Nasdaq down with chip shares (2026-07-02 close wrap)",
+        "url": "https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-102": "2026-07-05T21:24:30Z"
+        },
+        "number": 8,
+        "published_at": "2026-07-02T21:00:00Z",
+        "publisher": "Investopedia",
+        "selected_source_id": "S-2026-07-02-102",
+        "source_ids": [
+          "S-2026-07-02-102"
+        ],
+        "title": "Markets News, July 2, 2026: Dow Jumps 600 Points to Record, While Tech Stock Sell-Off Sends Nasdaq Lower; Major Indexes Post Gains for the Week",
+        "url": "https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-201": "2026-07-05T14:10:00Z"
+        },
+        "number": 9,
+        "published_at": "2026-07-02T20:50:00Z",
+        "publisher": "Qatar News Agency",
+        "selected_source_id": "S-2026-07-02-201",
+        "source_ids": [
+          "S-2026-07-02-201"
+        ],
+        "title": "European Stocks Close Higher (2026-07-02 close)",
+        "url": "https://qna.org.qa/en/news/news-details?id=european-stocks-close-higher&date=2/07/2026"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-301": "2026-07-06T00:50:00Z"
+        },
+        "number": 10,
+        "published_at": "2026-07-02T09:37:00Z",
+        "publisher": "Money & Banking Magazine",
+        "selected_source_id": "S-2026-07-02-301",
+        "source_ids": [
+          "S-2026-07-02-301"
+        ],
+        "title": "Asian stock markets closed mixed — KOSPI plunged nearly 8%, Hang Seng bucked trend (2026-07-02 close)",
+        "url": "https://en.moneyandbanking.co.th/2026/254112/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-302": "2026-07-06T00:52:00Z"
+        },
+        "number": 11,
+        "published_at": "2026-07-02T21:00:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-02-302",
+        "source_ids": [
+          "S-2026-07-02-302"
+        ],
+        "title": "Dollar slides after jobs data, chipmakers weigh on stocks (2026-07-02 global wrap)",
+        "url": "https://www.reuters.com/world/china/global-markets-wrapup-1-2026-07-02/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-303": "2026-07-06T00:52:00Z"
+        },
+        "number": 12,
+        "published_at": "2026-07-02T13:36:00Z",
+        "publisher": "Armenpress",
+        "selected_source_id": "S-2026-07-02-303",
+        "source_ids": [
+          "S-2026-07-02-303"
+        ],
+        "title": "Asian Stocks — 02-07-26 (index closes table)",
+        "url": "https://armenpress.am/en/article/1254601"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-103": "2026-07-05T21:26:00Z"
+        },
+        "number": 13,
+        "published_at": null,
+        "publisher": "Yahoo Finance",
+        "selected_source_id": "S-2026-07-02-103",
+        "source_ids": [
+          "S-2026-07-02-103"
+        ],
+        "title": "Russell 2000 Index (^RUT) Historical Data — daily close table (rows 2026-06-26 to 2026-07-02)",
+        "url": "https://finance.yahoo.com/quote/%5ERUT/history/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-1": "2026-07-05T12:42:00Z"
+        },
+        "number": 14,
+        "published_at": "2026-07-03T00:59:42Z",
+        "publisher": "CNN Business",
+        "selected_source_id": "S-2026-07-02-1",
+        "source_ids": [
+          "S-2026-07-02-1"
+        ],
+        "title": "Fear & Greed Index — Investor Sentiment (reading as of 2026-07-02 close)",
+        "url": "https://www.cnn.com/markets/fear-and-greed"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-5": "2026-07-05T12:43:00Z"
+        },
+        "number": 15,
+        "published_at": "2026-07-02T11:00:00Z",
+        "publisher": "American Association of Individual Investors (AAII)",
+        "selected_source_id": "S-2026-07-02-5",
+        "source_ids": [
+          "S-2026-07-02-5"
+        ],
+        "title": "AAII Investor Sentiment Survey — week ending 2026-07-01 (released 2026-07-02)",
+        "url": "https://www.aaii.com/sentimentsurvey"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-2": "2026-07-05T12:42:00Z"
+        },
+        "number": 16,
+        "published_at": null,
+        "publisher": "Cboe Global Markets",
+        "selected_source_id": "S-2026-07-02-2",
+        "source_ids": [
+          "S-2026-07-02-2"
+        ],
+        "title": "VIX Volatility Products — VIX Spot Price (settlement as of 2026-07-02)",
+        "url": "https://www.cboe.com/tradable-products/vix/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-3": "2026-07-05T12:43:32Z"
+        },
+        "number": 17,
+        "published_at": "2026-07-02T13:38:00Z",
+        "publisher": "Federal Reserve Bank of St. Louis (FRED)",
+        "selected_source_id": "S-2026-07-02-3",
+        "source_ids": [
+          "S-2026-07-02-3"
+        ],
+        "title": "CBOE Volatility Index: VIX (VIXCLS) — daily series, prior-close reference available at collection time",
+        "url": "https://fred.stlouisfed.org/series/VIXCLS"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-4": "2026-07-05T12:43:00Z"
+        },
+        "number": 18,
+        "published_at": "2026-07-03T02:22:00Z",
+        "publisher": "YCharts (via CBOE Daily Market Statistics)",
+        "selected_source_id": "S-2026-07-02-4",
+        "source_ids": [
+          "S-2026-07-02-4"
+        ],
+        "title": "CBOE Equity Put/Call Ratio (Market Daily) — 2026-07-02 observation",
+        "url": "https://ycharts.com/indicators/cboe_equity_put_call_ratio"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-6": "2026-07-05T12:44:00Z"
+        },
+        "number": 19,
+        "published_at": "2026-07-02T10:00:00Z",
+        "publisher": "ETF.com",
+        "selected_source_id": "S-2026-07-02-6",
+        "source_ids": [
+          "S-2026-07-02-6"
+        ],
+        "title": "Daily ETF Flows — creations/redemptions published 2026-07-02 (covering 2026-07-01 session)",
+        "url": "https://www.etf.com/sections/daily-etf-flows/daily-etf-flows-inflows-11b-lqd"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-02-703": "2026-07-05T13:17:10Z"
+        },
+        "number": 20,
+        "published_at": "2026-07-02T21:00:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-02-703",
+        "source_ids": [
+          "S-2026-07-02-703"
+        ],
+        "title": "Oil gains on short-covering buys ahead of US holiday (settlements 2026-07-02)",
+        "url": "https://www.reuters.com/business/energy/oil-falls-after-us-iran-talks-conclude-doha-2026-07-02/"
+      }
+    ],
+    "report_date": "2026-07-02",
+    "style": "numeric-full",
+    "title": "Market Intelligence Pulse — 2026-07-02",
+    "warnings": []
+  },
+  "report_date": "2026-07-02",
+  "status": "ok",
+  "style": "numeric-full"
+}

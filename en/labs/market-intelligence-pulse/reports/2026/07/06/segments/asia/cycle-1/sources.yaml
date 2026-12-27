@@ -1,0 +1,58 @@
+# Asia segment sources for Market Intelligence Pulse 2026-07-06.
+# Real, source-backed entries collected 2026-07-07 for the 2026-07-06
+# Asian trading session. Asia segment uses the 3xx id block.
+- id: S-2026-07-06-301
+  publisher: RTHK Hong Kong
+  title: "HK stocks climb on flat day for regional markets"
+  url: https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm
+  accessed_at: 2026-07-07T09:15:00Z
+  published_at: 2026-07-06T09:29:00Z
+  source_type: market_close_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-06-303
+  publisher: Associated Press via Sun Sentinel
+  title: "Rebounding AI stocks send the S&P 500 within 1% of its record"
+  url: https://www.sun-sentinel.com/2026/07/06/global-shares-mixed-as-us-futures-rise-oil-slips-after-opec-plans-august-output-hike/
+  accessed_at: 2026-07-07T09:19:00Z
+  published_at: 2026-07-06T17:07:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-06-304
+  publisher: Schaeffer's Investment Research
+  title: "Chip Stocks Boost Nasdaq, S&P 500 Futures to Start the Week"
+  url: https://www.schaeffersresearch.com/content/ezines/2026/07/06/chip-stocks-boost-nasdaq-s-p-500-futures-to-start-the-week
+  accessed_at: 2026-07-07T09:17:00Z
+  published_at: 2026-07-06T12:55:00Z
+  source_type: market_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-305
+  publisher: YCharts
+  title: "US Dollar to Chinese Yuan Exchange Rate (Market Daily) — July 06, 2026"
+  url: https://ycharts.com/indicators/us_dollar_to_chinese_yuan_exchange_rate
+  accessed_at: 2026-07-07T09:20:00Z
+  published_at: 2026-07-06T14:15:00Z
+  source_type: historical_price_series
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_structured
+- id: S-2026-07-06-306
+  publisher: IC Markets
+  title: "Monday 6th July 2026: U.S. Futures Rise After Record Wall Street Rally; Fed Minutes in Focus"
+  url: https://www.icmarkets.com/blog/monday-6th-july-2026-u-s-futures-rise-after-record-wall-street-rally-fed-minutes-in-focus/
+  accessed_at: 2026-07-07T09:13:00Z
+  published_at: 2026-07-06T08:03:27Z
+  source_type: market_wrap
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator

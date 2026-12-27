@@ -1,0 +1,102 @@
+# US segment sources for Market Intelligence Pulse 2026-07-06.
+# Real, source-backed entries collected 2026-07-07 for the 2026-07-06 US
+# trading session (Monday after the Independence Day weekend; US markets were
+# closed Friday 2026-07-03, so the prior session is Thursday 2026-07-02).
+# US segment uses the 1xx id block.
+- id: S-2026-07-06-101
+  publisher: Reuters
+  title: "S&P 500, Nasdaq close sharply higher as Broadcom rallies (2026-07-06 close wrap)"
+  url: https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06/
+  accessed_at: 2026-07-07T07:20:30Z
+  published_at: 2026-07-06T21:00:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-06-102
+  publisher: Investopedia
+  title: "Markets News, July 6, 2026: Major Indexes End Monday Higher as AI-Tied Stocks Rebound; Dow Closes at Record After Crossing 53,000 for First Time"
+  url: https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248
+  accessed_at: 2026-07-07T07:18:30Z
+  published_at: 2026-07-06T21:00:00Z
+  source_type: article
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-103
+  publisher: CNBC
+  title: "Stock market news for July 6, 2026 — Dow jumps 150 points for first close above 53,000; Nasdaq rises as chips rebound"
+  url: https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html
+  accessed_at: 2026-07-07T07:18:30Z
+  published_at: 2026-07-06T21:00:00Z
+  source_type: article
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-104
+  publisher: Yahoo Finance
+  title: "NASDAQ-100 (^NDX) Historical Data — daily close table (rows 2026-06-29 to 2026-07-06)"
+  url: https://finance.yahoo.com/quote/%5ENDX/history/
+  accessed_at: 2026-07-07T07:19:30Z
+  source_type: index_close_series
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-105
+  publisher: Yahoo Finance
+  title: "Russell 2000 Index (^RUT) Historical Data — daily close table (rows 2026-06-29 to 2026-07-06)"
+  url: https://finance.yahoo.com/quote/%5ERUT/history/
+  accessed_at: 2026-07-07T07:19:30Z
+  source_type: index_close_series
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-106
+  publisher: Cboe Global Markets
+  title: "VIX Index Historical Data CSV (VIX_History.csv) — rows 07/02/2026 and 07/06/2026"
+  url: https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv
+  canonical_url: https://www.cboe.com/tradable-products/vix/vix-historical-data/
+  accessed_at: 2026-07-07T07:17:00Z
+  source_type: official_close_series
+  retrieval_method: curl
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-06-107
+  publisher: U.S. Department of the Treasury
+  title: "Daily Treasury Par Yield Curve Rates — 2026 daily CSV (rows 07/02/2026 and 07/06/2026)"
+  url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv
+  canonical_url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026
+  accessed_at: 2026-07-07T07:17:00Z
+  source_type: official_data
+  retrieval_method: curl
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-06-108
+  publisher: Reuters
+  title: "Trading Day: Chips bounce back, oil eases (2026-07-06 wrap column)"
+  url: https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06/
+  accessed_at: 2026-07-07T07:20:30Z
+  published_at: 2026-07-06T21:30:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-06-109
+  publisher: Reuters
+  title: "US service sector growth dips in June; employment rebounds after months of contraction (ISM non-manufacturing PMI, 2026-07-06)"
+  url: https://www.reuters.com/business/us-service-sector-growth-dips-june-employment-rebounds-after-months-contraction-2026-07-06/
+  accessed_at: 2026-07-07T07:21:30Z
+  published_at: 2026-07-06T15:00:00Z
+  source_type: wire_article
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire

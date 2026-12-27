@@ -1,0 +1,68 @@
+# Sentiment segment sources for Market Intelligence Pulse 2026-07-02.
+# Real, source-backed entries collected 2026-07-05 for the 2026-07-02 US
+# trading session (Thursday before the July 4 Independence Day holiday).
+- id: S-2026-07-02-1
+  publisher: CNN Business
+  title: "Fear & Greed Index — Investor Sentiment (reading as of 2026-07-02 close)"
+  url: https://www.cnn.com/markets/fear-and-greed
+  accessed_at: 2026-07-05T12:42:00Z
+  published_at: 2026-07-03T00:59:42Z
+  source_type: sentiment_index
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: sentiment_index
+- id: S-2026-07-02-2
+  publisher: Cboe Global Markets
+  title: "VIX Volatility Products — VIX Spot Price (settlement as of 2026-07-02)"
+  url: https://www.cboe.com/tradable-products/vix/
+  accessed_at: 2026-07-05T12:42:00Z
+  source_type: official_close
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-3
+  publisher: Federal Reserve Bank of St. Louis (FRED)
+  title: "CBOE Volatility Index: VIX (VIXCLS) — daily series, prior-close reference available at collection time"
+  url: https://fred.stlouisfed.org/series/VIXCLS
+  accessed_at: 2026-07-05T12:43:32Z
+  published_at: 2026-07-02T13:38:00Z
+  source_type: official_series_prior_close
+  retrieval_method: web_fetch
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-4
+  publisher: YCharts (via CBOE Daily Market Statistics)
+  title: "CBOE Equity Put/Call Ratio (Market Daily) — 2026-07-02 observation"
+  url: https://ycharts.com/indicators/cboe_equity_put_call_ratio
+  accessed_at: 2026-07-05T12:43:00Z
+  published_at: 2026-07-03T02:22:00Z
+  source_type: official_close
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-5
+  publisher: American Association of Individual Investors (AAII)
+  title: "AAII Investor Sentiment Survey — week ending 2026-07-01 (released 2026-07-02)"
+  url: https://www.aaii.com/sentimentsurvey
+  accessed_at: 2026-07-05T12:43:00Z
+  published_at: 2026-07-02T11:00:00Z
+  source_type: survey
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-6
+  publisher: ETF.com
+  title: "Daily ETF Flows — creations/redemptions published 2026-07-02 (covering 2026-07-01 session)"
+  url: https://www.etf.com/sections/daily-etf-flows/daily-etf-flows-inflows-11b-lqd
+  accessed_at: 2026-07-05T12:44:00Z
+  published_at: 2026-07-02T10:00:00Z
+  source_type: fund_flows_daily
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator

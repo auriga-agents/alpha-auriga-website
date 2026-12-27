@@ -1,0 +1,90 @@
+# US segment sources for Market Intelligence Pulse 2026-07-02.
+# Real, source-backed entries collected 2026-07-05 for the 2026-07-02 US
+# trading session (Thursday before the July 4 Independence Day holiday;
+# US markets closed Friday 2026-07-03). US segment uses the 1xx id block.
+- id: S-2026-07-02-101
+  publisher: Reuters
+  title: "Dow jumps to record closing high after soft US jobs data, Nasdaq down with chip shares (2026-07-02 close wrap)"
+  url: https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02/
+  accessed_at: 2026-07-05T21:24:30Z
+  published_at: 2026-07-02T21:00:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-102
+  publisher: Investopedia
+  title: "Markets News, July 2, 2026: Dow Jumps 600 Points to Record, While Tech Stock Sell-Off Sends Nasdaq Lower; Major Indexes Post Gains for the Week"
+  url: https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277
+  accessed_at: 2026-07-05T21:24:30Z
+  published_at: 2026-07-02T21:00:00Z
+  source_type: article
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-103
+  publisher: Yahoo Finance
+  title: "Russell 2000 Index (^RUT) Historical Data — daily close table (rows 2026-06-26 to 2026-07-02)"
+  url: https://finance.yahoo.com/quote/%5ERUT/history/
+  accessed_at: 2026-07-05T21:26:00Z
+  source_type: index_close_series
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-104
+  publisher: Yahoo Finance
+  title: "NASDAQ-100 (^NDX) Historical Data — daily close table (rows 2026-06-26 to 2026-07-02)"
+  url: https://finance.yahoo.com/quote/%5ENDX/history/
+  accessed_at: 2026-07-05T21:26:00Z
+  source_type: index_close_series
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-105
+  publisher: Cboe Global Markets
+  title: "VIX Index Historical Data CSV (VIX_History.csv) — rows 07/01/2026 and 07/02/2026"
+  url: https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv
+  canonical_url: https://www.cboe.com/tradable-products/vix/vix-historical-data/
+  accessed_at: 2026-07-05T21:21:30Z
+  source_type: official_close_series
+  retrieval_method: curl
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-106
+  publisher: U.S. Department of the Treasury
+  title: "Daily Treasury Par Yield Curve Rates — 2026 daily CSV (rows 07/01/2026 and 07/02/2026)"
+  url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv
+  canonical_url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026
+  accessed_at: 2026-07-05T21:21:30Z
+  source_type: official_data
+  retrieval_method: curl
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-107
+  publisher: U.S. Bureau of Labor Statistics
+  title: "The Employment Situation — June 2026 (USDL-26-1125, archived news release)"
+  url: https://www.bls.gov/news.release/archives/empsit_07022026.htm
+  accessed_at: 2026-07-05T21:26:00Z
+  published_at: 2026-07-02T12:30:00Z
+  source_type: official_release
+  retrieval_method: web_fetch
+  mutable: false
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-108
+  publisher: Reuters
+  title: "Trading Day: Chips are down, and so are payrolls (2026-07-02 wrap column)"
+  url: https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-02/
+  accessed_at: 2026-07-05T21:20:30Z
+  published_at: 2026-07-02T21:30:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire

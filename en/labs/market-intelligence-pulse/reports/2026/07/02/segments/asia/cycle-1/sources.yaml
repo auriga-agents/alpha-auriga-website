@@ -1,0 +1,67 @@
+# Asia segment sources for Market Intelligence Pulse 2026-07-02.
+# Real, source-backed entries collected 2026-07-06 for the 2026-07-02
+# Asian trading session (Thursday). Asia segment uses the 3xx id block.
+- id: S-2026-07-02-301
+  publisher: Money & Banking Magazine
+  title: "Asian stock markets closed mixed — KOSPI plunged nearly 8%, Hang Seng bucked trend (2026-07-02 close)"
+  url: https://en.moneyandbanking.co.th/2026/254112/
+  accessed_at: 2026-07-06T00:50:00Z
+  published_at: 2026-07-02T09:37:00Z
+  source_type: market_close_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-302
+  publisher: Reuters
+  title: "Dollar slides after jobs data, chipmakers weigh on stocks (2026-07-02 global wrap)"
+  url: https://www.reuters.com/world/china/global-markets-wrapup-1-2026-07-02/
+  accessed_at: 2026-07-06T00:52:00Z
+  published_at: 2026-07-02T21:00:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-303
+  publisher: Armenpress
+  title: "Asian Stocks — 02-07-26 (index closes table)"
+  url: https://armenpress.am/en/article/1254601
+  accessed_at: 2026-07-06T00:52:00Z
+  published_at: 2026-07-02T13:36:00Z
+  source_type: market_close_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-304
+  publisher: Yahoo Finance
+  title: "USD/JPY (JPY=X) Historical Data — row Jul 2, 2026"
+  url: https://finance.yahoo.com/quote/JPY%3DX/history/
+  accessed_at: 2026-07-06T00:53:00Z
+  source_type: historical_price_series
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_structured
+- id: S-2026-07-02-305
+  publisher: Exchange Rates UK
+  title: "US Dollar to Chinese Yuan exchange rate history — row 02/07/2026"
+  url: https://www.exchangerates.org.uk/USD-CNY-exchange-rate-history.html
+  accessed_at: 2026-07-06T00:53:00Z
+  source_type: historical_price_series
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_structured
+- id: S-2026-07-02-306
+  publisher: RTHK Hong Kong
+  title: "HSI rebounds on rally by internet heavyweights (2026-07-02)"
+  url: https://gbcode.rthk.hk/TuniS/news.rthk.hk/rthk/en/component/k2/1860759-20260702.htm
+  accessed_at: 2026-07-06T00:54:00Z
+  published_at: 2026-07-02T16:00:00Z
+  source_type: market_close_wrap
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire

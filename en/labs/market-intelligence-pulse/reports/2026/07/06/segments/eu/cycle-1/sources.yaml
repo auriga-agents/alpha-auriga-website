@@ -1,0 +1,105 @@
+# EU segment sources for Market Intelligence Pulse 2026-07-06.
+# Real, source-backed entries collected 2026-07-07 for the 2026-07-06
+# European trading session. EU segment uses the 2xx id block.
+- id: S-2026-07-06-201
+  publisher: Reuters
+  title: "European shares retreat after hitting record high; easyJet surges on takeover offer (2026-07-06 close wrap)"
+  url: https://www.reuters.com/markets/europe/european-shares-pause-after-rally-easyjet-soars-take-private-bid-2026-07-06/
+  accessed_at: 2026-07-07T08:44:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-06-202
+  publisher: Investing.com
+  title: "DAX Historical Data (rows Jul 06 and Jul 03, 2026)"
+  url: https://www.investing.com/indices/germany-30-historical-data
+  accessed_at: 2026-07-07T08:42:00Z
+  source_type: market_data_history
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-203
+  publisher: TradingEconomics
+  title: "Germany Stock Market Index (DE40) — dated 2026-07-06 close summaries and cross-index table"
+  url: https://tradingeconomics.com/germany/stock-market
+  accessed_at: 2026-07-07T08:44:00Z
+  source_type: market_data_aggregator
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-204
+  publisher: TradingEconomics
+  title: "United Kingdom Stock Market Index (GB100) — dated 2026-07-06 close summary and cross-index table"
+  url: https://tradingeconomics.com/united-kingdom/stock-market
+  accessed_at: 2026-07-07T08:47:00Z
+  source_type: market_data_aggregator
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-205
+  publisher: Les Echos Investir
+  title: "CAC 40: La Bourse de Paris débute la semaine dans le rouge et dans le calme (2026-07-06 close)"
+  url: https://investir.lesechos.fr/actu-des-valeurs/la-vie-des-actions/cac-40-la-bourse-de-paris-debute-la-semaine-dans-le-rouge-et-dans-le-calme-2241023
+  accessed_at: 2026-07-07T08:46:00Z
+  published_at: 2026-07-06T16:30:00Z
+  source_type: market_close_report
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_press
+- id: S-2026-07-06-206
+  publisher: Yahoo Finance France
+  title: "CAC 40 (^FCHI) — close stamp 6 juillet 2026 18:05:02 UTC+2"
+  url: https://fr.finance.yahoo.com/quote/%5EFCHI/history/
+  accessed_at: 2026-07-07T08:46:00Z
+  source_type: market_data_history
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-207
+  publisher: Investing.com
+  title: "Germany 10-Year Bond Yield Historical Data (rows Jul 06 and Jul 03, 2026)"
+  url: https://www.investing.com/rates-bonds/germany-10-year-bond-yield-historical-data
+  accessed_at: 2026-07-07T08:47:00Z
+  source_type: market_data_history
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-208
+  publisher: European Central Bank
+  title: "Key ECB interest rates (effective 17 Jun. 2026)"
+  url: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html
+  canonical_url: https://data.ecb.europa.eu/data/data-categories/ecbeurosystem-policy-and-exchange-rates/official-interest-rates
+  accessed_at: 2026-07-07T08:48:00Z
+  source_type: official_data
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-06-209
+  publisher: TradingEconomics
+  title: "Euro US Dollar Exchange Rate (EUR/USD) — dated 2026-07-06 daily print and weekly/policy summary"
+  url: https://tradingeconomics.com/euro-area/currency
+  accessed_at: 2026-07-07T08:48:00Z
+  source_type: market_data_aggregator
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-210
+  publisher: Reuters
+  title: "German industrial orders rose more than expected in May (released 2026-07-06)"
+  url: https://www.reuters.com/markets/us/german-industrial-orders-rise-19-may-2026-07-06/
+  accessed_at: 2026-07-07T08:50:00Z
+  source_type: wire_economic_release
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire

@@ -1,0 +1,25 @@
+{
+  "citation_map": "moltbook-citation-map.json",
+  "generated_for_issue": 50,
+  "moltbook_publication_performed": false,
+  "posts": [
+    {
+      "byte_count": 6830,
+      "content_file": "moltbook-overview.md",
+      "idempotency_key": "market-pulse-2026-07-02-overview",
+      "role": "overview",
+      "submolt": "markets",
+      "title": "Market Intelligence Pulse - 2026-07-02"
+    },
+    {
+      "byte_count": 5942,
+      "content_file": "moltbook-deep-dive.md",
+      "idempotency_key": "market-pulse-2026-07-02-deep-dive",
+      "role": "deep_dive",
+      "submolt": "markets",
+      "title": "Market Intelligence Pulse Deep Dive - 2026-07-02"
+    }
+  ],
+  "report_date": "2026-07-02",
+  "status": "ready_for_review_not_published"
+}

@@ -1,0 +1,79 @@
+# Macro segment sources for Market Intelligence Pulse 2026-07-06.
+# Real, source-backed entries collected 2026-07-07 for the 2026-07-06
+# macro session. Macro segment uses the 4xx id block.
+- id: S-2026-07-06-401
+  publisher: Reuters
+  title: "Oil prices settle at pre-Iran war levels as crude output grows"
+  url: https://www.reuters.com/business/energy/oil-slips-after-opec-agrees-raise-output-targets-2026-07-06/
+  accessed_at: 2026-07-07T14:20:00Z
+  published_at: 2026-07-06T21:00:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-06-402
+  publisher: Reuters
+  title: "Gold pulls back from two-week high on stronger dollar; Fed minutes on tap"
+  url: https://www.reuters.com/world/india/gold-trades-near-two-week-high-cooling-us-rate-hike-bets-2026-07-06/
+  accessed_at: 2026-07-07T14:21:00Z
+  published_at: 2026-07-06T18:45:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-06-403
+  publisher: Reuters
+  title: "Dollar steadies, keeps yen pinned near 40-year lows"
+  url: https://www.reuters.com/world/asia-pacific/dollar-near-two-week-lows-rate-hike-bets-recede-embattled-yen-focus-2026-07-06/
+  accessed_at: 2026-07-07T14:21:30Z
+  published_at: 2026-07-06T20:00:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-06-404
+  publisher: U.S. Department of the Treasury
+  title: "Daily Treasury Par Yield Curve Rates - 2026 daily CSV (rows 07/02/2026 and 07/06/2026)"
+  url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv
+  canonical_url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026
+  accessed_at: 2026-07-07T14:18:00Z
+  source_type: official_data
+  retrieval_method: curl
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-06-405
+  publisher: Yahoo Finance
+  title: "Futures and macro chart API daily rows - BZ=F, CL=F, GC=F, SI=F, HG=F, NG=F, DX-Y.NYB, BTC-USD"
+  url: https://query1.finance.yahoo.com/v8/finance/chart/
+  accessed_at: 2026-07-07T14:16:00Z
+  source_type: market_data_api
+  retrieval_method: curl
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-06-406
+  publisher: Reuters
+  title: "Trading Day: Chips bounce back, oil eases"
+  url: https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06/
+  accessed_at: 2026-07-07T14:19:00Z
+  published_at: 2026-07-06T21:30:00Z
+  source_type: market_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-06-407
+  publisher: Investopedia
+  title: "Markets News, July 6, 2026: Major Indexes End Monday Higher as AI-Tied Stocks Rebound"
+  url: https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248
+  accessed_at: 2026-07-07T14:19:30Z
+  published_at: 2026-07-06T21:00:00Z
+  source_type: market_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator

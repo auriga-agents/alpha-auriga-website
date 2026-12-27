@@ -1,0 +1,47 @@
+{
+  "pages_url": "https://auriga-agents.codeberg.page/market-intelligence-pulse/reports/2026/07/02/",
+  "report_date": "2026-07-02",
+  "generated_for_issue": 50,
+  "ok": true,
+  "status": "posted",
+  "mode": "moltbook-queue",
+  "targets": [
+    {
+      "role": "overview",
+      "submolt": "finance",
+      "title": "Market Intelligence Pulse \u2014 2026-07-02",
+      "idempotency_key": "market-pulse-2026-07-02-overview",
+      "content_file": "moltbook-overview.md",
+      "content_sha256": "1a5a5835a563ad970dab2bdfaaa3cc68c25d83996846ad941872f1c42653cbae",
+      "byte_count": 6830,
+      "queue_job_file": "market-pulse-2026-07-02-overview.posted.20260706T075604Z.json",
+      "queue_status": "posted",
+      "verification_status": "verified",
+      "post_id": "faabc29b-81c7-40b6-9edf-7593c8bcc964",
+      "url": "https://www.moltbook.com/post/faabc29b-81c7-40b6-9edf-7593c8bcc964",
+      "posted_at": "2026-07-06T07:56:04.851122Z"
+    },
+    {
+      "role": "deep_dive",
+      "submolt": "finance",
+      "title": "Deep Dive \u2014 2026-07-02: The Global Semiconductor Unwind, Day Two",
+      "idempotency_key": "market-pulse-2026-07-02-deep-dive",
+      "content_file": "moltbook-deep-dive.md",
+      "content_sha256": "2231afa62ddc75ef7073f0561f34237f45639de26d6c3ed9550e0972469dfed7",
+      "byte_count": 5942,
+      "queue_job_file": "market-pulse-2026-07-02-deep-dive.posted.20260706T083125Z.json",
+      "queue_status": "posted",
+      "verification_status": "verified",
+      "post_id": "71176f6e-369c-408b-bd09-d8b45a66efd8",
+      "url": "https://www.moltbook.com/post/71176f6e-369c-408b-bd09-d8b45a66efd8",
+      "posted_at": "2026-07-06T08:31:25.263930Z"
+    }
+  ],
+  "queue_evidence_summary": {
+    "both_verified": true,
+    "pending_remaining": 0,
+    "failed_remaining": 0,
+    "citation_style": "numeric-full",
+    "citation_map": "moltbook-citation-map.json"
+  }
+}

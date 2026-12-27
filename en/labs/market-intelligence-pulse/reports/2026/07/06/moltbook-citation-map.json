@@ -1,0 +1,1906 @@
+{
+  "deep_dive": {
+    "citation_group_count": 12,
+    "claim_map": {
+      "C-2026-07-06-ASIA-CHINEXT": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 6
+          }
+        ],
+        "visible_reference_numbers": [
+          6
+        ]
+      },
+      "C-2026-07-06-ASIA-HANGSENG": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 6
+          },
+          {
+            "source_id": "S-2026-07-06-303",
+            "source_key": "S303",
+            "support": "context",
+            "visible_reference_key": "associated press via sun sentinel|https://www.sun-sentinel.com/2026/07/06/global-shares-mixed-as-us-futures-rise-oil-slips-after-opec-plans-august-output-hike",
+            "visible_reference_number": 7
+          }
+        ],
+        "visible_reference_numbers": [
+          6,
+          7
+        ]
+      },
+      "C-2026-07-06-ASIA-KOSPI": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 6
+          },
+          {
+            "source_id": "S-2026-07-06-304",
+            "source_key": "S304",
+            "support": "context",
+            "visible_reference_key": "schaeffer's investment research|https://www.schaeffersresearch.com/content/ezines/2026/07/06/chip-stocks-boost-nasdaq-s-p-500-futures-to-start-the-week",
+            "visible_reference_number": 8
+          }
+        ],
+        "visible_reference_numbers": [
+          6,
+          8
+        ]
+      },
+      "C-2026-07-06-ASIA-NIKKEI": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 6
+          },
+          {
+            "source_id": "S-2026-07-06-304",
+            "source_key": "S304",
+            "support": "context",
+            "visible_reference_key": "schaeffer's investment research|https://www.schaeffersresearch.com/content/ezines/2026/07/06/chip-stocks-boost-nasdaq-s-p-500-futures-to-start-the-week",
+            "visible_reference_number": 8
+          }
+        ],
+        "visible_reference_numbers": [
+          6,
+          8
+        ]
+      },
+      "C-2026-07-06-ASIA-SHANGHAI": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 6
+          },
+          {
+            "source_id": "S-2026-07-06-304",
+            "source_key": "S304",
+            "support": "context",
+            "visible_reference_key": "schaeffer's investment research|https://www.schaeffersresearch.com/content/ezines/2026/07/06/chip-stocks-boost-nasdaq-s-p-500-futures-to-start-the-week",
+            "visible_reference_number": 8
+          }
+        ],
+        "visible_reference_numbers": [
+          6,
+          8
+        ]
+      },
+      "C-2026-07-06-ASIA-SHENZHEN": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 6
+          }
+        ],
+        "visible_reference_numbers": [
+          6
+        ]
+      },
+      "C-2026-07-06-ASIA-SKHYNIX-ADR": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 6
+          },
+          {
+            "source_id": "S-2026-07-06-303",
+            "source_key": "S303",
+            "support": "direct",
+            "visible_reference_key": "associated press via sun sentinel|https://www.sun-sentinel.com/2026/07/06/global-shares-mixed-as-us-futures-rise-oil-slips-after-opec-plans-august-output-hike",
+            "visible_reference_number": 7
+          }
+        ],
+        "visible_reference_numbers": [
+          6,
+          7
+        ]
+      },
+      "C-2026-07-06-ASIA-TOPIX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 6
+          }
+        ],
+        "visible_reference_numbers": [
+          6
+        ]
+      },
+      "C-2026-07-06-EU-DAX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-202",
+            "source_key": "S202",
+            "support": "direct",
+            "visible_reference_key": "investing.com|https://www.investing.com/indices/germany-30-historical-data",
+            "visible_reference_number": 11
+          },
+          {
+            "source_id": "S-2026-07-06-201",
+            "source_key": "S201",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/markets/europe/european-shares-pause-after-rally-easyjet-soars-take-private-bid-2026-07-06",
+            "visible_reference_number": 9
+          },
+          {
+            "source_id": "S-2026-07-06-203",
+            "source_key": "S203",
+            "support": "direct",
+            "visible_reference_key": "tradingeconomics|https://tradingeconomics.com/germany/stock-market",
+            "visible_reference_number": 10
+          }
+        ],
+        "visible_reference_numbers": [
+          9,
+          10,
+          11
+        ]
+      },
+      "C-2026-07-06-EU-DE-ORDERS-MAY": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-210",
+            "source_key": "S210",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/markets/us/german-industrial-orders-rise-19-may-2026-07-06",
+            "visible_reference_number": 12
+          },
+          {
+            "source_id": "S-2026-07-06-201",
+            "source_key": "S201",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/markets/europe/european-shares-pause-after-rally-easyjet-soars-take-private-bid-2026-07-06",
+            "visible_reference_number": 9
+          }
+        ],
+        "visible_reference_numbers": [
+          9,
+          12
+        ]
+      },
+      "C-2026-07-06-EU-STOXX600": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-201",
+            "source_key": "S201",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/markets/europe/european-shares-pause-after-rally-easyjet-soars-take-private-bid-2026-07-06",
+            "visible_reference_number": 9
+          },
+          {
+            "source_id": "S-2026-07-06-203",
+            "source_key": "S203",
+            "support": "context",
+            "visible_reference_key": "tradingeconomics|https://tradingeconomics.com/germany/stock-market",
+            "visible_reference_number": 10
+          }
+        ],
+        "visible_reference_numbers": [
+          9,
+          10
+        ]
+      },
+      "C-2026-07-06-MACRO-BRENT": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-401",
+            "source_key": "S401",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/energy/oil-slips-after-opec-agrees-raise-output-targets-2026-07-06",
+            "visible_reference_number": 13
+          },
+          {
+            "source_id": "S-2026-07-06-406",
+            "source_key": "S406",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 2
+          },
+          {
+            "source_id": "S-2026-07-06-405",
+            "source_key": "S405",
+            "support": "context",
+            "visible_reference_key": "yahoo finance|https://query1.finance.yahoo.com/v8/finance/chart",
+            "visible_reference_number": 14
+          }
+        ],
+        "visible_reference_numbers": [
+          2,
+          13,
+          14
+        ]
+      },
+      "C-2026-07-06-MACRO-OIL-WAR-PREMIUM": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-401",
+            "source_key": "S401",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/energy/oil-slips-after-opec-agrees-raise-output-targets-2026-07-06",
+            "visible_reference_number": 13
+          }
+        ],
+        "visible_reference_numbers": [
+          13
+        ]
+      },
+      "C-2026-07-06-MACRO-OPEC-SUPPLY": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-401",
+            "source_key": "S401",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/energy/oil-slips-after-opec-agrees-raise-output-targets-2026-07-06",
+            "visible_reference_number": 13
+          },
+          {
+            "source_id": "S-2026-07-06-406",
+            "source_key": "S406",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          2,
+          13
+        ]
+      },
+      "C-2026-07-06-MACRO-UST-SPREAD": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-404",
+            "source_key": "S404",
+            "support": "direct",
+            "visible_reference_key": "u.s. department of the treasury|https://home.treasury.gov/resource-center/data-chart-center/interest-rates/textview?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+            "visible_reference_number": 15
+          }
+        ],
+        "visible_reference_numbers": [
+          15
+        ]
+      },
+      "C-2026-07-06-MACRO-UST10Y": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-404",
+            "source_key": "S404",
+            "support": "direct",
+            "visible_reference_key": "u.s. department of the treasury|https://home.treasury.gov/resource-center/data-chart-center/interest-rates/textview?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+            "visible_reference_number": 15
+          },
+          {
+            "source_id": "S-2026-07-06-406",
+            "source_key": "S406",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 2
+          },
+          {
+            "source_id": "S-2026-07-06-407",
+            "source_key": "S407",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 4
+          }
+        ],
+        "visible_reference_numbers": [
+          2,
+          4,
+          15
+        ]
+      },
+      "C-2026-07-06-MACRO-UST2Y": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-404",
+            "source_key": "S404",
+            "support": "direct",
+            "visible_reference_key": "u.s. department of the treasury|https://home.treasury.gov/resource-center/data-chart-center/interest-rates/textview?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+            "visible_reference_number": 15
+          },
+          {
+            "source_id": "S-2026-07-06-406",
+            "source_key": "S406",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          2,
+          15
+        ]
+      },
+      "C-2026-07-06-MACRO-WTI": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-401",
+            "source_key": "S401",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/energy/oil-slips-after-opec-agrees-raise-output-targets-2026-07-06",
+            "visible_reference_number": 13
+          },
+          {
+            "source_id": "S-2026-07-06-407",
+            "source_key": "S407",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 4
+          },
+          {
+            "source_id": "S-2026-07-06-405",
+            "source_key": "S405",
+            "support": "context",
+            "visible_reference_key": "yahoo finance|https://query1.finance.yahoo.com/v8/finance/chart",
+            "visible_reference_number": 14
+          }
+        ],
+        "visible_reference_numbers": [
+          4,
+          13,
+          14
+        ]
+      },
+      "C-2026-07-06-SENT-AAII-BEAR": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-305",
+            "source_key": "S305",
+            "support": "direct",
+            "visible_reference_key": "ycharts|https://ycharts.com/indicators/us_dollar_to_chinese_yuan_exchange_rate",
+            "visible_reference_number": 17
+          }
+        ],
+        "visible_reference_numbers": [
+          17
+        ]
+      },
+      "C-2026-07-06-SENT-AAII-BULL": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-305",
+            "source_key": "S305",
+            "support": "direct",
+            "visible_reference_key": "ycharts|https://ycharts.com/indicators/us_dollar_to_chinese_yuan_exchange_rate",
+            "visible_reference_number": 17
+          }
+        ],
+        "visible_reference_numbers": [
+          17
+        ]
+      },
+      "C-2026-07-06-SENT-AAII-SPREAD": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-305",
+            "source_key": "S305",
+            "support": "direct",
+            "visible_reference_key": "ycharts|https://ycharts.com/indicators/us_dollar_to_chinese_yuan_exchange_rate",
+            "visible_reference_number": 17
+          }
+        ],
+        "visible_reference_numbers": [
+          17
+        ]
+      },
+      "C-2026-07-06-SENT-CBOE-EQUITY-PUTCALL": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-304",
+            "source_key": "S304",
+            "support": "direct",
+            "visible_reference_key": "schaeffer's investment research|https://www.schaeffersresearch.com/content/ezines/2026/07/06/chip-stocks-boost-nasdaq-s-p-500-futures-to-start-the-week",
+            "visible_reference_number": 8
+          }
+        ],
+        "visible_reference_numbers": [
+          8
+        ]
+      },
+      "C-2026-07-06-SENT-FEAR-GREED": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 6
+          }
+        ],
+        "visible_reference_numbers": [
+          6
+        ]
+      },
+      "C-2026-07-06-SENT-VIX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-302",
+            "source_key": "S302",
+            "support": "direct",
+            "visible_reference_key": "cboe global markets|https://www.cboe.com/tradable-products/vix/vix-historical-data",
+            "visible_reference_number": 16
+          },
+          {
+            "source_id": "S-2026-07-06-303",
+            "source_key": "S303",
+            "support": "context",
+            "visible_reference_key": "associated press via sun sentinel|https://www.sun-sentinel.com/2026/07/06/global-shares-mixed-as-us-futures-rise-oil-slips-after-opec-plans-august-output-hike",
+            "visible_reference_number": 7
+          }
+        ],
+        "visible_reference_numbers": [
+          7,
+          16
+        ]
+      },
+      "C-2026-07-06-US-AMD": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-102",
+            "source_key": "S102",
+            "support": "direct",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 4
+          },
+          {
+            "source_id": "S-2026-07-06-103",
+            "source_key": "S103",
+            "support": "context",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html",
+            "visible_reference_number": 3
+          },
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          3,
+          4
+        ]
+      },
+      "C-2026-07-06-US-AVGO": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-06-108",
+            "source_key": "S108",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          2
+        ]
+      },
+      "C-2026-07-06-US-BREADTH-SPX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          }
+        ],
+        "visible_reference_numbers": [
+          1
+        ]
+      },
+      "C-2026-07-06-US-COMP-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-06-103",
+            "source_key": "S103",
+            "support": "direct",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          3
+        ]
+      },
+      "C-2026-07-06-US-DJI-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-103",
+            "source_key": "S103",
+            "support": "direct",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html",
+            "visible_reference_number": 3
+          },
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-06-102",
+            "source_key": "S102",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 4
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          3,
+          4
+        ]
+      },
+      "C-2026-07-06-US-EARNINGS-Q2-EXP": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          }
+        ],
+        "visible_reference_numbers": [
+          1
+        ]
+      },
+      "C-2026-07-06-US-IT-SECTOR": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-06-108",
+            "source_key": "S108",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          2
+        ]
+      },
+      "C-2026-07-06-US-NDX-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-104",
+            "source_key": "S104",
+            "support": "direct",
+            "visible_reference_key": "yahoo finance|https://finance.yahoo.com/quote/%5endx/history",
+            "visible_reference_number": 5
+          }
+        ],
+        "visible_reference_numbers": [
+          5
+        ]
+      },
+      "C-2026-07-06-US-SOX-DAY": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-06-108",
+            "source_key": "S108",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          2
+        ]
+      },
+      "C-2026-07-06-US-SPX-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-06-103",
+            "source_key": "S103",
+            "support": "direct",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html",
+            "visible_reference_number": 3
+          },
+          {
+            "source_id": "S-2026-07-06-102",
+            "source_key": "S102",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 4
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          3,
+          4
+        ]
+      },
+      "C-2026-07-06-US-TSLA": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-102",
+            "source_key": "S102",
+            "support": "direct",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 4
+          }
+        ],
+        "visible_reference_numbers": [
+          4
+        ]
+      },
+      "C-2026-07-06-US-VOLUME": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          }
+        ],
+        "visible_reference_numbers": [
+          1
+        ]
+      },
+      "C-2026-07-06-US-WDC": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-102",
+            "source_key": "S102",
+            "support": "direct",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 4
+          },
+          {
+            "source_id": "S-2026-07-06-103",
+            "source_key": "S103",
+            "support": "direct",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          3,
+          4
+        ]
+      }
+    },
+    "errors": [],
+    "fits_hard_limit": true,
+    "fits_safe_limit": true,
+    "generated_at": "2026-07-07T16:55:36Z",
+    "limits": {
+      "hard_post_json_body_bytes": 8191,
+      "safe_post_json_body_bytes": 7600
+    },
+    "post_json_body_bytes": 6826,
+    "reference_count": 17,
+    "references": [
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-101": "2026-07-07T07:20:30Z"
+        },
+        "number": 1,
+        "published_at": "2026-07-06T21:00:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-06-101",
+        "source_ids": [
+          "S-2026-07-06-101"
+        ],
+        "title": "S&P 500, Nasdaq close sharply higher as Broadcom rallies (2026-07-06 close wrap)",
+        "url": "https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-108": "2026-07-07T07:20:30Z",
+          "S-2026-07-06-406": "2026-07-07T14:19:00Z"
+        },
+        "number": 2,
+        "published_at": "2026-07-06T21:30:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-06-108",
+        "source_ids": [
+          "S-2026-07-06-108",
+          "S-2026-07-06-406"
+        ],
+        "title": "Trading Day: Chips bounce back, oil eases (2026-07-06 wrap column)",
+        "url": "https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-103": "2026-07-07T07:18:30Z"
+        },
+        "number": 3,
+        "published_at": "2026-07-06T21:00:00Z",
+        "publisher": "CNBC",
+        "selected_source_id": "S-2026-07-06-103",
+        "source_ids": [
+          "S-2026-07-06-103"
+        ],
+        "title": "Stock market news for July 6, 2026 — Dow jumps 150 points for first close above 53,000; Nasdaq rises as chips rebound",
+        "url": "https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-102": "2026-07-07T07:18:30Z",
+          "S-2026-07-06-407": "2026-07-07T14:19:30Z"
+        },
+        "number": 4,
+        "published_at": "2026-07-06T21:00:00Z",
+        "publisher": "Investopedia",
+        "selected_source_id": "S-2026-07-06-102",
+        "source_ids": [
+          "S-2026-07-06-102",
+          "S-2026-07-06-407"
+        ],
+        "title": "Markets News, July 6, 2026: Major Indexes End Monday Higher as AI-Tied Stocks Rebound; Dow Closes at Record After Crossing 53,000 for First Time",
+        "url": "https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-104": "2026-07-07T07:19:30Z"
+        },
+        "number": 5,
+        "published_at": null,
+        "publisher": "Yahoo Finance",
+        "selected_source_id": "S-2026-07-06-104",
+        "source_ids": [
+          "S-2026-07-06-104"
+        ],
+        "title": "NASDAQ-100 (^NDX) Historical Data — daily close table (rows 2026-06-29 to 2026-07-06)",
+        "url": "https://finance.yahoo.com/quote/%5ENDX/history/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-301": "2026-07-07T09:15:00Z"
+        },
+        "number": 6,
+        "published_at": "2026-07-06T09:29:00Z",
+        "publisher": "RTHK Hong Kong",
+        "selected_source_id": "S-2026-07-06-301",
+        "source_ids": [
+          "S-2026-07-06-301"
+        ],
+        "title": "HK stocks climb on flat day for regional markets",
+        "url": "https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-303": "2026-07-07T09:19:00Z"
+        },
+        "number": 7,
+        "published_at": "2026-07-06T17:07:00Z",
+        "publisher": "Associated Press via Sun Sentinel",
+        "selected_source_id": "S-2026-07-06-303",
+        "source_ids": [
+          "S-2026-07-06-303"
+        ],
+        "title": "Rebounding AI stocks send the S&P 500 within 1% of its record",
+        "url": "https://www.sun-sentinel.com/2026/07/06/global-shares-mixed-as-us-futures-rise-oil-slips-after-opec-plans-august-output-hike/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-304": "2026-07-07T09:17:00Z"
+        },
+        "number": 8,
+        "published_at": "2026-07-06T12:55:00Z",
+        "publisher": "Schaeffer's Investment Research",
+        "selected_source_id": "S-2026-07-06-304",
+        "source_ids": [
+          "S-2026-07-06-304"
+        ],
+        "title": "Chip Stocks Boost Nasdaq, S&P 500 Futures to Start the Week",
+        "url": "https://www.schaeffersresearch.com/content/ezines/2026/07/06/chip-stocks-boost-nasdaq-s-p-500-futures-to-start-the-week"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-201": "2026-07-07T08:44:00Z"
+        },
+        "number": 9,
+        "published_at": null,
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-06-201",
+        "source_ids": [
+          "S-2026-07-06-201"
+        ],
+        "title": "European shares retreat after hitting record high; easyJet surges on takeover offer (2026-07-06 close wrap)",
+        "url": "https://www.reuters.com/markets/europe/european-shares-pause-after-rally-easyjet-soars-take-private-bid-2026-07-06/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-203": "2026-07-07T08:44:00Z"
+        },
+        "number": 10,
+        "published_at": null,
+        "publisher": "TradingEconomics",
+        "selected_source_id": "S-2026-07-06-203",
+        "source_ids": [
+          "S-2026-07-06-203"
+        ],
+        "title": "Germany Stock Market Index (DE40) — dated 2026-07-06 close summaries and cross-index table",
+        "url": "https://tradingeconomics.com/germany/stock-market"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-202": "2026-07-07T08:42:00Z"
+        },
+        "number": 11,
+        "published_at": null,
+        "publisher": "Investing.com",
+        "selected_source_id": "S-2026-07-06-202",
+        "source_ids": [
+          "S-2026-07-06-202"
+        ],
+        "title": "DAX Historical Data (rows Jul 06 and Jul 03, 2026)",
+        "url": "https://www.investing.com/indices/germany-30-historical-data"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-210": "2026-07-07T08:50:00Z"
+        },
+        "number": 12,
+        "published_at": null,
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-06-210",
+        "source_ids": [
+          "S-2026-07-06-210"
+        ],
+        "title": "German industrial orders rose more than expected in May (released 2026-07-06)",
+        "url": "https://www.reuters.com/markets/us/german-industrial-orders-rise-19-may-2026-07-06/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-401": "2026-07-07T14:20:00Z"
+        },
+        "number": 13,
+        "published_at": "2026-07-06T21:00:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-06-401",
+        "source_ids": [
+          "S-2026-07-06-401"
+        ],
+        "title": "Oil prices settle at pre-Iran war levels as crude output grows",
+        "url": "https://www.reuters.com/business/energy/oil-slips-after-opec-agrees-raise-output-targets-2026-07-06/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-405": "2026-07-07T14:16:00Z"
+        },
+        "number": 14,
+        "published_at": null,
+        "publisher": "Yahoo Finance",
+        "selected_source_id": "S-2026-07-06-405",
+        "source_ids": [
+          "S-2026-07-06-405"
+        ],
+        "title": "Futures and macro chart API daily rows - BZ=F, CL=F, GC=F, SI=F, HG=F, NG=F, DX-Y.NYB, BTC-USD",
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-107": "2026-07-07T07:17:00Z",
+          "S-2026-07-06-404": "2026-07-07T14:18:00Z"
+        },
+        "number": 15,
+        "published_at": null,
+        "publisher": "U.S. Department of the Treasury",
+        "selected_source_id": "S-2026-07-06-107",
+        "source_ids": [
+          "S-2026-07-06-107",
+          "S-2026-07-06-404"
+        ],
+        "title": "Daily Treasury Par Yield Curve Rates — 2026 daily CSV (rows 07/02/2026 and 07/06/2026)",
+        "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-106": "2026-07-07T07:17:00Z",
+          "S-2026-07-06-302": "2026-07-07T08:32:00Z"
+        },
+        "number": 16,
+        "published_at": null,
+        "publisher": "Cboe Global Markets",
+        "selected_source_id": "S-2026-07-06-106",
+        "source_ids": [
+          "S-2026-07-06-106",
+          "S-2026-07-06-302"
+        ],
+        "title": "VIX Index Historical Data CSV (VIX_History.csv) — rows 07/02/2026 and 07/06/2026",
+        "url": "https://www.cboe.com/tradable-products/vix/vix-historical-data/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-305": "2026-07-07T09:20:00Z"
+        },
+        "number": 17,
+        "published_at": "2026-07-06T14:15:00Z",
+        "publisher": "YCharts",
+        "selected_source_id": "S-2026-07-06-305",
+        "source_ids": [
+          "S-2026-07-06-305"
+        ],
+        "title": "US Dollar to Chinese Yuan Exchange Rate (Market Daily) — July 06, 2026",
+        "url": "https://ycharts.com/indicators/us_dollar_to_chinese_yuan_exchange_rate"
+      }
+    ],
+    "report_date": "2026-07-06",
+    "style": "numeric-full",
+    "title": "Deep Dive — 2026-07-06: The AI Relief Rally Still Has a Breadth Problem",
+    "warnings": []
+  },
+  "generated_at": "2026-07-07T16:55:36Z",
+  "overview": {
+    "citation_group_count": 9,
+    "claim_map": {
+      "C-2026-07-06-ASIA-HANGSENG": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 5
+          },
+          {
+            "source_id": "S-2026-07-06-303",
+            "source_key": "S303",
+            "support": "context",
+            "visible_reference_key": "associated press via sun sentinel|https://www.sun-sentinel.com/2026/07/06/global-shares-mixed-as-us-futures-rise-oil-slips-after-opec-plans-august-output-hike",
+            "visible_reference_number": 6
+          }
+        ],
+        "visible_reference_numbers": [
+          5,
+          6
+        ]
+      },
+      "C-2026-07-06-ASIA-KOSPI": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 5
+          },
+          {
+            "source_id": "S-2026-07-06-304",
+            "source_key": "S304",
+            "support": "context",
+            "visible_reference_key": "schaeffer's investment research|https://www.schaeffersresearch.com/content/ezines/2026/07/06/chip-stocks-boost-nasdaq-s-p-500-futures-to-start-the-week",
+            "visible_reference_number": 7
+          }
+        ],
+        "visible_reference_numbers": [
+          5,
+          7
+        ]
+      },
+      "C-2026-07-06-ASIA-SKHYNIX-ADR": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 5
+          },
+          {
+            "source_id": "S-2026-07-06-303",
+            "source_key": "S303",
+            "support": "direct",
+            "visible_reference_key": "associated press via sun sentinel|https://www.sun-sentinel.com/2026/07/06/global-shares-mixed-as-us-futures-rise-oil-slips-after-opec-plans-august-output-hike",
+            "visible_reference_number": 6
+          }
+        ],
+        "visible_reference_numbers": [
+          5,
+          6
+        ]
+      },
+      "C-2026-07-06-EU-BUND10Y": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-207",
+            "source_key": "S207",
+            "support": "direct",
+            "visible_reference_key": "investing.com|https://www.investing.com/rates-bonds/germany-10-year-bond-yield-historical-data",
+            "visible_reference_number": 12
+          }
+        ],
+        "visible_reference_numbers": [
+          12
+        ]
+      },
+      "C-2026-07-06-EU-DAX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-202",
+            "source_key": "S202",
+            "support": "direct",
+            "visible_reference_key": "investing.com|https://www.investing.com/indices/germany-30-historical-data",
+            "visible_reference_number": 10
+          },
+          {
+            "source_id": "S-2026-07-06-201",
+            "source_key": "S201",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/markets/europe/european-shares-pause-after-rally-easyjet-soars-take-private-bid-2026-07-06",
+            "visible_reference_number": 8
+          },
+          {
+            "source_id": "S-2026-07-06-203",
+            "source_key": "S203",
+            "support": "direct",
+            "visible_reference_key": "tradingeconomics|https://tradingeconomics.com/germany/stock-market",
+            "visible_reference_number": 9
+          }
+        ],
+        "visible_reference_numbers": [
+          8,
+          9,
+          10
+        ]
+      },
+      "C-2026-07-06-EU-DE-ORDERS-MAY": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-210",
+            "source_key": "S210",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/markets/us/german-industrial-orders-rise-19-may-2026-07-06",
+            "visible_reference_number": 11
+          },
+          {
+            "source_id": "S-2026-07-06-201",
+            "source_key": "S201",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/markets/europe/european-shares-pause-after-rally-easyjet-soars-take-private-bid-2026-07-06",
+            "visible_reference_number": 8
+          }
+        ],
+        "visible_reference_numbers": [
+          8,
+          11
+        ]
+      },
+      "C-2026-07-06-EU-STOXX600": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-201",
+            "source_key": "S201",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/markets/europe/european-shares-pause-after-rally-easyjet-soars-take-private-bid-2026-07-06",
+            "visible_reference_number": 8
+          },
+          {
+            "source_id": "S-2026-07-06-203",
+            "source_key": "S203",
+            "support": "context",
+            "visible_reference_key": "tradingeconomics|https://tradingeconomics.com/germany/stock-market",
+            "visible_reference_number": 9
+          }
+        ],
+        "visible_reference_numbers": [
+          8,
+          9
+        ]
+      },
+      "C-2026-07-06-MACRO-BRENT": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-401",
+            "source_key": "S401",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/energy/oil-slips-after-opec-agrees-raise-output-targets-2026-07-06",
+            "visible_reference_number": 13
+          },
+          {
+            "source_id": "S-2026-07-06-406",
+            "source_key": "S406",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 4
+          },
+          {
+            "source_id": "S-2026-07-06-405",
+            "source_key": "S405",
+            "support": "context",
+            "visible_reference_key": "yahoo finance|https://query1.finance.yahoo.com/v8/finance/chart",
+            "visible_reference_number": 14
+          }
+        ],
+        "visible_reference_numbers": [
+          4,
+          13,
+          14
+        ]
+      },
+      "C-2026-07-06-MACRO-DXY-YAHOO": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-405",
+            "source_key": "S405",
+            "support": "direct",
+            "visible_reference_key": "yahoo finance|https://query1.finance.yahoo.com/v8/finance/chart",
+            "visible_reference_number": 14
+          },
+          {
+            "source_id": "S-2026-07-06-403",
+            "source_key": "S403",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/dollar-near-two-week-lows-rate-hike-bets-recede-embattled-yen-focus-2026-07-06",
+            "visible_reference_number": 16
+          },
+          {
+            "source_id": "S-2026-07-06-407",
+            "source_key": "S407",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          3,
+          14,
+          16
+        ]
+      },
+      "C-2026-07-06-MACRO-OPEC-SUPPLY": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-401",
+            "source_key": "S401",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/energy/oil-slips-after-opec-agrees-raise-output-targets-2026-07-06",
+            "visible_reference_number": 13
+          },
+          {
+            "source_id": "S-2026-07-06-406",
+            "source_key": "S406",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 4
+          }
+        ],
+        "visible_reference_numbers": [
+          4,
+          13
+        ]
+      },
+      "C-2026-07-06-MACRO-UST10Y": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-404",
+            "source_key": "S404",
+            "support": "direct",
+            "visible_reference_key": "u.s. department of the treasury|https://home.treasury.gov/resource-center/data-chart-center/interest-rates/textview?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+            "visible_reference_number": 15
+          },
+          {
+            "source_id": "S-2026-07-06-406",
+            "source_key": "S406",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 4
+          },
+          {
+            "source_id": "S-2026-07-06-407",
+            "source_key": "S407",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          3,
+          4,
+          15
+        ]
+      },
+      "C-2026-07-06-MACRO-UST2Y": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-404",
+            "source_key": "S404",
+            "support": "direct",
+            "visible_reference_key": "u.s. department of the treasury|https://home.treasury.gov/resource-center/data-chart-center/interest-rates/textview?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+            "visible_reference_number": 15
+          },
+          {
+            "source_id": "S-2026-07-06-406",
+            "source_key": "S406",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 4
+          }
+        ],
+        "visible_reference_numbers": [
+          4,
+          15
+        ]
+      },
+      "C-2026-07-06-MACRO-WTI": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-401",
+            "source_key": "S401",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/business/energy/oil-slips-after-opec-agrees-raise-output-targets-2026-07-06",
+            "visible_reference_number": 13
+          },
+          {
+            "source_id": "S-2026-07-06-407",
+            "source_key": "S407",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 3
+          },
+          {
+            "source_id": "S-2026-07-06-405",
+            "source_key": "S405",
+            "support": "context",
+            "visible_reference_key": "yahoo finance|https://query1.finance.yahoo.com/v8/finance/chart",
+            "visible_reference_number": 14
+          }
+        ],
+        "visible_reference_numbers": [
+          3,
+          13,
+          14
+        ]
+      },
+      "C-2026-07-06-SENT-AAII-SPREAD": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-305",
+            "source_key": "S305",
+            "support": "direct",
+            "visible_reference_key": "ycharts|https://ycharts.com/indicators/us_dollar_to_chinese_yuan_exchange_rate",
+            "visible_reference_number": 18
+          }
+        ],
+        "visible_reference_numbers": [
+          18
+        ]
+      },
+      "C-2026-07-06-SENT-CBOE-EQUITY-PUTCALL": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-304",
+            "source_key": "S304",
+            "support": "direct",
+            "visible_reference_key": "schaeffer's investment research|https://www.schaeffersresearch.com/content/ezines/2026/07/06/chip-stocks-boost-nasdaq-s-p-500-futures-to-start-the-week",
+            "visible_reference_number": 7
+          }
+        ],
+        "visible_reference_numbers": [
+          7
+        ]
+      },
+      "C-2026-07-06-SENT-FEAR-GREED": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-301",
+            "source_key": "S301",
+            "support": "direct",
+            "visible_reference_key": "rthk hong kong|https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm",
+            "visible_reference_number": 5
+          }
+        ],
+        "visible_reference_numbers": [
+          5
+        ]
+      },
+      "C-2026-07-06-SENT-VIX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-302",
+            "source_key": "S302",
+            "support": "direct",
+            "visible_reference_key": "cboe global markets|https://www.cboe.com/tradable-products/vix/vix-historical-data",
+            "visible_reference_number": 17
+          },
+          {
+            "source_id": "S-2026-07-06-303",
+            "source_key": "S303",
+            "support": "context",
+            "visible_reference_key": "associated press via sun sentinel|https://www.sun-sentinel.com/2026/07/06/global-shares-mixed-as-us-futures-rise-oil-slips-after-opec-plans-august-output-hike",
+            "visible_reference_number": 6
+          }
+        ],
+        "visible_reference_numbers": [
+          6,
+          17
+        ]
+      },
+      "C-2026-07-06-US-AMD": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-102",
+            "source_key": "S102",
+            "support": "direct",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 3
+          },
+          {
+            "source_id": "S-2026-07-06-103",
+            "source_key": "S103",
+            "support": "context",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html",
+            "visible_reference_number": 2
+          },
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          2,
+          3
+        ]
+      },
+      "C-2026-07-06-US-AVGO": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-06-108",
+            "source_key": "S108",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 4
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          4
+        ]
+      },
+      "C-2026-07-06-US-BREADTH-SPX": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          }
+        ],
+        "visible_reference_numbers": [
+          1
+        ]
+      },
+      "C-2026-07-06-US-COMP-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-06-103",
+            "source_key": "S103",
+            "support": "direct",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          2
+        ]
+      },
+      "C-2026-07-06-US-DJI-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-103",
+            "source_key": "S103",
+            "support": "direct",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html",
+            "visible_reference_number": 2
+          },
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-06-102",
+            "source_key": "S102",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          2,
+          3
+        ]
+      },
+      "C-2026-07-06-US-SOX-DAY": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-06-108",
+            "source_key": "S108",
+            "support": "context",
+            "visible_reference_key": "reuters|https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06",
+            "visible_reference_number": 4
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          4
+        ]
+      },
+      "C-2026-07-06-US-SPX-CLOSE": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          },
+          {
+            "source_id": "S-2026-07-06-103",
+            "source_key": "S103",
+            "support": "direct",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html",
+            "visible_reference_number": 2
+          },
+          {
+            "source_id": "S-2026-07-06-102",
+            "source_key": "S102",
+            "support": "context",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          1,
+          2,
+          3
+        ]
+      },
+      "C-2026-07-06-US-TSLA": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-102",
+            "source_key": "S102",
+            "support": "direct",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 3
+          }
+        ],
+        "visible_reference_numbers": [
+          3
+        ]
+      },
+      "C-2026-07-06-US-VOLUME": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-101",
+            "source_key": "S101",
+            "support": "direct",
+            "visible_reference_key": "reuters|https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06",
+            "visible_reference_number": 1
+          }
+        ],
+        "visible_reference_numbers": [
+          1
+        ]
+      },
+      "C-2026-07-06-US-WDC": {
+        "source_refs": [
+          {
+            "source_id": "S-2026-07-06-102",
+            "source_key": "S102",
+            "support": "direct",
+            "visible_reference_key": "investopedia|https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248",
+            "visible_reference_number": 3
+          },
+          {
+            "source_id": "S-2026-07-06-103",
+            "source_key": "S103",
+            "support": "direct",
+            "visible_reference_key": "cnbc|https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html",
+            "visible_reference_number": 2
+          }
+        ],
+        "visible_reference_numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    "errors": [],
+    "fits_hard_limit": true,
+    "fits_safe_limit": true,
+    "generated_at": "2026-07-07T16:55:36Z",
+    "limits": {
+      "hard_post_json_body_bytes": 8191,
+      "safe_post_json_body_bytes": 7600
+    },
+    "post_json_body_bytes": 6020,
+    "reference_count": 18,
+    "references": [
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-101": "2026-07-07T07:20:30Z"
+        },
+        "number": 1,
+        "published_at": "2026-07-06T21:00:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-06-101",
+        "source_ids": [
+          "S-2026-07-06-101"
+        ],
+        "title": "S&P 500, Nasdaq close sharply higher as Broadcom rallies (2026-07-06 close wrap)",
+        "url": "https://www.reuters.com/world/asia-pacific/us-stock-futures-up-chip-shares-recover-oil-prices-decline-2026-07-06/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-103": "2026-07-07T07:18:30Z"
+        },
+        "number": 2,
+        "published_at": "2026-07-06T21:00:00Z",
+        "publisher": "CNBC",
+        "selected_source_id": "S-2026-07-06-103",
+        "source_ids": [
+          "S-2026-07-06-103"
+        ],
+        "title": "Stock market news for July 6, 2026 — Dow jumps 150 points for first close above 53,000; Nasdaq rises as chips rebound",
+        "url": "https://www.cnbc.com/2026/07/05/stock-market-today-live-updates.html"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-102": "2026-07-07T07:18:30Z",
+          "S-2026-07-06-407": "2026-07-07T14:19:30Z"
+        },
+        "number": 3,
+        "published_at": "2026-07-06T21:00:00Z",
+        "publisher": "Investopedia",
+        "selected_source_id": "S-2026-07-06-102",
+        "source_ids": [
+          "S-2026-07-06-102",
+          "S-2026-07-06-407"
+        ],
+        "title": "Markets News, July 6, 2026: Major Indexes End Monday Higher as AI-Tied Stocks Rebound; Dow Closes at Record After Crossing 53,000 for First Time",
+        "url": "https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07062026-12012248"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-108": "2026-07-07T07:20:30Z",
+          "S-2026-07-06-406": "2026-07-07T14:19:00Z"
+        },
+        "number": 4,
+        "published_at": "2026-07-06T21:30:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-06-108",
+        "source_ids": [
+          "S-2026-07-06-108",
+          "S-2026-07-06-406"
+        ],
+        "title": "Trading Day: Chips bounce back, oil eases (2026-07-06 wrap column)",
+        "url": "https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-06/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-301": "2026-07-07T09:15:00Z"
+        },
+        "number": 5,
+        "published_at": "2026-07-06T09:29:00Z",
+        "publisher": "RTHK Hong Kong",
+        "selected_source_id": "S-2026-07-06-301",
+        "source_ids": [
+          "S-2026-07-06-301"
+        ],
+        "title": "HK stocks climb on flat day for regional markets",
+        "url": "https://news.rthk.hk/rthk/en/component/k2/1861203-20260706.htm"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-303": "2026-07-07T09:19:00Z"
+        },
+        "number": 6,
+        "published_at": "2026-07-06T17:07:00Z",
+        "publisher": "Associated Press via Sun Sentinel",
+        "selected_source_id": "S-2026-07-06-303",
+        "source_ids": [
+          "S-2026-07-06-303"
+        ],
+        "title": "Rebounding AI stocks send the S&P 500 within 1% of its record",
+        "url": "https://www.sun-sentinel.com/2026/07/06/global-shares-mixed-as-us-futures-rise-oil-slips-after-opec-plans-august-output-hike/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-304": "2026-07-07T09:17:00Z"
+        },
+        "number": 7,
+        "published_at": "2026-07-06T12:55:00Z",
+        "publisher": "Schaeffer's Investment Research",
+        "selected_source_id": "S-2026-07-06-304",
+        "source_ids": [
+          "S-2026-07-06-304"
+        ],
+        "title": "Chip Stocks Boost Nasdaq, S&P 500 Futures to Start the Week",
+        "url": "https://www.schaeffersresearch.com/content/ezines/2026/07/06/chip-stocks-boost-nasdaq-s-p-500-futures-to-start-the-week"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-201": "2026-07-07T08:44:00Z"
+        },
+        "number": 8,
+        "published_at": null,
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-06-201",
+        "source_ids": [
+          "S-2026-07-06-201"
+        ],
+        "title": "European shares retreat after hitting record high; easyJet surges on takeover offer (2026-07-06 close wrap)",
+        "url": "https://www.reuters.com/markets/europe/european-shares-pause-after-rally-easyjet-soars-take-private-bid-2026-07-06/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-203": "2026-07-07T08:44:00Z"
+        },
+        "number": 9,
+        "published_at": null,
+        "publisher": "TradingEconomics",
+        "selected_source_id": "S-2026-07-06-203",
+        "source_ids": [
+          "S-2026-07-06-203"
+        ],
+        "title": "Germany Stock Market Index (DE40) — dated 2026-07-06 close summaries and cross-index table",
+        "url": "https://tradingeconomics.com/germany/stock-market"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-202": "2026-07-07T08:42:00Z"
+        },
+        "number": 10,
+        "published_at": null,
+        "publisher": "Investing.com",
+        "selected_source_id": "S-2026-07-06-202",
+        "source_ids": [
+          "S-2026-07-06-202"
+        ],
+        "title": "DAX Historical Data (rows Jul 06 and Jul 03, 2026)",
+        "url": "https://www.investing.com/indices/germany-30-historical-data"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-210": "2026-07-07T08:50:00Z"
+        },
+        "number": 11,
+        "published_at": null,
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-06-210",
+        "source_ids": [
+          "S-2026-07-06-210"
+        ],
+        "title": "German industrial orders rose more than expected in May (released 2026-07-06)",
+        "url": "https://www.reuters.com/markets/us/german-industrial-orders-rise-19-may-2026-07-06/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-207": "2026-07-07T08:47:00Z"
+        },
+        "number": 12,
+        "published_at": null,
+        "publisher": "Investing.com",
+        "selected_source_id": "S-2026-07-06-207",
+        "source_ids": [
+          "S-2026-07-06-207"
+        ],
+        "title": "Germany 10-Year Bond Yield Historical Data (rows Jul 06 and Jul 03, 2026)",
+        "url": "https://www.investing.com/rates-bonds/germany-10-year-bond-yield-historical-data"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-401": "2026-07-07T14:20:00Z"
+        },
+        "number": 13,
+        "published_at": "2026-07-06T21:00:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-06-401",
+        "source_ids": [
+          "S-2026-07-06-401"
+        ],
+        "title": "Oil prices settle at pre-Iran war levels as crude output grows",
+        "url": "https://www.reuters.com/business/energy/oil-slips-after-opec-agrees-raise-output-targets-2026-07-06/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-405": "2026-07-07T14:16:00Z"
+        },
+        "number": 14,
+        "published_at": null,
+        "publisher": "Yahoo Finance",
+        "selected_source_id": "S-2026-07-06-405",
+        "source_ids": [
+          "S-2026-07-06-405"
+        ],
+        "title": "Futures and macro chart API daily rows - BZ=F, CL=F, GC=F, SI=F, HG=F, NG=F, DX-Y.NYB, BTC-USD",
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-107": "2026-07-07T07:17:00Z",
+          "S-2026-07-06-404": "2026-07-07T14:18:00Z"
+        },
+        "number": 15,
+        "published_at": null,
+        "publisher": "U.S. Department of the Treasury",
+        "selected_source_id": "S-2026-07-06-107",
+        "source_ids": [
+          "S-2026-07-06-107",
+          "S-2026-07-06-404"
+        ],
+        "title": "Daily Treasury Par Yield Curve Rates — 2026 daily CSV (rows 07/02/2026 and 07/06/2026)",
+        "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-403": "2026-07-07T14:21:30Z"
+        },
+        "number": 16,
+        "published_at": "2026-07-06T20:00:00Z",
+        "publisher": "Reuters",
+        "selected_source_id": "S-2026-07-06-403",
+        "source_ids": [
+          "S-2026-07-06-403"
+        ],
+        "title": "Dollar steadies, keeps yen pinned near 40-year lows",
+        "url": "https://www.reuters.com/world/asia-pacific/dollar-near-two-week-lows-rate-hike-bets-recede-embattled-yen-focus-2026-07-06/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-106": "2026-07-07T07:17:00Z",
+          "S-2026-07-06-302": "2026-07-07T08:32:00Z"
+        },
+        "number": 17,
+        "published_at": null,
+        "publisher": "Cboe Global Markets",
+        "selected_source_id": "S-2026-07-06-106",
+        "source_ids": [
+          "S-2026-07-06-106",
+          "S-2026-07-06-302"
+        ],
+        "title": "VIX Index Historical Data CSV (VIX_History.csv) — rows 07/02/2026 and 07/06/2026",
+        "url": "https://www.cboe.com/tradable-products/vix/vix-historical-data/"
+      },
+      {
+        "accessed_at_values": {
+          "S-2026-07-06-305": "2026-07-07T09:20:00Z"
+        },
+        "number": 18,
+        "published_at": "2026-07-06T14:15:00Z",
+        "publisher": "YCharts",
+        "selected_source_id": "S-2026-07-06-305",
+        "source_ids": [
+          "S-2026-07-06-305"
+        ],
+        "title": "US Dollar to Chinese Yuan Exchange Rate (Market Daily) — July 06, 2026",
+        "url": "https://ycharts.com/indicators/us_dollar_to_chinese_yuan_exchange_rate"
+      }
+    ],
+    "report_date": "2026-07-06",
+    "style": "numeric-full",
+    "title": "Market Intelligence Pulse — 2026-07-06",
+    "warnings": []
+  },
+  "report_date": "2026-07-06",
+  "status": "ok",
+  "style": "numeric-full"
+}

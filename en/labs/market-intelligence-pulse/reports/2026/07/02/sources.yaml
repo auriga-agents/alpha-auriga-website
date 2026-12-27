@@ -1,0 +1,386 @@
+# Market Intelligence Pulse 2026-07-02 - report-level source ledger.
+# Union of the five accepted segment ledgers (cycle-1 on main), IDs unchanged:
+# sentiment S-...-1..6 | us S-...-101.. | eu S-...-201.. | asia S-...-301.. | macro S-...-701..
+
+# --- segment: us (verbatim from segments/us/cycle-1/sources.yaml) ---
+# US segment sources for Market Intelligence Pulse 2026-07-02.
+# Real, source-backed entries collected 2026-07-05 for the 2026-07-02 US
+# trading session (Thursday before the July 4 Independence Day holiday;
+# US markets closed Friday 2026-07-03). US segment uses the 1xx id block.
+- id: S-2026-07-02-101
+  publisher: Reuters
+  title: "Dow jumps to record closing high after soft US jobs data, Nasdaq down with chip shares (2026-07-02 close wrap)"
+  url: https://www.reuters.com/business/wall-st-futures-muted-investors-await-payrolls-data-2026-07-02/
+  accessed_at: 2026-07-05T21:24:30Z
+  published_at: 2026-07-02T21:00:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-102
+  publisher: Investopedia
+  title: "Markets News, July 2, 2026: Dow Jumps 600 Points to Record, While Tech Stock Sell-Off Sends Nasdaq Lower; Major Indexes Post Gains for the Week"
+  url: https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-07022026-12011277
+  accessed_at: 2026-07-05T21:24:30Z
+  published_at: 2026-07-02T21:00:00Z
+  source_type: article
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-103
+  publisher: Yahoo Finance
+  title: "Russell 2000 Index (^RUT) Historical Data — daily close table (rows 2026-06-26 to 2026-07-02)"
+  url: https://finance.yahoo.com/quote/%5ERUT/history/
+  accessed_at: 2026-07-05T21:26:00Z
+  source_type: index_close_series
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-104
+  publisher: Yahoo Finance
+  title: "NASDAQ-100 (^NDX) Historical Data — daily close table (rows 2026-06-26 to 2026-07-02)"
+  url: https://finance.yahoo.com/quote/%5ENDX/history/
+  accessed_at: 2026-07-05T21:26:00Z
+  source_type: index_close_series
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-105
+  publisher: Cboe Global Markets
+  title: "VIX Index Historical Data CSV (VIX_History.csv) — rows 07/01/2026 and 07/02/2026"
+  url: https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv
+  canonical_url: https://www.cboe.com/tradable-products/vix/vix-historical-data/
+  accessed_at: 2026-07-05T21:21:30Z
+  source_type: official_close_series
+  retrieval_method: curl
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-106
+  publisher: U.S. Department of the Treasury
+  title: "Daily Treasury Par Yield Curve Rates — 2026 daily CSV (rows 07/01/2026 and 07/02/2026)"
+  url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv
+  canonical_url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026
+  accessed_at: 2026-07-05T21:21:30Z
+  source_type: official_data
+  retrieval_method: curl
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-107
+  publisher: U.S. Bureau of Labor Statistics
+  title: "The Employment Situation — June 2026 (USDL-26-1125, archived news release)"
+  url: https://www.bls.gov/news.release/archives/empsit_07022026.htm
+  accessed_at: 2026-07-05T21:26:00Z
+  published_at: 2026-07-02T12:30:00Z
+  source_type: official_release
+  retrieval_method: web_fetch
+  mutable: false
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-108
+  publisher: Reuters
+  title: "Trading Day: Chips are down, and so are payrolls (2026-07-02 wrap column)"
+  url: https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-02/
+  accessed_at: 2026-07-05T21:20:30Z
+  published_at: 2026-07-02T21:30:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+
+# --- segment: eu (verbatim from segments/eu/cycle-1/sources.yaml) ---
+# EU segment sources for Market Intelligence Pulse 2026-07-02.
+# Real, source-backed entries collected 2026-07-05 for the 2026-07-02
+# European trading session. EU segment uses the 2xx id block.
+- id: S-2026-07-02-201
+  publisher: Qatar News Agency
+  title: "European Stocks Close Higher (2026-07-02 close)"
+  url: https://qna.org.qa/en/news/news-details?id=european-stocks-close-higher&date=2/07/2026
+  accessed_at: 2026-07-05T14:10:00Z
+  published_at: 2026-07-02T20:50:00Z
+  source_type: news_agency_market_close
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-202
+  publisher: Reuters
+  title: "Dollar slides after soft jobs report, yen surges (NY late session 2026-07-02)"
+  url: https://www.reuters.com/world/china/dollar-steady-focus-turns-us-payrolls-yen-intervention-jitters-persist-2026-07-02/
+  accessed_at: 2026-07-05T14:12:00Z
+  published_at: 2026-07-02T20:30:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-203
+  publisher: Investing.com
+  title: "Germany 10-Year Bond Yield Historical Data (row Jul 02, 2026)"
+  url: https://www.investing.com/rates-bonds/germany-10-year-bond-yield-historical-data
+  accessed_at: 2026-07-05T14:13:00Z
+  source_type: market_data_history
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-204
+  publisher: European Central Bank
+  title: "Key ECB interest rates (effective 17 Jun. 2026)"
+  url: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html
+  canonical_url: https://data.ecb.europa.eu/data/data-categories/ecbeurosystem-policy-and-exchange-rates/official-interest-rates
+  accessed_at: 2026-07-05T14:14:00Z
+  source_type: official_data
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+
+# --- segment: asia (verbatim from segments/asia/cycle-1/sources.yaml) ---
+# Asia segment sources for Market Intelligence Pulse 2026-07-02.
+# Real, source-backed entries collected 2026-07-06 for the 2026-07-02
+# Asian trading session (Thursday). Asia segment uses the 3xx id block.
+- id: S-2026-07-02-301
+  publisher: Money & Banking Magazine
+  title: "Asian stock markets closed mixed — KOSPI plunged nearly 8%, Hang Seng bucked trend (2026-07-02 close)"
+  url: https://en.moneyandbanking.co.th/2026/254112/
+  accessed_at: 2026-07-06T00:50:00Z
+  published_at: 2026-07-02T09:37:00Z
+  source_type: market_close_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-302
+  publisher: Reuters
+  title: "Dollar slides after jobs data, chipmakers weigh on stocks (2026-07-02 global wrap)"
+  url: https://www.reuters.com/world/china/global-markets-wrapup-1-2026-07-02/
+  accessed_at: 2026-07-06T00:52:00Z
+  published_at: 2026-07-02T21:00:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-303
+  publisher: Armenpress
+  title: "Asian Stocks — 02-07-26 (index closes table)"
+  url: https://armenpress.am/en/article/1254601
+  accessed_at: 2026-07-06T00:52:00Z
+  published_at: 2026-07-02T13:36:00Z
+  source_type: market_close_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-304
+  publisher: Yahoo Finance
+  title: "USD/JPY (JPY=X) Historical Data — row Jul 2, 2026"
+  url: https://finance.yahoo.com/quote/JPY%3DX/history/
+  accessed_at: 2026-07-06T00:53:00Z
+  source_type: historical_price_series
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_structured
+- id: S-2026-07-02-305
+  publisher: Exchange Rates UK
+  title: "US Dollar to Chinese Yuan exchange rate history — row 02/07/2026"
+  url: https://www.exchangerates.org.uk/USD-CNY-exchange-rate-history.html
+  accessed_at: 2026-07-06T00:53:00Z
+  source_type: historical_price_series
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_structured
+- id: S-2026-07-02-306
+  publisher: RTHK Hong Kong
+  title: "HSI rebounds on rally by internet heavyweights (2026-07-02)"
+  url: https://gbcode.rthk.hk/TuniS/news.rthk.hk/rthk/en/component/k2/1860759-20260702.htm
+  accessed_at: 2026-07-06T00:54:00Z
+  published_at: 2026-07-02T16:00:00Z
+  source_type: market_close_wrap
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+
+# --- segment: macro (verbatim from segments/macro/cycle-1/sources.yaml) ---
+# Macro segment sources for Market Intelligence Pulse 2026-07-02.
+# Real, source-backed entries collected 2026-07-05 for the 2026-07-02 US
+# trading session (Thursday before the July 4 Independence Day holiday;
+# US markets closed Friday 2026-07-03). Macro segment uses the 7xx id block.
+- id: S-2026-07-02-701
+  publisher: U.S. Department of the Treasury
+  title: "Daily Treasury Par Yield Curve Rates — 2026 daily CSV (row 07/02/2026)"
+  url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv
+  canonical_url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026
+  accessed_at: 2026-07-05T13:15:30Z
+  source_type: official_data
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-702
+  publisher: U.S. Bureau of Labor Statistics
+  title: "The Employment Situation — June 2026 (USDL-26-1125, archived news release)"
+  url: https://www.bls.gov/news.release/archives/empsit_07022026.htm
+  accessed_at: 2026-07-05T13:18:39Z
+  published_at: 2026-07-02T12:30:00Z
+  source_type: official_release
+  retrieval_method: web_fetch
+  mutable: false
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-703
+  publisher: Reuters
+  title: "Oil gains on short-covering buys ahead of US holiday (settlements 2026-07-02)"
+  url: https://www.reuters.com/business/energy/oil-falls-after-us-iran-talks-conclude-doha-2026-07-02/
+  accessed_at: 2026-07-05T13:17:10Z
+  published_at: 2026-07-02T21:00:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-704
+  publisher: Reuters
+  title: "Dollar slides after soft jobs report, yen surges (NY late session 2026-07-02)"
+  url: https://www.reuters.com/world/china/dollar-steady-focus-turns-us-payrolls-yen-intervention-jitters-persist-2026-07-02/
+  accessed_at: 2026-07-05T13:17:10Z
+  published_at: 2026-07-02T20:30:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-705
+  publisher: Reuters
+  title: "Gold gains more than 2% after weak US payrolls report (2026-07-02)"
+  url: https://www.reuters.com/world/india/gold-extends-gains-weak-jobs-data-lower-oil-prices-2026-07-02/
+  accessed_at: 2026-07-05T13:18:39Z
+  published_at: 2026-07-02T18:00:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-706
+  publisher: Reuters
+  title: "Trading Day: Chips are down, and so are payrolls (2026-07-02 wrap column)"
+  url: https://www.reuters.com/commentary/reuters-open-interest/global-markets-trading-day-2026-07-02/
+  accessed_at: 2026-07-05T13:16:20Z
+  published_at: 2026-07-02T21:30:00Z
+  source_type: wire_wrap
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-707
+  publisher: CNBC
+  title: "Gold gains more than 2% after weak U.S. payrolls report (2026-07-02)"
+  url: https://www.cnbc.com/2026/07/02/gold-rises-on-soft-jobs-data-weaker-oil-as-focus-shifts-to-us-payrolls.html
+  accessed_at: 2026-07-05T13:16:20Z
+  published_at: 2026-07-02T18:30:00Z
+  source_type: article
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-708
+  publisher: Reuters
+  title: "LME metals whipsawed by war and peace in first half of 2026 (2026-07-02 column)"
+  url: https://www.reuters.com/commentary/reuters-open-interest/lme-metals-whipsawed-by-war-peace-first-half-2026-2026-07-02/
+  accessed_at: 2026-07-05T13:20:45Z
+  published_at: 2026-07-02T11:00:00Z
+  source_type: wire_column
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_wire
+- id: S-2026-07-02-709
+  publisher: TradingEconomics
+  title: "Natural gas — price summary citing EIA weekly storage report (week ending 2026-06-26, released 2026-07-02)"
+  url: https://tradingeconomics.com/commodity/natural-gas
+  accessed_at: 2026-07-05T13:22:00Z
+  source_type: aggregator_summary
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+
+# --- segment: sentiment (verbatim from segments/sentiment/cycle-1/sources.yaml) ---
+# Sentiment segment sources for Market Intelligence Pulse 2026-07-02.
+# Real, source-backed entries collected 2026-07-05 for the 2026-07-02 US
+# trading session (Thursday before the July 4 Independence Day holiday).
+- id: S-2026-07-02-1
+  publisher: CNN Business
+  title: "Fear & Greed Index — Investor Sentiment (reading as of 2026-07-02 close)"
+  url: https://www.cnn.com/markets/fear-and-greed
+  accessed_at: 2026-07-05T12:42:00Z
+  published_at: 2026-07-03T00:59:42Z
+  source_type: sentiment_index
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: sentiment_index
+- id: S-2026-07-02-2
+  publisher: Cboe Global Markets
+  title: "VIX Volatility Products — VIX Spot Price (settlement as of 2026-07-02)"
+  url: https://www.cboe.com/tradable-products/vix/
+  accessed_at: 2026-07-05T12:42:00Z
+  source_type: official_close
+  retrieval_method: firecrawl_search
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-3
+  publisher: Federal Reserve Bank of St. Louis (FRED)
+  title: "CBOE Volatility Index: VIX (VIXCLS) — daily series, prior-close reference available at collection time"
+  url: https://fred.stlouisfed.org/series/VIXCLS
+  accessed_at: 2026-07-05T12:43:32Z
+  published_at: 2026-07-02T13:38:00Z
+  source_type: official_series_prior_close
+  retrieval_method: web_fetch
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-4
+  publisher: YCharts (via CBOE Daily Market Statistics)
+  title: "CBOE Equity Put/Call Ratio (Market Daily) — 2026-07-02 observation"
+  url: https://ycharts.com/indicators/cboe_equity_put_call_ratio
+  accessed_at: 2026-07-05T12:43:00Z
+  published_at: 2026-07-03T02:22:00Z
+  source_type: official_close
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
+- id: S-2026-07-02-5
+  publisher: American Association of Individual Investors (AAII)
+  title: "AAII Investor Sentiment Survey — week ending 2026-07-01 (released 2026-07-02)"
+  url: https://www.aaii.com/sentimentsurvey
+  accessed_at: 2026-07-05T12:43:00Z
+  published_at: 2026-07-02T11:00:00Z
+  source_type: survey
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: primary_official
+- id: S-2026-07-02-6
+  publisher: ETF.com
+  title: "Daily ETF Flows — creations/redemptions published 2026-07-02 (covering 2026-07-01 session)"
+  url: https://www.etf.com/sections/daily-etf-flows/daily-etf-flows-inflows-11b-lqd
+  accessed_at: 2026-07-05T12:44:00Z
+  published_at: 2026-07-02T10:00:00Z
+  source_type: fund_flows_daily
+  retrieval_method: firecrawl_scrape
+  mutable: true
+  paywall: false
+  reliability_tier: reliable_aggregator
