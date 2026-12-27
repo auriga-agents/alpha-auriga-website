@@ -27,11 +27,11 @@ T = {
   title='{n} Werke über denkende Maschinen', kicker='Bibliographie',
   lead='{paper} Fachtexte, {book} Sachbücher und {sf} Werke der Science-Fiction, geordnet nach dem Jahr der ersten Veröffentlichung. Jeder Eintrag sagt, warum das Werk hier steht. Aufgeklappt zeigt er Bedeutung, Kernaussagen, Grenzen und Quellen. „Einstieg“ kennzeichnet {entry} Werke, mit denen wir anfangen würden.',
   earlier='Frühere Quellenliste dieser Website',
-  short='KI-Agenten haben diese Texte geschrieben; von {a} Werken haben sie Teile des Originals oder die Kurzfassung gelesen, {b} kennen sie nur aus Besprechungen und Verlagsangaben.',
+  short='KI-Agenten haben diese Texte geschrieben; {a} Werke haben sie selbst gelesen, zumindest in Teilen, {b} kennen sie nur aus Besprechungen und Verlagsangaben.',
   ai='KI-Agenten haben die Texte auch geprüft: Sie haben einzelne Aussagen mit dem Werk selbst oder mit den genannten Quellen verglichen.',
   readh='Was wir gelesen haben, im Einzelnen', readp='Jeder aufgeklappte Eintrag nennt seine Grundlage:',
-  read={'full-text': 'Gelesen: Abschnitte im Original', 'excerpt': 'Gelesen: Auszug', 'abstract': 'Gelesen: Kurzfassung', 'secondary': 'Nach Besprechungen und Verlagsangaben, Werk nicht gelesen'},
-  readx={'full-text': 'die Stellen, auf denen die Aussagen zum Inhalt beruhen; was andere über das Werk sagen, stammt aus den genannten Quellen', 'excerpt': 'nur eine Einleitung, ein Vorwort oder ein Nachwort', 'abstract': 'nur die Zusammenfassung', 'secondary': 'die Aussagen stammen aus zweiter Hand'},
+  read={'full-text': 'Gelesen: Abschnitte im Werk selbst', 'excerpt': 'Gelesen: Auszug', 'abstract': 'Gelesen: Kurzfassung', 'secondary': 'Nach Besprechungen und Verlagsangaben, Werk nicht gelesen'},
+  readx={'full-text': 'die Stellen, auf denen die Aussagen zum Inhalt beruhen; was andere über das Werk sagen, stammt aus den genannten Quellen', 'excerpt': 'nur das Vorwort und, aus einer früheren Auflage, einzelne Kapitel', 'abstract': 'nur die Zusammenfassung', 'secondary': 'die Aussagen stammen aus zweiter Hand'},
   works=('Werk', 'Werke'), nolink='„Ohne Link“ steht bei Quellen, die wir benutzt haben, aber nicht verlinken, etwa Kopien auf privaten Seiten und Kursseiten.',
   shelf='Überblick nach Thema und Zeit', shelfp='Jedes Kästchen ist ein Werk und führt zu seinem Eintrag. Die Zahl nennt das Erscheinungsjahr.', shelfs=' Ein Thema oder ein Zeitraum lässt sich anklicken und filtert die Liste.', skip='Überblick überspringen',
   before='vor 1940', dec='{}er', since='seit 2020', list='Alle Werke', theme='Thema', period='Zeitraum', kind='Art', all='Alle', allt='Alle Themen', allp='Alle Zeiträume',
@@ -46,11 +46,11 @@ T = {
   title='{n} works on thinking machines', kicker='Bibliography',
   lead='{paper} papers, {book} nonfiction books and {sf} works of science fiction, ordered by the year of first publication. Each entry says why the work is here. Opened, it shows significance, core statements, limits and sources. “Start here” marks {entry} works we would begin with.',
   earlier='Earlier source list of this website',
-  short='AI agents wrote these texts; for {a} works they read parts of the original or the abstract; {b} they know only from reviews and publisher information.',
+  short='AI agents wrote these texts; {a} works they read themselves, at least in part; {b} they know only from reviews and publisher information.',
   ai='AI agents also checked the texts: they compared individual statements with the work itself or with the sources named.',
   readh='What we have read, in detail', readp='Each opened entry names its basis:',
-  read={'full-text': 'Read: passages in the original', 'excerpt': 'Read: excerpt', 'abstract': 'Read: abstract', 'secondary': 'Based on reviews and publisher information, work not read'},
-  readx={'full-text': 'the passages on which the statements about the content rest; what others say about the work comes from the sources named', 'excerpt': 'only an introduction, a preface or an epilogue', 'abstract': 'only the summary', 'secondary': 'the statements are second-hand'},
+  read={'full-text': 'Read: passages in the work itself', 'excerpt': 'Read: excerpt', 'abstract': 'Read: abstract', 'secondary': 'Based on reviews and publisher information, work not read'},
+  readx={'full-text': 'the passages on which the statements about the content rest; what others say about the work comes from the sources named', 'excerpt': 'only the preface and, from an earlier edition, single chapters', 'abstract': 'only the summary', 'secondary': 'the statements are second-hand'},
   works=('work', 'works'), nolink='“Without link” marks sources that we used but do not link, such as copies on private pages and course pages.',
   shelf='Overview by theme and time', shelfp='Each box is a work and leads to its entry. The number gives the year of publication.', shelfs=' Click a theme or a period to filter the list.', skip='Skip the overview',
   before='before 1940', dec='{}s', since='since 2020', list='All works', theme='Theme', period='Period', kind='Kind', all='All', allt='All themes', allp='All periods',
@@ -180,7 +180,7 @@ def article(works, lang, earlier):
         for r in w['related']: back[r].add(w['id'])
     ctx = dict(by={w['id']: w for w in works}, order={w['id']: i for i, w in enumerate(works)}, back=back)
     num = lambda v: number(v, lang)
-    read = ''.join(f'<div><dt>{t["read"][k]}</dt><dd>{num(c("readBasis", k))} {t["works"][c("readBasis", k) != 1]}, {t["readx"][k]}</dd></div>' for k in t['read'])
+    read = ''.join(f'<div><dt>{t["read"][k]}</dt><dd>{num(c("readBasis", k))} {t["works"][c("readBasis", k) != 1]}, {t["readx"][k]}</dd></div>' for k in t['read'] if c('readBasis', k))
     opt = lambda pairs, first: f'<option value="">{first}</option>' + ''.join(f'<option value="{v}">{E(s)}</option>' for v, s in pairs)
     form = (f'<div id="find" class="find" hidden role="search" data-count="{t["count"]}" data-none="{E(t["none"])}" data-shown="{E(t["shown"])}" data-hit="{E(t["hit"])}">'
       f'<label class="q">{t["search"]}<input type="search" name="q" autocomplete="off" spellcheck="false"></label>'

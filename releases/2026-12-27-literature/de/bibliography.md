@@ -6,23 +6,19 @@ Bibliographie
 
 84 Fachtexte, 38 Sachbücher und 26 Werke der Science-Fiction, geordnet nach dem Jahr der ersten Veröffentlichung. Jeder Eintrag sagt, warum das Werk hier steht. Aufgeklappt zeigt er Bedeutung, Kernaussagen, Grenzen und Quellen. „Einstieg“ kennzeichnet 26 Werke, mit denen wir anfangen würden. [Direkt zur Liste](https://alpha-auriga.com/de/bibliography.html#list)
 
-KI-Agenten haben diese Texte geschrieben; von 131 Werken haben sie Teile des Originals oder die Kurzfassung gelesen, 17 kennen sie nur aus Besprechungen und Verlagsangaben.
+KI-Agenten haben diese Texte geschrieben; 131 Werke haben sie selbst gelesen, zumindest in Teilen, 17 kennen sie nur aus Besprechungen und Verlagsangaben.
 
 Was wir gelesen haben, im Einzelnen
 
 KI-Agenten haben die Texte auch geprüft: Sie haben einzelne Aussagen mit dem Werk selbst oder mit den genannten Quellen verglichen. Jeder aufgeklappte Eintrag nennt seine Grundlage:
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
-121 Werke, die Stellen, auf denen die Aussagen zum Inhalt beruhen; was andere über das Werk sagen, stammt aus den genannten Quellen
+130 Werke, die Stellen, auf denen die Aussagen zum Inhalt beruhen; was andere über das Werk sagen, stammt aus den genannten Quellen
 
 Gelesen: Auszug
 
-3 Werke, nur eine Einleitung, ein Vorwort oder ein Nachwort
-
-Gelesen: Kurzfassung
-
-7 Werke, nur die Zusammenfassung
+1 Werk, nur das Vorwort und, aus einer früheren Auflage, einzelne Kapitel
 
 Nach Besprechungen und Verlagsangaben, Werk nicht gelesen
 
@@ -40,7 +36,7 @@ E. T. A. Hoffmann
 
 Nathanaels Liebe zur Automatenfrau Olimpia wirft die Frage auf, wie viel Intelligenz wir unserem Gegenüber nur zuschreiben.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -80,7 +76,7 @@ Mary Shelley
 
 Die Klage des verlassenen Geschöpfs stellt früh eine ethische Frage, die auch für künstliche Intelligenz gilt: Was schuldet ein Schöpfer einem leidensfähigen Wesen?
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -122,7 +118,7 @@ Ada Lovelace
 
 Lovelace hielt es für möglich, dass eine Maschine Musik komponiert, sprach ihr aber die Fähigkeit ab, selbst etwas zu erfinden – eine Unterscheidung, die die Debatte über maschinelle Kreativität bis heute prägt.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -157,7 +153,7 @@ Samuel Butler
 
 Das fiktive Buch der Maschinen fragt mit Mitteln der Evolutionstheorie, ob Maschinen Bewusstsein entwickeln und Menschen für ihre Fortpflanzung einspannen könnten.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -194,7 +190,7 @@ Auguste Villiers de l’Isle-Adam
 
 Ein Erfinder bietet einem enttäuschten Verehrer an, ihm die ideale Frau zu bauen, und macht damit sichtbar, wessen Wünsche den Entwurf einer künstlichen Gefährtin bestimmen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -232,7 +228,7 @@ E. M. Forster
 
 Eine Maschine vermittelt jeden menschlichen Kontakt, doch das Wissen, wie man sie instand hält, geht ihren Nutzern verloren.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -271,7 +267,7 @@ Karel Čapek
 
 Das Stück, das den Begriff Roboter prägte, lässt künstliche Arbeitskräfte, die als Wegwerfware produziert werden, gegen ihre Hersteller aufbegehren.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -305,7 +301,7 @@ A. M. Turing
 
 Turings universelle Maschine erklärt präzise, wie ein einziges Gerät viele unterschiedliche Verfahren ausführen kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -344,7 +340,7 @@ Warren S. McCulloch, Walter Pitts
 
 McCulloch und Pitts zeigten, wie Netze aus idealisierten Nervenzellen logische Operationen ausführen können.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -385,7 +381,7 @@ Arturo Rosenblueth, Norbert Wiener, Julian Bigelow
 
 Die Bestimmung von Zweckverhalten über Rückkopplung macht das Verhalten von Maschinen und Organismen vergleichbar.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -422,7 +418,7 @@ C. E. Shannon
 
 Shannons Trennung von Information und Bedeutung erklärt, was die Vorhersage des nächsten Zeichens messen kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -466,7 +462,7 @@ Norbert Wiener
 
 Wiener gab Ingenieuren und Biologen eine gemeinsame Sprache dafür, wie ein System sein Verhalten durch Rückkopplung korrigiert.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -509,7 +505,7 @@ A. M. Turing
 
 Das Imitationsspiel macht aus dem Streit um den Begriff des Denkens eine Prüfung des Gesprächsverhaltens.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -593,7 +589,7 @@ John McCarthy u. a.
 
 Der Dartmouth-Antrag bündelt Lernen, Sprache und Abstraktion unter der Bezeichnung künstliche Intelligenz zu einem gemeinsamen Forschungsprogramm.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -634,7 +630,7 @@ J. W. Backus u. a.
 
 Das FORTRAN-Team prüfte an der Effizienz des automatisch erzeugten Codes, ob Programmierer einem Übersetzer vertrauen konnten.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -672,7 +668,7 @@ John von Neumann
 
 Von Neumann prüft die Computeranalogie am Zusammenspiel digitaler, analoger und statistischer Prozesse im Gehirn.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -706,7 +702,7 @@ F. Rosenblatt
 
 Das Perzeptron gab der Mustererkennung ein Modell, in dem Erfahrung die für eine Reaktion maßgeblichen Verbindungen verändert.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -747,7 +743,7 @@ A. L. Samuel
 
 Samuel zeigte am Damespiel, wie ein Programm durch Spielen seine Stellungsbewertung verbessern kann.
 
-Gelesen: Kurzfassung
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -779,7 +775,7 @@ John McCarthy
 
 McCarthy gab der KI-Forschung eine Sprache, in der Programme und die von ihnen verarbeiteten Symbole dieselbe Darstellungsform haben können.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -815,7 +811,7 @@ Stanisław Lem
 
 Lem vergleicht den technischen Wandel mit der biologischen Evolution und fragt, welche Formen von Intelligenz jenseits des menschlichen Vorbilds entstehen könnten.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -853,7 +849,7 @@ Gordon E. Moore
 
 Moores ursprüngliche Prognose galt der Zahl der Bauelemente pro Chip, bei der die Stückkosten am niedrigsten sind – einem entscheidenden wirtschaftlichen Faktor für das Wachstum der Rechenleistung.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -890,7 +886,7 @@ Irving John Good
 
 Good beschrieb einen möglichen Auslöser einer „Intelligenzexplosion“: Eine Maschine, die ihre menschlichen Konstrukteure übertrifft, könnte eine noch leistungsfähigere Nachfolgerin entwerfen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -930,7 +926,7 @@ Joseph Weizenbaum
 
 ELIZA zeigt, wie wenige Regeln zum Umformen von Äußerungen den Eindruck von Verständnis wecken können.
 
-Gelesen: Kurzfassung
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -971,7 +967,7 @@ Arthur C. Clarke
 
 Weil HAL das Raumschiff steuert, hängt das Überleben der Besatzung davon ab, ob sie die Kontrolle über ein autonomes System zurückgewinnen kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1007,7 +1003,7 @@ Peter Hart, Nils Nilsson, Bertram Raphael
 
 Die Analyse von A\* klärt, wann Schätzungen die Suche lenken können, ohne dass der günstigste Weg verloren geht.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1083,7 +1079,7 @@ Marvin Minsky, Seymour A. Papert
 
 Die Beweise zeigen, welche Muster bestimmte Perzeptronen nicht erkennen können und warum diese Grenzen von der Architektur abhängen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1123,7 +1119,7 @@ Herbert A. Simon
 
 Simon verbindet KI mit der Entwurfswissenschaft und fragt, wie Menschen komplexe Systeme für bestimmte Zwecke organisieren können.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1166,7 +1162,7 @@ Hubert L. Dreyfus
 
 Dreyfus bezweifelt, dass sich das praktische Wissen, auf das Menschen in ungewohnten Situationen zurückgreifen, vollständig in Regeln fassen lässt.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1210,7 +1206,7 @@ James Lighthill
 
 Lighthills Gutachten für den britischen Forschungsrat fragt, welche Versprechen der KI eingelöst wurden, und wurde zum Bezugspunkt für den Vertrauensverlust gegenüber der KI in Großbritannien.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1247,7 +1243,7 @@ Thomas Nagel
 
 Nagel fragt, was einer objektiven Beschreibung entgeht, wenn es darum geht, wie sich Erleben für das Subjekt anfühlt.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1289,7 +1285,7 @@ Joseph Weizenbaum
 
 Weizenbaum unterscheidet, was Computer berechnen können, von den Urteilen, für die Menschen die Verantwortung behalten sollten.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1328,7 +1324,7 @@ Allen Newell, Herbert A. Simon
 
 Newell und Simon formulierten die Verarbeitung von Symbolen als prüfbare Hypothese über die Grundlage von Intelligenz.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1369,7 +1365,7 @@ Douglas R. Hofstadter
 
 Hofstadter fragt anhand von Selbstbezügen in Logik, Kunst und Musik, wie in einem Symbolsystem ein Ich entstehen könnte.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1404,7 +1400,7 @@ John R. Searle
 
 Searles chinesisches Zimmer stellt den Schluss vom korrekten Umgang mit Symbolen auf Verständnis infrage.
 
-Gelesen: Kurzfassung
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1444,7 +1440,7 @@ Seymour A. Papert
 
 Papert zeigt, wie Kinder mit Logo eigene Ideen erproben, indem sie den Computer selbst programmieren, statt sich von ihm unterrichten zu lassen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1481,7 +1477,7 @@ Stanisław Lem
 
 Ein Militärcomputer, dem der Krieg zu banal ist, stellt die Annahme infrage, eine immer leistungsfähigere Maschine werde ihren vorgegebenen Zweck weiter akzeptieren.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1522,7 +1518,7 @@ J J Hopfield
 
 Hopfield zeigte, wie ein Netz aus einem Bruchstück ein gespeichertes Muster rekonstruiert, indem es einen stabilen Zustand erreicht.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1597,7 +1593,7 @@ Humberto Maturana, Francisco J. Varela
 
 Die chilenischen Biologen verstehen Erkennen als wirksames Handeln eines Lebewesens und stellen damit die Frage, ob reine Informationsverarbeitung schon Erkennen ist.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1637,7 +1633,7 @@ William Gibson
 
 Gibson lässt künstliche Intelligenzen mit Hackern und Konzernen um die Kontrolle über eine gemeinsame digitale Welt ringen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1676,7 +1672,7 @@ Harold Abelson, Gerald Jay Sussman, Julie Sussman
 
 Beim Bau eines Interpreters erfahren die Leser, wie ein Programm die Regeln eines anderen Programms darstellen und ausführen kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1714,7 +1710,7 @@ Donna Haraway
 
 Haraway fragt anhand der Cyborg-Figur, wer die Grenzen zwischen Organismen, Maschinen und sozialen Identitäten ziehen darf.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1756,7 +1752,7 @@ David E. Rumelhart, Geoffrey E. Hinton, Ronald J. Williams
 
 Die Autoren zeigten, wie die Rückübertragung von Fehlern verborgenen Einheiten hilft, nützliche interne Darstellungen zu lernen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1800,7 +1796,7 @@ Marvin Minsky
 
 Minsky fragt, wie Intelligenz aus dem Zusammenspiel vieler einfacher Agenten entstehen kann, obwohl keiner von ihnen für sich allein denken kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1836,7 +1832,7 @@ Lucy Suchman
 
 Suchman untersucht, wie Menschen Maschinen im konkreten Umgang Handlungsmacht zuschreiben, und misst so Autonomieansprüche an der Alltagspraxis.
 
-Gelesen: Auszug
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1877,7 +1873,7 @@ S. L. Lauritzen, D. J. Spiegelhalter
 
 Lauritzen und Spiegelhalter zeigten, wie ein Expertensystem Wahrscheinlichkeiten durch lokale Berechnungen in einem Graphen aktualisieren kann.
 
-Gelesen: Kurzfassung
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1916,7 +1912,7 @@ Hans Moravec
 
 Moravecs Prognose, Roboter würden binnen vierzig Jahren mit Menschen gleichziehen, lädt zum Vergleich der Fortschritte bei der Wahrnehmung und beim Schlussfolgern ein.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -1961,7 +1957,7 @@ Roger Penrose
 
 Mit Argumenten aus Mathematik und Physik stellt Penrose die Annahme infrage, ein Computer könne sämtliche Aspekte menschlichen Denkens nachbilden.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2038,7 +2034,7 @@ Stevan Harnad
 
 Harnad fragt, wie Symbole für die Maschine selbst Bedeutung gewinnen könnten und nicht nur für den Menschen, der sie deutet.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2077,7 +2073,7 @@ Daniel C. Dennett
 
 Dennetts Modell der multiplen Entwürfe fragt, wie parallele Prozesse bewusstes Erleben hervorbringen können, ohne dass ein zentraler Beobachter die Ergebnisse betrachtet.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2151,7 +2147,7 @@ Rodney A. Brooks
 
 Brooks stellt mit seinen Robotern die Annahme infrage, intelligentes Handeln setze ein einheitliches inneres Weltmodell voraus.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2189,7 +2185,7 @@ Francisco J. Varela, Evan Thompson, Eleanor Rosch
 
 Die Autoren fragen, was einem wissenschaftlichen Modell der Kognition entgeht, wenn es das leibliche Erleben ausklammert.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2227,7 +2223,7 @@ Christopher J. C. H. Watkins, Peter Dayan
 
 Der Konvergenzbeweis benennt die Voraussetzungen, unter denen ein Agent ohne vorgegebenes Umweltmodell die Wahl seiner Handlungen erlernen kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2265,7 +2261,7 @@ Vernor Vinge
 
 Vinge argumentierte, dass übermenschliche Intelligenz auch in Netzwerken oder im Zusammenspiel von Mensch und Computer entstehen und die Zukunft schwerer vorhersehbar machen könnte.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2385,7 +2381,7 @@ Ned Block
 
 Blocks Unterscheidung zwischen Erleben und Informationszugang verdeutlicht, was ein Verhaltenstest belegen kann.
 
-Gelesen: Kurzfassung
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2424,7 +2420,7 @@ David J. Chalmers
 
 Chalmers hält eine rein physikalische Erklärung subjektiven Erlebens für unzureichend und verteidigt dennoch die Möglichkeit bewusster Maschinen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2463,7 +2459,7 @@ Sepp Hochreiter, Jürgen Schmidhuber
 
 Gesteuerte Speicherzellen ermöglichten es rekurrenten Netzen, weit auseinanderliegende Elemente einer Folge miteinander zu verknüpfen.
 
-Gelesen: Kurzfassung
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2502,7 +2498,7 @@ Stanislas Dehaene, Michel Kerszberg, Jean-Pierre Changeux
 
 Ein Rechenmodell verknüpft anspruchsvolle Denkaufgaben mit dem Informationsaustausch zwischen spezialisierten Hirnsystemen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2543,7 +2539,7 @@ Y. LeCun u. a.
 
 Ein System zum Lesen von Schecks zeigt, wie sich Merkmale und Entscheidungen gemeinsam aus Beispielen lernen lassen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2584,7 +2580,7 @@ Richard S. Sutton, Andrew G. Barto
 
 Sutton und Barto erklären, wie ein Agent auch dann die Wahl seiner Handlungen verbessern kann, wenn die Belohnung erst viel später eintrifft.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2620,7 +2616,7 @@ A. Clark, D. Chalmers
 
 Ein Notizbuch als Teil des Gedächtnisses wirft die Frage auf, wo ein Geist endet, der Werkzeuge nutzt.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2658,7 +2654,7 @@ Judea Pearl
 
 Pearls Modelle erlauben es, beim maschinellen Schließen zwischen einem beobachteten Zusammenhang und der Wirkung eines Eingriffs zu unterscheiden.
 
-Gelesen: Auszug
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2695,7 +2691,7 @@ Thomas Metzinger
 
 Metzinger versteht das erlebte Ich als Inhalt eines fortlaufend erzeugten Selbstmodells und präzisiert damit die Frage, was eine Maschine für eine Ich-Perspektive bräuchte.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2728,7 +2724,7 @@ Giulio Tononi
 
 Tononi schlug einen quantitativen Zusammenhang zwischen Bewusstsein und der Fähigkeit eines Systems zur Informationsintegration vor.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2768,7 +2764,7 @@ Ray Kurzweil
 
 Kurzweils optimistische Prognose einer Verschmelzung menschlicher und maschineller Intelligenz bildet einen Gegenentwurf zu Szenarien, in denen Maschinen ihre Schöpfer verdrängen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2845,7 +2841,7 @@ Robert Sparrow
 
 Sparrow fragt, wer gerechterweise zur Verantwortung gezogen werden könnte, wenn eine autonome Waffe ein Kriegsverbrechen begeht.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2877,7 +2873,7 @@ Jia Deng u. a.
 
 ImageNet zeigt, wie der Aufbau einer beschrifteten Bildsammlung die Forschungsfragen eines ganzen Fachgebiets prägen kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2919,7 +2915,7 @@ Karl Friston
 
 Fristons Vorschlag fasst Wahrnehmung, Lernen und Handeln unter einem Prinzip zusammen, das sich an künstlichen Agenten prüfen lässt.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2955,7 +2951,7 @@ Eden Medina
 
 Medina rekonstruiert am unvollendeten chilenischen Projekt Cybersyn, wie politische Entscheidungen ein Computernetz zur Koordination der Wirtschaft prägten.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -2994,7 +2990,7 @@ Alex Krizhevsky, Ilya Sutskever, Geoffrey E. Hinton
 
 Die AlexNet-Studie zeigt, wie das Training eines großen Faltungsnetzes auf Grafikprozessoren die Bildklassifikation veränderte.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3075,7 +3071,7 @@ Tomas Mikolov u. a.
 
 Mit den word2vec-Modellen ließen sich aus dem sprachlichen Umfeld von Wörtern auch in großen Textmengen numerische Wortdarstellungen lernen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3116,7 +3112,7 @@ Ian J. Goodfellow u. a.
 
 Der Wettstreit zwischen einem erzeugenden und einem prüfenden Netz eröffnete einen neuen Weg, die Erzeugung überzeugender Beispiele zu lernen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3162,7 +3158,7 @@ Nick Bostrom
 
 Bostrom fragt, welche Vorkehrungen Menschen treffen könnten, bevor eine Maschine intelligent genug wäre, sich ihrer Kontrolle zu entziehen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3205,7 +3201,7 @@ Kaiming He u. a.
 
 Restverbindungen veränderten das Training tiefer Netze, indem sie Schichten Korrekturen lernen ließen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3247,7 +3243,7 @@ Yann LeCun, Yoshua Bengio, Geoffrey Hinton
 
 Der Überblick erklärt, warum das Lernen auf mehreren Darstellungsebenen in der Bild-, Sprach- und Textverarbeitung funktionierte.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3285,7 +3281,7 @@ Volodymyr Mnih u. a.
 
 Ein einziger Lernalgorithmus lernte anhand von Bildschirmbildern und Punkteständen, verschiedene Atari-Spiele zu spielen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3331,7 +3327,7 @@ David H. Autor
 
 Autor erklärt, warum die Automatisierung einzelner Aufgaben die Nachfrage nach anderer menschlicher Arbeit erhöhen kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3367,7 +3363,7 @@ Becky Chambers
 
 Eine Schiffsintelligenz erwacht in einem verbotenen menschenähnlichen Körper und muss mit eingeschränkten Sinnen und einem unsicheren Rechtsstatus leben lernen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3401,7 +3397,7 @@ Dario Amodei u. a.
 
 An Fällen wie unbeabsichtigten Nebenwirkungen und der Manipulation von Belohnungen macht der Beitrag aus allgemeinen Sicherheitsbedenken konkrete Lernprobleme.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3443,7 +3439,7 @@ Ian Goodfellow, Yoshua Bengio, Aaron Courville
 
 Das Lehrbuch erklärt, wie Netze komplexe Begriffe aus einfacheren lernen und warum das bei Aufgaben hilft, die sich kaum in Regeln fassen lassen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3482,7 +3478,7 @@ Jon Kleinberg, Sendhil Mullainathan, Manish Raghavan
 
 Die Unvereinbarkeit mehrerer Fairnesskriterien zwingt Verantwortliche zu erklären, welche Fehler sie hinnehmen wollen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3519,7 +3515,7 @@ David Silver u. a.
 
 AlphaGo zeigt, wie erlernte Bewertungen von Zügen und Stellungen die Suche in einem riesigen Spielbaum lenken können.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3562,7 +3558,7 @@ Aylin Caliskan, Joanna J. Bryson, Arvind Narayanan
 
 Die Studie zeigt, dass aus Alltagstexten gelernte Wortdarstellungen Assoziationen aus Tests zu menschlichen Vorurteilen wiedergeben.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3604,7 +3600,7 @@ Cathy O’Neil
 
 Beispiele aus Personalauswahl und Kreditvergabe zeigen, wie undurchsichtige Bewertungsmodelle Menschen Chancen nehmen und die gemessene Ungleichheit verstärken können.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3638,7 +3634,7 @@ Sandra Wachter, Brent Mittelstadt, Luciano Floridi
 
 Die Autoren bezweifeln, dass das europäische Datenschutzrecht eine Erklärung jeder automatisierten Entscheidung garantiert.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3674,7 +3670,7 @@ Ashish Vaswani u. a.
 
 Der Transformer verknüpft weit entfernte Satzteile vor allem über Aufmerksamkeitsmechanismen, ohne den Satz Wort für Wort abarbeiten zu müssen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3799,7 +3795,7 @@ Max Tegmark
 
 Tegmark verbindet die Frage nach einer möglichen Überlegenheit von Maschinen mit heutigen Entscheidungen über Arbeit, Einkommen und autonome Waffen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3834,7 +3830,7 @@ Demis Hassabis u. a.
 
 Die Autoren zeigen, wie die Erforschung von Gedächtnis und Aufmerksamkeit den KI-Entwurf leitet und wie Modelle umgekehrt Annahmen über das Gehirn prüfen können.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3917,7 +3913,7 @@ Daron Acemoglu, Pascual Restrepo
 
 An lokalen US-Arbeitsmärkten zeigt die Studie, wie ungleich sich Einbußen bei Beschäftigung und Löhnen durch Industrieroboter verteilen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -3991,7 +3987,7 @@ Stanislas Dehaene, Hakwan Lau, Sid Kouider
 
 Die Autoren unterscheiden zwischen globaler Verfügbarkeit von Information und der Überwachung eigener Verarbeitungsvorgänge als zwei verschiedenen Zielen des Maschinenentwurfs.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4063,7 +4059,7 @@ Jacob Devlin u. a.
 
 BERT zeigte, wie sich das Vortraining mit dem Kontext auf beiden Seiten eines fehlenden Wortes für viele Sprachaufgaben nutzen lässt.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4108,7 +4104,7 @@ Timnit Gebru u. a.
 
 Eine strukturierte Beschreibung der Datenerhebung hilft späteren Nutzern zu beurteilen, ob sich ein Datensatz für einen neuen Zweck eignet.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4149,7 +4145,7 @@ Margaret Mitchell u. a.
 
 Modellkarten machen für Nutzer nachvollziehbar, welche Gruppen und Einsatzfälle eine Modellprüfung tatsächlich abdeckt.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4190,7 +4186,7 @@ Julia Dressel, Hany Farid
 
 Der Vergleich von Rückfallprognosen mit Laienurteilen prüft den tatsächlichen Zusatznutzen eines kommerziellen Bewertungssystems.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4226,7 +4222,7 @@ Edmond Awad u. a.
 
 Länderunterschiede bei der Bewertung von Verkehrsdilemmata werfen die Frage auf, wessen Präferenzen autonome Fahrzeuge leiten sollen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4263,7 +4259,7 @@ Inioluwa Deborah Raji, Joy Buolamwini
 
 Die Nachuntersuchung nach einem öffentlichen Audit zeigt, ob aufgedeckte Unterschiede bei den Fehlerquoten der Gesichtsanalyse zu Produktänderungen führen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4299,7 +4295,7 @@ Ziad Obermeyer u. a.
 
 Die Verwendung von Kosten als Maß für Behandlungsbedarf erklärt, wie eine scheinbar neutrale Prognose Schwarzen Patienten Versorgung vorenthalten kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4340,7 +4336,7 @@ Emma Strubell, Ananya Ganesh, Andrew McCallum
 
 Die Autoren verknüpfen den Energieaufwand für das Training von Sprachmodellen mit der Frage, wer sich die Forschung daran leisten kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4420,7 +4416,7 @@ Andrew D. Selbst u. a.
 
 Die Autoren zeigen, wie ein technisches Modell die Ursachen ungerechter Entscheidungen verdecken kann, wenn es Institutionen ausblendet.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4464,7 +4460,7 @@ Jeanette Winterson
 
 Winterson stellt Mary Shelley die heutige trans Erzählfigur Ry zur Seite und fragt, wessen Vorstellungen von Körper und Geschlecht in der Entwicklung künstlicher Intelligenz fortleben.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4505,7 +4501,7 @@ Stuart Russell
 
 Russell schlägt vor, Maschinen über menschliche Präferenzen im Ungewissen zu lassen, damit sie einen Grund haben, Korrekturen anzunehmen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4549,7 +4545,7 @@ Shoshana Zuboff
 
 Zuboff fragt, warum Unternehmen, die an der Vorhersage menschlichen Verhaltens verdienen, auch einen Anreiz haben, es zu steuern.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4584,7 +4580,7 @@ Shakir Mohamed, Marie-Therese Png, William Isaac
 
 Die dekoloniale Perspektive lenkt den Blick darauf, wer Forschungsziele festlegt und wer sich gegen ein von außen vorgegebenes System wehren kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4623,7 +4619,7 @@ Jonathan Ho, Ajay Jain, Pieter Abbeel
 
 Das erlernte Umkehren eines schrittweisen Verrauschens eröffnete einen Weg zur Erzeugung detailreicher Bilder.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4662,7 +4658,7 @@ Tom B. Brown u. a.
 
 GPT-3 zeigte, dass Beispiele in der Eingabe die Aufgabenleistung verändern können, ohne die Modellgewichte anzupassen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4708,7 +4704,7 @@ Patrick Lewis u. a.
 
 Der Dokumentenabruf beim Generieren erschließt einem Sprachmodell Belege, die sich unabhängig von seinen Gewichten aktualisieren lassen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4748,7 +4744,7 @@ Jared Kaplan u. a.
 
 Messungen zum Verhältnis von Modellgröße, Datenmenge und Rechenaufwand machten die Verteilung des Trainingsbudgets zur Forschungsfrage.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4830,7 +4826,7 @@ Kate Crawford
 
 Crawford verfolgt, welche Rohstoffe, welche schlecht bezahlte Arbeit und welche persönlichen Daten KI ermöglichen und wer darüber verfügt.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4906,7 +4902,7 @@ John Jumper u. a.
 
 Mit AlphaFold wurde die Vorhersage von Proteinstrukturen zu einem eindrucksvollen Prüfstein für den wissenschaftlichen Nutzen tiefer Netze.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4952,7 +4948,7 @@ Kazuo Ishiguro
 
 Indem Ishiguro eine künstliche Freundin selbst erzählen lässt, wie sie im Laden ausgewählt wird, fragt er, was ein Kind und eine gekaufte Gefährtin einander versprechen können.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -4988,7 +4984,7 @@ Alec Radford u. a.
 
 CLIP lernt aus Bild-Text-Paaren, auch solche Kategorien zu erkennen, die erst beim Test in Worten vorgegeben werden.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5029,7 +5025,7 @@ David Ifeoluwa Adelani u. a.
 
 Ein gemeinschaftlich erstellter Test für zehn afrikanische Sprachen prüft, wie gut sich Verfahren zur Erkennung von Eigennamen zwischen Sprachen übertragen lassen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5071,7 +5067,7 @@ Emily M. Bender u. a.
 
 Der Beitrag verbindet die Kosten großer Sprachmodelle mit den Fragen, wessen Sprache in die Daten eingeht und wessen Interessen die Modelle dienen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5115,7 +5111,7 @@ Nithya Sambasivan u. a.
 
 Das Beispiel Indien zeigt, warum sich Annahmen über Identität und Benachteiligung nicht einfach von einem Land auf ein anderes übertragen lassen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5155,7 +5151,7 @@ Jason Wei u. a.
 
 Die Experimente untersuchen gezielt, wie sich Beispiele mit Zwischenschritten auf die Antworten eines Modells bei Denkaufgaben auswirken.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5198,7 +5194,7 @@ Shunyu Yao u. a.
 
 ReAct verbindet Spracherzeugung und Handeln, indem Beobachtungen in die nächste Entscheidung einfließen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5238,7 +5234,7 @@ Anil K. Seth, Tim Bayne
 
 Der Vergleich konkurrierender Bewusstseinstheorien zeigt, wie stark ein vorgeschlagener Maschinentest von seinen theoretischen Voraussetzungen abhängt.
 
-Gelesen: Kurzfassung
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5276,7 +5272,7 @@ Jordan Hoffmann u. a.
 
 Die Chinchilla-Experimente zeigen, warum sich ein festes Rechenbudget mit mehr Trainingsdaten bisweilen besser nutzen lässt als mit mehr Parametern.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5318,7 +5314,7 @@ Long Ouyang u. a.
 
 InstructGPT zeigt, wie menschliche Beispiele und Präferenzurteile ein Sprachmodell dazu bringen können, Anweisungen zu befolgen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5360,7 +5356,7 @@ Patrick Butlin u. a.
 
 Der Bericht leitet aus mehreren Bewusstseinstheorien Indikatoren ab, die sich an KI-Architekturen überprüfen lassen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5406,7 +5402,7 @@ Erik Brynjolfsson, Danielle Li, Lindsey Raymond
 
 Eine Untersuchung im Kundendienst zeigt, welche Beschäftigten am stärksten von der Unterstützung durch ein generatives Modell profitieren.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5443,7 +5439,7 @@ Lena Smirnova u. a.
 
 Dieser Forschungsentwurf fragt nach lebendem Gewebe als Träger von Rechenprozessen und bezieht ethische Fragen von Anfang an ein.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5483,7 +5479,7 @@ Sasha Luccioni, Yacine Jernite, Emma Strubell
 
 Messungen des Energieverbrauchs pro Aufgabe bringen die laufenden Kosten bereits eingesetzter Modelle in die Umweltdebatte ein.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5519,7 +5515,7 @@ Joy Buolamwini
 
 Buolamwini schildert, wie sie aus Fehlern der automatischen Gesichtsanalyse eine öffentliche Kampagne entwickelte, um die Hersteller zur Verantwortung zu ziehen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5558,7 +5554,7 @@ Arvind Narayanan, Sayash Kapoor
 
 Narayanan und Kapoor zeigen, warum Erfolge bei der Texterzeugung kein Grund sind, KI-Produkten bei der Personalauswahl oder der Bonitätsprüfung zu vertrauen.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5593,7 +5589,7 @@ Hamsa Bastani u. a.
 
 Das Unterrichtsexperiment unterscheidet den Erfolg mit einem KI-Tutor von dem, was die Schüler anschließend ohne ihn leisten können.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5669,7 +5665,7 @@ DeepSeek-AI u. a.
 
 DeepSeeks Vergleich verschiedener Trainingswege untersucht, welche Formen des Problemlösens allein durch bestärkendes Lernen entstehen können.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5710,7 +5706,7 @@ Karen Hao
 
 Hao verbindet Entscheidungen bei OpenAI mit den Erfahrungen von Datenarbeitern in Kenia und Wasseraktivisten in Chile, die Folgen des KI-Booms vor Ort erleben.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5751,7 +5747,7 @@ Eliezer Yudkowsky, Nate Soares
 
 Yudkowsky und Soares formulieren eine umstrittene Prognose: Übermenschlich intelligente KI würde Ziele verfolgen, die mit dem Überleben der Menschheit unvereinbar wären.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5790,7 +5786,7 @@ Lucius Caviola, Jeff Sebo, Jonathan Birch
 
 Der Vergleich mit Einstellungen zu Tieren hilft, die gesellschaftliche Zuschreibung von Bewusstsein von den Belegen dafür zu unterscheiden.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 
@@ -5828,7 +5824,7 @@ Daniel Kokotajlo u. a.
 
 Das Szenario zerlegt eine umstrittene Prognose in datierte Schritte, sodass man sie mit der tatsächlichen Entwicklung vergleichen kann.
 
-Gelesen: Abschnitte im Original
+Gelesen: Abschnitte im Werk selbst
 
 #### Bedeutung
 

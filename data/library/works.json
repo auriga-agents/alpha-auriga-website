@@ -1128,7 +1128,7 @@
    ],
    "limits": "Das Programm spielte überdurchschnittlich, aber nicht meisterhaft. Sutton und Barto weisen darauf hin, dass sein Lernen nicht fest an das Gewinnen gebunden war und es durch Übung auch schlechter werden konnte; Samuel beobachtete das und musste eingreifen."
   },
-  "readBasis": "abstract",
+  "readBasis": "full-text",
   "link": "https://doi.org/10.1147/rd.33.0210",
   "related": [],
   "sources": [
@@ -1398,7 +1398,7 @@
    ],
    "limits": "Der Aufsatz beschreibt ein Programm und gibt Eindrücke wieder, er ist keine kontrollierte Untersuchung der Nutzer. Die Regeln formen nur die Oberfläche von Sätzen um, und Weizenbaum selbst weist darauf hin, dass sich das nicht beliebig ausbauen lässt."
   },
-  "readBasis": "abstract",
+  "readBasis": "full-text",
   "link": "https://doi.org/10.1145/365153.365168",
   "related": [
    "imitation-game",
@@ -2183,7 +2183,7 @@
    ],
    "limits": "Das Argument stützt sich auf die Intuition zu einem erdachten Fall. Viele Kritiker entgegnen, das Gesamtsystem aus Person, Regeln und Notizen könne verstehen oder ein Roboter mit Kontakt zur Welt; Searle wies diese Einwände zurück, und der Streit ist nicht entschieden."
   },
-  "readBasis": "abstract",
+  "readBasis": "full-text",
   "link": "https://doi.org/10.1017/s0140525x00005756",
   "related": [
    "imitation-game"
@@ -2892,7 +2892,7 @@
    ],
    "limits": "Die ursprüngliche Analyse beruht auf der genauen Untersuchung von Begegnungen mit einem einzigen Hilfesystem, nicht auf dem normalen Büroalltag; darauf weist Suchman selbst hin. Auch die neuen Kapitel sind nach ihren Worten eine Auswahl und kein vollständiger Überblick."
   },
-  "readBasis": "excerpt",
+  "readBasis": "full-text",
   "link": "https://doi.org/10.1017/CBO9780511808418",
   "related": [
    "dreyfus-computers-1992"
@@ -2957,7 +2957,7 @@
    ],
    "limits": "Schnell ist das Verfahren nur, solange die Gruppen klein bleiben, denn der Aufwand wächst exponentiell mit ihrer Größe. Das Netz und seine Wahrscheinlichkeiten müssen außerdem vorgegeben sein; ob sie stimmen, prüft das Verfahren nicht."
   },
-  "readBasis": "abstract",
+  "readBasis": "full-text",
   "link": "https://doi.org/10.1111/j.2517-6161.1988.tb01721.x",
   "related": [],
   "sources": [
@@ -3767,7 +3767,7 @@
    ],
    "limits": "Die Unterscheidung klärt Begriffe; sie sagt nicht, wie sich Erleben ohne Zugriff nachweisen ließe. Das ist bis heute umstritten, denn über Erleben erfährt die Forschung meist durch Berichte, und Berichte setzen Zugriff bereits voraus."
   },
-  "readBasis": "abstract",
+  "readBasis": "full-text",
   "link": "https://doi.org/10.1017/s0140525x00038188",
   "related": [
    "bat"
@@ -3900,7 +3900,7 @@
    ],
    "limits": "Die Arbeit prüft künstliche Aufgaben und zeigt damit noch nicht den Nutzen für wirkliche Sprache oder Handschrift. Die heute übliche Fassung weicht vom Original ab: Das Vergessenstor, mit dem eine Zelle ihren Speicher leeren kann, wurde bereits 1999 in einem Konferenzbeitrag beschrieben; 2000 folgte ein Zeitschriftenartikel."
   },
-  "readBasis": "abstract",
+  "readBasis": "full-text",
   "link": "https://doi.org/10.1162/neco.1997.9.8.1735",
   "related": [
    "backprop"
@@ -4181,7 +4181,7 @@
    ],
    "limits": "Die Ergebnisse sind nur so gut wie das angenommene Diagramm. Pearl sagt selbst, dass seine Rechnung zu Rauchen und Krebs den Streit nicht entscheidet, weil man ihre Annahmen anzweifeln kann; in der Philosophie ist zudem eine der Grundbedingungen solcher Modelle umstritten."
   },
-  "readBasis": "excerpt",
+  "readBasis": "full-text",
   "link": "https://doi.org/10.1017/CBO9780511803161",
   "related": [
    "belief"
@@ -8300,7 +8300,7 @@
    ],
    "limits": "Der Artikel ordnet und vergleicht, er entscheidet nicht, welche Theorie stimmt. Wie schwierig eine Entscheidung ist, zeigte eine andere Untersuchung von 412 Experimenten: Welche Theorie ein Experiment stützte, ließ sich allein aus der Wahl der Methoden vorhersagen."
   },
-  "readBasis": "abstract",
+  "readBasis": "full-text",
   "link": "https://doi.org/10.1038/s41583-022-00587-4",
   "related": [
    "workspace",

@@ -147,13 +147,16 @@ class ContentTest(unittest.TestCase):
 
     def test_the_introduction_counts_what_was_read(self):
         read = {basis: sum(w['readBasis'] == basis for w in self.works) for basis in ('full-text', 'excerpt', 'abstract', 'secondary')}
-        self.assertEqual(read, {'full-text': 121, 'excerpt': 3, 'abstract': 7, 'secondary': 17})
+        self.assertEqual(read, {'full-text': 130, 'excerpt': 1, 'abstract': 0, 'secondary': 17})
         for lang in LANGUAGES:
             main, t = self.main['bibliography', lang], l.T[lang]
             self.assertIn(t['short'].format(a=131, b=17), main)
             self.assertIn(t['ai'], main)
+            one, many = {'en': ('1 work', 'works'), 'de': ('1 Werk', 'Werke')}[lang]
             for basis, n in read.items():
-                self.assertIn(f'<dt>{t["read"][basis]}</dt><dd>{n} {t["works"][1]}, {t["readx"][basis]}</dd>', main)
+                line = f'<dt>{t["read"][basis]}</dt><dd>{one if n == 1 else f"{n} {many}"}, {t["readx"][basis]}</dd>'
+                self.assertEqual(main.count(line), int(n > 0))
+                self.assertEqual(main.count(f'<dt>{t["read"][basis]}</dt>'), int(n > 0))  # a kind without a work is left out
                 self.assertEqual(main.count(f'<p class="basis">{t["read"][basis]}</p>'), n)
 
     def test_old_addresses_of_the_events_still_lead_to_their_entry(self):

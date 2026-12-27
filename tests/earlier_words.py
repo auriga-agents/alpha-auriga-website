@@ -135,12 +135,17 @@ BEFORE = {
 def introduction(texts):
     """The texts of tools/library_page.py with the sentences on reading and checking before the corrections."""
     texts = copy.deepcopy(texts)
-    for lang, (check, passages) in {
-            'de': ('KI-Agenten haben die Texte auch geprüft: Geprüft wurden einzelne Aussagen anhand der genannten Quellen, nicht ganze Werke.',
-                   'die Stellen, auf denen die Aussagen beruhen'),
-            'en': ('AI agents also checked the texts. The check compared individual statements with the sources named, not whole works.',
-                   'the passages on which the statements rest')}.items():
-        texts[lang]['ai'], texts[lang]['readx']['full-text'] = check, passages
+    for lang, (short, label, check, passages, excerpt) in {
+            'de': ('KI-Agenten haben diese Texte geschrieben; von {a} Werken haben sie Teile des Originals oder die Kurzfassung gelesen, '
+                   '{b} kennen sie nur aus Besprechungen und Verlagsangaben.', 'Gelesen: Abschnitte im Original',
+                   'KI-Agenten haben die Texte auch geprüft: Geprüft wurden einzelne Aussagen anhand der genannten Quellen, nicht ganze Werke.',
+                   'die Stellen, auf denen die Aussagen beruhen', 'nur eine Einleitung, ein Vorwort oder ein Nachwort'),
+            'en': ('AI agents wrote these texts; for {a} works they read parts of the original or the abstract; '
+                   '{b} they know only from reviews and publisher information.', 'Read: passages in the original',
+                   'AI agents also checked the texts. The check compared individual statements with the sources named, not whole works.',
+                   'the passages on which the statements rest', 'only an introduction, a preface or an epilogue')}.items():
+        t = texts[lang]
+        t['short'], t['ai'], t['read']['full-text'], t['readx']['full-text'], t['readx']['excerpt'] = short, check, label, passages, excerpt
     return texts
 
 

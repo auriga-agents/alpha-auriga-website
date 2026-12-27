@@ -6,23 +6,19 @@ Bibliography
 
 84 papers, 38 nonfiction books and 26 works of science fiction, ordered by the year of first publication. Each entry says why the work is here. Opened, it shows significance, core statements, limits and sources. “Start here” marks 26 works we would begin with. [Go straight to the list](https://alpha-auriga.com/bibliography.html#list)
 
-AI agents wrote these texts; for 131 works they read parts of the original or the abstract; 17 they know only from reviews and publisher information.
+AI agents wrote these texts; 131 works they read themselves, at least in part; 17 they know only from reviews and publisher information.
 
 What we have read, in detail
 
 AI agents also checked the texts: they compared individual statements with the work itself or with the sources named. Each opened entry names its basis:
 
-Read: passages in the original
+Read: passages in the work itself
 
-121 works, the passages on which the statements about the content rest; what others say about the work comes from the sources named
+130 works, the passages on which the statements about the content rest; what others say about the work comes from the sources named
 
 Read: excerpt
 
-3 works, only an introduction, a preface or an epilogue
-
-Read: abstract
-
-7 works, only the summary
+1 work, only the preface and, from an earlier edition, single chapters
 
 Based on reviews and publisher information, work not read
 
@@ -42,7 +38,7 @@ E. T. A. Hoffmann
 
 Nathanael’s infatuation with the automaton Olimpia asks how much of the intelligence we perceive in a companion we supply ourselves.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -80,7 +76,7 @@ Mary Shelley
 
 The abandoned creature’s appeal to its maker gives the ethics of artificial minds an early test: what does a creator owe a being capable of suffering?
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -122,7 +118,7 @@ Ada Lovelace
 
 Lovelace imagined a machine composing music yet denied it could originate anything, drawing a distinction that still shapes debates about machine creativity.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -155,7 +151,7 @@ Samuel Butler
 
 The fictional Book of the Machines turns evolution into an argument about whether machines could develop consciousness and enlist people in their reproduction.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -190,7 +186,7 @@ Auguste Villiers de l’Isle-Adam
 
 An inventor offers to build a woman to suit a disappointed admirer, exposing whose desires shape the design of an artificial companion.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -226,7 +222,7 @@ E. M. Forster
 
 A machine that mediates every encounter becomes impossible to maintain once its users lose the knowledge that keeps it running.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -263,7 +259,7 @@ Karel Čapek
 
 The play that introduced the word robot makes the manufacture of disposable workers the starting point of a revolt against their makers.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -297,7 +293,7 @@ A. M. Turing
 
 Turing’s universal machine makes precise how one device can execute many different procedures.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -336,7 +332,7 @@ Warren S. McCulloch, Walter Pitts
 
 McCulloch and Pitts showed how networks of idealized neurons could perform logical operations.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -377,7 +373,7 @@ Arturo Rosenblueth, Norbert Wiener, Julian Bigelow
 
 Defining purpose through feedback puts the behavior of machines and organisms on comparable terms.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -414,7 +410,7 @@ C. E. Shannon
 
 Shannon’s separation of information from meaning helps explain what predicting the next symbol can measure.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -456,7 +452,7 @@ Norbert Wiener
 
 Wiener gave engineers and biologists a common way to describe how feedback lets a system correct its own behavior.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -497,7 +493,7 @@ A. M. Turing
 
 The imitation game turns a dispute about the meaning of thought into a test of conversational behavior.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -579,7 +575,7 @@ John McCarthy et al.
 
 The Dartmouth proposal puts learning, language and abstraction together under the name artificial intelligence as a shared research program.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -620,7 +616,7 @@ J. W. Backus et al.
 
 The FORTRAN team made the efficiency of automatically generated code a practical test of whether programmers could trust a compiler.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -656,7 +652,7 @@ John von Neumann
 
 Von Neumann tests the computer analogy against the brain’s combination of digital, analog and statistical processes.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -690,7 +686,7 @@ F. Rosenblatt
 
 The perceptron gave pattern recognition a model in which experience changes the connections that determine a response.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -731,7 +727,7 @@ A. L. Samuel
 
 Samuel used checkers to show how a program can improve its evaluation of positions through play.
 
-Read: abstract
+Read: passages in the work itself
 
 #### Significance
 
@@ -763,7 +759,7 @@ John McCarthy
 
 McCarthy gave AI researchers a language in which programs and the symbols they manipulate can share a representation.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -799,7 +795,7 @@ Stanisław Lem
 
 Lem compares technological change with biological evolution to ask what forms of intelligence might emerge beyond the human model.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -837,7 +833,7 @@ Gordon E. Moore
 
 Moore’s original forecast concerned how many components a chip could hold at the lowest cost per component, a key economic constraint on the growth of computing power.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -874,7 +870,7 @@ Irving John Good
 
 Good proposed a mechanism for an ‘intelligence explosion’: a machine that surpasses human designers could design an even more capable successor.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -914,7 +910,7 @@ Joseph Weizenbaum
 
 ELIZA shows how a few rules for rephrasing a speaker’s words can invite the impression of understanding.
 
-Read: abstract
+Read: passages in the work itself
 
 #### Significance
 
@@ -953,7 +949,7 @@ Arthur C. Clarke
 
 HAL’s control of the spacecraft makes the crew’s survival depend on whether people can reclaim authority from an autonomous system.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -989,7 +985,7 @@ Peter Hart, Nils Nilsson, Bertram Raphael
 
 The analysis of A\* specifies when estimates can guide search without sacrificing the cheapest path.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1063,7 +1059,7 @@ Marvin Minsky, Seymour A. Papert
 
 The proofs show which patterns particular perceptrons cannot recognize and why those limits depend on the architecture.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1101,7 +1097,7 @@ Herbert A. Simon
 
 Simon connects AI to the science of design by asking how people can organize complex systems to serve a purpose.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1144,7 +1140,7 @@ Hubert L. Dreyfus
 
 Dreyfus challenges the assumption that explicit rules can capture the everyday know-how people draw on in unfamiliar situations.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1188,7 +1184,7 @@ James Lighthill
 
 Lighthill’s review for the British research council asks which promises of AI had been kept, and it became a reference point for the loss of confidence in AI in Britain.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1223,7 +1219,7 @@ Thomas Nagel
 
 Nagel asks what an objective description leaves out when the question is how experience feels to its subject.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1263,7 +1259,7 @@ Joseph Weizenbaum
 
 Weizenbaum distinguishes what computers can calculate from the judgments people ought to retain responsibility for.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1302,7 +1298,7 @@ Allen Newell, Herbert A. Simon
 
 Newell and Simon made the manipulation of symbols a testable hypothesis about the basis of intelligence.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1341,7 +1337,7 @@ Douglas R. Hofstadter
 
 Hofstadter uses self-reference in logic, art and music to ask how a system of symbols could develop a sense of self.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1376,7 +1372,7 @@ John R. Searle
 
 Searle’s Chinese room challenges the inference from correct symbol manipulation to understanding.
 
-Read: abstract
+Read: passages in the work itself
 
 #### Significance
 
@@ -1414,7 +1410,7 @@ Seymour A. Papert
 
 Papert shows how children can use Logo to test their own ideas by programming a computer rather than receiving lessons from it.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1449,7 +1445,7 @@ Stanisław Lem
 
 A military computer that finds war beneath its intelligence challenges the assumption that a more capable machine will still accept its assigned purpose.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1490,7 +1486,7 @@ J J Hopfield
 
 Hopfield showed how a network can recover a stored pattern from a partial cue by settling into a stable state.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1565,7 +1561,7 @@ Humberto Maturana, Francisco J. Varela
 
 The Chilean biologists understand cognition as the effective action of a living being, offering a benchmark for claims that information processing alone amounts to knowing.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1605,7 +1601,7 @@ William Gibson
 
 Gibson places artificial intelligences alongside hackers and corporations as rivals for control of a shared digital world.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1642,7 +1638,7 @@ Harold Abelson, Gerald Jay Sussman, Julie Sussman
 
 By building an interpreter, readers see how a program can represent and execute the rules of another program.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1680,7 +1676,7 @@ Donna Haraway
 
 Haraway uses the cyborg to challenge who gets to draw boundaries between organisms, machines and social identities.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1722,7 +1718,7 @@ David E. Rumelhart, Geoffrey E. Hinton, Ronald J. Williams
 
 The authors demonstrated how propagating errors backwards lets hidden units learn useful internal representations.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1764,7 +1760,7 @@ Marvin Minsky
 
 Minsky asks how intelligence can arise when many simple agents work together even though none can think on its own.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1800,7 +1796,7 @@ Lucy Suchman
 
 Suchman asks how people assign agency to machines in actual encounters, a question that tests claims of autonomy against everyday practice.
 
-Read: excerpt
+Read: passages in the work itself
 
 #### Significance
 
@@ -1841,7 +1837,7 @@ S. L. Lauritzen, D. J. Spiegelhalter
 
 Lauritzen and Spiegelhalter showed how an expert system can update probabilities through local computations on a graph.
 
-Read: abstract
+Read: passages in the work itself
 
 #### Significance
 
@@ -1878,7 +1874,7 @@ Hans Moravec
 
 Moravec’s forecast that robots would match humans within forty years invites us to compare progress in perception with progress in reasoning.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1921,7 +1917,7 @@ Roger Penrose
 
 Penrose draws on mathematics and physics to challenge the assumption that a computer could reproduce every aspect of human thought.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -1998,7 +1994,7 @@ Stevan Harnad
 
 Harnad asks how symbols could acquire meaning for a machine rather than just for its interpreter.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2035,7 +2031,7 @@ Daniel C. Dennett
 
 Dennett’s multiple-drafts model asks how parallel processes can produce conscious experience without a central observer to watch the results.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2107,7 +2103,7 @@ Rodney A. Brooks
 
 Brooks’s robots challenge the assumption that intelligent action requires a single internal model of the world.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2143,7 +2139,7 @@ Francisco J. Varela, Evan Thompson, Eleanor Rosch
 
 The authors ask what a scientific model of cognition misses when it leaves out the lived experience of a body.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2181,7 +2177,7 @@ Christopher J. C. H. Watkins, Peter Dayan
 
 The convergence proof states when an agent can learn to choose actions without being given a model of its environment.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2219,7 +2215,7 @@ Vernor Vinge
 
 Vinge argued that intelligence beyond our own could emerge from networks or human–computer partnerships as well as from individual machines, making the future harder to predict.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2335,7 +2331,7 @@ Ned Block
 
 Block’s distinction between experience and access to information helps identify what a behavioral test can establish.
 
-Read: abstract
+Read: passages in the work itself
 
 #### Significance
 
@@ -2374,7 +2370,7 @@ David J. Chalmers
 
 Chalmers argues that a physical description alone cannot explain experience, yet defends the possibility of conscious machines.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2413,7 +2409,7 @@ Sepp Hochreiter, Jürgen Schmidhuber
 
 Gated memory gave recurrent networks a way to learn dependencies across long stretches of a sequence.
 
-Read: abstract
+Read: passages in the work itself
 
 #### Significance
 
@@ -2452,7 +2448,7 @@ Stanislas Dehaene, Michel Kerszberg, Jean-Pierre Changeux
 
 A computational model connects effortful tasks with information sharing across specialized brain systems.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2493,7 +2489,7 @@ Y. LeCun et al.
 
 A check reader shows how a system can learn features and decisions together from examples.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2534,7 +2530,7 @@ Richard S. Sutton, Andrew G. Barto
 
 Sutton and Barto explain how an agent can learn which actions to take when rewards arrive long after the choices that earned them.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2570,7 +2566,7 @@ A. Clark, D. Chalmers
 
 Treating a notebook as part of memory raises the question of where a mind that relies on tools ends.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2608,7 +2604,7 @@ Judea Pearl
 
 Pearl gives machines a formal way to distinguish observing an association from predicting what an intervention would change.
 
-Read: excerpt
+Read: passages in the work itself
 
 #### Significance
 
@@ -2645,7 +2641,7 @@ Thomas Metzinger
 
 Metzinger treats the self as the product of a continuously updated model, raising the question of what kind of model could give a machine a first-person perspective.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2678,7 +2674,7 @@ Giulio Tononi
 
 Tononi proposed a quantitative link between consciousness and a system’s capacity to integrate information.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2716,7 +2712,7 @@ Ray Kurzweil
 
 Kurzweil’s optimistic forecast of a merger between human and machine intelligence offers a contrast to accounts in which machines displace their creators.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2793,7 +2789,7 @@ Robert Sparrow
 
 Sparrow asks who could fairly be held responsible when an autonomous weapon commits a war crime.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2825,7 +2821,7 @@ Jia Deng et al.
 
 ImageNet reveals how building a labeled collection can set the agenda for an entire field of research.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2867,7 +2863,7 @@ Karl Friston
 
 Friston’s proposal brings perception, learning and action under one principle that can be compared with artificial agents.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2903,7 +2899,7 @@ Eden Medina
 
 Medina reconstructs Chile’s unfinished Project Cybersyn to show how political choices shaped a computer network intended to coordinate an economy.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -2942,7 +2938,7 @@ Alex Krizhevsky, Ilya Sutskever, Geoffrey E. Hinton
 
 The AlexNet study shows how training a large convolutional network on graphics processors changed image classification.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3021,7 +3017,7 @@ Tomas Mikolov et al.
 
 The word2vec models made it practical to learn numerical representations of words from their neighbors at large scale.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3062,7 +3058,7 @@ Ian J. Goodfellow et al.
 
 A contest between a generator and a discriminator offered a new way to learn how to produce convincing samples.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3106,7 +3102,7 @@ Nick Bostrom
 
 Bostrom asks which safeguards humans could put in place before a machine became intelligent enough to escape their control.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3149,7 +3145,7 @@ Kaiming He et al.
 
 Residual connections changed how researchers train deep networks by asking layers to learn corrections.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3191,7 +3187,7 @@ Yann LeCun, Yoshua Bengio, Geoffrey Hinton
 
 This synthesis explains why learning several levels of representation worked across vision, speech and language.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3229,7 +3225,7 @@ Volodymyr Mnih et al.
 
 A single learning algorithm learned to play different Atari games from the screen image and the score.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3275,7 +3271,7 @@ David H. Autor
 
 Autor explains why automating some tasks can raise demand for other work done by people.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3309,7 +3305,7 @@ Becky Chambers
 
 A ship’s intelligence wakes in an illegal humanlike body and must learn to live with narrower senses and a precarious legal status.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3343,7 +3339,7 @@ Dario Amodei et al.
 
 Cases such as unintended side effects and reward manipulation turn broad safety concerns into specific learning problems.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3383,7 +3379,7 @@ Ian Goodfellow, Yoshua Bengio, Aaron Courville
 
 This textbook explains how networks learn complex concepts from simpler ones and why that matters for tasks that resist explicit rules.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3422,7 +3418,7 @@ Jon Kleinberg, Sendhil Mullainathan, Manish Raghavan
 
 The incompatibility of several fairness conditions forces decision makers to explain which errors they are willing to tolerate.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3459,7 +3455,7 @@ David Silver et al.
 
 AlphaGo shows how learned estimates of moves and positions can guide a search through an enormous game tree.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3502,7 +3498,7 @@ Aylin Caliskan, Joanna J. Bryson, Arvind Narayanan
 
 The authors found that word representations learned from ordinary texts reproduce associations seen in tests of human bias.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3542,7 +3538,7 @@ Cathy O’Neil
 
 Cases from hiring and lending show how opaque scoring models can deny people opportunities and reinforce the inequalities they measure.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3576,7 +3572,7 @@ Sandra Wachter, Brent Mittelstadt, Luciano Floridi
 
 The authors challenge the assumption that European data protection law guarantees an explanation of every automated decision.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3612,7 +3608,7 @@ Ashish Vaswani et al.
 
 The Transformer made attention the main way to connect distant parts of a sentence without processing it word by word.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3733,7 +3729,7 @@ Max Tegmark
 
 Tegmark connects speculation about machines surpassing humans to choices already facing societies about work, income and autonomous weapons.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3768,7 +3764,7 @@ Demis Hassabis et al.
 
 The authors show how research on memory and attention can guide AI design and how models can in turn test ideas about brains.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3851,7 +3847,7 @@ Daron Acemoglu, Pascual Restrepo
 
 Local US labor markets provide evidence of how unevenly the employment and wage costs of industrial automation fall.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3923,7 +3919,7 @@ Stanislas Dehaene, Hakwan Lau, Sid Kouider
 
 The authors distinguish making information globally available from monitoring one’s own processing, two different targets for machine design.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -3995,7 +3991,7 @@ Jacob Devlin et al.
 
 BERT demonstrated how pretraining on both sides of a missing word could benefit many language tasks.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4040,7 +4036,7 @@ Timnit Gebru et al.
 
 A structured account of how a dataset was collected helps later users judge whether it fits a new purpose.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4081,7 +4077,7 @@ Margaret Mitchell et al.
 
 Model cards give users a way to ask which groups and uses a model evaluation actually covers.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4122,7 +4118,7 @@ Julia Dressel, Hany Farid
 
 Comparing recidivism predictions with lay judgments tests what a commercial scoring system actually adds.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4158,7 +4154,7 @@ Edmond Awad et al.
 
 Cross-country differences in responses to traffic dilemmas raise the question of whose preferences should guide autonomous vehicles.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4195,7 +4191,7 @@ Inioluwa Deborah Raji, Joy Buolamwini
 
 Following companies after a public audit shows whether exposing unequal facial analysis error rates prompts product changes.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4231,7 +4227,7 @@ Ziad Obermeyer et al.
 
 Using costs to stand in for medical need explains how a seemingly neutral prediction can deny care to Black patients.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4272,7 +4268,7 @@ Emma Strubell, Ananya Ganesh, Andrew McCallum
 
 The authors relate the energy cost of training language models to the question of who can afford to conduct research.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4350,7 +4346,7 @@ Andrew D. Selbst et al.
 
 The authors show how leaving institutions outside a technical model can hide the sources of unfair decisions.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4392,7 +4388,7 @@ Jeanette Winterson
 
 Winterson pairs Mary Shelley with a contemporary trans narrator to ask whose assumptions about bodies and gender survive in the pursuit of artificial minds.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4431,7 +4427,7 @@ Stuart Russell
 
 Russell proposes that machines should remain uncertain about human preferences so they have a reason to accept correction.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4473,7 +4469,7 @@ Shoshana Zuboff
 
 Zuboff asks why companies that profit from predicting human behavior also have an incentive to shape it.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4508,7 +4504,7 @@ Shakir Mohamed, Marie-Therese Png, William Isaac
 
 Decolonial scholarship directs attention to who sets research priorities and who can challenge a system imposed from outside.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4547,7 +4543,7 @@ Jonathan Ho, Ajay Jain, Pieter Abbeel
 
 Learning to reverse a gradual noising process opened a route to generating detailed images.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4586,7 +4582,7 @@ Tom B. Brown et al.
 
 GPT-3 demonstrated that examples in a prompt can change task performance without any update to the model’s weights.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4632,7 +4628,7 @@ Patrick Lewis et al.
 
 Retrieval during generation gives a language model access to evidence that can be updated separately from its weights.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4672,7 +4668,7 @@ Jared Kaplan et al.
 
 Measured relationships between model size, data and computation turned training budgets into a research question.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4752,7 +4748,7 @@ Kate Crawford
 
 Crawford traces the minerals, low-paid labor and personal data that make AI possible and asks who controls these resources.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4828,7 +4824,7 @@ John Jumper et al.
 
 AlphaFold made protein structure prediction a striking test of what deep learning can contribute to science.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4872,7 +4868,7 @@ Kazuo Ishiguro
 
 By letting an artificial friend narrate her own selection in a shop, Ishiguro asks what a child and a purchased companion can promise each other.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4908,7 +4904,7 @@ Alec Radford et al.
 
 CLIP uses paired images and text to recognize categories described in words at test time.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4949,7 +4945,7 @@ David Ifeoluwa Adelani et al.
 
 A community-built benchmark for ten African languages tests how well methods for recognizing names transfer across languages.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -4991,7 +4987,7 @@ Emily M. Bender et al.
 
 The paper connects the costs of large language models to whose language enters the data and whose interests the models serve.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5035,7 +5031,7 @@ Nithya Sambasivan et al.
 
 The Indian case shows why assumptions about identity and disadvantage cannot simply be transferred between countries.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5075,7 +5071,7 @@ Jason Wei et al.
 
 The experiments isolate how worked examples with intermediate steps affect a model’s answers to reasoning problems.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5118,7 +5114,7 @@ Shunyu Yao et al.
 
 ReAct connects language generation to action by feeding observations back into the next decision.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5158,7 +5154,7 @@ Anil K. Seth, Tim Bayne
 
 Comparing rival theories of consciousness exposes how much a proposed machine test depends on its theoretical starting point.
 
-Read: abstract
+Read: passages in the work itself
 
 #### Significance
 
@@ -5196,7 +5192,7 @@ Jordan Hoffmann et al.
 
 The Chinchilla experiments show why a fixed computing budget may be better spent on more training data than on more parameters.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5238,7 +5234,7 @@ Long Ouyang et al.
 
 InstructGPT shows how human demonstrations and preferences can steer a language model towards following instructions.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5280,7 +5276,7 @@ Patrick Butlin et al.
 
 The report translates several theories of consciousness into indicators that can be checked against AI architectures.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5326,7 +5322,7 @@ Erik Brynjolfsson, Danielle Li, Lindsey Raymond
 
 A study of customer support agents shows which workers gain most from assistance by a generative model.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5363,7 +5359,7 @@ Lena Smirnova et al.
 
 This research proposal asks whether living tissue could serve as a computing substrate and places ethics inside that inquiry.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5403,7 +5399,7 @@ Sasha Luccioni, Yacine Jernite, Emma Strubell
 
 Measuring energy per task brings the recurring cost of using deployed models into the environmental debate.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5439,7 +5435,7 @@ Joy Buolamwini
 
 Buolamwini recounts how she turned failures of facial analysis into a public campaign to hold the makers of these systems accountable.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5478,7 +5474,7 @@ Arvind Narayanan, Sayash Kapoor
 
 Narayanan and Kapoor show why success in generating text is no reason to trust AI products that promise to identify good job candidates or credit risks.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5513,7 +5509,7 @@ Hamsa Bastani et al.
 
 The classroom experiment distinguishes success with an AI tutor from what pupils can still do without it.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5587,7 +5583,7 @@ DeepSeek-AI et al.
 
 DeepSeek’s comparison of training routes asks which forms of problem solving can emerge from reinforcement learning alone.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5628,7 +5624,7 @@ Karen Hao
 
 Hao connects decisions at OpenAI to the experiences of Kenyan data workers and Chilean water activists who bear costs of the AI boom.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5667,7 +5663,7 @@ Eliezer Yudkowsky, Nate Soares
 
 Yudkowsky and Soares make a contested prediction explicit: superhuman AI would pursue goals incompatible with human survival.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5706,7 +5702,7 @@ Lucius Caviola, Jeff Sebo, Jonathan Birch
 
 Comparisons with attitudes towards animals help separate public attribution of consciousness from evidence for it.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
@@ -5744,7 +5740,7 @@ Daniel Kokotajlo et al.
 
 The scenario turns a disputed forecast into dated steps, so that readers can compare it with what happens.
 
-Read: passages in the original
+Read: passages in the work itself
 
 #### Significance
 
