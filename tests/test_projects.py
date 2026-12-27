@@ -75,6 +75,37 @@ def unlinked_relation_mentions(entries, relations, lang):
     return missing
 
 
+def css_blocks(css):
+    """Yield (outer rule, selector, declarations) for every innermost block of a style."""
+    outer, start = [], 0
+    for m in re.finditer(r'[{}]', css):
+        text = css[start:m.start()].strip()
+        if m[0] == '{':
+            outer.append(text)
+        else:
+            if text:
+                yield outer[:-1], outer[-1], text
+            outer.pop()
+        start = m.end()
+
+
+def motion_findings(css):
+    """Movements that ignore the wish for less motion, or that last longer than five seconds (WCAG 2.2.2)."""
+    findings = []
+    for outer, selector, text in css_blocks(re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
+        for name, value in re.findall(r'(?:^|;)\s*(animation[\w-]*|transition[\w-]*)\s*:\s*([^;]+)', text):
+            if not any('prefers-reduced-motion: no-preference' in rule for rule in outer):
+                findings.append(f'{selector}: {name} for everybody')
+            total = 0
+            for part in value.split(','):
+                times = [float(n) for n in re.findall(r'(?<![\w.])(\d*\.?\d+)s\b', part)]
+                counts = [float(n) for n in re.findall(r'(?<![\w.-])(\d+)(?=\s|$)', part)]
+                total += sum(times) * (counts[0] if counts else 1)
+            if total > 5 or 'infinite' in value:
+                findings.append(f'{selector}: {name} lasts {total} s')
+    return findings
+
+
 def extract_projects_root(html):
     match = re.search(r'<div class="[^"]*\baa-projects\b[^"]*"[^>]*>.*?(?=\n?<script\b)', html, flags=re.S)
     return match[0] if match else ''
@@ -433,10 +464,13 @@ class ProjectsPageTest(unittest.TestCase):
             for name in self.catalog.map['layouts']:
                 first, second = self.catalog.items[0]['places'][name], self.catalog.items[1]['places'][name]
                 kept = dict(first)
-                for place, reason in ((second, 'Stars too close'), (dict(kept, x=1, side='left'), 'Label outside the map')):
+                x, y, _ = self.catalog.label_place(self.catalog.items[1], name)
+                for place, reason in ((second, 'Stars too close'), (dict(kept, x=1, side='left'), 'Label outside the map'),
+                                      (dict(second, y=second['y'] + 1), 'Labels overlap'), (dict(kept, x=x, y=y, side='below'), 'Label overlaps star')):
                     first.update(place)
                     with self.subTest(map=name, reason=reason), self.assertRaisesRegex(ValueError, reason):
-                        self.catalog.check_distances(name)
+                        if reason == 'Stars too close':
+                            self.catalog.check_distances(name)
                         self.catalog.check_labels(name, 'en')
                     first.update(kept)
             self.assertEqual(items, self.catalog.items)
@@ -450,14 +484,32 @@ class ProjectsPageTest(unittest.TestCase):
         self.assertEqual(about('hassaleh-rabt'), [])
 
     def test_the_drawing_stays_still_on_request_and_never_moves_for_long(self):
-        css, look = self.catalog.style_text(), self.catalog.config['look']
-        calm = css.index('@media (prefers-reduced-motion: no-preference)')
-        for at in re.finditer(r'animation:', css):
-            self.assertGreater(at.start(), calm)
-        self.assertNotIn('infinite', css)
-        seconds = lambda key: float(look[key].removesuffix('s'))
-        # WCAG 2.2.2: a movement that starts by itself ends within five seconds.
-        self.assertLessEqual(max(seconds('arriveDuration'), seconds('reticleDuration'), seconds('pulseDuration') * int(look['pulseCount'])), 5)
+        self.assertEqual(motion_findings(self.catalog.style_text()), [])
+        # Negative controls: a movement for everybody, one that is too long, and one that adds up.
+        frames = '@keyframes a { from { opacity: 0; } }'
+        calm = '@media (prefers-reduced-motion: no-preference) { .x { animation: %s; } }'
+        self.assertEqual(motion_findings(calm % 'a 2s ease-out' + frames), [])
+        for bad in (calm % 'a 1s' + ' .y { animation: a 1s; }' + frames, '.y { transition: opacity 1s; }', calm % 'a 8s linear 1', calm % 'a 1.5s linear 4', calm % 'a 2s, a 2s, a 2s', calm % 'a 1s infinite'):
+            with self.subTest(bad=bad):
+                self.assertTrue(motion_findings(bad))
+
+    def test_every_setting_is_used(self):
+        code = ''.join((ROOT / name).read_text(encoding='utf-8') for name in CODE)
+        config = self.catalog.config
+        shared = [*config['look'], *config['panel'], *config['map'], *config['map']['galaxy']]
+        shared += [key for part in (*config['map']['layouts'].values(), *config['languages'].values()) for key in part]
+        unused = {key for key in shared if not re.search(rf'(?<!\w){re.escape(key)}(?!\w)', code)}
+        self.assertEqual(unused, set())
+
+    def test_the_light_pulse_repeats_after_the_whole_way(self):
+        # pathLength is 100 in the drawing, and the movement of the pulse starts there.
+        self.assertEqual(sum(int(part) for part in self.catalog.config['look']['pulseDash'].split()), 100)
+
+    def test_the_bright_centre_lies_over_the_relations_and_below_the_stars(self):
+        for name in self.catalog.map['layouts']:
+            drawing = self.catalog.svg_map(name, 'en')
+            self.assertLess(drawing.rindex('class="edge '), drawing.index('class="core"'))
+            self.assertLess(drawing.index('class="core"'), drawing.index('class="body-node '))
 
     def test_panel_accessibility_focus_ring_and_skip_targets(self):
         panel_id = self.catalog.config['panel']['id']

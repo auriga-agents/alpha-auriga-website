@@ -297,6 +297,9 @@
     if (target.closest('[hidden]')) resetFilters()
   })
 
+  for (const hint of all('.js-only', root)) hint.hidden = false
+  applyFilters(false)
+
   // The galaxy turns into place once, when it first comes into view.
   const arrival = new IntersectionObserver(seen => {
     if (!seen.some(entry => entry.isIntersecting)) return
@@ -304,7 +307,4 @@
     arrival.disconnect()
   })
   arrival.observe(atlas)
-
-  for (const hint of all('.js-only', root)) hint.hidden = false
-  applyFilters(false)
 })()

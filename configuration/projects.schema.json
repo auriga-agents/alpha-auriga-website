@@ -181,7 +181,7 @@
                 },
                 "hitExtra": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 2
                 },
                 "swirl": {
                   "type": "number",
@@ -189,31 +189,31 @@
                 },
                 "labelGapAbove": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 4
                 },
                 "labelGapBelow": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 10
                 },
                 "labelGapSide": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 4
                 },
                 "labelSideShiftY": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 1
                 },
                 "charWidth": {
                   "type": "number",
-                  "minimum": 0
+                  "minimum": 4
                 },
                 "labelHeight": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 10
                 },
                 "labelPad": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 1
                 },
                 "dustPerArm": {
                   "type": "integer",
@@ -343,7 +343,7 @@
                 },
                 "hitExtra": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 2
                 },
                 "swirl": {
                   "type": "number",
@@ -351,31 +351,31 @@
                 },
                 "labelGapAbove": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 4
                 },
                 "labelGapBelow": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 10
                 },
                 "labelGapSide": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 4
                 },
                 "labelSideShiftY": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 1
                 },
                 "charWidth": {
                   "type": "number",
-                  "minimum": 0
+                  "minimum": 4
                 },
                 "labelHeight": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 10
                 },
                 "labelPad": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 1
                 },
                 "dustPerArm": {
                   "type": "integer",
@@ -584,7 +584,7 @@
         },
         "legendStatusRadius": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 3
         },
         "legendRadii": {
           "type": "object",
@@ -597,11 +597,11 @@
         },
         "focusRingOffset": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 2
         },
         "reticleOffset": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 2
         },
         "curveSamples": {
           "type": "integer",
@@ -609,43 +609,43 @@
         },
         "edgeStartPad": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 1
         },
         "edgeEndPad": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 2
         },
         "arrowLength": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 3
         },
         "arrowAngle": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0.1
         },
         "legendEdgeWidth": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 24
         },
         "legendEdgeHeight": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 10
         },
         "legendBodyWidth": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 20
         },
         "legendBodyHeight": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 20
         },
         "legendEdgePadX": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 1
         },
         "legendArrowPadY": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 1
         },
         "globeWhite": {
           "type": "number",
@@ -819,10 +819,6 @@
             "type": "string",
             "pattern": "^(?:.+)$"
           },
-          "listConjunction": {
-            "type": "string",
-            "pattern": "^(?:.+)$"
-          },
           "noLinksLabel": {
             "type": "string",
             "pattern": "^(?:.+)$"
@@ -840,10 +836,6 @@
             "pattern": "^(?:.+)$"
           },
           "linksLabel": {
-            "type": "string",
-            "pattern": "^(?:.+)$"
-          },
-          "visibilityLabel": {
             "type": "string",
             "pattern": "^(?:.+)$"
           },
@@ -943,13 +935,11 @@
           "subprojectOfLabel",
           "subprojectsLabel",
           "plannedMark",
-          "listConjunction",
           "noLinksLabel",
           "purposeLabel",
           "relationsLabel",
           "stateLabel",
           "linksLabel",
-          "visibilityLabel",
           "updatedLabel",
           "months",
           "dateFormat",

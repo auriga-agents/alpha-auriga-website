@@ -130,9 +130,13 @@ ${badgeRules}
   .aa-projects .card { padding: ${spaceSm}; }
 }
 @media (forced-colors: active) {
-  .aa-projects .atlas, .aa-projects .peek, .aa-projects .card, .aa-projects .arm-group, .aa-projects .controls { background: Canvas; border-color: CanvasText; }
+  .aa-projects .atlas, .aa-projects .peek, .aa-projects .card, .aa-projects .arm-group, .aa-projects .controls, .aa-projects .key { background: Canvas; border-color: CanvasText; }
   .aa-projects .body-node .name { fill: CanvasText; stroke: Canvas; }
-  .aa-projects .body-node:focus-visible .focus-ring { stroke: Highlight; }
+  .aa-projects .body-node:focus-visible .focus-ring, .aa-projects .atlas.active .body-node.on .focus-ring { stroke: Highlight; }
+  .aa-projects .spikes, .aa-projects .globe, .aa-projects .arm-title, .aa-projects .core-label { fill: CanvasText; }
+  .aa-projects .key circle:not([class]) { fill: CanvasText; }
+  .aa-projects .halo, .aa-projects .dormant-ring, .aa-projects .frame { stroke: CanvasText; }
+  .aa-projects .glow, .aa-projects .core, .aa-projects .dots, .aa-projects .ring, .aa-projects .ticks, .aa-projects .glow-wide, .aa-projects .glow-narrow { display: none; }
   .aa-projects .edge, .aa-projects .atlas.active .edge.on { stroke: CanvasText; }
   .aa-projects .edge .head { fill: CanvasText; stroke: CanvasText; }
   .aa-projects .edge.planned .head { fill: Canvas; stroke: CanvasText; }

@@ -118,6 +118,9 @@ class Catalog:
             require(set(g['texts']) == lang_set, f'Group languages mismatch: {g["id"]}')
         for p in self.items:
             require(p['arm'] in self.arm_by_id, f'Unknown group: {p["arm"]}')
+            for name, layout in self.map['layouts'].items():
+                place = p['places'][name]
+                require(place['x'] <= layout['width'] and place['y'] <= layout['height'], f'Star outside the map ({name}): {p["id"]}')
             require(p['body'] in body_keys, f'Unknown body kind: {p["id"]}')
             require(p['status'] in status_keys, f'Unknown status: {p["id"]}')
             require(p['visibility'] in vis_keys, f'Unknown visibility: {p["id"]}')
@@ -272,7 +275,7 @@ class Catalog:
         return f'<path class="dots {kind}" d="{steps}"/>'
 
     def svg_space(self, name, lang):
-        """The galaxy behind the projects: field stars, centre, measuring rings and frame. Decoration only."""
+        """The space behind the galaxy, and its bright centre, which hides the relations that pass behind it. Decoration only."""
         m, g = self.map['layouts'][name], self.map['galaxy']
         dice = random.Random(g['seed'])
         cx, cy, w, h = m['centerX'], m['centerY'], m['width'], m['height']
@@ -287,7 +290,7 @@ class Catalog:
                  f'M{w - a} {h - a - c}V{h - a}H{w - a - c}M{a + c} {h - a}H{a}V{h - a - c}"/>')
         core = (f'<ellipse class="core" cx="{cx}" cy="{cy}" rx="{m["coreRadius"]}" ry="{fmt(m["coreRadius"] * m["bulgeAspect"])}" fill="url(#pg-core)" {turn}/>')
         label = f'<text class="core-label" x="{cx}" y="{cy + m["coreLabelShiftY"]}">{escape(self.config["languages"][lang]["coreLabel"])}</text>'
-        return (f'<g class="space" aria-hidden="true">{self.dots(name, field, "field")}{rings}{ticks}{frame}</g>'
+        return (f'<g class="space" aria-hidden="true">{self.dots(name, field, "field")}{rings}{ticks}{frame}</g>',
                 f'<g class="disc" aria-hidden="true">{core}{self.dots(name, bulge, "bulge")}{label}</g>')
 
     def svg_arm(self, name, arm, lang):
@@ -361,9 +364,11 @@ class Catalog:
     def svg_map(self, name, lang):
         m = self.map['layouts'][name]
         map_label = self.config['languages'][lang]['mapLabel'].format(arms=len(self.arms))
-        parts = [self.svg_space(name, lang)]
+        space, centre = self.svg_space(name, lang)
+        parts = [space]
         parts += [self.svg_arm(name, arm, lang) for arm in self.arms]
         parts += [self.svg_edge(rel, name) for rel in self.relations]
+        parts.append(centre)
         parts += [self.svg_node(p, name, lang) for p in self.items]
         return (f'<svg class="map {name}" viewBox="0 0 {m["width"]} {m["height"]}" role="group" '
                 f'aria-label="{escape(map_label, quote=True)}">' + ''.join(parts) + '</svg>')

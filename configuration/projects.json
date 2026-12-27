@@ -283,9 +283,9 @@
     },
     "legendStatusRadius": 5,
     "legendRadii": {
-      "giant": 7,
-      "star": 5,
-      "companion": 3
+      "giant": 4,
+      "star": 3,
+      "companion": 2
     },
     "focusRingOffset": 9,
     "reticleOffset": 14,
@@ -336,13 +336,11 @@
       "subprojectOfLabel": "Sub-project of",
       "subprojectsLabel": "Has the sub-project",
       "plannedMark": "(planned)",
-      "listConjunction": "and",
       "noLinksLabel": "Has no relation to a single other project.",
       "purposeLabel": "What it is for",
       "relationsLabel": "How it belongs to the others",
       "stateLabel": "Current state",
       "linksLabel": "Public pages",
-      "visibilityLabel": "Access",
       "updatedLabel": "Status as of {date}.",
       "months": [
         "January",
@@ -361,7 +359,7 @@
       "dateFormat": "{month} {day}, {year}",
       "countSummary": "{total} projects and sub-projects ({active} active, {dormant} dormant) in {arms} spiral arms.",
       "bodies": {
-        "giant": "Giant star (central hub)",
+        "giant": "Giant star (hub)",
         "star": "Star (project)",
         "companion": "Companion star (sub-project)"
       },
@@ -413,13 +411,11 @@
       "subprojectOfLabel": "Teilprojekt von",
       "subprojectsLabel": "Hat das Teilprojekt",
       "plannedMark": "(geplant)",
-      "listConjunction": "und",
       "noLinksLabel": "Hat keine Beziehung zu einem einzelnen anderen Projekt.",
       "purposeLabel": "Wofür es da ist",
       "relationsLabel": "Wie es zu den anderen gehört",
       "stateLabel": "Stand",
       "linksLabel": "Öffentliche Seiten",
-      "visibilityLabel": "Zugang",
       "updatedLabel": "Stand: {date}.",
       "months": [
         "Januar",
@@ -438,7 +434,7 @@
       "dateFormat": "{day}. {month} {year}",
       "countSummary": "{total} Projekte und Teilprojekte ({active} aktiv, {dormant} ruhend) in {arms} Spiralarmen.",
       "bodies": {
-        "giant": "Riesenstern (zentraler Knoten)",
+        "giant": "Riesenstern (Knotenpunkt)",
         "star": "Stern (Projekt)",
         "companion": "Begleitstern (Teilprojekt)"
       },
