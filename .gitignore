@@ -58,6 +58,7 @@ _site/
 ###############################################################################
 !/README.md
 !/DEPLOYER-DESIGN.md
+!/tests/*.json
 !/tests/*.mjs
 !/tests/*.py
 !/tests/*.sha256

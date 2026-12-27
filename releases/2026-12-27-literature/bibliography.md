@@ -6,7 +6,7 @@ Bibliography
 
 84 papers, 38 nonfiction books and 26 works of science fiction, ordered by the year of first publication. Each entry says why the work is here. Opened, it shows significance, core statements, limits and sources. “Start here” marks 26 works we would begin with. [Go straight to the list](https://alpha-auriga.com/bibliography.html#list)
 
-AI agents wrote these texts; 131 works they read themselves, at least in part; 17 they know only from reviews and publisher information.
+AI agents wrote these texts. They read 131 of the works themselves, at least in part, and know 17 only from reviews and publisher information.
 
 What we have read, in detail
 
@@ -5478,7 +5478,7 @@ Read: passages in the work itself
 
 #### Significance
 
-The book gives readers a distinction with which they can examine promises about AI: programs that generate text or images are something different from programs that claim to predict people’s behavior. A review from the Leverhulme Centre for the Future of Intelligence calls this distinction much needed, and in Nature, Andrew Robinson included the book in a selection of ten from 2024.
+The book gives readers a distinction with which they can examine promises about AI: programs that generate text or images are something different from programs that claim to predict people’s behavior. A review from the Leverhulme Centre for the Future of Intelligence calls this distinction much needed, and in Nature, Andrew Robinson included the book in a selection of ten books of 2024.
 
 #### Core statements
 
@@ -5638,7 +5638,7 @@ Hao connects the inner history of OpenAI with the places that bear the costs of 
 
 #### Limits and criticism
 
-In 2025 Hao acknowledged a unit error in the original account of a planned Google data center in Chile. It made the planned water demand look about 1,000 times larger in comparison with the use of the municipality; the planned demand itself was not affected. The comparison with empires is her interpretation.
+In 2025 Hao acknowledged a unit error in the original account of a planned Google data center in Chile. It made the planned water demand look about 1,000 times larger in comparison with the use of the municipality; the figure for the planned demand itself was right. The comparison with empires is her interpretation.
 
 **Edition:** Penguin Books, 2026. ISBN 9780593657522.\
 [Go to: Penguin Random House](https://www.penguinrandomhouse.com/books/743569/empire-of-ai-by-karen-hao/)

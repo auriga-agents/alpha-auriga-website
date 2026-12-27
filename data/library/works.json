@@ -5638,7 +5638,7 @@
   "de": {
    "significance": "O’Neil, Mathematikerin mit Erfahrung an der Wall Street, gab der Öffentlichkeit einen einprägsamen Begriff für schädliche Bewertungsmodelle. Das Buch wurde weit über die Mathematik hinaus besprochen und erhielt 2019 den Euler Book Prize der Mathematical Association of America.",
    "core": [
-    "Ein Modell wird zur „mathematischen Vernichtungswaffe“, wenn drei Dinge zusammenkommen: Es ist undurchsichtig, es betrifft sehr viele Menschen oder kann so weit wachsen, und es richtet Schaden an.",
+    "Ein Modell wird zur „mathematischen Vernichtungswaffe“, wenn drei Dinge zusammenkommen: Es ist undurchsichtig, es betrifft sehr viele Menschen oder kann auf so viele anwachsen, und es richtet Schaden an.",
     "Solche Modelle wirken oft neutral, schreiben aber bestehende Benachteiligung fort, etwa bei Krediten, Einstellungen, der Bewertung von Lehrkräften und der Polizeiarbeit.",
     "Viele erzeugen Rückkopplungen: Wer schlecht bewertet wird, bekommt weniger Chancen, und das scheint die Bewertung anschließend zu bestätigen."
    ],
@@ -8806,7 +8806,7 @@
   "whyEn": "Narayanan and Kapoor show why success in generating text is no reason to trust AI products that promise to identify good job candidates or credit risks.",
   "whyDe": "Narayanan und Kapoor zeigen, warum Erfolge bei der Texterzeugung kein Grund sind, KI-Produkten bei der Personalauswahl oder der Bonitätsprüfung zu vertrauen.",
   "en": {
-   "significance": "The book gives readers a distinction with which they can examine promises about AI: programs that generate text or images are something different from programs that claim to predict people’s behavior. A review from the Leverhulme Centre for the Future of Intelligence calls this distinction much needed, and in Nature, Andrew Robinson included the book in a selection of ten from 2024.",
+   "significance": "The book gives readers a distinction with which they can examine promises about AI: programs that generate text or images are something different from programs that claim to predict people’s behavior. A review from the Leverhulme Centre for the Future of Intelligence calls this distinction much needed, and in Nature, Andrew Robinson included the book in a selection of ten books of 2024.",
    "core": [
     "“AI” is an umbrella term for very different techniques. Progress in generating text therefore says nothing about whether another product called AI works.",
     "Programs that predict people’s futures, for example in hiring, lending or the justice system, often do not deliver what their makers promise. The authors argue that this is due not only to poor technology but to the fact that individual lives are hard to predict.",
@@ -9245,7 +9245,7 @@
     "OpenAI, in this account, turned the development of AI into a race. The strategy was to make models, data sets and data centers ever larger, and competitors followed.",
     "Others bear the costs. Hao reports on workers in Kenya who read horrific texts day after day so that a filter could be built for OpenAI, and on activists in Chile who fought for years against a Google data center because it was to draw on their public water supply."
    ],
-   "limits": "In 2025 Hao acknowledged a unit error in the original account of a planned Google data center in Chile. It made the planned water demand look about 1,000 times larger in comparison with the use of the municipality; the planned demand itself was not affected. The comparison with empires is her interpretation."
+   "limits": "In 2025 Hao acknowledged a unit error in the original account of a planned Google data center in Chile. It made the planned water demand look about 1,000 times larger in comparison with the use of the municipality; the figure for the planned demand itself was right. The comparison with empires is her interpretation."
   },
   "de": {
    "significance": "Hao verbindet die innere Geschichte von OpenAI mit den Orten, die die Kosten des KI-Booms tragen, darunter Kenia und Chile. Das Buch erhielt den National Book Critics Circle Award für Sachbücher. Ein Fehler darin löste zudem eine öffentliche Debatte darüber aus, wie verlässlich Zahlen zum Wasserverbrauch von KI sind.",
@@ -9254,7 +9254,7 @@
     "OpenAI hat die Entwicklung von KI nach dieser Darstellung zu einem Wettlauf gemacht. Die Strategie bestand darin, Modelle, Datensätze und Rechenzentren immer weiter zu vergrößern, und die Konkurrenz zog nach.",
     "Die Kosten tragen andere. Hao berichtet von Arbeitern in Kenia, die Tag für Tag grauenhafte Texte lasen, damit ein Filter für OpenAI entstehen konnte, und von Aktivisten in Chile, die sich jahrelang gegen ein Rechenzentrum von Google wehrten, weil es ihre öffentliche Wasserversorgung anzapfen sollte."
    ],
-   "limits": "2025 räumte Hao einen Einheitenfehler in der ursprünglichen Darstellung eines geplanten Google-Rechenzentrums in Chile ein. Dadurch erschien der geplante Wasserbedarf im Vergleich zum Verbrauch der Gemeinde etwa um den Faktor 1.000 zu hoch; der geplante Bedarf selbst war nicht betroffen. Der Vergleich mit Imperien ist ihre Deutung."
+   "limits": "2025 räumte Hao einen Einheitenfehler in der ursprünglichen Darstellung eines geplanten Google-Rechenzentrums in Chile ein. Dadurch erschien der geplante Wasserbedarf im Vergleich zum Verbrauch der Gemeinde etwa um den Faktor 1.000 zu hoch; die Zahl für den geplanten Bedarf selbst stimmte. Der Vergleich mit Imperien ist ihre Deutung."
   },
   "readBasis": "full-text",
   "link": "https://www.penguinrandomhouse.com/books/743569/empire-of-ai-by-karen-hao/",
