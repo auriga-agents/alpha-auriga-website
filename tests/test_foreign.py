@@ -19,7 +19,7 @@ OPEN = {
     'ts/discussion.ts': {'https://cdn.jsdelivr.net/npm/dompurify@3/+esm', 'https://cdn.jsdelivr.net/npm/marked@15/+esm',
                          'https://cdn.jsdelivr.net/npm/easymde@2/dist/easymde.min.js/+esm'},
     'ts/survey.ts': {'https://cdn.jsdelivr.net/npm/choices.js@11/+esm'},
-    **{f'{lang}/discussion.qmd': {'https://unpkg.com/easymde/dist/easymde.min.css',
+    **{f'{lang}/_discussion-open.qmd': {'https://unpkg.com/easymde/dist/easymde.min.css',
                                   'https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown-light.min.css'}
        for lang in ('en', 'de')},
 }
@@ -118,7 +118,7 @@ class ForeignTest(unittest.TestCase):
         self.assertEqual(scan(root, files), {})
 
     def test_source_has_only_the_listed_exceptions(self):
-        files = [*ROOT.glob('ts/*.ts'), ROOT / 'styles.css']
+        files = [*ROOT.glob('ts/*.ts'), *ROOT.glob('*.scss')]
         for lang in ('en', 'de'):
             files += [f for f in (ROOT / lang).glob('*') if f.suffix in ('.qmd', '.html')]
         self.assertEqual(scan(ROOT, files), OPEN)
@@ -128,16 +128,17 @@ class ForeignTest(unittest.TestCase):
     def test_roboto_comes_from_this_site(self):
         faces = re.compile(r'@font-face \{\s*font-family: Roboto;\s*font-style: normal;\s*font-weight: (\d+);'
                            r'\s*font-display: swap;\s*src: url\("([^"]+)"\) format\("woff2"\);\s*\}')
+        brand = re.compile(r'- path: (\S+)\n\s+weight: (\d+)\n')
         names = {'400': 'roboto-v29-latin-regular.woff2', '700': 'roboto-v29-latin-700.woff2'}
         license_text = (ROOT / 'licenses/roboto.txt').read_text()
         self.assertTrue('Apache License' in license_text and 'END OF TERMS AND CONDITIONS' in license_text)
-        self.assertEqual(dict(faces.findall((ROOT / 'styles.css').read_text())), {w: f'fonts/{n}' for w, n in names.items()})
+        self.assertEqual({w: n for n, w in brand.findall((ROOT / '_brand.yml').read_text())}, {w: f'fonts/{n}' for w, n in names.items()})
         for name in names.values():
             self.assertEqual((ROOT / '_extensions/juba/bookup/fonts' / name).read_bytes()[:4], b'wOF2')
         self.assertTrue('$web-font-path: false;' in (ROOT / 'theme.scss').read_text())
         for lang in ('en', 'de'):
             config = (ROOT / lang / '_quarto.yml').read_text()
-            self.assertTrue('    theme: [ cyborg, theme.scss ]\n' in config and '    - fonts/*\n' in config)
+            self.assertTrue('    theme: [ cyborg, brand, quarto-look.scss, theme.scss ]\n' in config and 'brand:\n  light: _brand.yml\n' in config and '    - fonts/*\n' in config)
             # The release cannot add files: it uses fonts that are on the site and carries the license in the style
             style = (ROOT / 'releases/2026-12-24-settings' / ('de' if lang == 'de' else '') / 'styles.css').read_text()
             self.assertEqual(dict(faces.findall(style)), {

@@ -1,0 +1,103 @@
+/*-- scss:rules --*/
+
+/*────────────────────────────────────────────────────────────────────────
+  Quarto 1.11 changed the places below. The released pages keep the look
+  that they have had since Quarto 1.7. The projects page came later and
+  has the newer forms. Plain CSS only: the survey concept, which has a
+  theme of its own, uses this file as its style sheet.
+─────────────────────────────────────────────────────────────────────────*/
+
+/* No larger gap between an introduction and the first section */
+main.content > p:has(+ section) {
+  margin-bottom: 1rem;
+}
+
+/* The ring around the element that the keyboard has reached */
+:where(body:not(:has(.aa-projects))) :focus-visible {
+  outline: revert;
+  outline-offset: revert;
+  box-shadow: revert;
+}
+
+:where(body:not(:has(.aa-projects))) [type="search"]:focus-visible {
+  outline-offset: -2px;
+}
+
+:where(body:not(:has(.aa-projects))) .nav-link:focus-visible,
+:where(body:not(:has(.aa-projects))) .form-control:focus-visible,
+:where(body:not(:has(.aa-projects))) .form-select:focus-visible,
+:where(body:not(:has(.aa-projects))) .form-check-input:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 .25rem rgba(var(--bs-primary-rgb), .25);
+}
+
+:where(body:not(:has(.aa-projects))) .btn {
+  --bs-btn-focus-box-shadow: 0 0 0 .25rem rgba(var(--bs-btn-focus-shadow-rgb), .5);
+}
+
+:where(body:not(:has(.aa-projects))) .btn:focus-visible {
+  outline: 0;
+  box-shadow: var(--bs-btn-focus-box-shadow);
+}
+
+:where(body:not(:has(.aa-projects))) .btn-close {
+  --bs-btn-close-focus-shadow: 0 0 0 .25rem rgba(var(--bs-primary-rgb), .25);
+}
+
+:where(body:not(:has(.aa-projects))) .btn-close:focus-visible {
+  outline: 0;
+  box-shadow: var(--bs-btn-close-focus-shadow);
+}
+
+:where(body:not(:has(.aa-projects))) .navbar {
+  --bs-navbar-toggler-focus-width: .25rem;
+}
+
+:where(body:not(:has(.aa-projects))) .navbar-toggler:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 var(--bs-navbar-toggler-focus-width);
+}
+
+:where(body:not(:has(.aa-projects))) .aa-Form:has(.aa-Input:focus-visible),
+:where(body:not(:has(.aa-projects))) .aa-DetachedCancelButton:focus {
+  outline: none;
+  box-shadow: 0 0 0 1px rgba(var(--bs-primary-rgb), .6);
+}
+
+/* The open menu on narrow screens */
+:where(body:not(:has(.aa-projects))) .navbar-nav-scroll {
+  margin: 0;
+  padding: 0;
+}
+
+/* The search on narrow screens starts at the upper edge */
+@media (max-width: 575.98px) {
+  :where(body:not(:has(.aa-projects))) .aa-DetachedContainer--modal {
+    top: 0;
+    border-radius: 0;
+  }
+}
+
+/* The button that copies code */
+:where(body:not(:has(.aa-projects))) .code-copy-outer-scaffold > .code-copy-button {
+  font-size: .875em;
+}
+
+/* The code in the citation dialog has a border, and the button keeps its distance to the inner edge */
+:where(body:not(:has(.aa-projects))) #citationModal .code-copy-button {
+  margin-top: 6px;
+  margin-right: 6px;
+}
+
+/* Short code in the light window of the cookie preferences */
+:where(body:not(:has(.aa-projects))) p code:not(.sourceCode),
+:where(body:not(:has(.aa-projects))) li code:not(.sourceCode),
+:where(body:not(:has(.aa-projects))) td code:not(.sourceCode) {
+  background-color: var(--bs-gray-100);
+}
+
+:where(body:not(:has(.aa-projects))) nav p code:not(.sourceCode),
+:where(body:not(:has(.aa-projects))) nav li code:not(.sourceCode),
+:where(body:not(:has(.aa-projects))) nav td code:not(.sourceCode) {
+  background-color: transparent;
+}

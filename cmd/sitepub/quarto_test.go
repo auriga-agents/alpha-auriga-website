@@ -9,10 +9,29 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 )
+
+// useDesignOf names the style files of the tested commit in the settings of the shell. The committed settings belong to
+// the last released commit (shellCommit), and they change together with it, in the commit that records a release.
+func useDesignOf(t *testing.T, root string, shell map[string]any) {
+	if _, err := os.Stat(filepath.Join(root, "styles.css")); err == nil {
+		return
+	}
+	style, added := "styles.css", []string{"_brand.yml", "quarto-look.scss"}
+	files := slices.DeleteFunc(shell["files"].([]any), func(name any) bool { return name == style })
+	copies := slices.DeleteFunc(shell["copies"].([]any), func(c any) bool { return c.(map[string]any)["from"] == style })
+	for _, name := range added {
+		if !slices.Contains(files, any(name)) {
+			files = append(files, name)
+			copies = append(copies, map[string]any{"from": name, "to": "./"})
+		}
+	}
+	shell["files"], shell["copies"] = files, copies
+}
 
 // TestRealSite publishes the example report with the real website source, npm and Quarto, to the fake server. With
 // SITEPUB_STYLE names another style of the configuration for the scope. With
@@ -34,6 +53,7 @@ func TestRealSite(t *testing.T) {
 	w.host["sandbox"].(map[string]any)["read"] = programDirectories()
 	w.host["npmCache"] = strings.TrimSpace(string(must(exec.Command(npm, "config", "get", "cache").Output())))
 	w.set("repository", "shellCommit", source)
+	useDesignOf(t, root, w.config["shell"].(map[string]any))
 	if style != "" {
 		w.config["scopes"].(map[string]any)["mip"].(map[string]any)["style"] = style
 	}
@@ -113,7 +133,7 @@ func TestRealSite(t *testing.T) {
 	// Ordinary pages in both languages, with drawings, image maps and links to other pages.
 	before := w.liveFiles()
 	// Every page that the program takes as QMD, in one plan: their styles, drawings and shared files pass all rules.
-	refused := map[string]string{"en/discussion.qmd": "is not allowed", "en/survey.qmd": "survey.js loads",
+	refused := map[string]string{"en/_discussion-open.qmd": "not a public file", "en/_survey-open.qmd": "not a public file",
 		"en/events.qmd": "only a part", "de/meet.qmd": "only a part", "en/bibliography.qmd": "only a part", "en/survey-concept.qmd": "metadata",
 		"en/survey-presentation.qmd": "a script in an address"} // and without a network, the import of a font stays in its theme
 	all := []string{"plan", "--commit", source}

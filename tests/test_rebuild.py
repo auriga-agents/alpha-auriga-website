@@ -63,7 +63,6 @@ class RebuildTest(unittest.TestCase):
             text, count = re.subn(r'(?m)^## [^\n]+ \{#closed\}\n\n[^\n]+$', lambda m: EARLIER[lang], file.read_text())
             self.assertEqual(count, 1)
             file.write_text(text)
-        shutil.copyfile(d.ROOT / 'theme.scss', root / 'theme.scss')
         sources = patch.object(r, 'ROOT', root)
         sources.start()
         self.addCleanup(sources.stop)
@@ -159,8 +158,9 @@ class RebuildTest(unittest.TestCase):
         shutil.copytree(d.ROOT / 'en', site / 'en', ignore=shutil.ignore_patterns('.quarto'))
         for name in ('_extensions', 'data', 'images'):
             shutil.copytree(d.ROOT / name, site / 'en' / name, dirs_exist_ok=True)
-        for name in ('apa.csl', 'bibliography.bib', 'styles.css', 'theme.scss'):
+        for name in ('apa.csl', 'bibliography.bib', '_brand.yml', 'theme.scss', 'quarto-look.scss'):
             shutil.copyfile(d.ROOT / name, site / 'en' / name)
+        shutil.copyfile(d.ROOT / 'quarto-look.scss', site / 'en/quarto-look.css')
         for file in NAVIGATION.glob('*.js'):
             shutil.copyfile(file, site / 'en' / file.name)
         for name in ('survey-concept', 'survey-presentation'):

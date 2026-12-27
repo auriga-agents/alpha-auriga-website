@@ -152,6 +152,7 @@
     "bibliography": "^bibliography\\.bib$",
     "csl": "^apa\\.csl$",
     "nocite": "^\\|\\n@\\*$",
+    "brand": "^false$",
     "format.revealjs.standalone": "^true$",
     "format.revealjs.embed-resources": "^true$",
     "format.revealjs.include-in-header": "^_slide-notice\\.html$",

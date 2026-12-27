@@ -12,7 +12,7 @@ keywords:
   - project concept
   - scientific outreach project
 license: CC BY
-date: today
+date: 2025-07-16
 date-format: full
 lang: en-US
 eol: lf
@@ -25,10 +25,12 @@ number-sections: false
 number-depth: 3
 fig-format: retina
 fig-align: left
+brand: false
 format:
   bookup-html:
     embed-resources: true
     include-after-body: _stored-settings.html
+    css: quarto-look.css
     self-contained-math: true
     html-math-method: mathjax
     include-in-header:

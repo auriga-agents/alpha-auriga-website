@@ -1,6 +1,8 @@
 project:
   type: website
   output-dir: ../_site/de
+  render:
+    - '*.qmd'
   resources:
     - data/i18n.de.json
     - data/countries.de.json
@@ -91,11 +93,15 @@ website:
   page-footer:
     left: "Die Inhalte dieser Seite sind unter <a href='https://creativecommons.org/licenses/by/4.0/deed.de' target='_blank' rel='noopener noreferrer'> CC BY 4.0</a> lizenziert."
 
+# One style, and it is dark. With a plain `brand: _brand.yml` Quarto adds a second style and a switch in the menu;
+# "light" is only its name for the first style.
+brand:
+  light: _brand.yml
+
 format:
   html:
     lang: de
-    theme: [ cyborg, theme.scss ]
-    css: styles.css
+    theme: [ cyborg, brand, quarto-look.scss, theme.scss ]
     respect-user-color-scheme: false
     toc: true
     code-fold: true

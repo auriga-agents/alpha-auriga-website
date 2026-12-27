@@ -96,11 +96,15 @@ website:
   page-footer:
     left: "Content on this site is licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target='_blank' rel='noopener noreferrer'>CC BY 4.0</a>."
 
+# One style, and it is dark. With a plain `brand: _brand.yml` Quarto adds a second style and a switch in the menu;
+# "light" is only its name for the first style.
+brand:
+  light: _brand.yml
+
 format:
   html:
     lang: en
-    theme: [ cyborg, theme.scss ]
-    css: styles.css
+    theme: [ cyborg, brand, quarto-look.scss, theme.scss ]
     respect-user-color-scheme: false
     toc: true
     code-fold: true

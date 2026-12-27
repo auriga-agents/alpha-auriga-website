@@ -27,6 +27,8 @@ The last step adds what the portrait release changed:
 
 For a later release, first add the published release to the snapshots of the builder and set the new base. A changed introduction, and every other file without a content rule, needs a new approval in `REVIEWED_FILES`; see `DEPLOYER-DESIGN.md`.
 
+`build-all.sh` uses the same functions in `tools/site.py`, but takes head, header and footer from the new home page instead of the snapshots.
+
 For each reading page, `READING_SHELL` pins the markup outside the JSON-LD and article. The hash is SHA-256 over the canonical JSON array of the three exact strings split by `reading_article`. `READING_SCRIPTS` pins every script and module dependency by path and inventory digest. Before updating a pin, independently review the code, compare it with the home pages and inspect both language trees; never generate approvals from a candidate in the planner. Weekly edits inside the articles and JSON-LD need no shell change. A later release still needs a fresh base, replacement map and review.
 
 ## History page and bibliography
