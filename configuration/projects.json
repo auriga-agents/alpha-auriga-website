@@ -47,7 +47,7 @@
     "link": "#99c7ff",
     "kickerColor": "#82e6d6",
     "surface": "rgba(13, 21, 34, 0.88)",
-    "surfaceStrong": "rgba(16, 25, 39, 0.96)",
+    "surfaceStrong": "#101927",
     "card": "rgba(21, 31, 46, 0.90)",
     "cardHover": "rgba(35, 51, 71, 0.96)",
     "atlasBg": "rgba(8, 15, 28, 0.90)",

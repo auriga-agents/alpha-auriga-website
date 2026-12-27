@@ -67,8 +67,8 @@ code-tools: false
 .aa-projects .body-node { cursor: pointer; text-decoration: none; }
 .aa-projects .body-node:focus-visible { outline: none; }
 .aa-projects .body-node .hit { fill: transparent; }
-.aa-projects .body-node .halo { fill: none; stroke: #ffffff; stroke-opacity: 0.28; stroke-width: 1px; }
-.aa-projects .body-node .dormant-ring { fill: none; stroke: var(--g); stroke-width: 1px; stroke-dasharray: 4 4; }
+.aa-projects .halo { fill: none; stroke: #ffffff; stroke-opacity: 0.28; stroke-width: 1px; }
+.aa-projects .dormant-ring { fill: none; stroke: var(--g); stroke-width: 1px; stroke-dasharray: 4 4; }
 .aa-projects .body-node .focus-ring { fill: none; stroke: transparent; stroke-width: 3px; }
 .aa-projects .body-node:focus-visible .focus-ring { stroke: #ffdc72; }
 .aa-projects .body-node:focus-visible .name { fill: #ffdc72; text-decoration: underline; }
@@ -83,7 +83,7 @@ code-tools: false
 .aa-projects .atlas.active .edge.on { opacity: 1; stroke: var(--g); stroke-width: 2.6; }
 .aa-projects .atlas.active .edge.on .head { fill: var(--g); stroke: var(--g); }
 .aa-projects .atlas.active .edge.on.planned .head { fill: #080f1c; stroke: var(--g); stroke-width: 2.6; }
-.aa-projects .peek { position: sticky; bottom: 0.625rem; z-index: 8; margin: 0.6rem 0.625rem 0.625rem; padding: 1rem; max-width: 56rem; max-height: min(40vh, 19rem); overflow: auto; background: rgba(16, 25, 39, 0.96); border: 1px solid var(--g); border-left: 3px solid var(--g); border-radius: 0.75rem; box-shadow: 0 0.4rem 1.5rem rgba(0, 0, 0, 0.75); color: #e4edf5; }
+.aa-projects .peek { position: sticky; bottom: 0.625rem; z-index: 8; margin: 0.6rem 0.625rem 0.625rem; padding: 1rem; max-width: 56rem; max-height: min(40vh, 19rem); overflow: auto; background: #101927; border: 1px solid var(--g); border-left: 3px solid var(--g); border-radius: 0.75rem; box-shadow: 0 0.4rem 1.5rem rgba(0, 0, 0, 0.75); color: #e4edf5; }
 .aa-projects .peek.above { order: -1; top: var(--peek-top); bottom: auto; margin: 0.625rem 0.625rem calc(-1 * var(--peek) - 0.625rem); }
 .aa-projects .peek-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.6rem; margin: 0 0 0.6rem; }
 .aa-projects .peek p { margin: 0 0 0.6rem; max-width: 76ch; font-size: 1rem; color: #e4edf5; }

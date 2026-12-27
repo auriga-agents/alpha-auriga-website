@@ -55,8 +55,8 @@ ${edgeDashRules}
 .aa-projects .body-node { cursor: pointer; text-decoration: none; }
 .aa-projects .body-node:focus-visible { outline: none; }
 .aa-projects .body-node .hit { fill: transparent; }
-.aa-projects .body-node .halo { fill: none; stroke: ${haloStroke}; stroke-opacity: ${haloOpacity}; stroke-width: ${borderPx}; }
-.aa-projects .body-node .dormant-ring { fill: none; stroke: var(--g); stroke-width: ${borderPx}; stroke-dasharray: ${dormantDash}; }
+.aa-projects .halo { fill: none; stroke: ${haloStroke}; stroke-opacity: ${haloOpacity}; stroke-width: ${borderPx}; }
+.aa-projects .dormant-ring { fill: none; stroke: var(--g); stroke-width: ${borderPx}; stroke-dasharray: ${dormantDash}; }
 .aa-projects .body-node .focus-ring { fill: none; stroke: transparent; stroke-width: ${focusWidth}; }
 .aa-projects .body-node:focus-visible .focus-ring { stroke: ${focus}; }
 .aa-projects .body-node:focus-visible .name { fill: ${focus}; text-decoration: underline; }

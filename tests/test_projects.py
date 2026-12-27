@@ -490,6 +490,18 @@ class ProjectsPageTest(unittest.TestCase):
                     )
                     self.assertEqual(rendered_page_findings(out.read_text(encoding='utf-8'), self.catalog.html_body(lang)), [])
 
+    def test_ring_styles_reach_the_legend_and_the_panel_is_opaque(self):
+        # A ring without a style of its own would be a filled black disc in the legend.
+        rules = [part.strip() for selector in re.findall(r'([^{}]+)\{[^{}]*fill: none[^{}]*\}', self.catalog.style_text())
+                 for part in selector.split(',')]
+        for lang in self.catalog.config['languages']:
+            legend = self.catalog.legend_html(lang)
+            for name in ('halo', 'dormant-ring'):
+                with self.subTest(lang=lang, ring=name):
+                    self.assertIn(f'class="{name}"', legend)
+                    self.assertIn(f'.aa-projects .{name}', rules)
+        self.assertRegex(self.catalog.config['look']['surfaceStrong'], r'^#[0-9a-f]{6}$')
+
     def test_no_foreign_loads_storage_network_or_leaked_internals(self):
         files = [ROOT / 'en/projects.qmd', ROOT / 'de/projects.qmd', ROOT / 'assets/projects.css', ROOT / 'assets/projects.js']
         self.assertEqual(foreign.scan(ROOT, files), {})
