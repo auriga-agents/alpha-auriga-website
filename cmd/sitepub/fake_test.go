@@ -474,6 +474,7 @@ func newWorld(t *testing.T) *world {
 	t.Cleanup(w.netlify.Close)
 	private(filepath.Join(dir, "secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
 	check(json.Unmarshal(must(os.ReadFile(configurationDir+"/publisher.json")), &w.config))
+	useDesign(w.config["shell"].(map[string]any), testDesign)
 	w.set("service", "api", w.netlify.URL+"/api/v1")
 	w.set("service", "publicAddress", w.netlify.URL)
 	w.set("service", "draftAddress", w.netlify.URL+"/draft/{deploy}")

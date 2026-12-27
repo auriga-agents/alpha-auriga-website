@@ -15,20 +15,17 @@ import (
 	"time"
 )
 
-// useDesignOf names the style files of the tested commit in the settings of the shell. The committed settings belong to
-// the last released commit (shellCommit), and they change together with it, in the commit that records a release.
-func useDesignOf(t *testing.T, root string, shell map[string]any) {
-	if _, err := os.Stat(filepath.Join(root, "styles.css")); err == nil {
-		return
-	}
-	style, added := "styles.css", []string{"_brand.yml", "quarto-look.scss"}
-	files := slices.DeleteFunc(shell["files"].([]any), func(name any) bool { return name == style })
-	copies := slices.DeleteFunc(shell["copies"].([]any), func(c any) bool { return c.(map[string]any)["from"] == style })
-	for _, name := range added {
-		if !slices.Contains(files, any(name)) {
-			files = append(files, name)
-			copies = append(copies, map[string]any{"from": name, "to": "./"})
-		}
+// realDesign and testDesign are the style files at the top of the repository, besides theme.scss.
+var realDesign, testDesign = []string{"_brand.yml", "quarto-look.scss"}, []string{"styles.css"}
+
+// useDesign names the style files of a tested commit in the settings of the shell. The committed settings belong to the
+// last released commit (shellCommit), and they change together with it, in the commit that records a release.
+func useDesign(shell map[string]any, names []string) {
+	known := slices.Concat(realDesign, testDesign)
+	files := slices.DeleteFunc(shell["files"].([]any), func(name any) bool { return slices.Contains(known, name.(string)) })
+	copies := slices.DeleteFunc(shell["copies"].([]any), func(c any) bool { return slices.Contains(known, c.(map[string]any)["from"].(string)) })
+	for _, name := range names {
+		files, copies = append(files, name), append(copies, map[string]any{"from": name, "to": "./"})
 	}
 	shell["files"], shell["copies"] = files, copies
 }
@@ -53,7 +50,7 @@ func TestRealSite(t *testing.T) {
 	w.host["sandbox"].(map[string]any)["read"] = programDirectories()
 	w.host["npmCache"] = strings.TrimSpace(string(must(exec.Command(npm, "config", "get", "cache").Output())))
 	w.set("repository", "shellCommit", source)
-	useDesignOf(t, root, w.config["shell"].(map[string]any))
+	useDesign(w.config["shell"].(map[string]any), realDesign)
 	if style != "" {
 		w.config["scopes"].(map[string]any)["mip"].(map[string]any)["style"] = style
 	}
@@ -224,6 +221,7 @@ func TestRealSandbox(t *testing.T) {
 	source := strings.TrimSpace(string(must(exec.Command("git", "-C", root, "rev-parse", "HEAD").Output())))
 	w.git("fetch", "-q", root, "HEAD")
 	w.git("reset", "-q", "--hard", source)
+	useDesign(w.config["shell"].(map[string]any), realDesign)
 	w.host["programs"] = map[string]any{"quarto": must(filepath.EvalSymlinks(quarto)), "npm": npm}
 	w.host["sandbox"].(map[string]any)["read"] = programDirectories()
 	w.host["npmCache"] = strings.TrimSpace(string(must(exec.Command(npm, "config", "get", "cache").Output())))
