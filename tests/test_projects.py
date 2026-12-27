@@ -524,6 +524,8 @@ class ProjectsPageTest(unittest.TestCase):
             "if (target.closest('input, textarea, select, [contenteditable]')) return",
             "selectNode(next, false, false)",
             "applyFilters(false)",
+            # Quarto writes complete addresses into links within the page.
+            "if (link.origin + link.pathname !== location.origin + location.pathname) return",
         ):
             with self.subTest(line=line):
                 self.assertIn(line, script)

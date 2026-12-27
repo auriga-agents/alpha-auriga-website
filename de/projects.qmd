@@ -448,18 +448,15 @@ code-tools: false
     }
   })
 
-  // Jumping to a filtered-out project resets filters so the target is visible and receives focus.
+  // A link to a filtered-out project resets the filters, so that the jump finds its target.
   root.addEventListener('click', event => {
-    const link = event.target.closest('a[href^="#"]')
-    if (!link) return
-    const targetId = link.getAttribute('href').slice(1)
-    const target = document.getElementById(targetId)
+    const link = event.target.closest('a[href]')
+    if (!link || !link.hash) return
+    // Quarto writes complete addresses into links within the page.
+    if (link.origin + link.pathname !== location.origin + location.pathname) return
+    const target = document.getElementById(link.hash.slice(1))
     if (!target || !root.contains(target)) return
     if (target.closest('[hidden]')) resetFilters()
-    if (target.dataset.project && activeMap()) {
-      const node = nodeById(target.dataset.project, activeMap())
-      if (node && !node.hasAttribute('hidden')) selectNode(node, false, false)
-    }
   })
 
   for (const hint of all('.js-only', root)) hint.hidden = false
