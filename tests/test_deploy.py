@@ -465,6 +465,45 @@ class PlanTest(unittest.TestCase):
             with self.subTest(args=args), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 d.parse_args(args)
 
+    def released(self, **changes):
+        """A live site with every reviewed style, script and search index."""
+        files = {p: 'f' * 40 for p in LEGACY + MIP} | {d.SITE_FILES['since']: 'f' * 40} | d.SITE_FILES['files'] | changes
+        request = self.api.request
+
+        def answer(path):
+            if '/files?page=' not in path:
+                return request(path)
+            page = int(path.split('page=')[1].split('&')[0])
+            return [dict(id=p, path=p, site_id=d.SITE, deploy_id=DEPLOY, sha=files[p]) for p in sorted(files)[(page - 1) * d.PAGE_SIZE:page * d.PAGE_SIZE]
+                    if files[p]]
+        return patch.object(self.api, 'request', answer)
+
+    def test_every_style_script_and_search_index_is_reviewed(self):
+        pinned = d.SITE_FILES['files']
+        self.assertLessEqual({'/styles.css', '/de/styles.css', *d.SEARCH_PATHS, '/chatbot.js', '/survey.js', '/discussion.js', '/meta.js', '/helpers.js',
+                              '/de/chatbot.js', '/choices-utils.js'}, pinned.keys())
+        reading = {p if p.startswith('/') else prefix + p for p in d.READING_SCRIPTS for prefix in ('/', '/de/')}
+        self.assertFalse(pinned.keys() & (reading | d.COLLECTION_FILES.keys()))
+        with self.released():
+            self.assertLessEqual(pinned.items(), self.plan()[0]['manifest']['files'].items())
+        for path in pinned:
+            with self.subTest(path=path), self.released(**{path: 'a' * 40}), self.assertRaisesRegex(d.Refusal, f'Changed site file .*: {re.escape(path)}$'):
+                self.plan()
+            with self.subTest(missing=path), self.released(**{path: None}), self.assertRaisesRegex(d.Refusal, f'Missing site file: {re.escape(path)}$'):
+                self.plan()
+
+    def test_a_build_and_an_overlay_cannot_change_a_reviewed_file(self):
+        with self.released():
+            for path in ('/styles.css', '/search.json', '/survey.js'):
+                page = {p: b'new' for p in [*LEGACY, d.SITE_FILES['since']] if p.endswith('.html')} | {path: b'other'}
+                with self.subTest(path=path), patch.object(d, 'rendered', return_value=page), self.assertRaisesRegex(d.Refusal, 'Changed site file'):
+                    d.plan(self.api, 'build')
+            root = self.overlay_dir({'/styles.css': d.SITE_FILES['files']['/styles.css']})
+            (root / 'styles.css').write_bytes(b'new')
+            approval = {DEPLOY: d.sha256(d.encoded({'/styles.css': d.sha256(b'new')}))}
+            with patch.dict(d.REVIEWED_FILES, approval), self.assertRaisesRegex(d.Refusal, 'Changed site file'):
+                self.plan(patch=root)
+
     def test_the_market_reports_stay_as_they_are(self):
         """A new report of cmd/sitepub and its shared files survive an overlay and a website build."""
         extra = {PREFIX + 'reports/2026/12/28/index.html', '/shared/0123456789abcdef/styles.css'}

@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # The settings of cmd/sitepub. Its scopes, for example the market reports, stay here as they are live.
 SETTINGS = json.loads((ROOT / 'configuration/publisher.json').read_text(encoding='utf-8'))
 PREFIXES = tuple(scope['prefix'] for scope in SETTINGS['scopes'].values())
+# The reviewed styles, search indexes and scripts of the site, except those in READING_SCRIPTS and COLLECTION_FILES.
+SITE_FILES = json.loads((ROOT / 'configuration/site-files.json').read_text(encoding='utf-8'))
 SITE = 'e2967374-4cb0-4ef7-beff-349d6878804c'
 CORE = {'/index.html', '/de/index.html', '/results.html', '/de/results.html'}
 OVERLAY_METADATA = '.overlay.json'
@@ -578,6 +580,14 @@ def check_reading_scripts(files):
             require(files.get(path) == digest, f'Missing or unreviewed reading script: {path}')
 
 
+def check_site_files(files):
+    """The styles, both search indexes and all other scripts are in every plan, with the reviewed bytes."""
+    if SITE_FILES['since'] in files:
+        for path, digest in SITE_FILES['files'].items():
+            require(path in files, f'Missing site file: {path}')
+            require(files[path] == digest, f'Changed site file without a review in configuration/site-files.json: {path}')
+
+
 class StrictPage(HTMLParser):
     """A browser can read a page differently from this parser: it ignores the slash in <title />, for example.
 
@@ -1084,6 +1094,7 @@ def plan(api, source, patch=None, publish=False):
     files.update({path: file_digest(data) for path, data in assets.items()})
     for path in spec['delete']:
         del files[path]
+    check_site_files(files)
     if source == 'build' and files.keys() & READING_SHELL.keys():
         check_reading_scripts(files)
     if source == 'build' and live.keys() & COLLECTION_FILES.keys():

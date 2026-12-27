@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reviewed styles, scripts and search indexes of the live site",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "since": {
+      "description": "The check counts for every site that has this page.",
+      "type": "string",
+      "pattern": "^(?:/[\\w./-]+)$"
+    },
+    "files": {
+      "description": "Address of a file and the SHA-1 of its bytes, as Netlify lists it. A release that changes one of them names the new value in the same commit, after a review.",
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[0-9a-f]{40})$"
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "since",
+    "files"
+  ],
+  "additionalProperties": false
+}
