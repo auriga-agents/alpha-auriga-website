@@ -10,6 +10,7 @@
   "listingHead": "# Alpha Auriga\n\n> Reading copies of the website. Genesis ASI is fiction.\n",
   "repositoryAddress": "https://github.com/auriga-agents/alpha-auriga-website",
   "headEnd": "<meta property=\"og:title\"",
+  "policy": "<meta http-equiv=\"Content-Security-Policy\" content=\"form-action 'none'\">",
   "homeSource": "index.qmd",
   "homeModified": "2025-07-16",
   "chat": {
@@ -25,9 +26,6 @@
     "survey.js"
   ],
   "retiredText": "// Retired: no collection, storage or network requests.\n",
-  "unused": [
-    "site_libs/bootstrap/images"
-  ],
   "switch": "  <a href=\"\" class=\"quarto-color-scheme-toggle quarto-navigation-tool  px-1\" onclick=\"window.quartoToggleColorScheme(); return false;\" title=\"Toggle dark mode\"><i class=\"bi\"></i></a>",
   "historical": {
     "before": "Survey and discussion closed; results withdrawn",
@@ -166,6 +164,15 @@
     ],
     "skipLink": [
       "projects"
+    ],
+    "policy": [
+      "404",
+      "about",
+      "discussion",
+      "index",
+      "results",
+      "survey",
+      "timeline"
     ]
   },
   "searchOrder": [

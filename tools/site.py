@@ -181,6 +181,8 @@ class Site:
         rows = list(self.entries(name, lang, html, found))
         if self.has(name, 'markdownLink'):
             html = navigation.markdown_link(html, path)
+        if self.has(name, 'policy'):
+            html = html.replace('<head>', f'<head>\n{c["policy"]}', 1)
         if self.has(name, 'emptyMargin'):
             html = once(r'(<body class="[^"]*)\bfullcontent ', r'\1', html)
         if name == self.survey.release['pages']['results']:
@@ -268,9 +270,6 @@ class Site:
             for lang, _, _ in self.languages:
                 listing += self.language(lang, Path(work), events)
         (self.root / c['listing']).write_text('\n'.join([*listing, '']), encoding='utf-8')
-        for name in c['unused']:
-            for _, _, prefix in self.languages:
-                shutil.rmtree(self.root / prefix[1:] / name)
         style = self.root / c['historyStyle']
         style.parent.mkdir(exist_ok=True)
         style.write_text(history_page.stylesheet(), encoding='utf-8')

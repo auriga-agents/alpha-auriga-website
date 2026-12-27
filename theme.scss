@@ -8,8 +8,8 @@ $theme: "cyborg";
 
 /*-- scss:rules --*/
 
-// The colours and fonts are in _brand.yml. Quarto copies what a relative address names next to its own style, so the
-// picture has its address on the site.
+// The colours and fonts are in _brand.yml. Quarto copies the picture that an address names next to its own style, so a
+// new page picture needs a new build of the style.
 
 /*────────────────────────────────────────────────────────────────────────
   DESIGN TOKENS
@@ -56,7 +56,7 @@ html {
 body {
   color: var(--clr-text-main);
   background: linear-gradient(var(--clr-bg-overlay-top), var(--clr-bg-overlay-bot)),
-  url("/images/inanna-background.webp");
+  url("images/inanna-background.webp");
   background-color: var(--clr-bg-main);
   background-size: cover;
   background-position: center 2rem;

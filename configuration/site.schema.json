@@ -51,6 +51,11 @@
       "type": "string",
       "pattern": "^(?:.+)$"
     },
+    "policy": {
+      "description": "Tag that keeps the browser from sending a form of a page.",
+      "type": "string",
+      "pattern": "^(?:<meta .+>)$"
+    },
     "homeSource": {
       "type": "string",
       "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
@@ -248,6 +253,15 @@
             "type": "string",
             "pattern": "^(?:[a-z0-9-]+)$"
           }
+        },
+        "policy": {
+          "description": "Ordinary pages with this tag. The reading pages have it from tools/navigation.py.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
         }
       },
       "required": [
@@ -261,7 +275,8 @@
         "ownAddress",
         "ownMenu",
         "emptyMargin",
-        "skipLink"
+        "skipLink",
+        "policy"
       ],
       "additionalProperties": false
     },
@@ -392,15 +407,6 @@
       ],
       "additionalProperties": false
     },
-    "unused": {
-      "description": "Directories that Quarto copies and no page uses.",
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "string",
-        "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
-      }
-    },
     "switch": {
       "description": "Markup of the switch for a second colour scheme. The released pages under languages.*.switch still have it, and it has no function.",
       "type": "string",
@@ -517,6 +523,7 @@
     "listingHead",
     "repositoryAddress",
     "headEnd",
+    "policy",
     "homeSource",
     "homeModified",
     "chat",
@@ -528,7 +535,6 @@
     "pages",
     "searchOrder",
     "languages",
-    "unused",
     "switch",
     "historical",
     "sourceDialog",

@@ -137,6 +137,18 @@ class BuildTest(unittest.TestCase):
             for folder in (BUILD, BUILD / 'de'):
                 self.assertEqual((folder / name).read_bytes().strip(), (d.ROOT / 'releases/2026-12-24-interim' / name).read_bytes().strip())
 
+    def test_the_head_of_each_page_says_what_the_released_page_says(self):
+        def tags(page):
+            head = page[:page.index('</head>')]
+            return {' '.join(tag.split()) for tag in re.findall(r'<html[^>]*>|<title>.*?</title>|<meta[^>]*>|<link[^>]*rel="(?:canonical|alternate)"[^>]*>', head)
+                    if 'name="generator"' not in tag}
+        for file in [*BUILD.glob('*.html'), *BUILD.glob('de/*.html')]:
+            path = file.relative_to(BUILD)
+            if file.stem in ('projects', 'survey-presentation'):
+                continue  # published by cmd/sitepub without a copy here; the slides have the newer viewport of Quarto 1.11
+            with self.subTest(path=str(path)):
+                self.assertEqual(tags(file.read_text()), tags(released(path).read_text()))
+
     def test_there_is_one_style_and_it_is_dark(self):
         for file in [*BUILD.glob('*.html'), *BUILD.glob('de/*.html')]:
             if file.stem in ('survey-concept', 'survey-presentation'):
