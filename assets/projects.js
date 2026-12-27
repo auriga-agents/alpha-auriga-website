@@ -21,7 +21,7 @@
   const px = value => Math.round(value) + 'px'
   const idList = raw => raw ? raw.split(',') : []
   let chosen = null
-  let activeGalaxy = ''
+  let activeArm = ''
   let activeStatus = ''
 
   // Turn SVG anchor nodes into keyboard buttons; links to full entries remain inside the panel and list.
@@ -172,7 +172,7 @@
       linksRow.append(ext.cloneNode(true))
     }
     parts.push(linksRow)
-    peek.className = 'peek ' + card.dataset.galaxyClass
+    peek.className = 'peek ' + card.dataset.armClass
     peek.hidden = false
     peek.replaceChildren(...parts)
     place(node, centerFirst)
@@ -219,24 +219,24 @@
     clearSelection(false)
     let shown = 0
     const visible = new Set()
-    const visibleGalaxies = new Set()
+    const visibleArms = new Set()
     for (const card of cards) {
-      const okGalaxy = activeGalaxy === '' || card.dataset.galaxy === activeGalaxy
+      const okArm = activeArm === '' || card.dataset.arm === activeArm
       const okStatus = activeStatus === '' || card.dataset.status === activeStatus
-      const show = okGalaxy && okStatus
+      const show = okArm && okStatus
       card.hidden = !show
       if (show) {
         shown += 1
         visible.add(card.dataset.project)
-        visibleGalaxies.add(card.dataset.galaxy)
+        visibleArms.add(card.dataset.arm)
       }
     }
-    for (const group of all('.galaxy-group[data-galaxy]', root)) {
+    for (const group of all('.arm-group[data-arm]', root)) {
       const hasCard = all('.card[data-project]:not([hidden])', group).length > 0
       group.hidden = !hasCard
     }
-    for (const layer of all('.galaxy-layer[data-galaxy], .phone-galaxy[data-galaxy]', atlas)) {
-      layer.toggleAttribute('hidden', !visibleGalaxies.has(layer.dataset.galaxy))
+    for (const layer of all('.arm-layer[data-arm]', atlas)) {
+      layer.toggleAttribute('hidden', !visibleArms.has(layer.dataset.arm))
     }
     for (const node of all('.body-node[data-project]', atlas)) {
       node.toggleAttribute('hidden', !visible.has(node.dataset.project))
@@ -244,8 +244,8 @@
     for (const edge of all('.edge[data-from]', atlas)) {
       edge.toggleAttribute('hidden', !(visible.has(edge.dataset.from) && visible.has(edge.dataset.to)))
     }
-    for (const btn of all('button[data-filter-galaxy]', controls)) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.filterGalaxy === activeGalaxy))
+    for (const btn of all('button[data-filter-arm]', controls)) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.filterArm === activeArm))
     }
     for (const btn of all('button[data-filter-status]', controls)) {
       btn.setAttribute('aria-pressed', String(btn.dataset.filterStatus === activeStatus))
@@ -260,7 +260,7 @@
 
   const resetFilters = () => {
     const empty = ''
-    activeGalaxy = empty
+    activeArm = empty
     activeStatus = empty
     applyFilters(true)
   }
@@ -269,8 +269,8 @@
   controls.addEventListener('click', event => {
     const btn = event.target.closest('button')
     if (!btn) return
-    if ('filterGalaxy' in btn.dataset) {
-      activeGalaxy = btn.dataset.filterGalaxy
+    if ('filterArm' in btn.dataset) {
+      activeArm = btn.dataset.filterArm
       applyFilters(true)
     } else if ('filterStatus' in btn.dataset) {
       activeStatus = btn.dataset.filterStatus
@@ -290,6 +290,14 @@
     if (!target || !root.contains(target)) return
     if (target.closest('[hidden]')) resetFilters()
   })
+
+  // The galaxy turns into place once, when it first comes into view.
+  const arrival = new IntersectionObserver(seen => {
+    if (!seen.some(entry => entry.isIntersecting)) return
+    atlas.classList.add('arrive')
+    arrival.disconnect()
+  })
+  arrival.observe(atlas)
 
   for (const hint of all('.js-only', root)) hint.hidden = false
   applyFilters(false)

@@ -1,4 +1,4 @@
-"""Projects page: cosmic map and complete text version from configuration and data.
+"""Projects page: star map of one galaxy and complete text version from configuration and data.
 
 python3 -m tools.projects_page CONFIGURATION pages          # write the bilingual Quarto pages
 python3 -m tools.projects_page CONFIGURATION markdown OUT   # write complete standalone Markdown copies
@@ -10,6 +10,7 @@ import argparse
 from html import escape
 import math
 from pathlib import Path
+import random
 from string import Template
 
 from tools import settings
@@ -79,10 +80,10 @@ class Catalog:
         self.config = settings.load(config_path)
         self.data = settings.load(ROOT / self.config['data'])
         self.map = self.config['map']
-        self.galaxies = self.data['galaxies']
+        self.arms = self.data['arms']
         self.items = self.data['entries']
         self.relations = self.data['relations']
-        self.galaxy_by_id = {g['id']: g for g in self.galaxies}
+        self.arm_by_id = {g['id']: g for g in self.arms}
         self.project_by_id = {p['id']: p for p in self.items}
         self.validate()
 
@@ -102,19 +103,21 @@ class Catalog:
             require(list(t['visibilities']) == vis_keys, f'Visibilities mismatch: {lang}')
             require(list(t['edgeKinds']) == edge_keys, f'Edge kinds mismatch: {lang}')
             require(list(t['edgeStates']) == state_keys, f'Edge states mismatch: {lang}')
-        require(set(self.map['radiiWide']) == set(body_keys), 'Wide radii mismatch body kinds')
-        require(set(self.map['radiiPhone']) == set(body_keys), 'Phone radii mismatch body kinds')
+        for name, layout in self.map['layouts'].items():
+            require(set(layout['radii']) == set(body_keys), f'Radii mismatch body kinds: {name}')
+        require(set(self.map['legendRadii']) == set(body_keys), 'Legend radii mismatch body kinds')
+        require(set(self.map['spikeRatio']) <= set(body_keys), 'Unknown spike body kind')
         require(set(self.map['haloOffset']) <= set(body_keys), 'Unknown halo body kind')
         require(set(self.map['legendHaloOffset']) <= set(body_keys), 'Unknown legend halo body kind')
         require(set(self.map['statusRingOffset']) <= set(status_keys), 'Unknown status ring key')
         require(set(self.map['legendStatusRingOffset']) <= set(status_keys), 'Unknown legend status ring key')
-        require(len(self.galaxy_by_id) == len(self.galaxies), 'Repeated group identifier')
+        require(len(self.arm_by_id) == len(self.arms), 'Repeated group identifier')
         require(len(self.project_by_id) == len(self.items), 'Repeated entry identifier')
         require(set(self.data['overview']) == lang_set, 'Overview languages mismatch')
-        for g in self.galaxies:
+        for g in self.arms:
             require(set(g['texts']) == lang_set, f'Group languages mismatch: {g["id"]}')
         for p in self.items:
-            require(p['galaxy'] in self.galaxy_by_id, f'Unknown group: {p["galaxy"]}')
+            require(p['arm'] in self.arm_by_id, f'Unknown group: {p["arm"]}')
             require(p['body'] in body_keys, f'Unknown body kind: {p["id"]}')
             require(p['status'] in status_keys, f'Unknown status: {p["id"]}')
             require(p['visibility'] in vis_keys, f'Unknown visibility: {p["id"]}')
@@ -134,46 +137,56 @@ class Catalog:
             require(rel['state'] in state_keys, f'Unknown relation state: {pair}')
             require(pair not in seen_edges, f'Duplicate relation: {pair}')
             seen_edges.add(pair)
-        for lang in langs:
-            self.check_wide_layout(lang)
+        for name in self.map['layouts']:
+            self.check_distances(name)
+            for lang in langs:
+                self.check_labels(name, lang)
 
-    def wide_label_box(self, project, lang):
-        m = self.map
-        r = m['radiiWide'][project['body']]
-        cx, cy, side = project['wide']['x'], project['wide']['y'], project['wide']['side']
-        width = len(project['texts'][lang]['shortName']) * m['charWidthPx'] + m['labelPadPx'] * 2
-        height = m['labelHeightPx']
+    def label_place(self, project, name):
+        """Anchor point of a label and how its text runs from there."""
+        m = self.map['layouts'][name]
+        r = m['radii'][project['body']]
+        place = project['places'][name]
+        x, y, side = place['x'], place['y'], place['side']
         if side == 'above':
-            y1 = cy - r - m['labelGapAbove']
-            return (cx - width / 2, y1 - height, cx + width / 2, y1)
+            return x, y - r - m['labelGapAbove'], 'middle'
         if side == 'below':
-            y0 = cy + r + m['labelGapBelow'] - height
-            return (cx - width / 2, y0, cx + width / 2, y0 + height)
+            return x, y + r + m['labelGapBelow'], 'middle'
         if side == 'right':
-            x0 = cx + r + m['labelGapSide']
-            return (x0, cy - height / 2, x0 + width, cy + height / 2)
-        x1 = cx - r - m['labelGapSide']
-        return (x1 - width, cy - height / 2, x1, cy + height / 2)
+            return x + r + m['labelGapSide'], y + m['labelSideShiftY'], 'start'
+        return x - r - m['labelGapSide'], y + m['labelSideShiftY'], 'end'
 
-    def check_wide_layout(self, lang):
-        m = self.map
-        labels = [(p['id'], self.wide_label_box(p, lang)) for p in self.items]
-        outer = max(m['focusRingOffset'], *m['haloOffset'].values())
+    def label_box(self, project, name, lang):
+        m = self.map['layouts'][name]
+        x, y, anchor = self.label_place(project, name)
+        width = len(project['texts'][lang]['shortName']) * m['charWidth'] + m['labelPad'] * 2
+        left = x - {'start': 0, 'middle': width / 2, 'end': width}[anchor]
+        return left, y - m['labelHeight'] + m['labelSideShiftY'], left + width, y + m['labelSideShiftY']
+
+    def check_distances(self, name):
+        """The areas for finger and pointer do not overlap."""
+        reach = self.map['layouts'][name]['hitMinRadius']
+        for i, a in enumerate(self.items):
+            for b in self.items[i + 1:]:
+                pa, pb = a['places'][name], b['places'][name]
+                require(math.hypot(pa['x'] - pb['x'], pa['y'] - pb['y']) >= reach + reach, f'Stars too close ({name}): {a["id"]} vs {b["id"]}')
+
+    def check_labels(self, name, lang):
+        m = self.map['layouts'][name]
+        labels = [(p['id'], self.label_box(p, name, lang)) for p in self.items]
         spheres = []
         for p in self.items:
-            r = m['radiiWide'][p['body']] + outer
-            cx, cy = p['wide']['x'], p['wide']['y']
-            spheres.append((p['id'], (cx - r, cy - r, cx + r, cy + r)))
-        for pid, box in labels:
-            x0, y0, x1, y1 = box
-            require(x0 >= 0 and y0 >= 0 and x1 <= m['wideWidth'] and y1 <= m['wideHeight'],
-                    f'Label outside canvas ({lang}): {pid}')
+            r = m['radii'][p['body']] + self.map['focusRingOffset']
+            x, y = p['places'][name]['x'], p['places'][name]['y']
+            spheres.append((p['id'], (x - r, y - r, x + r, y + r)))
+        for pid, (x0, y0, x1, y1) in labels:
+            require(x0 >= 0 and y0 >= 0 and x1 <= m['width'] and y1 <= m['height'], f'Label outside the map ({name}, {lang}): {pid}')
         for i, (id_a, box_a) in enumerate(labels):
             for id_b, box_b in labels[i + 1:]:
-                require(not boxes_touch(box_a, box_b), f'Labels overlap ({lang}): {id_a} vs {id_b}')
+                require(not boxes_touch(box_a, box_b), f'Labels overlap ({name}, {lang}): {id_a} vs {id_b}')
             for sid, sbox in spheres:
                 if sid != id_a:
-                    require(not boxes_touch(box_a, sbox), f'Label overlaps sphere ({lang}): {id_a} vs {sid}')
+                    require(not boxes_touch(box_a, sbox), f'Label overlaps star ({name}, {lang}): {id_a} vs {sid}')
 
     def format_date(self, iso_date, lang):
         t = self.config['languages'][lang]
@@ -186,9 +199,9 @@ class Catalog:
     def style_text(self):
         root_cls = 'aa-' + self.config['pageSlug']
         panel = self.config['panel']
-        galaxy_rules = '\n'.join(
+        arm_rules = '\n'.join(
             f'.{root_cls} .g-{g["id"]} {{ --g: {g["color"]}; }}'
-            for g in self.galaxies
+            for g in self.arms
         )
         badge_rules = '\n'.join(
             f'.{root_cls} .badge-{name} {{ background: {style["background"]}; border-color: {style["border"]}; }}'
@@ -203,7 +216,7 @@ class Catalog:
             'wideBreak': self.config['wideBreak'],
             'peekHeightVar': panel['heightVar'],
             'peekTopVar': panel['topVar'],
-            'galaxyRules': galaxy_rules,
+            'armRules': arm_rules,
             'badgeRules': badge_rules,
             'edgeDashRules': edge_dash_rules,
         }
@@ -212,23 +225,6 @@ class Catalog:
 
     def script_text(self):
         return (ROOT / self.config['files']['script']).read_text(encoding='utf-8')
-
-    def drawn_relations(self):
-        return [rel for rel in self.relations if rel['draw'] == 'map']
-
-    def omitted_note(self, lang):
-        omitted = [rel for rel in self.relations if rel['draw'] != 'map']
-        if not omitted:
-            return ''
-        t = self.config['languages'][lang]
-        names = list(dict.fromkeys(
-            self.project_by_id[rel['from']]['texts'][lang]['name'] for rel in omitted
-        ))
-        if len(names) == 1:
-            joined = names[0]
-        else:
-            joined = ', '.join(names[:-1]) + f' {t["listConjunction"]} ' + names[-1]
-        return t['omittedEdgesNote'].format(projects=joined)
 
     def status_counts(self, lang):
         t = self.config['languages'][lang]
@@ -251,124 +247,126 @@ class Catalog:
                     bucket.append((rel['to'], planned))
         return subproject_of, incoming, subprojects, outgoing
 
-    def svg_edge(self, rel, pts, r0, r1, far):
-        m = self.map
-        trimmed = trim_curve(pts, r0 + m['edgeStartPad'], r1 + m['edgeEndPad'], m['curveSamples'])
-        cmd = 'C' if len(trimmed) > 2 and len(trimmed) % 2 == 0 else 'Q'
-        path_d = f'M{fmt(trimmed[0][0])} {fmt(trimmed[0][1])}{cmd}' + ' '.join(f'{fmt(p[0])} {fmt(p[1])}' for p in trimmed[1:])
+    def in_galaxy(self, name, radius, angle):
+        """A point of the tilted disc, from its distance to the centre (1 is the rim) and its angle."""
+        m = self.map['layouts'][name]
+        x, y = m['scaleX'] * radius * math.cos(angle), m['scaleY'] * radius * math.sin(angle)
+        tilt = math.radians(m['tilt'])
+        return m['centerX'] + x * math.cos(tilt) - y * math.sin(tilt), m['centerY'] + x * math.sin(tilt) + y * math.cos(tilt)
+
+    def arm_polar(self, arm, along):
+        """Distance and angle of the middle of a spiral arm; along runs from 0 at the centre to 1 at the rim."""
+        g = self.map['galaxy']
+        return math.exp(g['growth'] * (along - 1)), math.radians(arm['angle'] + g['sweep'] * along)
+
+    def scatter(self, dice):
+        """A random number between -1 and 1 that is mostly small. Only random() gives the same numbers in every Python."""
+        draws = self.map['galaxy']['scatterDraws']
+        return sum(dice.random() * 2 - 1 for _ in range(draws)) / draws
+
+    def dots(self, name, points, kind):
+        """Many small stars as one path: a line of no length with round ends is a dot."""
+        m = self.map['layouts'][name]
+        inside = [(round(x), round(y)) for x, y in points]
+        steps = ''.join(f'M{x} {y}h0' for x, y in inside if 0 <= x <= m['width'] and 0 <= y <= m['height'])
+        return f'<path class="dots {kind}" d="{steps}"/>'
+
+    def svg_space(self, name, lang):
+        """The galaxy behind the projects: field stars, centre, measuring rings and frame. Decoration only."""
+        m, g = self.map['layouts'][name], self.map['galaxy']
+        dice = random.Random(g['seed'])
+        cx, cy, w, h = m['centerX'], m['centerY'], m['width'], m['height']
+        field = [(dice.random() * w, dice.random() * h) for _ in range(m['fieldStars'])]
+        bulge = [self.in_galaxy(name, m['bulgeRadius'] * dice.random() ** g['bulgeDensity'], dice.random() * math.tau) for _ in range(m['bulgeStars'])]
+        turn = f'transform="rotate({m["tilt"]} {cx} {cy})"'
+        rings = ''.join(f'<ellipse class="ring" cx="{cx}" cy="{cy}" rx="{fmt(m["scaleX"] * r)}" ry="{fmt(m["scaleY"] * r)}" {turn}/>' for r in m['rings'])
+        rim = m['tickRing']
+        ticks = f'<ellipse class="ticks" cx="{cx}" cy="{cy}" rx="{fmt(m["scaleX"] * rim)}" ry="{fmt(m["scaleY"] * rim)}" {turn}/>'
+        a, c = m['frameInset'], m['frameCorner']
+        frame = (f'<path class="frame" d="M{a} {a + c}V{a}H{a + c}M{w - a - c} {a}H{w - a}V{a + c}'
+                 f'M{w - a} {h - a - c}V{h - a}H{w - a - c}M{a + c} {h - a}H{a}V{h - a - c}"/>')
+        core = (f'<ellipse class="core" cx="{cx}" cy="{cy}" rx="{m["coreRadius"]}" ry="{fmt(m["coreRadius"] * m["bulgeAspect"])}" fill="url(#pg-core)" {turn}/>')
+        label = f'<text class="core-label" x="{cx}" y="{cy + m["coreLabelShiftY"]}">{escape(self.config["languages"][lang]["coreLabel"])}</text>'
+        return (f'<g class="space" aria-hidden="true">{self.dots(name, field, "field")}{rings}{ticks}{frame}</g>'
+                f'<g class="disc" aria-hidden="true">{core}{self.dots(name, bulge, "bulge")}{label}</g>')
+
+    def svg_arm(self, name, arm, lang):
+        """One spiral arm: its light, its dust and its title."""
+        m, g = self.map['layouts'][name], self.map['galaxy']
+        steps = g['curvePoints']
+        middle = [self.in_galaxy(name, *self.arm_polar(arm, k / steps)) for k in range(steps + 1)]
+        line = 'M' + 'L'.join(f'{fmt(x)} {fmt(y)}' for x, y in middle)
+        dice = random.Random(g['seed'] + arm['angle'])
+        dust = []
+        for kind, share in g['dustShares'].items():
+            points = []
+            for _ in range(round(m['dustPerArm'] * share)):
+                radius, angle = self.arm_polar(arm, dice.random() ** g['dustOutward'])
+                points.append(self.in_galaxy(name, radius * (1 + g['scatterRadius'] * self.scatter(dice)), angle + g['scatterAngle'] * self.scatter(dice)))
+            dust.append(self.dots(name, points, kind))
+        title = arm['title'][name]
+        return (f'<g class="arm-layer g-{arm["id"]}" data-arm="{arm["id"]}" aria-hidden="true">'
+                f'<g class="disc"><path class="glow-wide" d="{line}"/><path class="glow-narrow" d="{line}"/>{"".join(dust)}</g>'
+                f'<text class="arm-title" text-anchor="{title["anchor"]}" x="{title["x"]}" y="{title["y"]}">{escape(arm["texts"][lang]["name"])}</text></g>')
+
+    def svg_edge(self, rel, name):
+        m, layout = self.map, self.map['layouts'][name]
+        a, b = self.project_by_id[rel['from']], self.project_by_id[rel['to']]
+        pa, pb = ((p['places'][name]['x'], p['places'][name]['y']) for p in (a, b))
+        # All curves bend the same way, like the arms; so two opposite relations never lie on each other.
+        mid = quadratic_mid(pa, pb, math.dist(pa, pb) * layout['swirl'])
+        trimmed = trim_curve([pa, mid, pb], layout['radii'][a['body']] + m['edgeStartPad'], layout['radii'][b['body']] + m['edgeEndPad'], m['curveSamples'])
+        path_d = f'M{fmt(trimmed[0][0])} {fmt(trimmed[0][1])}Q' + ' '.join(f'{fmt(x)} {fmt(y)}' for x, y in trimmed[1:])
         tip, tail = trimmed[-1], trimmed[-2]
         angle = math.atan2(tip[1] - tail[1], tip[0] - tail[0])
         alen, aang = m['arrowLength'], m['arrowAngle']
         left = (tip[0] - alen * math.cos(angle + aang), tip[1] - alen * math.sin(angle + aang))
         right = (tip[0] - alen * math.cos(angle - aang), tip[1] - alen * math.sin(angle - aang))
         head = f'<path class="head" d="M{fmt(left[0])} {fmt(left[1])}L{fmt(tip[0])} {fmt(tip[1])}L{fmt(right[0])} {fmt(right[1])}Z"/>'
-        if far:
-            steps = [bezier_point(trimmed, k / m['curveSamples']) for k in range(m['curveSamples'] + 1)]
-            total = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(steps, steps[1:]))
-            require(total > 0, 'Zero-length edge')
-            share = round(m['phoneEndDash'] * 100 / total, 1)
-            gap = round(max(0, 100 - 2 * share), 1)
-            body = f'<path class="ends" pathLength="100" stroke-dasharray="{share} {gap} {share}" d="{path_d}"/><path class="whole" d="{path_d}"/>'
-        else:
-            body = f'<path d="{path_d}"/>'
-        src_galaxy = self.project_by_id[rel['from']]['galaxy']
-        return (f'<g class="edge {rel["kind"]} {rel["state"]} g-{src_galaxy}" '
-                f'data-from="{rel["from"]}" data-to="{rel["to"]}" data-state="{rel["state"]}">{body}{head}</g>')
+        return (f'<g class="edge {rel["kind"]} {rel["state"]} g-{a["arm"]}" '
+                f'data-from="{rel["from"]}" data-to="{rel["to"]}" data-state="{rel["state"]}"><path d="{path_d}"/>'
+                f'<path class="pulse" pathLength="100" d="{path_d}"/>{head}</g>')
 
-    def svg_node(self, project, cx, cy, r, label_svg, hit_svg, lang):
+    def star_shape(self, arm_id, body, x, y, r):
+        """The visible star: light around it, rays for a giant, and the bright disc."""
+        m = self.map
+        out = f'<circle class="glow" cx="{x}" cy="{y}" r="{fmt(r * m["glowRatio"])}" fill="url(#gl-{arm_id})"/>'
+        if body in m['spikeRatio']:
+            far, near = r * m['spikeRatio'][body], r * m['spikeWaist']
+            corners = ((0, -far), (near, -near), (far, 0), (near, near), (0, far), (-near, near), (-far, 0), (-near, -near))
+            out += '<path class="spikes" d="M' + 'L'.join(f'{fmt(x + dx)} {fmt(y + dy)}' for dx, dy in corners) + 'Z"/>'
+        return out + f'<circle class="globe" cx="{x}" cy="{y}" r="{r}" fill="url(#pg-{arm_id})"/>'
+
+    def svg_node(self, project, name, lang):
+        m, layout = self.map, self.map['layouts'][name]
         t = self.config['languages'][lang]
         text = project['texts'][lang]
-        gname = self.galaxy_by_id[project['galaxy']]['texts'][lang]['name']
-        aria = f'{text["name"]}, {gname}, {t["bodies"][project["body"]]}, {t["statuses"][project["status"]]}'
-        m = self.map
+        x, y, r = project['places'][name]['x'], project['places'][name]['y'], layout['radii'][project['body']]
+        aria = f'{text["name"]}, {self.arm_by_id[project["arm"]]["texts"][lang]["name"]}, {t["bodies"][project["body"]]}, {t["statuses"][project["status"]]}'
         prefix = self.config['panel']['entryPrefix']
-        ring = (f'<circle class="halo" cx="{cx}" cy="{cy}" r="{r + m["haloOffset"][project["body"]]}"/>'
+        hit = f'<circle class="hit" cx="{x}" cy="{y}" r="{max(layout["hitMinRadius"], r + layout["hitExtra"])}"/>'
+        ring = (f'<circle class="halo" cx="{x}" cy="{y}" r="{r + m["haloOffset"][project["body"]]}"/>'
                 if project['body'] in m['haloOffset'] else '')
-        status_ring = (f'<circle class="dormant-ring" cx="{cx}" cy="{cy}" r="{r + m["statusRingOffset"][project["status"]]}"/>'
+        status_ring = (f'<circle class="dormant-ring" cx="{x}" cy="{y}" r="{r + m["statusRingOffset"][project["status"]]}"/>'
                        if project['status'] in m['statusRingOffset'] else '')
-        focus_ring = f'<circle class="focus-ring" cx="{cx}" cy="{cy}" r="{r + m["focusRingOffset"]}"/>'
-        globe = f'<circle class="globe" cx="{cx}" cy="{cy}" r="{r}" fill="url(#pg-{project["galaxy"]})"/>'
-        return (f'<a href="#{prefix}{project["id"]}" class="body-node g-{project["galaxy"]}" '
-                f'data-project="{project["id"]}" data-galaxy="{project["galaxy"]}" data-status="{project["status"]}" '
-                f'aria-label="{escape(aria, quote=True)}">{hit_svg}{ring}{status_ring}{focus_ring}{globe}{label_svg}</a>')
+        focus_ring = f'<circle class="focus-ring" cx="{x}" cy="{y}" r="{r + m["focusRingOffset"]}"/>'
+        reticle = f'<circle class="reticle" pathLength="100" cx="{x}" cy="{y}" r="{r + m["reticleOffset"]}"/>'
+        lx, ly, anchor = self.label_place(project, name)
+        label = f'<text class="name" text-anchor="{anchor}" x="{lx}" y="{ly}">{escape(text["shortName"])}</text>'
+        return (f'<a href="#{prefix}{project["id"]}" class="body-node g-{project["arm"]}" '
+                f'data-project="{project["id"]}" data-arm="{project["arm"]}" data-status="{project["status"]}" '
+                f'aria-label="{escape(aria, quote=True)}">{hit}{self.star_shape(project["arm"], project["body"], x, y, r)}'
+                f'{ring}{status_ring}{focus_ring}{reticle}{label}</a>')
 
-    def map_wide(self, lang):
-        m = self.map
-        t = self.config['languages'][lang]
-        map_label = t['mapLabel'].format(galaxies=len(self.galaxies))
-        out = ['<g class="starfield" aria-hidden="true">' +
-               ''.join(f'<circle cx="{s["x"]}" cy="{s["y"]}" r="{s["r"]}"/>' for s in m['starfield']) + '</g>']
-        for g in self.galaxies:
-            gname = escape(g['texts'][lang]['name'], quote=True)
-            out.append(f'<g class="galaxy-layer g-{g["id"]}" data-galaxy="{g["id"]}" aria-hidden="true">'
-                       f'<ellipse class="nebula" cx="{g["cx"]}" cy="{g["cy"]}" rx="{g["rx"]}" ry="{g["ry"]}"/>'
-                       f'<text class="galaxy-title" x="{g["labelX"]}" y="{g["labelY"]}">{gname}</text></g>')
-        for rel in self.drawn_relations():
-            a, b = self.project_by_id[rel['from']], self.project_by_id[rel['to']]
-            pa, pb = (a['wide']['x'], a['wide']['y']), (b['wide']['x'], b['wide']['y'])
-            mid = quadratic_mid(pa, pb, rel['bow'])
-            out.append(self.svg_edge(rel, [pa, mid, pb], m['radiiWide'][a['body']], m['radiiWide'][b['body']], False))
-        for p in self.items:
-            r = m['radiiWide'][p['body']]
-            cx, cy, side = p['wide']['x'], p['wide']['y'], p['wide']['side']
-            short = escape(p['texts'][lang]['shortName'], quote=True)
-            if side == 'above':
-                tx, ty, cls = cx, cy - r - m['labelGapAbove'], ''
-            elif side == 'below':
-                tx, ty, cls = cx, cy + r + m['labelGapBelow'], ''
-            elif side == 'right':
-                tx, ty, cls = cx + r + m['labelGapSide'], cy + m['labelSideShiftY'], ' align-start'
-            else:
-                tx, ty, cls = cx - r - m['labelGapSide'], cy + m['labelSideShiftY'], ' align-end'
-            hit_r = max(m['hitMinRadius'], r + m['hitExtra'])
-            hit = f'<circle class="hit" cx="{cx}" cy="{cy}" r="{hit_r}"/>'
-            label = f'<text class="name{cls}" x="{tx}" y="{ty}">{short}</text>'
-            out.append(self.svg_node(p, cx, cy, r, label, hit, lang))
-        return (f'<svg class="map wide" viewBox="0 0 {m["wideWidth"]} {m["wideHeight"]}" role="group" '
-                f'aria-label="{escape(map_label, quote=True)}">' + ''.join(out) + '</svg>')
-
-    def map_phone(self, lang):
-        m = self.map
-        t = self.config['languages'][lang]
-        map_label = t['mapLabel'].format(galaxies=len(self.galaxies))
-        col = {g['id']: m['phoneColStart'] + idx * m['phoneColStep'] for idx, g in enumerate(self.galaxies)}
-        y = m['phoneGalaxyGap']
-        pos = {}
-        heads, nodes = [], []
-        for g in self.galaxies:
-            gname = escape(g['texts'][lang]['name'], quote=True)
-            heads.append(
-                f'<text class="phone-galaxy g-{g["id"]}" data-galaxy="{g["id"]}" '
-                f'x="{m["phoneLabelX"]}" y="{y + m["phoneHeadHeight"] / 2}">{gname}</text>'
-            )
-            y += m['phoneHeadHeight']
-            for p in self.items:
-                if p['galaxy'] != g['id']:
-                    continue
-                cx = col[g['id']]
-                r = m['radiiPhone'][p['body']]
-                cy = y + m['phoneRowHeight'] / 2
-                pos[p['id']] = (cx, cy, r)
-                short = escape(p['texts'][lang]['shortName'], quote=True)
-                hit = f'<rect class="hit" x="0" y="{fmt(cy - m["phoneHitHeight"] / 2)}" width="{m["phoneWidth"]}" height="{m["phoneHitHeight"]}"/>'
-                leader = f'<path class="leader" d="M{fmt(cx + r + m["edgeStartPad"])} {fmt(cy)}H{m["phoneLeaderEnd"]}"/>'
-                label = f'{leader}<text class="name" x="{m["phoneLabelX"]}" y="{fmt(cy + m["phoneLabelShiftY"])}">{short}</text>'
-                nodes.append(self.svg_node(p, cx, fmt(cy), r, label, hit, lang))
-                y += m['phoneRowHeight']
-            y += m['phoneGalaxyGap']
-        edges = []
-        for rel in self.drawn_relations():
-            (x0, y0, r0), (x1, y1, r1) = pos[rel['from']], pos[rel['to']]
-            dy = y1 - y0
-            if x0 == x1:
-                bend = m['phoneSameColBend'] if x0 <= m['phoneColStart'] + m['phoneColStep'] else -m['phoneSameColBend']
-                pts = [(x0, y0), (x0 + bend, (y0 + y1) / 2), (x1, y1)]
-            else:
-                pts = [(x0, y0), (x0, y0 + dy * m['phoneCurveFactor']), (x1, y1 - dy * m['phoneCurveFactor']), (x1, y1)]
-            edges.append(self.svg_edge(rel, pts, r0, r1, abs(dy) > m['phoneFarSpan']))
-        total_h = y + m['phonePadBottom']
-        return (f'<svg class="map phone" viewBox="0 0 {m["phoneWidth"]} {total_h}" role="group" '
-                f'aria-label="{escape(map_label, quote=True)}">' + ''.join(edges + heads + nodes) + '</svg>')
+    def svg_map(self, name, lang):
+        m = self.map['layouts'][name]
+        map_label = self.config['languages'][lang]['mapLabel'].format(arms=len(self.arms))
+        parts = [self.svg_space(name, lang)]
+        parts += [self.svg_arm(name, arm, lang) for arm in self.arms]
+        parts += [self.svg_edge(rel, name) for rel in self.relations]
+        parts += [self.svg_node(p, name, lang) for p in self.items]
+        return (f'<svg class="map {name}" viewBox="0 0 {m["width"]} {m["height"]}" role="group" '
+                f'aria-label="{escape(map_label, quote=True)}">' + ''.join(parts) + '</svg>')
 
     def legend_html(self, lang):
         m = self.map
@@ -377,19 +375,19 @@ class Catalog:
         ew, eh = m['legendEdgeWidth'], m['legendEdgeHeight']
         mid_b = bw / 2
         mid_e = eh / 2
-        first_galaxy = self.galaxies[0]['id']
+        first_arm = self.arms[0]['id']
         items = []
         for body in t['bodies']:
-            r = m['radiiPhone'][body]
+            r = m['legendRadii'][body]
             halo = (f'<circle class="halo" cx="{fmt(mid_b)}" cy="{fmt(mid_b)}" r="{r + m["legendHaloOffset"][body]}"/>'
                     if body in m['legendHaloOffset'] else '')
-            icon = f'<svg width="{bw}" height="{bh}" aria-hidden="true">{halo}<circle cx="{fmt(mid_b)}" cy="{fmt(mid_b)}" r="{r}" fill="url(#pg-{first_galaxy})"/></svg>'
+            icon = f'<svg width="{bw}" height="{bh}" aria-hidden="true">{self.star_shape(first_arm, body, mid_b, mid_b, r)}{halo}</svg>'
             items.append(f'<li>{icon}<span>{escape(t["bodies"][body])}</span></li>')
         dr = m['legendStatusRadius']
         for st, offset in m['legendStatusRingOffset'].items():
-            status_icon = (f'<svg width="{bw}" height="{bh}" class="g-{first_galaxy}" aria-hidden="true">'
+            status_icon = (f'<svg width="{bw}" height="{bh}" class="g-{first_arm}" aria-hidden="true">'
                            f'<circle class="dormant-ring" cx="{fmt(mid_b)}" cy="{fmt(mid_b)}" r="{dr + offset}"/>'
-                           f'<circle cx="{fmt(mid_b)}" cy="{fmt(mid_b)}" r="{dr}" fill="url(#pg-{first_galaxy})"/></svg>')
+                           f'<circle cx="{fmt(mid_b)}" cy="{fmt(mid_b)}" r="{dr}" fill="url(#pg-{first_arm})"/></svg>')
             items.append(f'<li>{status_icon}<span>{escape(t["statuses"][st])}</span></li>')
         tip_x = ew - m['edgeEndPad']
         al = m['arrowLength']
@@ -440,9 +438,9 @@ class Catalog:
         if project['publicLinks']:
             pub_links = ''.join(f'<li><a href="{escape(lk["url"], quote=True)}">{escape(lk["label"][lang])}</a></li>' for lk in project['publicLinks'])
             pub_block = f'<div><dt>{escape(t["linksLabel"])}</dt><dd><ul class="public-links">{pub_links}</ul></dd></div>'
-        return (f'<article id="{prefix}{project["id"]}" class="card g-{project["galaxy"]}" '
-                f'data-project="{project["id"]}" data-galaxy="{project["galaxy"]}" data-status="{project["status"]}" '
-                f'data-galaxy-class="g-{project["galaxy"]}" '
+        return (f'<article id="{prefix}{project["id"]}" class="card g-{project["arm"]}" '
+                f'data-project="{project["id"]}" data-arm="{project["arm"]}" data-status="{project["status"]}" '
+                f'data-arm-class="g-{project["arm"]}" '
                 f'data-name="{escape(text["name"], quote=True)}" '
                 f'data-purpose="{escape(text["purpose"], quote=True)}" '
                 f'data-state="{escape(text["state"], quote=True)}" '
@@ -468,24 +466,26 @@ class Catalog:
         t = self.config['languages'][lang]
         ov = self.data['overview'][lang]
         m = self.map
-        summary = t['countSummary'].format(total=len(self.items), galaxies=len(self.galaxies), **self.status_counts(lang))
+        summary = t['countSummary'].format(total=len(self.items), arms=len(self.arms), **self.status_counts(lang))
         defs = ''.join(
-            f'<radialGradient id="pg-{g["id"]}" cx="{m["gradientCx"]}" cy="{m["gradientCy"]}" r="{m["gradientR"]}">'
-            f'<stop class="s0"/><stop class="s1 g-{g["id"]}" offset="{m["gradientMidOffset"]}"/><stop class="s2" offset="1"/></radialGradient>'
-            for g in self.galaxies)
+            f'<radialGradient id="pg-{g["id"]}" class="g-{g["id"]}"><stop class="s0"/><stop class="s0" offset="{m["globeWhite"]}"/><stop class="s1" offset="1"/></radialGradient>'
+            f'<radialGradient id="gl-{g["id"]}" class="g-{g["id"]}"><stop class="s1"/><stop class="s1 fade" offset="{m["glowFade"]}"/><stop class="s1 out" offset="1"/></radialGradient>'
+            for g in self.arms)
+        defs += (f'<radialGradient id="pg-core"><stop class="c0"/><stop class="c1" offset="{m["coreWhite"]}"/>'
+                 f'<stop class="c2" offset="{m["coreFade"]}"/><stop class="c2 out" offset="1"/></radialGradient>')
         tiles = ''.join(
             f'<li class="g-{g["id"]}"><a href="#g-{g["id"]}"><strong>{escape(g["texts"][lang]["name"])}</strong>'
             f'<span>{escape(g["texts"][lang]["summary"])}</span></a></li>'
-            for g in self.galaxies)
-        g_buttons = f'<button type="button" data-filter-galaxy="" aria-pressed="true">{escape(t["filterAll"])}</button>' + ''.join(
-            f'<button type="button" data-filter-galaxy="{g["id"]}" aria-pressed="false">{escape(g["texts"][lang]["name"])}</button>'
-            for g in self.galaxies)
+            for g in self.arms)
+        g_buttons = f'<button type="button" data-filter-arm="" aria-pressed="true">{escape(t["filterAll"])}</button>' + ''.join(
+            f'<button type="button" data-filter-arm="{g["id"]}" aria-pressed="false">{escape(g["texts"][lang]["name"])}</button>'
+            for g in self.arms)
         s_buttons = f'<button type="button" data-filter-status="" aria-pressed="true">{escape(t["filterAll"])}</button>' + ''.join(
             f'<button type="button" data-filter-status="{st}" aria-pressed="false">{escape(t["statuses"][st])}</button>'
             for st in t['statuses'])
         controls = (f'<div class="controls" hidden role="region" aria-label="{escape(t["filterRegionLabel"], quote=True)}">'
-                    f'<div class="control-group" role="group" aria-label="{escape(t["filterGalaxyLabel"], quote=True)}">'
-                    f'<span class="control-label">{escape(t["filterGalaxyLabel"])}</span>{g_buttons}</div>'
+                    f'<div class="control-group" role="group" aria-label="{escape(t["filterArmLabel"], quote=True)}">'
+                    f'<span class="control-label">{escape(t["filterArmLabel"])}</span>{g_buttons}</div>'
                     f'<div class="control-group" role="group" aria-label="{escape(t["filterStatusLabel"], quote=True)}">'
                     f'<span class="control-label">{escape(t["filterStatusLabel"])}</span>{s_buttons}</div>'
                     f'<button type="button" data-reset="1">{escape(t["resetLabel"])}</button>'
@@ -509,17 +509,15 @@ class Catalog:
             f'data-no-links-label="{escape(t["noLinksLabel"], quote=True)}"',
         ))
         groups = []
-        for g in self.galaxies:
-            cards = ''.join(self.card_html(p, lang) for p in self.items if p['galaxy'] == g['id'])
+        for g in self.arms:
+            cards = ''.join(self.card_html(p, lang) for p in self.items if p['arm'] == g['id'])
             groups.append(
-                f'<section id="g-{g["id"]}" class="galaxy-group g-{g["id"]}" data-galaxy="{g["id"]}" aria-labelledby="hg-{g["id"]}">'
+                f'<section id="g-{g["id"]}" class="arm-group g-{g["id"]}" data-arm="{g["id"]}" aria-labelledby="hg-{g["id"]}">'
                 f'<h3 id="hg-{g["id"]}">{escape(g["texts"][lang]["name"])}</h3>'
-                f'<p class="galaxy-summary">{escape(g["texts"][lang]["summary"])}</p>'
+                f'<p class="arm-summary">{escape(g["texts"][lang]["summary"])}</p>'
                 f'<div class="cards">{cards}</div></section>')
         updated = t['updatedLabel'].format(date=self.format_date(self.data['updated'], lang))
         root_cls = 'aa-' + self.config['pageSlug']
-        note_text = self.omitted_note(lang)
-        map_note = f'<p class="section-note map-note">{escape(note_text)}</p>' if note_text else ''
         return '\n'.join((
             f'<style>\n{self.style_text()}</style>',
             f'<div class="{root_cls}" data-narrow-query="{escape(self.narrow_query(), quote=True)}">',
@@ -537,9 +535,8 @@ class Catalog:
             f'<p class="hint js-only" hidden>{escape(t["mapHint"])} {escape(t["mapKeys"])}</p>',
             f'<svg class="defs" width="0" height="0" aria-hidden="true"><defs>{defs}</defs></svg>',
             self.legend_html(lang),
-            *(part for part in (map_note,) if part),
             controls,
-            f'<div class="atlas" {atlas_attrs}>{self.map_wide(lang)}{self.map_phone(lang)}'
+            f'<div class="atlas" {atlas_attrs}>{"".join(self.svg_map(name, lang) for name in self.map["layouts"])}'
             f'<div id="{escape(panel["id"], quote=True)}" class="peek" role="region" hidden aria-label="{escape(t["selectionLabel"], quote=True)}"></div></div>',
             f'</section>',
             f'<section id="list" tabindex="-1" aria-labelledby="h-list">',
@@ -555,18 +552,18 @@ class Catalog:
 
     def qmd(self, lang):
         t = self.config['languages'][lang]
-        return f'---\ntitle: "{t["title"]}"\ncode-tools: false\n---\n\n```{{=html}}\n{self.html_body(lang)}\n```\n'
+        return f'---\ntitle: "{t["title"]}"\ncode-tools: false\ntoc: false\n---\n\n```{{=html}}\n{self.html_body(lang)}\n```\n'
 
     def markdown(self, lang):
         t = self.config['languages'][lang]
         ov = self.data['overview'][lang]
         url = self.config['siteUrl'] + t['directory'] + self.config['pageSlug'] + '.html'
-        summary = t['countSummary'].format(total=len(self.items), galaxies=len(self.galaxies), **self.status_counts(lang))
+        summary = t['countSummary'].format(total=len(self.items), arms=len(self.arms), **self.status_counts(lang))
         lines = [f'# [{t["title"]}]({url})', '', ov['lead'], '', ov['whole'], '', ov['howToRead'], '', summary]
-        for g in self.galaxies:
+        for g in self.arms:
             lines += ['', f'## {g["texts"][lang]["name"]}', '', g['texts'][lang]['summary']]
             for p in self.items:
-                if p['galaxy'] != g['id']:
+                if p['arm'] != g['id']:
                     continue
                 tx = p['texts'][lang]
                 meta = f'{t["bodies"][p["body"]]} · {t["statuses"][p["status"]]} · {t["visibilities"][p["visibility"]]}'

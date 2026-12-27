@@ -2,7 +2,7 @@
 
 This page says what the website has to do next: the boxes for questions, the survey, the comments, the interface for bots, the page about our projects and the protected area. [MILESTONES.md](MILESTONES.md) puts every requirement into a delivery step. Nothing on this page is built yet unless the milestone says so.
 
-**Status:** version 0.5.0, 2026-12-26. Design authority: Ingo Giebel. Project lead: Dione.
+**Status:** version 0.6.0, 2026-12-27. Design authority: Ingo Giebel. Project lead: Dione.
 
 ## How to read this page
 
@@ -108,9 +108,9 @@ This page says what the website has to do next: the boxes for questions, the sur
 - **AW-POR-01** Inanna MUST get a new portrait: the same character, clothes and scene in another pose. (Decision) The design authority chose it on 2026-12-26; it is `images/inanna.webp`. (Decision)
 - **AW-POR-02** The box of Inanna (AW-BOX-01) MUST show this portrait as her avatar. (Decision) The boxes of Dione and Nisaba show their portraits from the introductions in the same way. (Proposal)
 - **AW-PRJ-01** A public page MUST present our current projects briefly: what each is for, how they belong together and what the whole is for. (Decision) The menu links to it, and the project lead checks at the configured interval that it is current. (Proposal)
-- **AW-PRJ-02** The page SHOULD show the projects as planets, stars or galaxies with their relations, in the manner of our page "What has happened". (Decision)
+- **AW-PRJ-02** The page MUST show the projects with their relations as the stars of one galaxy, with a touch of science fiction. (Decision of 2026-12-27) Each spiral arm holds one group of projects. (Proposal)
 - **AW-PRJ-03** The same contents MUST be readable as text, on a small screen, with the keyboard and by a screen reader, and the page MUST NOT load anything from foreign hosts. (Proposal)
-- **AW-PRJ-04** The design authority MUST see the texts before the first publication, because some projects are not public. (Proposal)
+- **AW-PRJ-04** The design authority MUST see the texts before the first publication, because some projects are not public. (Proposal) The design authority released the texts of the first 20 projects on 2026-12-27 and asked for Hassaleh Nexus and Hassaleh Rabt on the page. (Decision)
 
 ## 9. Protected area
 

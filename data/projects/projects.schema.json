@@ -39,7 +39,7 @@
         "additionalProperties": false
       }
     },
-    "galaxies": {
+    "arms": {
       "type": "array",
       "minItems": 1,
       "items": {
@@ -53,29 +53,65 @@
             "type": "string",
             "pattern": "^(?:#[0-9a-f]{6})$"
           },
-          "cx": {
+          "angle": {
             "type": "integer",
             "minimum": 0
           },
-          "cy": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "rx": {
-            "type": "integer",
-            "minimum": 40
-          },
-          "ry": {
-            "type": "integer",
-            "minimum": 40
-          },
-          "labelX": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "labelY": {
-            "type": "integer",
-            "minimum": 0
+          "title": {
+            "type": "object",
+            "properties": {
+              "wide": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "anchor": {
+                    "type": "string",
+                    "pattern": "^(?:start|end)$"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "anchor"
+                ],
+                "additionalProperties": false
+              },
+              "phone": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "anchor": {
+                    "type": "string",
+                    "pattern": "^(?:start|end)$"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "anchor"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "wide",
+              "phone"
+            ],
+            "additionalProperties": false
           },
           "texts": {
             "type": "object",
@@ -104,12 +140,8 @@
         "required": [
           "id",
           "color",
-          "cx",
-          "cy",
-          "rx",
-          "ry",
-          "labelX",
-          "labelY",
+          "angle",
+          "title",
           "texts"
         ],
         "additionalProperties": false
@@ -125,13 +157,13 @@
             "type": "string",
             "pattern": "^(?:[a-z0-9-]+)$"
           },
-          "galaxy": {
+          "arm": {
             "type": "string",
             "pattern": "^(?:[a-z0-9-]+)$"
           },
           "body": {
             "type": "string",
-            "pattern": "^(?:star|planet|moon)$"
+            "pattern": "^(?:giant|star|companion)$"
           },
           "status": {
             "type": "string",
@@ -145,26 +177,59 @@
             "type": "string",
             "pattern": "^(?:|[a-z0-9-]+)$"
           },
-          "wide": {
+          "places": {
             "type": "object",
             "properties": {
-              "x": {
-                "type": "integer",
-                "minimum": 20
+              "wide": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer",
+                    "minimum": 20
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 20
+                  },
+                  "side": {
+                    "type": "string",
+                    "pattern": "^(?:above|below|left|right)$"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "side"
+                ],
+                "additionalProperties": false
               },
-              "y": {
-                "type": "integer",
-                "minimum": 20
-              },
-              "side": {
-                "type": "string",
-                "pattern": "^(?:above|below|left|right)$"
+              "phone": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer",
+                    "minimum": 20
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 20
+                  },
+                  "side": {
+                    "type": "string",
+                    "pattern": "^(?:above|below|left|right)$"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "side"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
-              "x",
-              "y",
-              "side"
+              "wide",
+              "phone"
             ],
             "additionalProperties": false
           },
@@ -236,12 +301,12 @@
         },
         "required": [
           "id",
-          "galaxy",
+          "arm",
           "body",
           "status",
           "visibility",
           "parent",
-          "wide",
+          "places",
           "publicLinks",
           "texts"
         ],
@@ -266,14 +331,6 @@
             "type": "string",
             "pattern": "^(?:builds-on|subproject|feeds)$"
           },
-          "bow": {
-            "type": "number",
-            "minimum": -200
-          },
-          "draw": {
-            "type": "string",
-            "pattern": "^(?:map|list-only)$"
-          },
           "state": {
             "type": "string",
             "pattern": "^(?:existing|planned)$"
@@ -283,8 +340,6 @@
           "from",
           "to",
           "kind",
-          "bow",
-          "draw",
           "state"
         ],
         "additionalProperties": false
@@ -295,7 +350,7 @@
     "$schema",
     "updated",
     "overview",
-    "galaxies",
+    "arms",
     "entries",
     "relations"
   ],

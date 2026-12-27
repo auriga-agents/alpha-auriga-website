@@ -132,91 +132,419 @@
     "map": {
       "type": "object",
       "properties": {
-        "wideWidth": {
-          "type": "integer",
-          "minimum": 600
+        "layouts": {
+          "type": "object",
+          "properties": {
+            "wide": {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "minimum": 280
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 400
+                },
+                "centerX": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "centerY": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "scaleX": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "scaleY": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "tilt": {
+                  "type": "number",
+                  "minimum": -90
+                },
+                "radii": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "hitMinRadius": {
+                  "type": "integer",
+                  "minimum": 22
+                },
+                "hitExtra": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "swirl": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "labelGapAbove": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "labelGapBelow": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "labelGapSide": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "labelSideShiftY": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "charWidth": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "labelHeight": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "labelPad": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "dustPerArm": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "bulgeStars": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "fieldStars": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "bulgeRadius": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "coreRadius": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rings": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "tickRing": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "frameInset": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "frameCorner": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "coreLabelShiftY": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "bulgeAspect": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "width",
+                "height",
+                "centerX",
+                "centerY",
+                "scaleX",
+                "scaleY",
+                "tilt",
+                "radii",
+                "hitMinRadius",
+                "hitExtra",
+                "swirl",
+                "labelGapAbove",
+                "labelGapBelow",
+                "labelGapSide",
+                "labelSideShiftY",
+                "charWidth",
+                "labelHeight",
+                "labelPad",
+                "dustPerArm",
+                "bulgeStars",
+                "fieldStars",
+                "bulgeRadius",
+                "coreRadius",
+                "rings",
+                "tickRing",
+                "frameInset",
+                "frameCorner",
+                "coreLabelShiftY",
+                "bulgeAspect"
+              ],
+              "additionalProperties": false
+            },
+            "phone": {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "minimum": 280
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 400
+                },
+                "centerX": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "centerY": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "scaleX": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "scaleY": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "tilt": {
+                  "type": "number",
+                  "minimum": -90
+                },
+                "radii": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "hitMinRadius": {
+                  "type": "integer",
+                  "minimum": 22
+                },
+                "hitExtra": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "swirl": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "labelGapAbove": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "labelGapBelow": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "labelGapSide": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "labelSideShiftY": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "charWidth": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "labelHeight": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "labelPad": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "dustPerArm": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "bulgeStars": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "fieldStars": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "bulgeRadius": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "coreRadius": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rings": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "tickRing": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "frameInset": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "frameCorner": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "coreLabelShiftY": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "bulgeAspect": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "width",
+                "height",
+                "centerX",
+                "centerY",
+                "scaleX",
+                "scaleY",
+                "tilt",
+                "radii",
+                "hitMinRadius",
+                "hitExtra",
+                "swirl",
+                "labelGapAbove",
+                "labelGapBelow",
+                "labelGapSide",
+                "labelSideShiftY",
+                "charWidth",
+                "labelHeight",
+                "labelPad",
+                "dustPerArm",
+                "bulgeStars",
+                "fieldStars",
+                "bulgeRadius",
+                "coreRadius",
+                "rings",
+                "tickRing",
+                "frameInset",
+                "frameCorner",
+                "coreLabelShiftY",
+                "bulgeAspect"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "wide",
+            "phone"
+          ],
+          "additionalProperties": false
         },
-        "wideHeight": {
-          "type": "integer",
-          "minimum": 400
+        "galaxy": {
+          "type": "object",
+          "properties": {
+            "seed": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "growth": {
+              "type": "number",
+              "minimum": 0
+            },
+            "sweep": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "curvePoints": {
+              "type": "integer",
+              "minimum": 8
+            },
+            "scatterRadius": {
+              "type": "number",
+              "minimum": 0
+            },
+            "scatterAngle": {
+              "type": "number",
+              "minimum": 0
+            },
+            "scatterDraws": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "bulgeDensity": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dustShares": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "dustOutward": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "seed",
+            "growth",
+            "sweep",
+            "curvePoints",
+            "scatterRadius",
+            "scatterAngle",
+            "scatterDraws",
+            "bulgeDensity",
+            "dustShares",
+            "dustOutward"
+          ],
+          "additionalProperties": false
         },
-        "phoneWidth": {
-          "type": "integer",
-          "minimum": 280
-        },
-        "phoneColStart": {
-          "type": "integer",
-          "minimum": 16
-        },
-        "phoneColStep": {
-          "type": "integer",
-          "minimum": 12
-        },
-        "phoneHeadHeight": {
-          "type": "integer",
-          "minimum": 20
-        },
-        "phoneRowHeight": {
-          "type": "integer",
-          "minimum": 32
-        },
-        "phoneGalaxyGap": {
-          "type": "integer",
-          "minimum": 8
-        },
-        "phoneLeaderEnd": {
-          "type": "integer",
-          "minimum": 80
-        },
-        "phoneLabelX": {
-          "type": "integer",
-          "minimum": 90
-        },
-        "phoneLabelShiftY": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "phonePadBottom": {
-          "type": "integer",
-          "minimum": 8
-        },
-        "phoneHitHeight": {
-          "type": "integer",
-          "minimum": 24
-        },
-        "phoneFarSpan": {
-          "type": "integer",
-          "minimum": 80
-        },
-        "phoneEndDash": {
-          "type": "integer",
-          "minimum": 10
-        },
-        "phoneCurveFactor": {
+        "glowRatio": {
           "type": "number",
           "minimum": 0
         },
-        "phoneSameColBend": {
+        "spikeRatio": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "spikeWaist": {
           "type": "number",
-          "minimum": 4
-        },
-        "radiiWide": {
-          "type": "object",
-          "properties": {},
-          "required": [],
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 3
-          }
-        },
-        "radiiPhone": {
-          "type": "object",
-          "properties": {},
-          "required": [],
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 3
-          }
+          "minimum": 0
         },
         "haloOffset": {
           "type": "object",
@@ -256,38 +584,23 @@
         },
         "legendStatusRadius": {
           "type": "integer",
-          "minimum": 3
+          "minimum": 0
+        },
+        "legendRadii": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
         },
         "focusRingOffset": {
           "type": "integer",
-          "minimum": 2
+          "minimum": 0
         },
-        "hitMinRadius": {
+        "reticleOffset": {
           "type": "integer",
-          "minimum": 12
-        },
-        "hitExtra": {
-          "type": "integer",
-          "minimum": 2
-        },
-        "labelGapAbove": {
-          "type": "integer",
-          "minimum": 4
-        },
-        "labelGapBelow": {
-          "type": "integer",
-          "minimum": 10
-        },
-        "labelGapSide": {
-          "type": "integer",
-          "minimum": 4
-        },
-        "labelSideShiftY": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "curveBow": {
-          "type": "number",
           "minimum": 0
         },
         "curveSamples": {
@@ -296,152 +609,90 @@
         },
         "edgeStartPad": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 0
         },
         "edgeEndPad": {
           "type": "integer",
-          "minimum": 2
+          "minimum": 0
         },
         "arrowLength": {
-          "type": "number",
-          "minimum": 3
+          "type": "integer",
+          "minimum": 0
         },
         "arrowAngle": {
           "type": "number",
-          "minimum": 0.1
-        },
-        "charWidthPx": {
-          "type": "number",
-          "minimum": 4
-        },
-        "labelHeightPx": {
-          "type": "number",
-          "minimum": 10
-        },
-        "labelPadPx": {
-          "type": "number",
-          "minimum": 1
-        },
-        "gradientCx": {
-          "type": "string",
-          "pattern": "^(?:[0-9]+%)$"
-        },
-        "gradientCy": {
-          "type": "string",
-          "pattern": "^(?:[0-9]+%)$"
-        },
-        "gradientR": {
-          "type": "string",
-          "pattern": "^(?:[0-9]+%)$"
-        },
-        "gradientMidOffset": {
-          "type": "string",
-          "pattern": "^(?:0\\.[0-9]+)$"
-        },
-        "starfield": {
-          "type": "array",
-          "minItems": 4,
-          "items": {
-            "type": "object",
-            "properties": {
-              "x": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "y": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "r": {
-                "type": "number",
-                "minimum": 0.5
-              }
-            },
-            "required": [
-              "x",
-              "y",
-              "r"
-            ],
-            "additionalProperties": false
-          }
+          "minimum": 0
         },
         "legendEdgeWidth": {
           "type": "integer",
-          "minimum": 24
+          "minimum": 0
         },
         "legendEdgeHeight": {
           "type": "integer",
-          "minimum": 10
+          "minimum": 0
         },
         "legendBodyWidth": {
           "type": "integer",
-          "minimum": 20
+          "minimum": 0
         },
         "legendBodyHeight": {
           "type": "integer",
-          "minimum": 20
+          "minimum": 0
         },
         "legendEdgePadX": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 0
         },
         "legendArrowPadY": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 0
+        },
+        "globeWhite": {
+          "type": "number",
+          "minimum": 0
+        },
+        "glowFade": {
+          "type": "number",
+          "minimum": 0
+        },
+        "coreWhite": {
+          "type": "number",
+          "minimum": 0
+        },
+        "coreFade": {
+          "type": "number",
+          "minimum": 0
         }
       },
       "required": [
-        "wideWidth",
-        "wideHeight",
-        "phoneWidth",
-        "phoneColStart",
-        "phoneColStep",
-        "phoneHeadHeight",
-        "phoneRowHeight",
-        "phoneGalaxyGap",
-        "phoneLeaderEnd",
-        "phoneLabelX",
-        "phoneLabelShiftY",
-        "phonePadBottom",
-        "phoneHitHeight",
-        "phoneFarSpan",
-        "phoneEndDash",
-        "phoneCurveFactor",
-        "phoneSameColBend",
-        "radiiWide",
-        "radiiPhone",
+        "layouts",
+        "galaxy",
+        "glowRatio",
+        "spikeRatio",
+        "spikeWaist",
         "haloOffset",
         "legendHaloOffset",
         "statusRingOffset",
         "legendStatusRingOffset",
         "legendStatusRadius",
+        "legendRadii",
         "focusRingOffset",
-        "hitMinRadius",
-        "hitExtra",
-        "labelGapAbove",
-        "labelGapBelow",
-        "labelGapSide",
-        "labelSideShiftY",
-        "curveBow",
+        "reticleOffset",
         "curveSamples",
         "edgeStartPad",
         "edgeEndPad",
         "arrowLength",
         "arrowAngle",
-        "charWidthPx",
-        "labelHeightPx",
-        "labelPadPx",
-        "gradientCx",
-        "gradientCy",
-        "gradientR",
-        "gradientMidOffset",
-        "starfield",
         "legendEdgeWidth",
         "legendEdgeHeight",
         "legendBodyWidth",
         "legendBodyHeight",
         "legendEdgePadX",
-        "legendArrowPadY"
+        "legendArrowPadY",
+        "globeWhite",
+        "glowFade",
+        "coreWhite",
+        "coreFade"
       ],
       "additionalProperties": false
     },
@@ -480,6 +731,10 @@
             "type": "string",
             "pattern": "^(?:.+)$"
           },
+          "coreLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
           "mapHint": {
             "type": "string",
             "pattern": "^(?:.+)$"
@@ -508,7 +763,7 @@
             "type": "string",
             "pattern": "^(?:.+)$"
           },
-          "filterGalaxyLabel": {
+          "filterArmLabel": {
             "type": "string",
             "pattern": "^(?:.+)$"
           },
@@ -561,10 +816,6 @@
             "pattern": "^(?:.+)$"
           },
           "plannedMark": {
-            "type": "string",
-            "pattern": "^(?:.+)$"
-          },
-          "omittedEdgesNote": {
             "type": "string",
             "pattern": "^(?:.+)$"
           },
@@ -670,6 +921,7 @@
           "kicker",
           "mapHeading",
           "mapLabel",
+          "coreLabel",
           "mapHint",
           "mapKeys",
           "skipMap",
@@ -677,7 +929,7 @@
           "listHeading",
           "listIntro",
           "filterRegionLabel",
-          "filterGalaxyLabel",
+          "filterArmLabel",
           "filterStatusLabel",
           "filterAll",
           "filterStatusText",
@@ -691,7 +943,6 @@
           "subprojectOfLabel",
           "subprojectsLabel",
           "plannedMark",
-          "omittedEdgesNote",
           "listConjunction",
           "noLinksLabel",
           "purposeLabel",

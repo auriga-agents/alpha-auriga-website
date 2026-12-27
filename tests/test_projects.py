@@ -4,6 +4,7 @@ import copy
 from html import unescape
 from html.parser import HTMLParser
 import json
+import math
 from pathlib import Path
 import re
 import tempfile
@@ -26,6 +27,7 @@ EXPECTED_PLANNED = {
     ('vigil', 'idao'),
     ('market-intelligence-pulse', 'alpha-auriga-website'),
     ('mul-al-lul', 'hassaleh-habitat'),
+    ('hassaleh-canon', 'hassaleh-nexus'),
 }
 
 
@@ -218,16 +220,14 @@ class ProjectsSchemaAndLiteralsTest(unittest.TestCase):
         wide_break = catalog.config['wideBreak']
         css = catalog.style_text()
         self.assertIn(f'@media (max-width: {wide_break})', css)
-        for g in catalog.galaxies:
+        for g in catalog.arms:
             self.assertIn(f'.aa-projects .g-{g["id"]} {{ --g: {g["color"]}; }}', css)
         for lang, t in catalog.config['languages'].items():
-            self.assertIn('{galaxies}', t['mapLabel'])
-            self.assertIn('{projects}', t['omittedEdgesNote'])
+            self.assertIn('{arms}', t['mapLabel'])
             body = catalog.html_body(lang)
             self.assertIn(f'data-narrow-query="(max-width: {wide_break})"', body)
-            self.assertIn(t['mapLabel'].format(galaxies=len(catalog.galaxies)), unescape(body))
-            self.assertNotIn('{galaxies}', body)
-            self.assertNotIn('{projects}', body)
+            self.assertIn(t['mapLabel'].format(arms=len(catalog.arms)), unescape(body))
+            self.assertNotIn('{arms}', body)
         # Shared names stand in configuration, not duplicated as literals in code.
         for name in CODE:
             text = (ROOT / name).read_text(encoding='utf-8')
@@ -246,7 +246,7 @@ class ProjectsPageTest(unittest.TestCase):
         for lang, t in self.catalog.config['languages'].items():
             qmd = self.catalog.qmd(lang)
             self.assertEqual(qmd, second.qmd(lang))
-            self.assertIn('\ncode-tools: false\n', qmd)
+            self.assertIn('\ncode-tools: false\ntoc: false\n', qmd)
             self.assertEqual((ROOT / t['source']).read_text(encoding='utf-8'), qmd)
 
     def test_all_projects_and_relations_present_in_html_and_markdown(self):
@@ -269,10 +269,10 @@ class ProjectsPageTest(unittest.TestCase):
                 self.assertEqual(parsed.heads[0], 2)
                 for a, b in zip(parsed.heads, parsed.heads[1:]):
                     self.assertLessEqual(b - a, 1, lang)
-                # Markdown sections match project and galaxy entries independently
-                md_galaxies = re.findall(r'^## (.+)$', md, flags=re.M)
+                # Markdown sections match project and spiral arm entries independently
+                md_arms = re.findall(r'^## (.+)$', md, flags=re.M)
                 md_projects = re.findall(r'^### (.+)$', md, flags=re.M)
-                self.assertEqual(md_galaxies, [g['texts'][lang]['name'] for g in self.catalog.galaxies])
+                self.assertEqual(md_arms, [g['texts'][lang]['name'] for g in self.catalog.arms])
                 self.assertEqual(md_projects, [p['texts'][lang]['name'] for p in self.catalog.items])
                 # Complete content in both HTML text section and standalone Markdown
                 plain_html = unescape(html)
@@ -326,8 +326,8 @@ class ProjectsPageTest(unittest.TestCase):
         prefix = self.catalog.config['panel']['entryPrefix']
         actual_planned = {(r['from'], r['to']) for r in self.catalog.relations if r['state'] == 'planned'}
         self.assertEqual(actual_planned, EXPECTED_PLANNED)
-        drawn_planned = {(r['from'], r['to']) for r in self.catalog.drawn_relations() if r['state'] == 'planned'}
-        drawn_existing = {(r['from'], r['to']) for r in self.catalog.drawn_relations() if r['state'] == 'existing'}
+        drawn_planned = {(r['from'], r['to']) for r in self.catalog.relations if r['state'] == 'planned'}
+        drawn_existing = {(r['from'], r['to']) for r in self.catalog.relations if r['state'] == 'existing'}
 
         for lang, t in self.catalog.config['languages'].items():
             mark = t['plannedMark']
@@ -409,20 +409,55 @@ class ProjectsPageTest(unittest.TestCase):
                     ]
                     self.assertEqual(md_items, expected_md_items, (lang, pid, label))
 
-    def test_undrawn_relations_are_noted_and_stay_complete_in_lists(self):
-        prefix = self.catalog.config['panel']['entryPrefix']
-        drawn = self.catalog.drawn_relations()
-        omitted = [rel for rel in self.catalog.relations if rel['draw'] != 'map']
+    def test_both_maps_draw_every_relation(self):
         for lang in self.catalog.config['languages']:
             html = self.catalog.html_body(lang)
-            self.assertEqual(html.count('data-from="'), len(drawn) * 2)  # wide SVG and phone SVG
-            if omitted:
-                self.assertIn(self.catalog.omitted_note(lang), unescape(html))
-                for rel in omitted:
-                    target_card = re.search(rf'<article id="{re.escape(prefix)}{re.escape(rel["to"])}"(?:\s|>).*?</article>', html, flags=re.S)[0]
-                    source_card = re.search(rf'<article id="{re.escape(prefix)}{re.escape(rel["from"])}"(?:\s|>).*?</article>', html, flags=re.S)[0]
-                    self.assertIn(f'href="#{prefix}{rel["from"]}"', target_card)
-                    self.assertIn(f'href="#{prefix}{rel["to"]}"', source_card)
+            for name in self.catalog.map['layouts']:
+                with self.subTest(lang=lang, map=name):
+                    drawn = [(attrs['data-from'], attrs['data-to']) for tag, attrs in HtmlCheck(self.catalog.svg_map(name, lang)).attrs if 'data-from' in attrs]
+                    self.assertEqual(drawn, [(rel['from'], rel['to']) for rel in self.catalog.relations])
+                    self.assertIn(self.catalog.svg_map(name, lang), html)
+
+    def test_every_star_lies_on_its_own_spiral_arm(self):
+        steps = self.catalog.map['galaxy']['curvePoints']
+        for name in self.catalog.map['layouts']:
+            lines = {arm['id']: [self.catalog.in_galaxy(name, *self.catalog.arm_polar(arm, k / steps)) for k in range(steps + 1)] for arm in self.catalog.arms}
+            for p in self.catalog.items:
+                with self.subTest(map=name, project=p['id']):
+                    here = p['places'][name]['x'], p['places'][name]['y']
+                    self.assertEqual(min(lines, key=lambda arm: min(math.dist(here, at) for at in lines[arm])), p['arm'])
+
+    def test_a_layout_with_a_fault_is_refused(self):
+        items = copy.deepcopy(self.catalog.items)
+        try:
+            for name in self.catalog.map['layouts']:
+                first, second = self.catalog.items[0]['places'][name], self.catalog.items[1]['places'][name]
+                kept = dict(first)
+                for place, reason in ((second, 'Stars too close'), (dict(kept, x=1, side='left'), 'Label outside the map')):
+                    first.update(place)
+                    with self.subTest(map=name, reason=reason), self.assertRaisesRegex(ValueError, reason):
+                        self.catalog.check_distances(name)
+                        self.catalog.check_labels(name, 'en')
+                    first.update(kept)
+            self.assertEqual(items, self.catalog.items)
+        finally:
+            self.catalog.items[:] = items
+            self.catalog.project_by_id.update({p['id']: p for p in items})
+
+    def test_the_new_projects_are_planned_or_free_of_relations(self):
+        about = lambda pid: [rel for rel in self.catalog.relations if pid in (rel['from'], rel['to'])]
+        self.assertEqual(about('hassaleh-nexus'), [{'from': 'hassaleh-canon', 'to': 'hassaleh-nexus', 'kind': 'builds-on', 'state': 'planned'}])
+        self.assertEqual(about('hassaleh-rabt'), [])
+
+    def test_the_drawing_stays_still_on_request_and_never_moves_for_long(self):
+        css, look = self.catalog.style_text(), self.catalog.config['look']
+        calm = css.index('@media (prefers-reduced-motion: no-preference)')
+        for at in re.finditer(r'animation:', css):
+            self.assertGreater(at.start(), calm)
+        self.assertNotIn('infinite', css)
+        seconds = lambda key: float(look[key].removesuffix('s'))
+        # WCAG 2.2.2: a movement that starts by itself ends within five seconds.
+        self.assertLessEqual(max(seconds('arriveDuration'), seconds('reticleDuration'), seconds('pulseDuration') * int(look['pulseCount'])), 5)
 
     def test_panel_accessibility_focus_ring_and_skip_targets(self):
         panel_id = self.catalog.config['panel']['id']
@@ -432,8 +467,8 @@ class ProjectsPageTest(unittest.TestCase):
         for lang, t in self.catalog.config['languages'].items():
             html = self.catalog.html_body(lang)
             parsed = HtmlCheck(html)
-            # Filter region has its own label distinct from the galaxy group label (NIT 4)
-            self.assertNotEqual(t['filterRegionLabel'], t['filterGalaxyLabel'])
+            # Filter region has its own label distinct from the spiral arm group label (NIT 4)
+            self.assertNotEqual(t['filterRegionLabel'], t['filterArmLabel'])
             controls_tags = [attrs for tag, attrs in parsed.attrs if tag == 'div' and 'controls' in (attrs.get('class') or '').split()]
             self.assertEqual(len(controls_tags), 1)
             self.assertEqual(controls_tags[0].get('role'), 'region')
@@ -444,7 +479,7 @@ class ProjectsPageTest(unittest.TestCase):
             self.assertEqual(peek_tags[0].get('id'), panel_id)
             self.assertEqual(peek_tags[0].get('role'), 'region')
             self.assertNotIn('aria-live', peek_tags[0])
-            # Every body (stars, planets, moons) in both wide and phone maps gets an SVG .focus-ring (Point 7)
+            # Every star in both wide and phone maps gets an SVG .focus-ring (Point 7)
             body_nodes = [attrs for tag, attrs in parsed.attrs if tag == 'a' and 'body-node' in (attrs.get('class') or '').split()]
             focus_rings = [attrs for tag, attrs in parsed.attrs if tag == 'circle' and 'focus-ring' in (attrs.get('class') or '').split()]
             self.assertEqual(len(body_nodes), len(self.catalog.items) * 2)
@@ -454,12 +489,9 @@ class ProjectsPageTest(unittest.TestCase):
                 sec = [attrs for tag, attrs in parsed.attrs if tag == 'section' and attrs.get('id') == target_id]
                 self.assertEqual(len(sec), 1)
                 self.assertEqual(sec[0].get('tabindex'), '-1')
-            # Both maps tag galaxy titles/layers with data-galaxy (NIT 12)
-            wide_layers = [attrs.get('data-galaxy') for tag, attrs in parsed.attrs if tag == 'g' and 'galaxy-layer' in (attrs.get('class') or '').split()]
-            phone_heads = [attrs.get('data-galaxy') for tag, attrs in parsed.attrs if tag == 'text' and 'phone-galaxy' in (attrs.get('class') or '').split()]
-            expected_galaxies = [g['id'] for g in self.catalog.galaxies]
-            self.assertEqual(wide_layers, expected_galaxies)
-            self.assertEqual(phone_heads, expected_galaxies)
+            # Both maps tag every spiral arm with data-arm (NIT 12)
+            layers = [attrs.get('data-arm') for tag, attrs in parsed.attrs if tag == 'g' and 'arm-layer' in (attrs.get('class') or '').split()]
+            self.assertEqual(layers, [g['id'] for g in self.catalog.arms] * 2)
 
     def test_rendered_projects_pages_match_generated_root_and_omit_source_modal(self):
         clean_gen = '<div class="aa-projects"><div class="atlas"><div id="project-panel" class="peek" role="region" hidden></div></div></div><script></script>'
@@ -537,6 +569,11 @@ class ProjectsPageTest(unittest.TestCase):
         self.assertNotRegex(js, r'fetch\(|XMLHttp|Storage|cookie|sendBeacon|innerHTML|outerHTML|insertAdjacent|eval\(|import\(')
         # CSS stays strictly scoped to .aa-projects
         css = re.sub(r'/\*.*?\*/', '', self.catalog.style_text(), flags=re.S)
+        names = re.findall(r'@keyframes ([\w-]+)', css)
+        self.assertTrue(names)
+        for name in names:
+            self.assertRegex(name, r'^aa-projects-')
+        css = re.sub(r'@keyframes [\w-]+ \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', css)
         rules = [s.strip() for s in re.findall(r'([^{}]+)\{', css) if not s.strip().startswith('@')]
         self.assertGreater(len(rules), 30)
         for rule in rules:

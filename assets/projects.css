@@ -1,8 +1,8 @@
-/* The projects page: cosmic map and complete text version. tools/projects_page.py fills in all settings. */
+/* The projects page: star map of one galaxy and complete text version. tools/projects_page.py fills in all settings. */
 .aa-projects { color-scheme: dark; color: ${ink}; line-height: ${lineHeight}; overflow-wrap: break-word; padding-bottom: ${spaceXl}; }
 .aa-projects * { box-sizing: border-box; }
 .aa-projects [hidden] { display: none !important; }
-${galaxyRules}
+${armRules}
 .aa-projects a, .aa-projects a:visited { color: ${link}; text-underline-offset: ${underlineOffset}; }
 .aa-projects :focus-visible { outline: ${focusWidth} solid ${focus}; outline-offset: ${focusOffset}; border-radius: ${radiusSm}; }
 .aa-projects .skip { position: absolute; left: ${skipLeft}; z-index: ${zTop}; background: ${skipBg}; color: ${bright}; padding: ${spaceSm} ${spaceMd}; border-radius: ${radiusSm}; text-decoration: none; font-weight: ${fontWeightHeavy}; }
@@ -34,36 +34,56 @@ ${galaxyRules}
 .aa-projects .defs { position: absolute; width: 0; height: 0; }
 .aa-projects .s0 { stop-color: ${stopCore}; }
 .aa-projects .s1 { stop-color: var(--g); }
-.aa-projects .s2 { stop-color: ${stopRim}; }
-.aa-projects .atlas { position: relative; isolation: isolate; background: ${atlasBg}; border: ${borderPx} solid ${atlasBorder}; border-radius: ${radiusMd}; padding: ${spaceSm}; }
+.aa-projects .fade { stop-opacity: ${glowMidOpacity}; }
+.aa-projects .out { stop-opacity: 0; }
+.aa-projects .c0 { stop-color: ${coreInner}; }
+.aa-projects .c1 { stop-color: ${coreMid}; stop-opacity: ${coreMidOpacity}; }
+.aa-projects .c2 { stop-color: ${coreOuter}; stop-opacity: ${coreOuterOpacity}; }
+.aa-projects .c2.out { stop-opacity: 0; }
+.aa-projects .atlas { position: relative; margin-inline: calc(50% - min(50vw - ${atlasGutter}, ${atlasHalf})); isolation: isolate; background: ${atlasBg}; border: ${borderPx} solid ${atlasBorder}; border-radius: ${radiusMd}; box-shadow: ${atlasShadow}; padding: ${atlasPad}; }
 .aa-projects .atlas.active { display: flex; flex-direction: column; }
 .aa-projects .map { display: block; width: 100%; height: auto; }
 .aa-projects .map.phone { display: none; max-width: ${phoneMapMax}; margin: 0 auto; }
-.aa-projects .starfield circle { fill: ${starfieldFill}; opacity: ${starfieldOpacity}; }
-.aa-projects .nebula { fill: var(--g); fill-opacity: ${galaxyNebulaOpacity}; stroke: var(--g); stroke-opacity: ${galaxyStrokeOpacity}; stroke-width: ${borderPx}; }
-.aa-projects .galaxy-title { fill: var(--g); font-size: ${galaxyTitleSize}; font-weight: ${fontWeightHeavy}; }
-.aa-projects .phone-galaxy { fill: var(--g); font-size: ${phoneGalaxySize}; font-weight: ${fontWeightHeavy}; }
+.aa-projects .dots { fill: none; stroke: var(--g); stroke-linecap: round; opacity: ${dustOpacity}; }
+.aa-projects .dots.fine { stroke-width: ${dustFine}; }
+.aa-projects .dots.mid { stroke-width: ${dustMid}; }
+.aa-projects .dots.bright { stroke-width: ${dustBright}; }
+.aa-projects .dots.field { stroke: ${fieldFill}; stroke-width: ${dustFine}; opacity: ${fieldOpacity}; }
+.aa-projects .dots.bulge { stroke: ${bulgeFill}; stroke-width: ${dustMid}; }
+.aa-projects .ring, .aa-projects .ticks, .aa-projects .frame { fill: none; stroke: ${hud}; stroke-width: ${borderPx}; }
+.aa-projects .ring { stroke-dasharray: ${hudDash}; opacity: ${hudOpacity}; }
+.aa-projects .ticks { stroke-width: ${hudTickWidth}; stroke-dasharray: ${hudTickDash}; opacity: ${hudTickOpacity}; }
+.aa-projects .frame { stroke-width: ${hudFrameWidth}; opacity: ${hudFrameOpacity}; }
+.aa-projects .glow-wide, .aa-projects .glow-narrow { fill: none; stroke: var(--g); stroke-linecap: round; stroke-linejoin: round; filter: ${armBlur}; }
+.aa-projects .glow-wide { stroke-width: ${armGlowWide}; opacity: ${armGlowOpacity}; }
+.aa-projects .glow-narrow { stroke-width: ${armGlowNarrow}; opacity: ${armGlowNarrowOpacity}; }
+.aa-projects .map.phone .glow-wide { stroke-width: ${phoneArmGlowWide}; filter: ${phoneArmBlur}; }
+.aa-projects .map.phone .glow-narrow { stroke-width: ${phoneArmGlowNarrow}; filter: ${phoneArmBlur}; }
+.aa-projects .core-label { fill: ${coreLabelFill}; font-size: ${coreLabelSize}; font-weight: ${fontWeightHeavy}; letter-spacing: ${coreLabelTrack}; text-anchor: middle; }
+.aa-projects .arm-title { fill: var(--g); font-size: ${titleSize}; font-weight: ${fontWeightHeavy}; letter-spacing: ${titleTrack}; text-transform: uppercase; }
+.aa-projects .map.phone .arm-title { font-size: ${phoneTitleSize}; letter-spacing: ${phoneTitleTrack}; }
 .aa-projects .edge { fill: none; stroke: ${edgeColor}; stroke-width: ${edgeBuildsWidth}; opacity: ${edgeOpacity}; stroke-linecap: round; }
 ${edgeDashRules}
 .aa-projects .edge .head { fill: ${edgeColor}; stroke: ${edgeColor}; stroke-width: ${borderPx}; stroke-dasharray: none; stroke-linejoin: round; }
 .aa-projects .edge.planned .head { fill: ${edgeHeadHole}; stroke: ${edgeColor}; stroke-width: ${edgeBuildsWidth}; }
 .aa-projects .key .edge.planned .head { fill: none; }
-.aa-projects .edge .whole { display: none; }
-.aa-projects .edge.on .ends { display: none; }
-.aa-projects .edge.on .whole { display: inline; }
-.aa-projects .leader { fill: none; stroke: ${leaderStroke}; stroke-width: ${borderPx}; stroke-dasharray: ${leaderDash}; }
+.aa-projects .edge .pulse { stroke: none; }
+.aa-projects .edge.on .pulse { stroke: ${bright}; stroke-width: ${pulseWidth}; stroke-dasharray: ${pulseDash}; opacity: 0; }
 .aa-projects .body-node { cursor: pointer; text-decoration: none; }
 .aa-projects .body-node:focus-visible { outline: none; }
 .aa-projects .body-node .hit { fill: transparent; }
+.aa-projects .glow { opacity: ${glowOpacity}; pointer-events: none; }
+.aa-projects .body-node[data-status=dormant] .glow { opacity: ${dormantGlowOpacity}; }
+.aa-projects .spikes { fill: ${bright}; opacity: ${spikeOpacity}; }
+.aa-projects .reticle { fill: none; stroke: none; stroke-width: ${reticleWidth}; stroke-dasharray: ${reticleDash}; transform-box: fill-box; transform-origin: center; }
+.aa-projects .atlas.active .body-node.on .reticle { stroke: ${hud}; }
 .aa-projects .halo { fill: none; stroke: ${haloStroke}; stroke-opacity: ${haloOpacity}; stroke-width: ${borderPx}; }
 .aa-projects .dormant-ring { fill: none; stroke: var(--g); stroke-width: ${borderPx}; stroke-dasharray: ${dormantDash}; }
 .aa-projects .body-node .focus-ring { fill: none; stroke: transparent; stroke-width: ${focusWidth}; }
 .aa-projects .body-node:focus-visible .focus-ring { stroke: ${focus}; }
 .aa-projects .body-node:focus-visible .name { fill: ${focus}; text-decoration: underline; }
-.aa-projects .body-node .name { fill: ${bright}; font-size: ${labelSizeWide}; font-weight: ${fontWeightHeavy}; text-anchor: middle; paint-order: stroke; stroke: ${labelStroke}; stroke-width: ${labelStrokeWidth}; stroke-linejoin: round; }
-.aa-projects .body-node .name.align-start { text-anchor: start; }
-.aa-projects .body-node .name.align-end { text-anchor: end; }
-.aa-projects .map.phone .body-node .name { font-size: ${labelSizePhone}; text-anchor: start; }
+.aa-projects .body-node .name { fill: ${bright}; font-size: ${labelSizeWide}; font-weight: ${fontWeightHeavy}; paint-order: stroke; stroke: ${labelStroke}; stroke-width: ${labelStrokeWidth}; stroke-linejoin: round; }
+.aa-projects .map.phone .body-node .name { font-size: ${labelSizePhone}; }
 .aa-projects .atlas.active .body-node { opacity: ${dimNodeOpacity}; }
 .aa-projects .atlas.active .edge { opacity: ${dimEdgeOpacity}; }
 .aa-projects .atlas.active .body-node.on, .aa-projects .atlas.active .body-node.prev, .aa-projects .atlas.active .body-node.next { opacity: 1; }
@@ -78,9 +98,9 @@ ${edgeDashRules}
 .aa-projects .peek .go { display: flex; flex-wrap: wrap; align-items: center; gap: ${spaceXs}; margin: ${spaceSm} 0; }
 .aa-projects .peek .go-title { font-size: ${smallSize}; font-weight: ${fontWeightHeavy}; color: ${bright}; }
 .aa-projects .peek-links { display: flex; flex-wrap: wrap; gap: ${spaceSm} ${spaceMd}; align-items: center; margin: ${spaceSm} 0 0; }
-.aa-projects .galaxy-group { margin: ${spaceLg} 0 0; padding: ${spaceMd}; background: ${surface}; border: ${borderPx} solid ${borderSoft}; border-top: ${accentPx} solid var(--g); border-radius: ${radiusMd}; }
-.aa-projects .galaxy-group > h3 { font-size: ${h2Size}; color: var(--g); margin: 0 0 ${spaceXs}; }
-.aa-projects .galaxy-summary { margin: 0 0 ${spaceMd}; color: ${muted}; max-width: ${measure}; font-size: ${smallSize}; }
+.aa-projects .arm-group { margin: ${spaceLg} 0 0; padding: ${spaceMd}; background: ${surface}; border: ${borderPx} solid ${borderSoft}; border-top: ${accentPx} solid var(--g); border-radius: ${radiusMd}; }
+.aa-projects .arm-group > h3 { font-size: ${h2Size}; color: var(--g); margin: 0 0 ${spaceXs}; }
+.aa-projects .arm-summary { margin: 0 0 ${spaceMd}; color: ${muted}; max-width: ${measure}; font-size: ${smallSize}; }
 .aa-projects .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(${cardMinWidth}, 1fr)); gap: ${spaceMd}; }
 .aa-projects .card { padding: ${spaceMd}; background: ${card}; border: ${borderPx} solid ${border}; border-left: ${accentPx} solid var(--g); border-radius: ${radiusMd}; display: flex; flex-direction: column; gap: ${spaceSm}; }
 .aa-projects .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: ${spaceXs} ${spaceSm}; }
@@ -98,6 +118,7 @@ ${badgeRules}
 .aa-projects .empty-note { padding: ${spaceMd}; background: ${surface}; border: ${borderPx} solid ${border}; border-radius: ${radiusMd}; color: ${bright}; }
 .aa-projects .end { margin: ${spaceLg} 0 0; padding-top: ${spaceSm}; border-top: ${borderPx} solid ${border}; font-size: ${smallSize}; color: ${muted}; }
 @media (max-width: ${wideBreak}) {
+  .aa-projects .atlas { margin-inline: 0; }
   .aa-projects .map.wide { display: none; }
   .aa-projects .map.phone { display: block; }
 }
@@ -105,11 +126,11 @@ ${badgeRules}
   .aa-projects .cards { grid-template-columns: 1fr; }
   .aa-projects .tiles { grid-template-columns: 1fr; }
   .aa-projects .peek { max-height: ${peekMaxHeightPhone}; padding: ${spaceSm}; }
-  .aa-projects .galaxy-group { padding: ${spaceSm}; }
+  .aa-projects .arm-group { padding: ${spaceSm}; }
   .aa-projects .card { padding: ${spaceSm}; }
 }
 @media (forced-colors: active) {
-  .aa-projects .atlas, .aa-projects .peek, .aa-projects .card, .aa-projects .galaxy-group, .aa-projects .controls { background: Canvas; border-color: CanvasText; }
+  .aa-projects .atlas, .aa-projects .peek, .aa-projects .card, .aa-projects .arm-group, .aa-projects .controls { background: Canvas; border-color: CanvasText; }
   .aa-projects .body-node .name { fill: CanvasText; stroke: Canvas; }
   .aa-projects .body-node:focus-visible .focus-ring { stroke: Highlight; }
   .aa-projects .edge, .aa-projects .atlas.active .edge.on { stroke: CanvasText; }
@@ -119,4 +140,11 @@ ${badgeRules}
 }
 @media (prefers-reduced-motion: no-preference) {
   .aa-projects .body-node, .aa-projects .edge { transition: opacity ${fadeDuration}; }
+  .aa-projects .disc { transform-box: view-box; transform-origin: center; }
+  .aa-projects .atlas.arrive .disc { animation: aa-projects-arrive ${arriveDuration} ease-out; }
+  .aa-projects .atlas.active .body-node.on .reticle { animation: aa-projects-lock ${reticleDuration} ease-out; }
+  .aa-projects .edge.on .pulse { animation: aa-projects-pulse ${pulseDuration} linear ${pulseCount}; }
 }
+@keyframes aa-projects-arrive { from { opacity: 0; transform: rotate(${arriveTurn}) scale(${arriveScale}); } }
+@keyframes aa-projects-lock { from { opacity: 0; transform: rotate(${reticleTurn}) scale(2); } }
+@keyframes aa-projects-pulse { from { opacity: 1; stroke-dashoffset: 100; } to { opacity: 1; stroke-dashoffset: 0; } }
