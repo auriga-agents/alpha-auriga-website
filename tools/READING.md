@@ -51,7 +51,7 @@ The browser suite runs in Chromium; a fourth argument names another installed Pl
 - **Links.** Only `https`, no UUID in an address (it looks like a visitor ID and is refused), no copies on course pages. Prefer the DOI, the publisher or a repository.
 - **Quarto sources.** `bibliography.qmd` holds only the title and a place for the article. `events.qmd` is unchanged, because the older releases are rebuilt from it. The planner refuses a plain render of both pages.
 
-The corrected sentence on inner speech is in `data/reading/events.json`. The rebuild tests of the older releases put the published sentence back first. They also put back the German words for people that were used until 25 December 2026 (`tests/earlier_words.py`).
+The corrected sentence on inner speech is in `data/reading/events.json`. The rebuild tests of the older releases put the published sentence back first. They also put back the German words for people that were used until 25 December 2026 (`tests/earlier_words.py`) and the passages of the bibliography before the corrections of 27 December 2026 (`tests/earlier-library.json`).
 
 `tools.results build` renders both pages again and adds each one that differs from the published page to the release. Shorter words can make a graphic lower, because its lines break in other places.
 
@@ -63,12 +63,13 @@ The corrected sentence on inner speech is in `data/reading/events.json`. The reb
 python3 -m tools.results configuration/survey-2025.json count ANSWERS   # private file outside the repository
 python3 -m tools.results configuration/survey-2025.json pages           # en/results.qmd and de/results.qmd
 python3 -m tools.results configuration/survey-2025.json build ../rings-overlay
-diff -qr releases/2026-12-26-floating ../rings-overlay
+# differs from releases/2026-12-26-floating in the sentence on small groups, the literature texts and the menu entry of the projects page
 python3 -m unittest tests.test_results tests.test_literals
 node tools/results-browser.cjs configuration/survey-2025.json SNAPSHOT ../rings-overlay SCREENSHOTS
 ```
 
 - **Settings.** Texts, colours, sizes, groups, limits and paths are in `configuration/survey-2025.json`, checked against its JSON Schema. A missing or unknown key is refused by name, and the code has no default values. `assets/rings.css` names its settings as `${name}`. `tests/test_literals.py` finds such values in the code, the style and the script.
+- **Small groups.** The sentence under the line with the year is `smallGroups`; its number is `smallestGroup`, the same setting that `check` uses.
 - **Role and kind.** `role` (Teilnehmer / participants) names those who took part, `kind` (Menschen / people) what the rings count. They are two settings, so that another kind needs no change of the code.
 - **Only counts are public.** `count` writes nothing but `data/survey-2025.json`. Never commit the answers, never print them, and keep free texts, IDs and dates out of every file.
 - **The rule for each table** (`check`): at least three people in every group and behind every answer of the charts by group, more than one kind of answer in every group, and charts that add up to the total. The overall chart shows all five answers, also one that a single person gave. The charts by group join the two forms of yes, because there this person could be recognized; `check` refuses the five answers by group. The charts have only the answer in common, so the rule also goes through every combination of their groups: each must leave at least two possible answers.

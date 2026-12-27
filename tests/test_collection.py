@@ -19,6 +19,8 @@ from tools import collection as c, deploy as d, history_page as h, library_page 
 RELEASE = d.ROOT / 'releases/2026-12-25-history-library'
 LATEST = d.ROOT / 'releases/2026-12-26-floating'
 NEWER = d.ROOT / 'releases/2026-12-26-rings'  # the German pages with other words
+PROJECTS = d.ROOT / 'releases/2026-12-27-projects'
+LITERATURE = d.ROOT / 'releases/2026-12-27-literature'  # the bibliography with the corrected texts
 PORTRAITS = d.ROOT / 'releases/2026-12-24-portraits'
 NAVIGATION = d.ROOT / 'releases/2026-12-24-navigation'
 PAGES = {'events': 'aa-history', 'bibliography': 'aa-library'}
@@ -31,7 +33,7 @@ def tree(root):
 
 def newest(path):
     """A file of these pages as it was published last."""
-    return next(root / path for root in (LATEST, NEWER, RELEASE) if (root / path).exists())
+    return next(root / path for root in (LITERATURE, PROJECTS, LATEST, NEWER, RELEASE) if (root / path).exists())
 
 
 def spec(root):
@@ -134,10 +136,11 @@ class ContentTest(unittest.TestCase):
                 for value in [w[lang]['significance'], w[lang]['limits'], *w[lang]['core'], w['why' + lang.capitalize()], w['title'], *w['authors']]:
                     self.assertIn(value, text, w['id'])
             self.assertEqual(self.main['bibliography', lang].count('<td role="cell" class="year">'), 148)
-            # the source list that was on this page before stays, with its anchors
+            # the source list that was on this page before, with its anchors, until the release of the projects page
             old = c.earlier((NAVIGATION / LANGUAGES[lang] / 'bibliography.html').read_text())
             self.assertEqual(old.count('class="csl-entry"'), 8)
-            self.assertIn(old, self.main['bibliography', lang])
+            self.assertIn(old, (RELEASE / LANGUAGES[lang] / 'bibliography.html').read_text())
+            self.assertNotIn('class="csl-entry"', self.main['bibliography', lang])
 
     def test_old_addresses_of_the_events_still_lead_to_their_entry(self):
         old = [e['id'] for e in json.loads((reading.DATA / 'events.json').read_text())['events']]

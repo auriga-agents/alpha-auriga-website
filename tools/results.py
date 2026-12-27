@@ -219,10 +219,14 @@ class Pages:
     def count_line(self, lang):
         return f'{self.table["year"]} · {self.table["participants"]} {self.languages[lang]["role"]}'
 
+    def facts(self, lang):
+        """The lines under the title: year and number of participants, and the rule for small groups."""
+        return [self.count_line(lang), self.languages[lang]['smallGroups'].format(smallest=self.survey.smallest)]
+
     def source(self, lang):
         """The Quarto page. It has no code to run. Markdown reads the escaped characters as HTML does."""
         t = self.languages[lang]
-        parts = [f'---\ntitle: "{escape(t["title"])}"\n---', escape(self.count_line(lang)), f'# {escape(t["question"])}', '```{=html}\n' + self.rings(lang) + '\n```']
+        parts = [f'---\ntitle: "{escape(t["title"])}"\n---', *map(escape, self.facts(lang)), f'# {escape(t["question"])}', '```{=html}\n' + self.rings(lang) + '\n```']
         return '\n\n'.join(parts) + '\n'
 
     def write_sources(self):
@@ -234,21 +238,21 @@ class Pages:
         t = self.languages[lang]
         link = re.search(r'<a href="/[^"]+\.md">Markdown</a>', html)[0]
         notice = re.search(rf'<aside id="{self.release["chatNotice"]}".*?</aside>', html, re.S)[0]
-        article = [link, f'<header class="quarto-title-block default"><h1 class="title">{escape(t["title"])}</h1></header>', f'<p>{escape(self.count_line(lang))}</p>',
+        article = [link, f'<header class="quarto-title-block default"><h1 class="title">{escape(t["title"])}</h1></header>', *(f'<p>{escape(line)}</p>' for line in self.facts(lang)),
                    f'<section id="{self.release["anchor"]}" class="level1">\n<h1>{escape(t["question"])}</h1>', self.rings(lang), '</section>', notice]
         return navigation.replace(r'(<main [^>]*>).*(</main>)', lambda m: m[1] + '\n' + '\n'.join(article) + '\n' + m[2], html)
 
     def results_copy(self, html, lang, url):
         t = self.languages[lang]
         notice = unescape(re.search(rf'<aside id="{self.release["chatNotice"]}"[^>]*><p>(.*?)</p>', html)[1])
-        parts = [f'# [{t["title"]}]({url})', self.count_line(lang), f'# {t["question"]}']
+        parts = [f'# [{t["title"]}]({url})', *self.facts(lang), f'# {t["question"]}']
         for chart, heading in t['charts'].items():
             parts += [f'## {heading}', '\n'.join('- ' + line for line in self.lines(chart, lang))]
         return '\n\n'.join([*parts, notice]) + '\n'
 
     def results_rows(self, lang):
         t, page = self.languages[lang], self.release['pages']['results'] + '.html'
-        yield dict(objectID=page, href=page, title=t['title'], section='', text=f'{self.count_line(lang)}\n{t["question"]}')
+        yield dict(objectID=page, href=page, title=t['title'], section='', text='\n'.join([*self.facts(lang), t['question']]))
         for chart, heading in t['charts'].items():
             href = f'{page}#{chart}'
             yield dict(objectID=href, href=href, title=t['title'], section=heading, text='\n'.join(self.lines(chart, lang)))

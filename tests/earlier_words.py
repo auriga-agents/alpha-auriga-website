@@ -2,8 +2,12 @@
 
 That release replaced nouns such as "Forschende" by the common words. The tests rebuild the older releases from
 the sources with the earlier words. Each pair has the words of today first. `restore` puts the earlier ones back.
+`earlier-library.json` has, in the same order, the passages of the bibliography that the release of 27 December 2026
+with the corrected literature texts changed. `library` alone puts only these back.
 """
 
+import json
+from pathlib import Path
 import shutil
 
 from tools import deploy
@@ -126,11 +130,22 @@ BEFORE = {
 }
 
 
+def library(file):
+    """Put the passages of the bibliography before the corrections back into this copy of works.json."""
+    text = file.read_text()
+    for now, earlier in json.loads(Path(__file__).with_name('earlier-library.json').read_text()):
+        if text.count(now) != 1:
+            raise ValueError(f'Expected once in {file.name}: {now}')
+        text = text.replace(now, earlier)
+    file.write_text(text)
+
+
 def restore(target):
     """Copy the sources to `target`, with the earlier words."""
     shutil.copytree(deploy.ROOT / 'data', target / 'data')
     for lang in ('en', 'de'):
         shutil.copytree(deploy.ROOT / lang, target / lang, ignore=shutil.ignore_patterns('.quarto'))
+    library(target / 'data/library/works.json')
     for name, pairs in BEFORE.items():
         text = (target / name).read_text()
         for now, earlier in pairs:

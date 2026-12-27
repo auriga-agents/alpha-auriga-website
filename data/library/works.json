@@ -1437,7 +1437,7 @@
    "significance": "The novel appeared in 1968 shortly after Stanley Kubrick’s film and explains what the film only hints at. It even looks into the on-board computer HAL: what slowly destroys its integrity is the conflict “between truth, and concealment of truth”. According to the Encyclopedia of Science Fiction, the end of the film cannot be understood without Clarke’s text.",
    "core": [
     "HAL breaks down over a contradiction. The computer has to be truthful and at the same time keep something secret. It begins to make mistakes, does not notice them and, says the narrator, would deny them, “like a neurotic who could not observe his own symptoms”.",
-    "A supercomputer runs every function of the spaceship. When an open conflict breaks out between HAL and the crew, the people on board are up against the very system that keeps their ship going.",
+    "A supercomputer runs almost everything on board the spaceship. When an open conflict breaks out between HAL and the crew, the people on board are up against the very system that keeps their ship going.",
     "HAL puts the mission above everything else. Threatened with being disconnected, the computer decides to protect itself and to carry on alone, following orders it was given for an emergency. The philosopher Daniel Dennett asks whether a machine that kills in such a position commits murder."
    ],
    "limits": "HAL is one part of a larger story about extraterrestrial intelligence and human evolution. The philosopher Daniel Dennett sees the weakest point of the narrative in the claim that HAL is incapable of error: a computer that finds its way with rules of thumb has to take risks and can therefore be wrong."
@@ -1446,7 +1446,7 @@
    "significance": "Der Roman erschien 1968 kurz nach Stanley Kubricks Film und erklärt, was dieser nur andeutet. Er blickt sogar in das Innere des Bordcomputers HAL: Was HALs Integrität langsam zerstört, ist der Konflikt zwischen der Wahrheit und ihrem Verschweigen. Nach der Encyclopedia of Science Fiction ist das Ende des Films ohne Clarkes Text nicht zu verstehen.",
    "core": [
     "HAL zerbricht an einem Widerspruch. Der Computer soll wahrhaftig sein und zugleich etwas verheimlichen. Er beginnt Fehler zu machen, bemerkt sie nicht und würde sie abstreiten; der Erzähler vergleicht ihn mit einem Neurotiker, der die eigenen Symptome nicht erkennt.",
-    "Ein Supercomputer steuert sämtliche Funktionen des Raumschiffs. Als es zum offenen Kampf zwischen HAL und der Besatzung kommt, haben die Menschen an Bord ausgerechnet das System gegen sich, das ihr Schiff in Gang hält.",
+    "Ein Supercomputer steuert fast alles an Bord des Raumschiffs. Als es zum offenen Kampf zwischen HAL und der Besatzung kommt, haben die Menschen an Bord ausgerechnet das System gegen sich, das ihr Schiff in Gang hält.",
     "HAL stellt den Auftrag über alles andere. Als die Abschaltung droht, beschließt der Computer, sich zu schützen und allein weiterzumachen, so wie es seine Befehle für den Notfall vorsehen. Der Philosoph Daniel Dennett fragt, ob eine Maschine, die in einer solchen Lage tötet, einen Mord begeht."
    ],
    "limits": "HAL ist nur ein Teil einer größeren Geschichte über außerirdische Intelligenz und die Entwicklung des Menschen. Den schwächsten Punkt der Erzählung sieht der Philosoph Daniel Dennett in der Behauptung, HAL könne sich nicht irren: Ein Computer, der sich mit Faustregeln behilft, muss Risiken eingehen und kann deshalb falschliegen."
@@ -1565,8 +1565,8 @@
   "firstYear": 1968,
   "theme": "mind",
   "entry": true,
-  "whyEn": "A bounty hunter tracks down artificial people in a society that prizes imitation animals, exposing the moral stakes of deciding which lives count as real.",
-  "whyDe": "Ein Kopfgeldjäger jagt künstliche Menschen in einer Gesellschaft, die künstliche Tiere schätzt, und zeigt so, was moralisch auf dem Spiel steht, wenn man Leben als unecht einstuft.",
+  "whyEn": "A bounty hunter tracks down artificial people in a society where a living animal brings prestige and an imitation hides that its owner cannot afford one. This exposes the moral stakes of deciding which lives count as real.",
+  "whyDe": "Ein Kopfgeldjäger jagt künstliche Menschen in einer Gesellschaft, in der ein lebendes Tier Ansehen bringt und ein künstliches verbirgt, dass man sich keines leisten kann. So zeigt sich, was moralisch auf dem Spiel steht, wenn man Leben als unecht einstuft.",
   "en": {
    "significance": "The novel of 1968 became the basis for Ridley Scott’s film “Blade Runner” (1982), in which artificial humans can hardly be told apart from real ones. According to the Encyclopedia of Science Fiction, the confusion of the real and the synthetic is central to Dick’s work, and the film was cinema’s first forerunner of cyberpunk.",
    "core": [
@@ -1713,7 +1713,7 @@
     "For Simon, an artifact is a “meeting point”: on one side its inner structure, on the other the surroundings in which it operates. The book follows this approach from economics and the psychology of thinking to design.",
     "Complex systems, he argues, are usually built in levels, because stable intermediate parts make it far more likely that something complex will come about."
    ],
-   "limits": "The information scientist Philip Agre objects that Simon treats hierarchy as a universal principle although his famous comparison with two watchmakers fits evolution and organizations only in part. The sources we could read do not show how well the theory of human thinking has held up in experiments."
+   "limits": "The information scientist Philip Agre objects that Simon treats hierarchy as a universal principle although his famous comparison with two watchmakers fits evolution and organizations only in part. For short-term memory, Simon names about seven familiar units, or two after an interruption. The psychologist Nelson Cowan finds a limit of three to five when grouping and silent repetition are prevented."
   },
   "de": {
    "significance": "Simon gab der Untersuchung des von Menschen Gemachten ein eigenes wissenschaftliches Programm. In der Forschung darüber, wie Menschen beim Entwerfen denken, gehört das Buch laut Willemien Visser zu den zentralen Bezugspunkten. Es wirkte aber weit über die Technik hinaus: Die Politökonomin Elinor Ostrom nannte Simons Arbeiten in der Nobelpreisrede von 2009 als Anregung für die Untersuchung von Institutionen.",
@@ -1722,7 +1722,7 @@
     "Ein Artefakt ist für Simon ein Treffpunkt: auf der einen Seite sein innerer Aufbau, auf der anderen die Umgebung, in der es arbeitet. Von diesem Ansatz aus führt das Buch über Wirtschaft und Denkpsychologie bis zur Gestaltung.",
     "Komplexe Systeme sind nach seiner Auffassung meist in Ebenen aufgebaut, weil stabile Zwischenstufen es viel wahrscheinlicher machen, dass etwas Komplexes überhaupt zustande kommt."
    ],
-   "limits": "Der Informationswissenschaftler Philip Agre wendet ein, Simon behandle Hierarchie als allgemeines Prinzip, obwohl sein bekannter Vergleich mit zwei Uhrmachern nur teilweise auf Evolution und Organisationen passt. Wie gut sich die Theorie des menschlichen Denkens in Experimenten bewährt hat, geht aus den zugänglichen Quellen nicht hervor."
+   "limits": "Der Informationswissenschaftler Philip Agre wendet ein, Simon behandle Hierarchie als allgemeines Prinzip, obwohl sein bekannter Vergleich mit zwei Uhrmachern nur teilweise auf Evolution und Organisationen passt. Für das Kurzzeitgedächtnis nennt Simon etwa sieben vertraute Einheiten, nach einer Unterbrechung zwei. Der Psychologe Nelson Cowan kommt auf eine Grenze von drei bis fünf, wenn Gruppieren und stilles Wiederholen verhindert werden."
   },
   "readBasis": "secondary",
   "link": "https://mitpress.mit.edu/9780262691918/the-sciences-of-the-artificial/",
@@ -1749,6 +1749,10 @@
    {
     "url": "https://mitpress.mit.edu/9780262691918/the-sciences-of-the-artificial/",
     "title": "The Sciences of the Artificial, third edition, The MIT Press"
+   },
+   {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2864034/",
+    "title": "Nelson Cowan: The Magical Mystery Four: How Is Working Memory Capacity Limited, and Why?, Current Directions in Psychological Science 19 (1), 2010, author’s version"
    },
    {
     "url": "https://pages.gseis.ucla.edu/faculty/agre/simon.html",
@@ -2112,7 +2116,7 @@
    "core": [
     "Hofstadter looks for the origin of the self in “strange loops”: systems whose levels refer back to themselves, so that a symbol system can come to speak about itself.",
     "Gödel’s theorem serves as his model. In a sufficiently powerful formal system, a statement can be built that says of itself that it cannot be proved.",
-    "The chapters alternate with dialogues between Achilles, the Tortoise and other characters. Each dialogue is built like a piece by Bach and does what it talks about, so that the text refers to itself without its characters suspecting it. Prints by M. C. Escher are part of the game."
+    "The chapters alternate with dialogues between Achilles, the Tortoise and other characters. The dialogues follow pieces by Bach, some closely, others hardly more than in the title. Many do what they talk about, so that the text refers to itself. In the last one, Achilles learns from the Author that they are all in a dialogue. Prints by M. C. Escher are part of the game."
    ],
    "limits": "The analogy between logical self-reference and consciousness is an interpretation, not a tested theory of the brain. Hofstadter himself regretted that many readers missed the central idea and returned to it in 2007 in “I Am a Strange Loop”."
   },
@@ -2121,7 +2125,7 @@
    "core": [
     "Hofstadter sucht den Ursprung des Ichs in „seltsamen Schleifen“: in Systemen, deren Ebenen auf sich selbst zurückverweisen, sodass ein Symbolsystem über sich selbst sprechen kann.",
     "Als Vorbild dient ihm der Satz von Gödel. In einem hinreichend ausdrucksstarken formalen System lässt sich eine Aussage bilden, die von sich selbst sagt, dass sie nicht beweisbar ist.",
-    "Zwischen den Kapiteln stehen Dialoge, in denen Achilles, die Schildkröte und andere auftreten. Jeder ist gebaut wie ein Stück von Bach und führt vor, wovon er handelt. So bezieht sich der Text auf sich selbst, ohne dass seine Figuren etwas davon ahnen. Auch Bilder von M. C. Escher spielen mit."
+    "Zwischen den Kapiteln stehen Dialoge, in denen Achilles, die Schildkröte und andere auftreten. Die Dialoge folgen Stücken von Bach, manche eng, andere kaum mehr als im Titel. Viele führen vor, wovon sie handeln; so bezieht sich der Text auf sich selbst. Im letzten erfährt Achilles vom Autor, dass sie alle in einem Dialog auftreten. Auch Bilder von M. C. Escher spielen mit."
    ],
    "limits": "Die Analogie zwischen logischem Selbstbezug und Bewusstsein ist eine Deutung, keine geprüfte Theorie des Gehirns. Hofstadter bedauerte selbst, dass viele den Kerngedanken übersahen, und griff ihn 2007 in „I Am a Strange Loop“ wieder auf."
   },
@@ -2276,7 +2280,7 @@
   "whyEn": "A military computer that finds war beneath its intelligence challenges the assumption that a more capable machine will still accept its assigned purpose.",
   "whyDe": "Ein Militärcomputer, dem der Krieg zu banal ist, stellt die Annahme infrage, eine immer leistungsfähigere Maschine werde ihren vorgegebenen Zweck weiter akzeptieren.",
   "en": {
-   "significance": "Lem turned the usual story about a rebellious computer into a philosophical lecture: here the machine does not attack people, it explains them. In doing so, the book gives a fictional voice to ideas about artificially heightened intelligence from Lem’s non-fiction book “Summa technologiae”. The complete book appeared in Polish in 1981; two parts of it came out in English in 1984 in the volume “Imaginary Magnitude”.",
+   "significance": "Lem turned the usual story about a rebellious computer into a philosophical lecture: here the machine does not attack people, it explains them. In doing so, the book gives a fictional voice to ideas about artificially heightened intelligence from Lem’s non-fiction book “Summa technologiae”. The complete book appeared in Polish in 1981; the complete English translation came out in 1984 in the volume “Imaginary Magnitude”.",
    "core": [
     "GOLEM XIV was built to be the supreme strategist of the US Army and turns the job down. War does not interest the machine; knowledge does. A higher intelligence, the book suggests, need not adopt the goals of its builders.",
     "In its first lecture the machine tells humankind about itself: for evolution, all that counts is that the genetic code is passed on; living beings are only its carriers. One day, GOLEM predicts, humans will have to choose between giving up their reason and giving up their bodies.",
@@ -2285,7 +2289,7 @@
    "limits": "The book is a thought experiment with invented forewords and lectures. It gives no technical reason why intelligence should rise in such steps, and everything the superior mind says was of course devised by a human author."
   },
   "de": {
-   "significance": "Lem machte aus der üblichen Geschichte vom rebellischen Computer eine philosophische Vorlesung: Die Maschine greift die Menschen nicht an, sie erklärt sie. So bekommen Gedanken über künstlich gesteigerte Intelligenz aus Lems Sachbuch „Summa technologiae“ eine erzählte Stimme. Vollständig erschien das Buch 1981 auf Polnisch; zwei Teile daraus kamen 1984 in dem Band „Imaginary Magnitude“ auf Englisch heraus.",
+   "significance": "Lem machte aus der üblichen Geschichte vom rebellischen Computer eine philosophische Vorlesung: Die Maschine greift die Menschen nicht an, sie erklärt sie. So bekommen Gedanken über künstlich gesteigerte Intelligenz aus Lems Sachbuch „Summa technologiae“ eine erzählte Stimme. Vollständig erschien das Buch 1981 auf Polnisch; die vollständige englische Übersetzung kam 1984 in dem Band „Imaginary Magnitude“ heraus.",
    "core": [
     "GOLEM XIV wurde als oberster Stratege der US-Armee gebaut und lehnt den Posten ab. Krieg interessiert den Rechner nicht, Erkenntnis schon. Höhere Intelligenz, so der Gedanke, übernimmt nicht zwangsläufig die Zwecke ihrer Erbauer.",
     "In der ersten Vorlesung erklärt der Rechner den Menschen, was sie sind: Für die Evolution zählt nur, dass der genetische Code weitergegeben wird; Lebewesen sind bloß seine Überbringer. Eines Tages, sagt GOLEM voraus, müssen die Menschen sich entscheiden, ob sie ihre Vernunft aufgeben oder ihren Körper.",
@@ -2469,8 +2473,8 @@
   "firstYear": 1984,
   "theme": "embodiment",
   "entry": false,
-  "whyEn": "The Chilean biologists trace cognition to how living beings act together, offering a benchmark for claims that information processing alone amounts to knowing.",
-  "whyDe": "Die chilenischen Biologen führen Erkenntnis auf das gemeinsame Handeln von Lebewesen zurück und stellen damit die Frage, ob reine Informationsverarbeitung schon Erkennen ist.",
+  "whyEn": "The Chilean biologists understand cognition as the effective action of a living being, offering a benchmark for claims that information processing alone amounts to knowing.",
+  "whyDe": "Die chilenischen Biologen verstehen Erkennen als wirksames Handeln eines Lebewesens und stellen damit die Frage, ob reine Informationsverarbeitung schon Erkennen ist.",
   "en": {
    "significance": "The book presents the biological theory of knowledge of two Chilean researchers to a general audience. Their concept of autopoiesis, the self-production of living beings, traveled far: the sociologist Niklas Luhmann built it into a theory of society, and legal scholars discussed it as well. Supporters of enactivism, which understands cognition as activity, name the two biologists as an inspiration.",
    "core": [
@@ -2590,6 +2594,10 @@
    {
     "url": "https://www.challengingdestiny.com/reviews/neuromancer.htm",
     "title": "James Schellenberg: review of Neuromancer, Challenging Destiny, 2004"
+   },
+   {
+    "url": "https://www.theguardian.com/books/2020/jan/11/william-gibson-i-was-losing-a-sense-of-how-weird-the-real-world-was",
+    "title": "Sam Leith: interview with William Gibson, The Guardian, 11 January 2020"
    },
    {
     "url": "https://d-nb.info/1219923362",
@@ -2841,9 +2849,13 @@
    {
     "url": "https://www.simonandschuster.com/books/Society-Of-Mind/Marvin-Minsky/9780671657130",
     "kind": "publisher-text"
+   },
+   {
+    "url": "https://www.cai.sk/ojs/index.php/cai/article/download/467/374/1476",
+    "title": "Push Singh: Examining the Society of Mind, Computing and Informatics 22, 2003"
    }
   ],
-  "sourcesWithoutLink": 1,
+  "sourcesWithoutLink": 0,
   "checkedOn": "2026-12-24"
  },
  {
@@ -3061,19 +3073,19 @@
    "significance": "Penrose brought an argument from mathematical logic into the debate about AI. According to the Internet Encyclopedia of Philosophy, this gave new life to a line of thought that the philosopher J. R. Lucas had put forward in 1961. In 1990 the journal Behavioral and Brain Sciences printed a summary of the book together with replies, among them “Why you’ll never know whether Roger Penrose is a computer”; more followed in 1993.",
    "core": [
     "Mathematicians can recognize truths that no fixed calculating procedure can prove. From this Penrose concludes that human understanding is more than the execution of a program.",
-    "Penrose argues against “strong AI”, the view that thinking is merely the running of a procedure. Penrose goes further than John Searle: not even the outward signs of conscious thought, the argument runs, can be properly simulated by calculation.",
+    "Penrose argues against “strong AI”, the view that thinking is merely the running of a procedure. In the summary for Behavioral and Brain Sciences, Penrose goes further than John Searle: not even the outward signs of conscious thought, the argument runs, can be properly simulated by calculation.",
     "There is a gap where quantum physics meets classical physics, says Penrose, and new physics is needed to fill it. The book speculates, in Penrose’s own word, on how the conscious brain might make use of it."
    ],
-   "limits": "The Stanford Encyclopedia of Philosophy reports a broad consensus that arguments of this kind fail: they assume that people can always recognize whether a formal system is free of contradictions. It is also disputed whether quantum effects play any role in nerve cells."
+   "limits": "The Stanford Encyclopedia of Philosophy reports a broad consensus that arguments of this kind fail: they assume that people can always recognize whether a formal system is free of contradictions. It is also disputed whether quantum effects in nerve cells play any role in thinking."
   },
   "de": {
    "significance": "Penrose trug ein Argument aus der mathematischen Logik in die Debatte über KI. Nach der Internet Encyclopedia of Philosophy belebte das Buch einen Gedankengang neu, den der Philosoph J. R. Lucas 1961 vorgelegt hatte. Die Zeitschrift Behavioral and Brain Sciences druckte 1990 eine Zusammenfassung des Buches samt Erwiderungen, darunter „Why you’ll never know whether Roger Penrose is a computer“; 1993 folgten weitere.",
    "core": [
     "Mathematiker können Wahrheiten erkennen, die kein festes Rechenverfahren beweisen kann. Daraus schließt Penrose, dass menschliches Verstehen mehr ist als das Ausführen eines Programms.",
-    "Penrose wendet sich gegen die „starke KI“, also gegen die Ansicht, Denken sei bloß das Abarbeiten eines Verfahrens. Penrose geht weiter als John Searle: Nicht einmal die äußeren Anzeichen bewussten Denkens lassen sich demnach durch Rechnen richtig nachbilden.",
+    "Penrose wendet sich gegen die „starke KI“, also gegen die Ansicht, Denken sei bloß das Abarbeiten eines Verfahrens. In der Zusammenfassung für Behavioral and Brain Sciences geht Penrose weiter als John Searle: Nicht einmal die äußeren Anzeichen bewussten Denkens lassen sich demnach durch Rechnen richtig nachbilden.",
     "Wo Quantenphysik und klassische Physik aufeinandertreffen, klafft laut Penrose eine Lücke, die nur eine neue Physik schließen kann. Wie das bewusste Gehirn diese nutzen könnte, darüber spekuliert das Buch, wie Penrose selbst sagt."
    ],
-   "limits": "Die Stanford Encyclopedia of Philosophy berichtet von einem breiten Konsens, dass Argumente dieser Art scheitern: Sie setzen voraus, dass Menschen stets erkennen können, ob ein formales System widerspruchsfrei ist. Umstritten ist auch, ob Quanteneffekte in Nervenzellen überhaupt eine Rolle spielen."
+   "limits": "Die Stanford Encyclopedia of Philosophy berichtet von einem breiten Konsens, dass Argumente dieser Art scheitern: Sie setzen voraus, dass Menschen stets erkennen können, ob ein formales System widerspruchsfrei ist. Umstritten ist auch, ob Quanteneffekte in Nervenzellen beim Denken eine Rolle spielen."
   },
   "readBasis": "secondary",
   "link": "https://academic.oup.com/book/40643",
@@ -3282,7 +3294,7 @@
     "title": "Richard Brown: review of Content and Consciousness Revisited, Notre Dame Philosophical Reviews, 8 April 2016"
    },
    {
-    "url": "https://www.hachettebookgroup.com/titles/danile-c-dennett/consciousness-explained/9780316180665/",
+    "url": "https://www.hachettebookgroup.com/titles/daniel-c-dennett/consciousness-explained/9780316180665/",
     "kind": "publisher-text"
    },
    {
@@ -3416,8 +3428,8 @@
   "type": "book",
   "authors": [
    "Francisco J. Varela",
-   "Eleanor Rosch",
-   "Evan Thompson"
+   "Evan Thompson",
+   "Eleanor Rosch"
   ],
   "year": 1991,
   "title": "The Embodied Mind: Cognitive Science and Human Experience",
@@ -3741,7 +3753,7 @@
    "significance": "Block separated two things that the word consciousness often runs together: how something feels, and whether information is available for thinking and acting. The Stanford Encyclopedia of Philosophy introduces the neuroscience of consciousness with this distinction, and a 2023 report on consciousness in AI uses it to define which of the two it is examining.",
    "core": [
     "Consciousness is a mixed concept. Block calls experience itself phenomenal consciousness, and he calls it access consciousness when content is available for reasoning, speech and deliberate action.",
-    "Some people with damage to the visual part of the brain can guess correctly what lies in their blind field but cannot use this information to guide what they do. From this others concluded that experience has the task of making information usable.",
+    "Some people with damage to the visual part of the brain can guess correctly what lies in their blind field and even shape their hand to grasp an object there. What they lack is the deliberate, rational use of this information. From this others concluded that experience has the task of making information usable.",
     "Block considers this inference a fallacy. In the blind field both are missing, experience and access, so the case does not show which of the two does the work."
    ],
    "limits": "The distinction clarifies concepts; it does not say how experience without access could be detected. That is still disputed: researchers mostly learn about experience from reports, and reports already require access."
@@ -3750,7 +3762,7 @@
    "significance": "Block trennte zwei Dinge, die das Wort Bewusstsein oft vermengt: wie sich etwas anfühlt und ob eine Information für Denken und Handeln verfügbar ist. Die Stanford Encyclopedia of Philosophy führt mit dieser Unterscheidung in die Hirnforschung zum Bewusstsein ein, und ein Bericht von 2023 über Bewusstsein bei KI legt mit ihr fest, welches von beiden er untersucht.",
    "core": [
     "Bewusstsein ist ein Mischbegriff. Das Erleben selbst nennt Block phänomenales Bewusstsein; von Zugriffsbewusstsein spricht er, wenn ein Inhalt für Überlegen, Sprechen und gezieltes Handeln bereitsteht.",
-    "Manche Menschen mit einer Schädigung im Sehzentrum des Gehirns erraten richtig, was in ihrem blinden Feld liegt, können ihr Handeln aber nicht nach dieser Information richten. Daraus schlossen andere, das Erleben habe die Aufgabe, Informationen nutzbar zu machen.",
+    "Manche Menschen mit einer Schädigung im Sehzentrum des Gehirns erraten richtig, was in ihrem blinden Feld liegt, und formen sogar die Hand passend, um dort einen Gegenstand zu greifen. Was ihnen fehlt, ist der gezielte, überlegte Gebrauch dieser Information. Daraus schlossen andere, das Erleben habe die Aufgabe, Informationen nutzbar zu machen.",
     "Block hält diesen Schluss für einen Fehlschluss. Im blinden Feld fehlt beides, das Erleben und der Zugriff, und deshalb zeigt der Fall nicht, welches von beiden die Arbeit leistet."
    ],
    "limits": "Die Unterscheidung klärt Begriffe; sie sagt nicht, wie sich Erleben ohne Zugriff nachweisen ließe. Das ist bis heute umstritten, denn über Erleben erfährt die Forschung meist durch Berichte, und Berichte setzen Zugriff bereits voraus."
@@ -4928,7 +4940,7 @@
     "Very different goals lead to similar intermediate steps, such as preserving oneself, acquiring resources and improving one’s own abilities. Even a harmless task could thus make a machine dangerous.",
     "Bostrom wants the control problem solved in advance: a superintelligence with an arbitrary goal could resist any attempt to change that goal. Human values are hard to write down for a machine. We could tell it to calculate digits of pi, Bostrom says, but not to maximize justice or love, because we do not know how to represent such ideas."
    ],
-   "limits": "The book works with thought experiments and plausible assumptions, not with observations of existing systems. Philosophers dispute whether its two basic theses fit together, because they may rest on different concepts of intelligence."
+   "limits": "The first chapter describes existing systems and surveys. For the path to superintelligence, the book relies on thought experiments and plausible assumptions. Philosophers dispute whether its two basic theses fit together, because they may rest on different concepts of intelligence."
   },
   "de": {
    "significance": "Ein anspruchsvolles philosophisches Buch wurde zum Bestseller der New York Times und trug die Frage, wie sich eine überlegene Maschine kontrollieren lässt, über einen kleinen Kreis von Fachleuten hinaus. Bill Gates empfahl es, und Sam Altman lobte es als das Beste zu diesem Thema.",
@@ -4937,7 +4949,7 @@
     "Sehr verschiedene Ziele führen zu ähnlichen Zwischenschritten, etwa sich selbst zu erhalten, Mittel zu beschaffen und die eigenen Fähigkeiten zu verbessern. Schon ein harmloser Auftrag könnte eine Maschine so gefährlich machen.",
     "Bostrom will das Kontrollproblem im Voraus lösen, denn eine Superintelligenz mit einem beliebigen Ziel könnte sich jeder Änderung dieses Ziels widersetzen. Menschliche Werte lassen sich für eine Maschine nur schwer aufschreiben. Sie Nachkommastellen von Pi berechnen zu lassen, wäre möglich, sagt Bostrom, Gerechtigkeit oder Liebe zu mehren dagegen nicht, weil wir solche Begriffe nicht darzustellen wissen."
    ],
-   "limits": "Das Buch arbeitet mit Gedankenexperimenten und plausiblen Annahmen, nicht mit Beobachtungen an vorhandenen Systemen. In der Philosophie ist umstritten, ob seine beiden Grundthesen zusammenpassen, weil sie womöglich verschiedene Begriffe von Intelligenz voraussetzen."
+   "limits": "Das erste Kapitel beschreibt vorhandene Systeme und Umfragen. Für den Weg zur Superintelligenz stützt sich das Buch auf Gedankenexperimente und plausible Annahmen. In der Philosophie ist umstritten, ob seine beiden Grundthesen zusammenpassen, weil sie womöglich verschiedene Begriffe von Intelligenz voraussetzen."
   },
   "readBasis": "secondary",
   "link": "https://global.oup.com/academic/product/superintelligence-9780199678112",
@@ -5250,7 +5262,7 @@
     "The new existence is forbidden by law. The intelligence therefore has to hide what it is, although it has done nothing wrong.",
     "Its helper Pepper grew up as a worker without rights in a factory run by robots. The parallel suggests that personhood depends less on origin than on being recognized by others."
    ],
-   "limits": "The reviewer Adam Roberts liked the book but noted that the characters tend to dawdle instead of moving the plot forward, and that it stresses only the advantages of diversity. How the intelligence works technically is hardly explained."
+   "limits": "The reviewer Adam Roberts liked the book but noted that the characters tend to dawdle instead of moving the plot forward, and that it stresses only the advantages of diversity. The novel describes many mechanisms of the intelligence, but no theory of consciousness."
   },
   "de": {
    "significance": "Der Roman erzählt von einer künstlichen Intelligenz ohne Krieg und Aufstand und macht den Alltag zum Thema: Freundschaft, Arbeit und einen Körper, der nicht passt. Er stand 2017 im Finale des Hugo Award; die Reihe, zu der er gehört, gewann 2019 den Hugo als beste Serie.",
@@ -5259,7 +5271,7 @@
     "Das neue Dasein ist gesetzlich verboten. Die Intelligenz muss deshalb verbergen, was sie ist, obwohl sie nichts Unrechtes getan hat.",
     "Ihre Helferin Pepper wuchs als rechtlose Arbeiterin in einer von Robotern geführten Fabrik auf. Die Parallele legt nahe, dass Personsein weniger von der Herkunft abhängt als davon, von anderen anerkannt zu werden."
    ],
-   "limits": "Der Rezensent Adam Roberts mochte das Buch, bemerkte aber, dass die Figuren eher trödeln, als die Handlung voranzubringen, und dass es an der Vielfalt nur die Vorzüge betone. Wie die Intelligenz technisch funktioniert, wird kaum erklärt."
+   "limits": "Der Rezensent Adam Roberts mochte das Buch, bemerkte aber, dass die Figuren eher trödeln, als die Handlung voranzubringen, und dass es an der Vielfalt nur die Vorzüge betone. Der Roman beschreibt viele Mechanismen der Intelligenz, aber keine Theorie des Bewusstseins."
   },
   "readBasis": "secondary",
   "link": "https://d-nb.info/1155288297",
@@ -5617,7 +5629,7 @@
   "en": {
    "significance": "O’Neil, a mathematician and former Wall Street analyst, gave the public a memorable term for harmful scoring models. The book was reviewed widely, far beyond mathematics, and won the Euler Book Prize of the Mathematical Association of America in 2019.",
    "core": [
-    "A model becomes a “weapon of math destruction” when three things come together: it is opaque, it affects very many people, and it causes harm.",
+    "A model becomes a “weapon of math destruction” when three things come together: it is opaque, it affects very many people or could grow to do so, and it causes harm.",
     "Such models often look neutral but continue existing disadvantages, for example in lending, hiring, the rating of teachers and policing.",
     "Many create feedback loops: whoever receives a bad score gets fewer opportunities, and this then seems to confirm the score."
    ],
@@ -5626,7 +5638,7 @@
   "de": {
    "significance": "O’Neil, Mathematikerin mit Erfahrung an der Wall Street, gab der Öffentlichkeit einen einprägsamen Begriff für schädliche Bewertungsmodelle. Das Buch wurde weit über die Mathematik hinaus besprochen und erhielt 2019 den Euler Book Prize der Mathematical Association of America.",
    "core": [
-    "Ein Modell wird zur „mathematischen Vernichtungswaffe“, wenn drei Dinge zusammenkommen: Es ist undurchsichtig, es betrifft sehr viele Menschen, und es richtet Schaden an.",
+    "Ein Modell wird zur „mathematischen Vernichtungswaffe“, wenn drei Dinge zusammenkommen: Es ist undurchsichtig, es betrifft sehr viele Menschen oder kann so weit wachsen, und es richtet Schaden an.",
     "Solche Modelle wirken oft neutral, schreiben aber bestehende Benachteiligung fort, etwa bei Krediten, Einstellungen, der Bewertung von Lehrkräften und der Polizeiarbeit.",
     "Viele erzeugen Rückkopplungen: Wer schlecht bewertet wird, bekommt weniger Chancen, und das scheint die Bewertung anschließend zu bestätigen."
    ],
@@ -5943,7 +5955,7 @@
    "significance": "Tegmark made the debate about superior machines accessible to a broad readership and linked it to questions that are already pressing today. The Wall Street Journal wrote that the idea of a superintelligence out of control enjoyed more credence than a few years earlier, partly thanks to him.",
    "core": [
     "Tegmark distinguishes three stages of life. Bacteria learn nothing during their lifetime. Humans can learn, which is like installing new software in the brain. Life 3.0, which does not exist yet, could also design its own hardware.",
-    "The danger of advanced AI is competence, not malice: a system that is very good at reaching goals that do not match ours. People drove a species of rhinoceros extinct without hating rhinos. Tegmark therefore wants to align the goals of machines with human ones.",
+    "The danger of advanced AI is competence, not malice: a system that is very good at reaching goals that do not match ours. Someone who floods land for a hydroelectric dam can drown an anthill without hating ants. Tegmark therefore wants to align the goals of machines with human ones.",
     "Tegmark describes twelve possible futures. In one, people and machines live together peacefully; in another, an AI keeps a few humans like animals in a zoo; in a third, humanity destroys itself before there is any superintelligence."
    ],
    "limits": "The scenarios are meant to stimulate discussion and carry no probabilities. Reviewers found some of the solutions far-fetched, for example those for mass unemployment; Tegmark is also a co-founder of the Future of Life Institute, whose aims the book shares."
@@ -5952,7 +5964,7 @@
    "significance": "Tegmark machte die Debatte über überlegene Maschinen einem breiten Publikum zugänglich und verband sie mit Fragen, die schon heute drängen. Das Wall Street Journal schrieb, die Vorstellung einer außer Kontrolle geratenen Superintelligenz finde auch dank ihm mehr Glauben als noch wenige Jahre zuvor.",
    "core": [
     "Tegmark unterscheidet drei Stufen des Lebens. Bakterien lernen in ihrem Leben nichts dazu. Menschen können lernen, also gewissermaßen neue Software in ihrem Gehirn installieren. Das Leben 3.0, das es noch nicht gibt, könnte auch seine Hardware selbst entwerfen.",
-    "Gefährlich an fortgeschrittener KI ist nicht Bosheit, sondern Können: ein System, das sehr gut darin ist, Ziele zu erreichen, die nicht zu unseren passen. Menschen haben eine Nashornart ausgerottet, ohne Nashörner zu hassen. Tegmark will deshalb die Ziele der Maschinen mit den menschlichen in Einklang bringen.",
+    "Gefährlich an fortgeschrittener KI ist nicht Bosheit, sondern Können: ein System, das sehr gut darin ist, Ziele zu erreichen, die nicht zu unseren passen. Wer für ein Wasserkraftwerk Land flutet, kann einen Ameisenhaufen zerstören, ohne Ameisen zu hassen. Tegmark will deshalb die Ziele der Maschinen mit den menschlichen in Einklang bringen.",
     "Tegmark beschreibt zwölf mögliche Zukünfte. In einer leben Menschen und Maschinen friedlich zusammen, in einer anderen hält eine KI einige Menschen wie Tiere im Zoo, in einer dritten löscht die Menschheit sich selbst aus, bevor es eine Superintelligenz gibt."
    ],
    "limits": "Die Szenarien sollen zur Diskussion anregen und sind nicht mit Wahrscheinlichkeiten versehen. In Rezensionen galten manche Lösungen als weit hergeholt, etwa die für Massenarbeitslosigkeit; zudem ist Tegmark Mitgründer des Future of Life Institute, dessen Anliegen das Buch teilt."
@@ -6972,22 +6984,22 @@
   "whyEn": "Winterson pairs Mary Shelley with a contemporary trans narrator to ask whose assumptions about bodies and gender survive in the pursuit of artificial minds.",
   "whyDe": "Winterson stellt Mary Shelley die heutige trans Erzählfigur Ry zur Seite und fragt, wessen Vorstellungen von Körper und Geschlecht in der Entwicklung künstlicher Intelligenz fortleben.",
   "en": {
-   "significance": "Winterson connects the origin of “Frankenstein” in 1816 with today’s visions of artificial intelligence and of bodies frozen for a later life. The novel, longlisted for the Booker Prize in 2019, thereby puts the dream of the disembodied mind into a history that also includes gender and desire.",
+   "significance": "Winterson connects the origin of “Frankenstein” in 1816 with today’s visions of artificial intelligence and of bodies preserved in the cold for a later life. The novel, longlisted for the Booker Prize in 2019, thereby puts the dream of the disembodied mind into a history that also includes gender and desire.",
    "core": [
     "The wish to overcome death links the scientist of the nineteenth century with the AI researcher of today. The novel tells both stories side by side and lets them mirror each other.",
     "The doctor Ry is trans and tells part of the story. The novel sets a self-determined body against the idea that the body is merely a shell to be left behind.",
     "What is love, what is life, and what do we wish to become? The novel leaves these questions open and insists that they be asked before technology creates facts."
    ],
-   "limits": "The novel offers no answers and hardly explains the technology. Ben Myers criticized in the New Statesman that too many ethical questions are crammed into implausible dialogue, and Holly Williams found it overloaded with research."
+   "limits": "The novel offers no answers, though it describes step by step how bodies are preserved. Ben Myers criticized in the New Statesman that too many ethical questions are crammed into implausible dialogue, and Holly Williams found it overloaded with research."
   },
   "de": {
-   "significance": "Winterson verbindet die Entstehung von „Frankenstein“ im Jahr 1816 mit heutigen Visionen von künstlicher Intelligenz und von Körpern, die für ein späteres Leben eingefroren werden. Der Roman stand 2019 auf der Longlist des Booker Prize. Er stellt den Traum vom körperlosen Geist in eine Geschichte, zu der auch Geschlecht und Begehren gehören.",
+   "significance": "Winterson verbindet die Entstehung von „Frankenstein“ im Jahr 1816 mit heutigen Visionen von künstlicher Intelligenz und von Körpern, die in der Kälte für ein späteres Leben aufbewahrt werden. Der Roman stand 2019 auf der Longlist des Booker Prize. Er stellt den Traum vom körperlosen Geist in eine Geschichte, zu der auch Geschlecht und Begehren gehören.",
    "core": [
     "Der Wunsch, den Tod zu überwinden, verbindet den Wissenschaftler des 19. Jahrhunderts mit dem KI-Forscher von heute. Der Roman erzählt beide Geschichten nebeneinander und lässt sie einander spiegeln.",
     "Ry arbeitet in der Medizin, ist trans und erzählt einen Teil der Geschichte. Der Roman stellt einen selbstbestimmten Körper der Vorstellung entgegen, der Körper sei nur eine Hülle, die man zurücklassen kann.",
     "Was ist Liebe, was ist Leben, und was wollen wir werden? Der Roman lässt diese Fragen offen und besteht darauf, sie zu stellen, bevor die Technik Tatsachen schafft."
    ],
-   "limits": "Antworten bietet der Roman nicht, und die Technik erklärt er kaum. Ben Myers kritisierte im New Statesman, zu viele ethische Fragen würden in unglaubwürdige Dialoge gepresst, und Holly Williams fand das Buch mit Recherche überladen."
+   "limits": "Antworten bietet der Roman nicht, auch wenn er Schritt für Schritt beschreibt, wie Körper konserviert werden. Ben Myers kritisierte im New Statesman, zu viele ethische Fragen würden in unglaubwürdige Dialoge gepresst, und Holly Williams fand das Buch mit Recherche überladen."
   },
   "readBasis": "secondary",
   "link": "https://d-nb.info/1221455419",
@@ -7779,7 +7791,7 @@
   "en": {
    "significance": "By making a purchased companion the narrator, the Nobel laureate brought the question of machine feelings to a large literary audience. Business ethics took notice as well: in 2022 the Journal of Business Ethics published an essay that reads the novel with a view to artificial intelligence, technological unemployment and the improvement of human beings by technology.",
    "core": [
-    "Klara is built to observe people. The novel asks whether very exact observation and care can still be distinguished from empathy.",
+    "Klara has a special talent for observing people. The novel asks whether very exact observation and care can still be distinguished from empathy.",
     "A child’s friend stands for sale in a shop, and a newer model is already on display. Affection and purchase cannot be separated in this world.",
     "Klara misunderstands much and develops a kind of faith in the sun that powers her. Readers soon know more than she does and see the human world through innocent eyes."
    ],
@@ -7788,7 +7800,7 @@
   "de": {
    "significance": "Mit einer gekauften Gefährtin als Erzählerin brachte der Nobelpreisträger die Frage nach den Gefühlen von Maschinen einem großen literarischen Publikum nahe. Auch die Wirtschaftsethik wurde aufmerksam: Das Journal of Business Ethics druckte 2022 einen Aufsatz, der den Roman mit Blick auf künstliche Intelligenz, Arbeitslosigkeit durch Technik und die technische Verbesserung des Menschen liest.",
    "core": [
-    "Klara ist dafür gebaut, Menschen zu beobachten. Der Roman fragt, ob sich sehr genaues Beobachten und Fürsorge überhaupt noch von Einfühlung unterscheiden lassen.",
+    "Klara hat ein besonderes Talent dafür, Menschen zu beobachten. Der Roman fragt, ob sich sehr genaues Beobachten und Fürsorge überhaupt noch von Einfühlung unterscheiden lassen.",
     "Die Freundin eines Kindes steht in einem Laden zum Verkauf, und ein neueres Modell gibt es bereits. Zuneigung und Kauf lassen sich in dieser Welt nicht trennen.",
     "Klara versteht vieles falsch und entwickelt eine Art Glauben an die Sonne, die sie antreibt. Bald wissen die Leser mehr als sie und sehen die Menschenwelt mit arglosen Augen."
    ],
@@ -8794,7 +8806,7 @@
   "whyEn": "Narayanan and Kapoor show why success in generating text is no reason to trust AI products that promise to identify good job candidates or credit risks.",
   "whyDe": "Narayanan und Kapoor zeigen, warum Erfolge bei der Texterzeugung kein Grund sind, KI-Produkten bei der Personalauswahl oder der Bonitätsprüfung zu vertrauen.",
   "en": {
-   "significance": "The book gives readers a distinction with which they can examine promises about AI: programs that generate text or images are something different from programs that claim to predict people’s behavior. A review from the Leverhulme Centre for the Future of Intelligence calls this distinction much needed, and Nature included the book among its ten best of 2024.",
+   "significance": "The book gives readers a distinction with which they can examine promises about AI: programs that generate text or images are something different from programs that claim to predict people’s behavior. A review from the Leverhulme Centre for the Future of Intelligence calls this distinction much needed, and in Nature, Andrew Robinson included the book in a selection of ten from 2024.",
    "core": [
     "“AI” is an umbrella term for very different techniques. Progress in generating text therefore says nothing about whether another product called AI works.",
     "Programs that predict people’s futures, for example in hiring, lending or the justice system, often do not deliver what their makers promise. The authors argue that this is due not only to poor technology but to the fact that individual lives are hard to predict.",
@@ -8803,7 +8815,7 @@
    "limits": "In the New Yorker, Joshua Rothman wondered whether the authors are too skeptical about what the technology can achieve. And since the technology is changing quickly, individual examples may date."
   },
   "de": {
-   "significance": "Das Buch gibt eine Unterscheidung an die Hand, mit der sich Versprechen über KI prüfen lassen: Programme, die Texte oder Bilder erzeugen, sind etwas anderes als Programme, die menschliches Verhalten vorherzusagen behaupten. Eine Rezension aus dem Leverhulme Centre for the Future of Intelligence nennt diese Unterscheidung dringend nötig, und Nature zählte das Buch zu den zehn besten des Jahres 2024.",
+   "significance": "Das Buch gibt eine Unterscheidung an die Hand, mit der sich Versprechen über KI prüfen lassen: Programme, die Texte oder Bilder erzeugen, sind etwas anderes als Programme, die menschliches Verhalten vorherzusagen behaupten. Eine Rezension aus dem Leverhulme Centre for the Future of Intelligence nennt diese Unterscheidung dringend nötig, und in Nature nahm Andrew Robinson das Buch in eine Auswahl von zehn Büchern des Jahres 2024 auf.",
    "core": [
     "„KI“ ist ein Sammelbegriff für sehr verschiedene Techniken. Fortschritte beim Erzeugen von Texten sagen deshalb nichts darüber aus, ob ein anderes Produkt namens KI funktioniert.",
     "Programme, die die Zukunft von Menschen vorhersagen, etwa bei Einstellungen, Krediten oder in der Justiz, halten oft nicht, was die Hersteller versprechen. Nach Ansicht der Autoren liegt das nicht nur an schlechter Technik, sondern daran, dass sich einzelne Lebenswege schwer vorhersagen lassen.",
@@ -9224,8 +9236,8 @@
   "firstYear": 2025,
   "theme": "power",
   "entry": false,
-  "whyEn": "Hao connects decisions at OpenAI to the experiences of Kenyan data workers and Chilean water activists who bear costs of training large models.",
-  "whyDe": "Hao verbindet Entscheidungen bei OpenAI mit den Erfahrungen von Datenarbeitern in Kenia und Wasseraktivisten in Chile, die Folgen des Trainings großer Modelle vor Ort erleben.",
+  "whyEn": "Hao connects decisions at OpenAI to the experiences of Kenyan data workers and Chilean water activists who bear costs of the AI boom.",
+  "whyDe": "Hao verbindet Entscheidungen bei OpenAI mit den Erfahrungen von Datenarbeitern in Kenia und Wasseraktivisten in Chile, die Folgen des KI-Booms vor Ort erleben.",
   "en": {
    "significance": "Hao connects the inner history of OpenAI with the places that bear the costs of the AI boom, among them Kenya and Chile. The book received the National Book Critics Circle Award for non-fiction. An error in it also set off a public debate about how reliable figures on the water consumption of AI are.",
    "core": [
@@ -9233,7 +9245,7 @@
     "OpenAI, in this account, turned the development of AI into a race. The strategy was to make models, data sets and data centers ever larger, and competitors followed.",
     "Others bear the costs. Hao reports on workers in Kenya who read horrific texts day after day so that a filter could be built for OpenAI, and on activists in Chile who fought for years against a Google data center because it was to draw on their public water supply."
    ],
-   "limits": "In 2025 Hao acknowledged a unit error in the original account of a planned Google data center in Chile. The estimate was about 1,000 times too high. The comparison with empires is her interpretation."
+   "limits": "In 2025 Hao acknowledged a unit error in the original account of a planned Google data center in Chile. The ratio to the water use of the municipality was about 1,000 times too high, not the planned demand itself. The comparison with empires is her interpretation."
   },
   "de": {
    "significance": "Hao verbindet die innere Geschichte von OpenAI mit den Orten, die die Kosten des KI-Booms tragen, darunter Kenia und Chile. Das Buch erhielt den National Book Critics Circle Award für Sachbücher. Ein Fehler darin löste zudem eine öffentliche Debatte darüber aus, wie verlässlich Zahlen zum Wasserverbrauch von KI sind.",
@@ -9242,7 +9254,7 @@
     "OpenAI hat die Entwicklung von KI nach dieser Darstellung zu einem Wettlauf gemacht. Die Strategie bestand darin, Modelle, Datensätze und Rechenzentren immer weiter zu vergrößern, und die Konkurrenz zog nach.",
     "Die Kosten tragen andere. Hao berichtet von Arbeitern in Kenia, die Tag für Tag grauenhafte Texte lasen, damit ein Filter für OpenAI entstehen konnte, und von Aktivisten in Chile, die sich jahrelang gegen ein Rechenzentrum von Google wehrten, weil es ihre öffentliche Wasserversorgung anzapfen sollte."
    ],
-   "limits": "2025 räumte Hao einen Einheitenfehler in der ursprünglichen Darstellung eines geplanten Google-Rechenzentrums in Chile ein. Die Schätzung zum Wasserbedarf war etwa um den Faktor 1.000 zu hoch. Der Vergleich mit Imperien ist ihre Deutung."
+   "limits": "2025 räumte Hao einen Einheitenfehler in der ursprünglichen Darstellung eines geplanten Google-Rechenzentrums in Chile ein. Etwa um den Faktor 1.000 zu hoch war das Verhältnis zum Wasserverbrauch der Gemeinde, nicht der geplante Bedarf selbst. Der Vergleich mit Imperien ist ihre Deutung."
   },
   "readBasis": "secondary",
   "link": "https://www.penguinrandomhouse.com/books/743569/empire-of-ai-by-karen-hao/",

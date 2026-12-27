@@ -91,6 +91,7 @@
       "role": "participants",
       "kind": "people",
       "share": "{n} of {all}",
+      "smallGroups": "Groups of fewer than {smallest} people are not shown.",
       "question": "This is how participants answered the question ‘Can AI be conscious?’",
       "charts": {
         "overall": "…overall distribution of answers",
@@ -132,6 +133,7 @@
       "role": "Teilnehmer",
       "kind": "Menschen",
       "share": "{n} von {all}",
+      "smallGroups": "Gruppen mit weniger als {smallest} Menschen werden nicht gezeigt.",
       "question": "So haben die Teilnehmer auf „Kann KI bewusst sein?“ geantwortet",
       "charts": {
         "overall": "…Gesamtverteilung der Antworten",

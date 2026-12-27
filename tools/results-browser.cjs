@@ -93,7 +93,7 @@ fs.mkdirSync(shots, {recursive: true});
     for (const js of [true, false]) {
       const {page, close} = await open(lang, pages.results, viewport, js, {});
       const main = page.locator('main'), text = plain(await main.innerText());
-      for (const part of [line(lang), texts.question, ...Object.values(texts.charts), ...Object.values(texts.answers), ...Object.values(texts.groups).flatMap(Object.values)]) assert.ok(text.includes(part), part);
+      for (const part of [line(lang), texts.smallGroups.replace('{smallest}', settings.smallestGroup), texts.question, ...Object.values(texts.charts), ...Object.values(texts.answers), ...Object.values(texts.groups).flatMap(Object.values)]) assert.ok(text.includes(part), part);
       const [all, ...small] = await measure(page);
       assert.deepEqual([all.section, ...small.map(ring => ring.section)], [Object.keys(texts.charts)[0], ...groups.map(group => group.chart)]);
       assert.deepEqual(all.parts, Object.values(counts.overall).map(String));

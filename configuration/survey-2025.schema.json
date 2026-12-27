@@ -160,6 +160,11 @@
             "type": "string",
             "pattern": "^(?:.*\\{n\\}.*\\{all\\}.*)$"
           },
+          "smallGroups": {
+            "description": "The sentence under the line with the year. The number is `smallestGroup`.",
+            "type": "string",
+            "pattern": "^(?:.*\\{smallest\\}.*)$"
+          },
           "question": {
             "type": "string",
             "pattern": "^(?:.+)$"
@@ -235,6 +240,7 @@
           "role",
           "kind",
           "share",
+          "smallGroups",
           "question",
           "charts",
           "answers",

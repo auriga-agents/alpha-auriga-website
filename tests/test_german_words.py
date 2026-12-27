@@ -9,7 +9,7 @@ from tools import navigation, results, settings
 
 ROOT = Path(__file__).resolve().parents[1]
 WORDS = settings.load(ROOT / 'configuration/german-words.json')
-RELEASE = ROOT / 'releases/2026-12-26-floating'
+RELEASES = [ROOT / 'releases' / name for name in ('2026-12-26-floating', '2026-12-27-projects', '2026-12-27-literature')]
 PATTERN = re.compile('|'.join([rf'(?<![a-zäöüß]){word}[nrsm]?(?![a-zäöüß])' for word in WORDS['words']] + [entry['pattern'] for entry in WORDS['patterns']]))
 
 
@@ -36,7 +36,9 @@ class GermanWordsTest(unittest.TestCase):
 
     def test_published_pages(self):
         survey = results.Survey(ROOT / 'configuration/survey-2025.json')
-        site = results.published(survey.release) | navigation.contents(RELEASE)
+        site = results.published(survey.release)
+        for release in RELEASES:
+            site |= navigation.contents(release)
         paths = [path for path in site if any(fnmatch(path, pattern) for pattern in WORDS['published'])]
         self.assertGreater(len(paths), 15)
         self.assertEqual([passage for path in paths for passage in found(path, site[path].decode(), set())], [])

@@ -14,11 +14,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from tests import earlier_words
 from tests.test_collection import inventory as before, tree
 from tests.test_foreign import scan
-from tools import deploy as d, navigation, results as r
+from tools import deploy as d, library_page, navigation, results as r
 
 RELEASE = d.ROOT / 'releases/2026-12-26-floating'
+LITERATURE = d.ROOT / 'releases/2026-12-27-literature'  # the pages of today, with the sentence on small groups
+PROJECTS = d.ROOT / 'releases/2026-12-27-projects'
 RINGS = d.ROOT / 'releases/2026-12-26-rings'
 BARS = d.ROOT / 'releases/2026-12-25-results'  # the release before, with bars instead of rings
 HISTORY = d.ROOT / 'releases/2026-12-25-history-library'
@@ -26,6 +29,7 @@ CONFIGURATION = d.ROOT / 'configuration/survey-2025.json'
 SURVEY = r.Survey(CONFIGURATION)
 BASE = SURVEY.release['baseDeploy']
 LANGUAGES = {'en': '', 'de': 'de/'}
+SMALL = {'en': 'Groups of fewer than 3 people are not shown.', 'de': 'Gruppen mit weniger als 3 Menschen werden nicht gezeigt.'}
 
 
 def spec(root):
@@ -162,12 +166,16 @@ class PageTest(unittest.TestCase):
     def setUpClass(cls):
         cls.shown = r.Pages(SURVEY)
         cls.table = cls.shown.table
-        cls.pages = {lang: (RELEASE / f'{prefix}results.html').read_text() for lang, prefix in LANGUAGES.items()}
+        cls.pages = {lang: (LITERATURE / f'{prefix}results.html').read_text() for lang, prefix in LANGUAGES.items()}
         cls.main = {lang: re.search('<main .*</main>', page, re.S)[0] for lang, page in cls.pages.items()}
 
     def test_same_sources_same_bytes_as_the_release(self):
+        """The release before the sentence on small groups, the corrected literature and the projects page."""
         with tempfile.TemporaryDirectory() as tmp, patch.object(
-                r.collection, 'pages', lambda lang, prefix, prior: r.collection.pages_with(lang, prefix, prior, include_earlier=True)):
+                r.collection, 'pages', lambda lang, prefix, prior: r.collection.pages_with(lang, prefix, prior, include_earlier=True)), patch.object(
+                r.Pages, 'facts', lambda shown, lang: [shown.count_line(lang)]), patch.object(library_page, 'DATA', Path(tmp) / 'library'):
+            shutil.copytree(d.ROOT / 'data/library', library_page.DATA)
+            earlier_words.library(library_page.DATA / 'works.json')
             r.build(SURVEY, Path(tmp) / 'out')
             self.assertTrue(tree(Path(tmp) / 'out') == tree(RELEASE))
 
@@ -177,7 +185,7 @@ class PageTest(unittest.TestCase):
             self.assertIn(self.shown.rings(lang), main)
             rest = re.sub('<svg .*?</svg>|<aside id="chat-notice".*?</aside>|<style>.*?</style>|<script>.*?</script>', '', main, flags=re.S)
             overall, *groups = t['charts'].items()
-            words = ['Markdown', t['title'], f'2025 · 16 {t["role"]}', t['question'], overall[1], *t['answers'].values()]
+            words = ['Markdown', t['title'], f'2025 · 16 {t["role"]}', SMALL[lang], t['question'], overall[1], *t['answers'].values()]
             for chart, heading in groups:
                 words += [heading, *t['groups'][chart].values()]
             self.assertEqual([unescape(s) for s in re.findall('>([^<>]+)<', rest) if s.strip()], words)
@@ -230,6 +238,7 @@ class PageTest(unittest.TestCase):
                 for key in ('title', 'role', 'kind', 'question', 'charts', 'answers', 'merged', 'groups'):
                     t[key] = fill(t[key])
                 t['share'] = word() + '{n}/{all}'
+                t['smallGroups'] = word() + '{smallest}'
             return next(number), {lang: (shown.source(lang), shown.results_page(self.pages[lang], lang)) for lang in LANGUAGES}
 
         count, plain = written('')
@@ -266,6 +275,13 @@ class PageTest(unittest.TestCase):
             texts['role'] = 'Other role'
             self.assertEqual((shown.count_line(lang), shown.rings(lang)), ('2025 · 16 Other role', before))
 
+    def test_the_sentence_on_small_groups_has_the_number_of_the_rule(self):
+        for lang in LANGUAGES:
+            shown = r.Pages(r.Survey(CONFIGURATION))
+            self.assertEqual(shown.facts(lang), [shown.count_line(lang), SMALL[lang]])
+            shown.survey.smallest = 4
+            self.assertEqual(shown.facts(lang)[1], SMALL[lang].replace('3', '4'))
+
     def test_highlight_shows_only_the_published_counts_by_group(self):
         """The highlight joins the two forms of yes, as the rings by group do, and never crosses two characteristics."""
         for lang, main in self.main.items():
@@ -290,10 +306,12 @@ class PageTest(unittest.TestCase):
 
     def test_every_form_has_the_same_counts_and_nothing_more(self):
         for lang, prefix in LANGUAGES.items():
-            site = r.published(SURVEY.release) | navigation.contents(RELEASE)
+            site = navigation.contents(LITERATURE)
             text = site[f'{prefix}results.md'].decode()
             rows = [row for row in json.loads(site[f'{prefix}search.json']) if row['href'].startswith('results.html')]
             self.assertEqual([row['href'] for row in rows], ['results.html', *(f'results.html#{chart}' for chart in SURVEY.languages[lang]['charts'])])
+            self.assertEqual(rows[0]['text'].split('\n'), [*self.shown.facts(lang), SURVEY.languages[lang]['question']])
+            self.assertIn('\n\n'.join(self.shown.facts(lang)), text)
             for chart, row in zip(SURVEY.languages[lang]['charts'], rows[1:]):
                 self.assertIn(f'<section id="{chart}"', self.main[lang])
                 self.assertEqual(row['text'].split('\n'), self.shown.lines(chart, lang))
@@ -304,7 +322,7 @@ class PageTest(unittest.TestCase):
                                        r'national|staatsang|profession|beruf|\bage\b|alter\b|education|bildung')
 
     def test_no_single_answer_or_id_in_public_files(self):
-        files = [*d.ROOT.glob('*/results.qmd'), *(p for p in RELEASE.rglob('*') if p.is_file())]
+        files = [*d.ROOT.glob('*/results.qmd'), *(p for root in (RELEASE, LITERATURE) for p in root.rglob('*') if p.is_file())]
         for file in files:
             text = file.read_text()
             for token in ('yes_already', 'yes_future', 'ai_can_be_conscious', 'measure_consciousness', 'ai_declare_rights', 'surveySubmissions',
@@ -377,6 +395,26 @@ class ReleaseTest(unittest.TestCase):
                     old = old.replace(pair, word)
                 self.assertTrue(old == now, path)
 
+    def test_the_literature_release_has_only_the_two_pages_and_their_copies(self):
+        """Built from the published bytes. The results page gets one sentence, and no count changes."""
+        new, prior = tree(LITERATURE), tree(RINGS) | tree(RELEASE) | tree(PROJECTS)
+        self.assertEqual(new.keys(), {prefix + name for prefix in LANGUAGES.values() for name in (
+            'results.html', 'results.md', 'bibliography.html', 'bibliography.md', 'search.json')})
+        shown = r.Pages(SURVEY)
+        for lang, prefix in LANGUAGES.items():
+            page, copy, index = (prefix + name for name in ('results.html', 'results.md', 'search.json'))
+            sentence = SMALL[lang].encode()
+            self.assertEqual(new[page].replace(b'<p>' + sentence + b'</p>\n', b''), prior[page])
+            self.assertEqual(new[copy].replace(sentence + b'\n\n', b''), prior[copy])
+            self.assertEqual(shown.results_page(prior[page].decode(), lang).encode(), new[page])
+            rows, name = json.loads(prior[index]), 'bibliography'
+            (label, html, text, own), = [rest for found, *rest in r.collection.pages(lang, prefix, prior) if found == name]
+            self.assertTrue((html.encode(), text.encode()) == (new[f'{prefix}{name}.html'], new[f'{prefix}{name}.md']))
+            r.put(rows, name, own)
+            r.put(rows, 'results', shown.results_rows(lang))
+            self.assertTrue(json.loads(new[index]) == rows)
+            self.assertEqual([row['href'] for row in json.loads(prior[index])], [row['href'] for row in rows])
+
     def test_without_the_approval_or_with_one_changed_byte_it_is_refused(self):
         for release, names in ((BARS, ('results.html', 'about.html', 'index.html')), (RINGS, ('results.html', 'events.html', 'bibliography.html')),
                                (RELEASE, ('results.html', 'bibliography.html'))):
@@ -399,7 +437,7 @@ class ReleaseTest(unittest.TestCase):
             d.overlay(root, base, live(release))
 
     def test_no_live_text_speaks_of_withdrawn_results(self):
-        site = r.published(SURVEY.release) | navigation.contents(RELEASE)
+        site = r.published(SURVEY.release) | navigation.contents(RELEASE) | tree(PROJECTS) | tree(LITERATURE)
         gone = re.compile(r'(?i)results? withdrawn|withdrew the|Ergebnisse zurückgezogen|note on privacy|Hinweis zum Datenschutz|'
                           r'won’t publish results|veröffentlichen wir keine Ergebnisse|Closed: Survey results|Geschlossen: Umfrageergebnisse|#withdrawal')
         for path, data in site.items():
