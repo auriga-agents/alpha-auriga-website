@@ -555,6 +555,9 @@ class ProjectsPageTest(unittest.TestCase):
             "if (target !== document.body && !root.contains(target)) return",
             "if (target.closest('input, textarea, select, [contenteditable]')) return",
             "selectNode(next, false, false)",
+            # The light around a star is larger than the star and must not push it out of view.
+            "const nodeR = starBox(node)",
+            "const afterNode = starBox(node)",
             "applyFilters(false)",
             # Quarto writes complete addresses into links within the page.
             "if (link.origin + link.pathname !== location.origin + location.pathname) return",

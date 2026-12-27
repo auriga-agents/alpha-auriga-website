@@ -40,7 +40,7 @@ ${armRules}
 .aa-projects .c1 { stop-color: ${coreMid}; stop-opacity: ${coreMidOpacity}; }
 .aa-projects .c2 { stop-color: ${coreOuter}; stop-opacity: ${coreOuterOpacity}; }
 .aa-projects .c2.out { stop-opacity: 0; }
-.aa-projects .atlas { position: relative; margin-inline: calc(50% - min(50vw - ${atlasGutter}, ${atlasHalf})); isolation: isolate; background: ${atlasBg}; border: ${borderPx} solid ${atlasBorder}; border-radius: ${radiusMd}; box-shadow: ${atlasShadow}; padding: ${atlasPad}; }
+.aa-projects .atlas { position: relative; margin-inline: calc((100% - ${atlasWidth}) / 2); isolation: isolate; background: ${atlasBg}; border: ${borderPx} solid ${atlasBorder}; border-radius: ${radiusMd}; box-shadow: ${atlasShadow}; padding: ${atlasPad}; }
 .aa-projects .atlas.active { display: flex; flex-direction: column; }
 .aa-projects .map { display: block; width: 100%; height: auto; }
 .aa-projects .map.phone { display: none; max-width: ${phoneMapMax}; margin: 0 auto; }

@@ -51,7 +51,7 @@ toc: false
 .aa-projects .c1 { stop-color: #ffd9a0; stop-opacity: 0.75; }
 .aa-projects .c2 { stop-color: #7a5cff; stop-opacity: 0.22; }
 .aa-projects .c2.out { stop-opacity: 0; }
-.aa-projects .atlas { position: relative; margin-inline: calc(50% - min(50vw - 1.5rem, 590px)); isolation: isolate; background: radial-gradient(ellipse at center, #131c3a 0%, #090f22 45%, #03050d 100%); border: 1px solid #2f6f86; border-radius: 0.75rem; box-shadow: 0 0 2.2rem rgba(64, 190, 230, 0.22), inset 0 0 4rem rgba(0, 0, 0, 0.7); padding: 0; }
+.aa-projects .atlas { position: relative; margin-inline: calc((100% - min(100vw - 3rem, 1180px)) / 2); isolation: isolate; background: radial-gradient(ellipse at center, #131c3a 0%, #090f22 45%, #03050d 100%); border: 1px solid #2f6f86; border-radius: 0.75rem; box-shadow: 0 0 2.2rem rgba(64, 190, 230, 0.22), inset 0 0 4rem rgba(0, 0, 0, 0.7); padding: 0; }
 .aa-projects .atlas.active { display: flex; flex-direction: column; }
 .aa-projects .map { display: block; width: 100%; height: auto; }
 .aa-projects .map.phone { display: none; max-width: 34rem; margin: 0 auto; }
@@ -249,6 +249,12 @@ toc: false
     if (restoreFocus && previous) previous.focus({preventScroll: true})
   }
 
+  // What has to stay visible of a star: its touch area and its name. Its light may be cut off.
+  const starBox = node => {
+    const parts = all('.hit, .name', node).map(part => part.getBoundingClientRect())
+    return {top: Math.min(...parts.map(r => r.top)), bottom: Math.max(...parts.map(r => r.bottom))}
+  }
+
   // Place the panel inside the visible area, below the header and clear of the chosen body.
   const place = (node, centerFirst) => {
     if (centerFirst) node.scrollIntoView({block: 'center', behavior: 'instant'})
@@ -261,7 +267,7 @@ toc: false
     root.style.setProperty(say.heightVar, px(peekH))
     root.style.setProperty(say.topVar, px(topLimit))
 
-    const nodeR = node.getBoundingClientRect()
+    const nodeR = starBox(node)
     const atlasR = atlas.getBoundingClientRect()
     const roomInAtlasAbove = nodeR.top - atlasR.top - edgeInset - clearance
     const viewAbove = nodeR.top - topLimit
@@ -280,7 +286,7 @@ toc: false
       const maxShift = Math.max(0, nodeR.top - topLimit - clearance)
       scrollBy({left: 0, top: Math.min(shift, maxShift), behavior: 'instant'})
     }
-    const afterNode = node.getBoundingClientRect()
+    const afterNode = starBox(node)
     if (afterNode.top < topLimit) {
       scrollBy({left: 0, top: afterNode.top - topLimit - clearance, behavior: 'instant'})
     }

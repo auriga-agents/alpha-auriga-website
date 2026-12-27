@@ -53,6 +53,12 @@
     if (restoreFocus && previous) previous.focus({preventScroll: true})
   }
 
+  // What has to stay visible of a star: its touch area and its name. Its light may be cut off.
+  const starBox = node => {
+    const parts = all('.hit, .name', node).map(part => part.getBoundingClientRect())
+    return {top: Math.min(...parts.map(r => r.top)), bottom: Math.max(...parts.map(r => r.bottom))}
+  }
+
   // Place the panel inside the visible area, below the header and clear of the chosen body.
   const place = (node, centerFirst) => {
     if (centerFirst) node.scrollIntoView({block: 'center', behavior: 'instant'})
@@ -65,7 +71,7 @@
     root.style.setProperty(say.heightVar, px(peekH))
     root.style.setProperty(say.topVar, px(topLimit))
 
-    const nodeR = node.getBoundingClientRect()
+    const nodeR = starBox(node)
     const atlasR = atlas.getBoundingClientRect()
     const roomInAtlasAbove = nodeR.top - atlasR.top - edgeInset - clearance
     const viewAbove = nodeR.top - topLimit
@@ -84,7 +90,7 @@
       const maxShift = Math.max(0, nodeR.top - topLimit - clearance)
       scrollBy({left: 0, top: Math.min(shift, maxShift), behavior: 'instant'})
     }
-    const afterNode = node.getBoundingClientRect()
+    const afterNode = starBox(node)
     if (afterNode.top < topLimit) {
       scrollBy({left: 0, top: afterNode.top - topLimit - clearance, behavior: 'instant'})
     }

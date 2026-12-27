@@ -39,7 +39,6 @@
   },
   "look": {
     "phoneBreak": "680px",
-    "maxWidth": "82rem",
     "measure": "76ch",
     "ink": "#e4edf5",
     "muted": "#c2d2e1",
@@ -113,7 +112,6 @@
     "peekShadow": "0 0.4rem 1.5rem rgba(0, 0, 0, 0.75)",
     "cardMinWidth": "20rem",
     "fontWeightHeavy": "700",
-    "fontWeightNormal": "400",
     "atlasShadow": "0 0 2.2rem rgba(64, 190, 230, 0.22), inset 0 0 4rem rgba(0, 0, 0, 0.7)",
     "hud": "#6fe3ff",
     "hudOpacity": "0.2",
@@ -167,8 +165,7 @@
     "coreMidOpacity": "0.75",
     "coreOuterOpacity": "0.22",
     "atlasPad": "0",
-    "atlasHalf": "590px",
-    "atlasGutter": "1.5rem"
+    "atlasWidth": "min(100vw - 3rem, 1180px)"
   },
   "map": {
     "layouts": {
