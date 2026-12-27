@@ -112,6 +112,7 @@ ${badgeRules}
   .aa-projects .atlas, .aa-projects .peek, .aa-projects .card, .aa-projects .galaxy-group, .aa-projects .controls { background: Canvas; border-color: CanvasText; }
   .aa-projects .body-node .name { fill: CanvasText; stroke: Canvas; }
   .aa-projects .body-node:focus-visible .focus-ring { stroke: Highlight; }
+  .aa-projects .edge, .aa-projects .atlas.active .edge.on { stroke: CanvasText; }
   .aa-projects .edge .head { fill: CanvasText; stroke: CanvasText; }
   .aa-projects .edge.planned .head { fill: Canvas; stroke: CanvasText; }
   .aa-projects button[aria-pressed=true] { outline: ${focusWidth} solid Highlight; }

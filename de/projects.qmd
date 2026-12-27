@@ -126,6 +126,7 @@ code-tools: false
   .aa-projects .atlas, .aa-projects .peek, .aa-projects .card, .aa-projects .galaxy-group, .aa-projects .controls { background: Canvas; border-color: CanvasText; }
   .aa-projects .body-node .name { fill: CanvasText; stroke: Canvas; }
   .aa-projects .body-node:focus-visible .focus-ring { stroke: Highlight; }
+  .aa-projects .edge, .aa-projects .atlas.active .edge.on { stroke: CanvasText; }
   .aa-projects .edge .head { fill: CanvasText; stroke: CanvasText; }
   .aa-projects .edge.planned .head { fill: Canvas; stroke: CanvasText; }
   .aa-projects button[aria-pressed=true] { outline: 3px solid Highlight; }
@@ -146,7 +147,7 @@ code-tools: false
 </div>
 <section id="map" tabindex="-1" aria-labelledby="h-map">
 <h2 id="h-map">Projekte und wie sie zusammengehören</h2>
-<p class="hint js-only" hidden>Wählen Sie einen Stern, Planeten oder Mond, um seine Verbindungen hervorzuheben und eine Kurzbeschreibung zu lesen. Tastatur: Tab zum Wechseln, Eingabe oder Leertaste zum Öffnen, Pfeiltasten zum Weitergehen, Escape zum Schließen.</p>
+<p class="hint js-only" hidden>Wählen Sie einen Stern, Planeten oder Mond, um seine Verbindungen hervorzuheben und eine Kurzbeschreibung zu lesen. Tastatur: Tab zum Wechseln, Eingabe oder Leertaste zum Öffnen der Angaben und zum Wechsel dorthin, Pfeiltasten zum Weitergehen, Escape zum Schließen.</p>
 <svg class="defs" width="0" height="0" aria-hidden="true"><defs><radialGradient id="pg-foundations" cx="32%" cy="26%" r="80%"><stop class="s0"/><stop class="s1 g-foundations" offset="0.28"/><stop class="s2" offset="1"/></radialGradient><radialGradient id="pg-hassaleh" cx="32%" cy="26%" r="80%"><stop class="s0"/><stop class="s1 g-hassaleh" offset="0.28"/><stop class="s2" offset="1"/></radialGradient><radialGradient id="pg-public" cx="32%" cy="26%" r="80%"><stop class="s0"/><stop class="s1 g-public" offset="0.28"/><stop class="s2" offset="1"/></radialGradient><radialGradient id="pg-research" cx="32%" cy="26%" r="80%"><stop class="s0"/><stop class="s1 g-research" offset="0.28"/><stop class="s2" offset="1"/></radialGradient></defs></svg>
 <ul class="key"><li><svg width="28" height="28" aria-hidden="true"><circle class="halo" cx="14.0" cy="14.0" r="11"/><circle cx="14.0" cy="14.0" r="8" fill="url(#pg-foundations)"/></svg><span>Stern (zentraler Knoten)</span></li><li><svg width="28" height="28" aria-hidden="true"><circle cx="14.0" cy="14.0" r="6" fill="url(#pg-foundations)"/></svg><span>Planet (Projekt)</span></li><li><svg width="28" height="28" aria-hidden="true"><circle cx="14.0" cy="14.0" r="4" fill="url(#pg-foundations)"/></svg><span>Mond (Teilprojekt)</span></li><li><svg width="28" height="28" class="g-foundations" aria-hidden="true"><circle class="dormant-ring" cx="14.0" cy="14.0" r="11"/><circle cx="14.0" cy="14.0" r="6" fill="url(#pg-foundations)"/></svg><span>Ruhend</span></li><li><svg width="48" height="14" aria-hidden="true"><g class="edge builds-on"><path d="M2 7.0H43"/><path class="head" d="M34 2L43 7.0L34 12Z"/></g></svg><span>Grundlage für</span></li><li><svg width="48" height="14" aria-hidden="true"><g class="edge subproject"><path d="M2 7.0H43"/><path class="head" d="M34 2L43 7.0L34 12Z"/></g></svg><span>Hat das Teilprojekt</span></li><li><svg width="48" height="14" aria-hidden="true"><g class="edge feeds"><path d="M2 7.0H43"/><path class="head" d="M34 2L43 7.0L34 12Z"/></g></svg><span>Liefert an</span></li><li><svg width="48" height="14" aria-hidden="true"><g class="edge planned"><path d="M2 7.0H34"/><path class="head" d="M34 2L43 7.0L34 12Z"/></g></svg><span>Geplante Beziehung</span></li></ul>
 <p class="section-note map-note">Für eine übersichtliche Karte sind einige galaxieübergreifende Grundlagenpfeile von Project Scaffolder nicht eingezeichnet; alle Beziehungen stehen im Auswahlfeld und in der Textliste unten.</p>
@@ -373,7 +374,9 @@ code-tools: false
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !chosen) return
     const target = event.target
-    if (!(target instanceof Element) || !root.contains(target)) return
+    if (!(target instanceof Element)) return
+    // Without a focused element, the key press arrives at the body.
+    if (target !== document.body && !root.contains(target)) return
     if (target.closest('input, textarea, select, [contenteditable]')) return
     clearSelection(true)
   })

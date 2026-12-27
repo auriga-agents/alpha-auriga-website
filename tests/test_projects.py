@@ -6,7 +6,6 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
-import subprocess
 import tempfile
 import unittest
 
@@ -365,7 +364,12 @@ class ProjectsPageTest(unittest.TestCase):
                 pname = p['texts'][lang]['name']
                 card_html = re.search(rf'<article id="{re.escape(prefix)}{re.escape(pid)}"(?:\s|>).*?</article>', html, flags=re.S)[0]
                 card_tag = HtmlCheck(card_html).attrs[0][1]
-                sub_of, inc, sub_p, out = self.catalog.neighbors(pid)
+                # Taken from the relations themselves, not from the function that writes the page.
+                def ends(here, there, sub):
+                    return [(rel[there], (rel['from'], rel['to']) in EXPECTED_PLANNED) for rel in self.catalog.relations
+                            if rel[here] == pid and (rel['kind'] == 'subproject') == sub]
+                sub_of, inc = ends('to', 'from', True), ends('to', 'from', False)
+                sub_p, out = ends('from', 'to', True), ends('from', 'to', False)
                 groups = (
                     (t['subprojectOfLabel'], 'data-subproject-of-planned', sub_of),
                     (t['incomingLabel'], 'data-incoming-planned', inc),
@@ -476,23 +480,16 @@ class ProjectsPageTest(unittest.TestCase):
             lang: ROOT / '_site' / t['directory'] / (self.catalog.config['pageSlug'] + '.html')
             for lang, t in self.catalog.config['languages'].items()
         }
-        if all(path.exists() for path in site_pages.values()):
-            for lang, path in site_pages.items():
-                with self.subTest(lang=lang, path=path.name):
-                    self.assertEqual(rendered_page_findings(path.read_text(encoding='utf-8'), self.catalog.html_body(lang)), [])
-        else:
-            for lang, t in self.catalog.config['languages'].items():
-                with tempfile.TemporaryDirectory() as tmp:
-                    out = Path(tmp) / 'projects.html'
-                    subprocess.run(
-                        ['quarto', 'render', str(ROOT / t['source']), '--to', 'html', '--output', out.name, '--output-dir', tmp],
-                        check=True, capture_output=True, text=True,
-                    )
-                    self.assertEqual(rendered_page_findings(out.read_text(encoding='utf-8'), self.catalog.html_body(lang)), [])
+        if not all(path.exists() for path in site_pages.values()):
+            # A single page cannot be rendered alone: build-all.sh first copies the theme and the images.
+            self.skipTest('No built site: run build-all.sh first')
+        for lang, path in site_pages.items():
+            with self.subTest(lang=lang, path=path.name):
+                self.assertEqual(rendered_page_findings(path.read_text(encoding='utf-8'), self.catalog.html_body(lang)), [])
 
     def test_ring_styles_reach_the_legend_and_the_panel_is_opaque(self):
         # A ring without a style of its own would be a filled black disc in the legend.
-        rules = [part.strip() for selector in re.findall(r'([^{}]+)\{[^{}]*fill: none[^{}]*\}', self.catalog.style_text())
+        rules = [part.strip() for selector in re.findall(r'([^{}]+)\{ fill: none; stroke: (?!none|transparent)[^{}]*\}', self.catalog.style_text())
                  for part in selector.split(',')]
         for lang in self.catalog.config['languages']:
             legend = self.catalog.legend_html(lang)
@@ -501,6 +498,35 @@ class ProjectsPageTest(unittest.TestCase):
                     self.assertIn(f'class="{name}"', legend)
                     self.assertIn(f'.aa-projects .{name}', rules)
         self.assertRegex(self.catalog.config['look']['surfaceStrong'], r'^#[0-9a-f]{6}$')
+
+    def test_planned_arrows_have_a_hollow_head_in_every_state(self):
+        css = self.catalog.style_text()
+        hole = self.catalog.config['look']['edgeHeadHole']
+        for rule in (
+            f'.aa-projects .edge.planned .head {{ fill: {hole};',
+            '.aa-projects .key .edge.planned .head { fill: none; }',
+            f'.aa-projects .atlas.active .edge.on.planned .head {{ fill: {hole};',
+            '.aa-projects .edge.planned .head { fill: Canvas; stroke: CanvasText; }',
+            '.aa-projects .edge, .aa-projects .atlas.active .edge.on { stroke: CanvasText; }',
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, css)
+
+    def test_script_moves_focus_guards_escape_and_names_its_buttons(self):
+        # Only the lines; the behaviour itself needs a browser.
+        script = self.catalog.script_text()
+        for line in (
+            "if (moveFocus) title.focus({preventScroll: true})",
+            "if (restoreFocus && previous) previous.focus({preventScroll: true})",
+            "node.setAttribute('aria-expanded', 'true')",
+            "btn.setAttribute('aria-label', label + ': ' + text)",
+            "if (target !== document.body && !root.contains(target)) return",
+            "if (target.closest('input, textarea, select, [contenteditable]')) return",
+            "selectNode(next, false, false)",
+            "applyFilters(false)",
+        ):
+            with self.subTest(line=line):
+                self.assertIn(line, script)
 
     def test_no_foreign_loads_storage_network_or_leaked_internals(self):
         files = [ROOT / 'en/projects.qmd', ROOT / 'de/projects.qmd', ROOT / 'assets/projects.css', ROOT / 'assets/projects.js']

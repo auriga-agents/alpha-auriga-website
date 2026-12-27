@@ -206,7 +206,9 @@
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !chosen) return
     const target = event.target
-    if (!(target instanceof Element) || !root.contains(target)) return
+    if (!(target instanceof Element)) return
+    // Without a focused element, the key press arrives at the body.
+    if (target !== document.body && !root.contains(target)) return
     if (target.closest('input, textarea, select, [contenteditable]')) return
     clearSelection(true)
   })
