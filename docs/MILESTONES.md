@@ -27,6 +27,8 @@ This page puts the [requirements](REQUIREMENTS.md) into delivery steps. The desi
 - The five references appear nowhere. Caviola et al. (2025) is in the new bibliography, and the two press articles are only with the presentation.
 - The chosen portrait is live.
 
+W1 is done: the portrait is live since 2026-12-26, the page about our projects and the corrected references since 2026-12-27.
+
 **W2**
 
 - A test answer from the page and one from the interface arrive on the own computer. The holding area never had readable contents and is empty afterwards.

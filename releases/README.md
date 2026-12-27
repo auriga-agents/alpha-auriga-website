@@ -48,3 +48,5 @@ Release `2026-12-26-floating` is live since 2026-12-26 12:05 CET as deploy `6b2f
 Release `2026-12-26-inanna-portrait` is live since 2026-12-26 19:44 CET as deploy `6b300b1342e71ccad1d13a53`.
 
 Release `2026-12-26-inanna-background` is live since 2026-12-26 20:56 CET as deploy `6b301be902a86bf8d7afede2`.
+
+The release `2026-12-27-projects` was published with `cmd/sitepub` from commit `a1a86108f443` on 2026-12-27 at 12:11 CET and is deploy `6b30f253f6d9115dd3fed688`. The way back is `sitepub rollback`, which restores `6b301be902a86bf8d7afede2`; `tools/deploy.py` does not go back across it, so its list does not have this deploy.
