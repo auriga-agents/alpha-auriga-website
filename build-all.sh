@@ -13,7 +13,7 @@ for lang in en de; do
   mkdir -p "$lang/images" "$lang/fonts"
   cp images/*.webp "$lang/images/"
   cp _extensions/juba/bookup/fonts/roboto-v29-latin-{regular,700}.woff2 "$lang/fonts/"
-  cp licenses/roboto.txt "$lang/fonts/roboto-LICENSE.txt"
+  cp licenses/roboto.txt "$lang/fonts/roboto-license.txt"
   cp js/*.js apa.csl bibliography.bib styles.css theme.scss "$lang/"
   touch "$lang/index.qmd"
   (cd "$lang" && quarto render)

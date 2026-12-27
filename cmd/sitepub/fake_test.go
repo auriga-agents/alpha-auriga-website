@@ -289,6 +289,11 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 				f.bytes[fileDigest(other)], body.Files["/search.json"] = other, fileDigest(other)
 			}
 		}
+		stored := map[string]string{} // Netlify writes the names in lower case
+		for name, digest := range body.Files {
+			stored[strings.ToLower(name)] = digest
+		}
+		body.Files = stored
 		d := &fakeDeploy{inventory: body.inventory, draft: body.Draft, state: "uploading", missing: map[string]bool{}}
 		files := []string{}
 		for _, digest := range body.Files {

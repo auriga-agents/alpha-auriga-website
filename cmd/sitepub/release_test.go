@@ -77,7 +77,7 @@ func TestReleaseOfAReport(t *testing.T) {
 	page := w.liveFile(reportPage)
 	shared := regexpFind(page, `src="(/shared/[^"/]+/)menu\.js"`)
 	for name, part := range map[string]string{"styles.css": "color:white", "menu.js": "./i18n.js", "data/i18n.json": "{}", "data/i18n.de.json": "{}",
-		"i18n.js": `new URL("./data/i18n.json", import.meta.url)`, "fonts/roboto-v29-latin-regular.woff2": "wOF2", "fonts/roboto-LICENSE.txt": "Apache"} {
+		"i18n.js": `new URL("./data/i18n.json", import.meta.url)`, "fonts/roboto-v29-latin-regular.woff2": "wOF2", "fonts/roboto-license.txt": "Apache"} {
 		if !strings.Contains(w.liveFile(shared+name), part) {
 			t.Errorf("shared file %s: %q", name, w.liveFile(shared+name))
 		}
@@ -153,6 +153,7 @@ func TestGuard(t *testing.T) {
 	for reason, want := range map[string]inventory{
 		"/b would disappear": {map[string]string{"/a": "1"}, live.Functions, nil}, "/b would change": {map[string]string{"/a": "1", "/b": "9"}, live.Functions, nil},
 		"/c would be added": {map[string]string{"/a": "1", "/b": "2", "/c": "3"}, live.Functions, nil}, "functions": {live.Files, map[string]string{"chat": "y"}, nil},
+		"/New has capital letters": {map[string]string{"/a": "1", "/b": "2", "/New": "3"}, live.Functions, nil},
 	} {
 		if err := guard(live, want, only); err == nil || !strings.Contains(err.Error(), reason) {
 			t.Errorf("%s: %v", reason, err)
@@ -328,7 +329,10 @@ func TestUnusualFiles(t *testing.T) {
 	w.expect(1, "not a regular file", "plan", "--commit", shell, "--page", "en/about.qmd")
 	w.set("repository", "shellCommit", w.shell)
 	commit := w.commit(map[string]*string{"releases/r2/About.html": str("<p>x</p>")})
-	w.expect(1, "upper and lower case", "plan", "--commit", commit, "--page", "releases/r2/About.html")
+	w.expect(1, "/About.html has capital letters", "plan", "--commit", commit, "--page", "releases/r2/About.html")
+	if err := checkSpelling(map[string]string{"/About.html": "1", "/about.html": "2"}); err == nil || !strings.Contains(err.Error(), "upper and lower case") {
+		t.Errorf("two spellings of one name: %v", err)
+	}
 	for _, bad := range []string{"", "/a", "a/", "a//b", "../a", "a/../b", "a/./b", ".git/x", "a/.x", "a b", "a%2fb", "a\\b", "ä", "a\x00", "x/_redirects", "_headers", "netlify.toml", "-x/..", strings.Repeat("a", 500)} {
 		if settings.checkPath(bad) == nil {
 			t.Errorf("path accepted: %q", bad)

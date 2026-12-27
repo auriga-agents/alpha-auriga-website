@@ -227,7 +227,7 @@
       },
       {
         "from": "licenses/roboto.txt",
-        "to": "fonts/roboto-LICENSE.txt"
+        "to": "fonts/roboto-license.txt"
       },
       {
         "from": "apa.csl",
@@ -305,7 +305,7 @@
     "companions": [
       {
         "files": "roboto-.*\\.woff2$",
-        "add": "fonts/roboto-LICENSE.txt"
+        "add": "fonts/roboto-license.txt"
       }
     ]
   },

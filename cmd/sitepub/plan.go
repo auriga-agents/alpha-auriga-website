@@ -764,6 +764,10 @@ func guard(live, want inventory, permitted func(change) bool) error {
 		}
 	}
 	for name, digest := range want.Files {
+		// Netlify stores the names of new files in lower case, so the finished deploy would differ from the plan.
+		if live.Files[name] == "" && name != strings.ToLower(name) {
+			return refuse("%s has capital letters, which Netlify does not keep", name)
+		}
 		if live.Files[name] == "" && !permitted(change{name, "", digest}) {
 			return refuse("%s would be added and is not selected", name)
 		}

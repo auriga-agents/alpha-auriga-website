@@ -53,7 +53,7 @@ foreach ($Lang in $Langs) {
   foreach ($f in @('regular', '700')) {
     Copy-Item "$SrcExt\juba\bookup\fonts\roboto-v29-latin-$f.woff2" $FontDir
   }
-  Copy-Item (Join-Path $RepoRoot 'licenses\roboto.txt') (Join-Path $FontDir 'roboto-LICENSE.txt')
+  Copy-Item (Join-Path $RepoRoot 'licenses\roboto.txt') (Join-Path $FontDir 'roboto-license.txt')
   Copy-Item "$SrcJs\*.js"     $LangDir
   foreach ($f in $Common) {
     Copy-Item (Join-Path $RepoRoot $f) $LangDir
