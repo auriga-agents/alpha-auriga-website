@@ -53,3 +53,7 @@ Release `2026-12-26-inanna-background` is live since 2026-12-26 20:56 CET as dep
 Release `2026-12-27-projects` is live since 2026-12-27 12:11 CET as deploy `6b30f253f6d9115dd3fed688`.
 
 It was published with `cmd/sitepub` from commit `a1a86108f443`. The way back is `sitepub rollback`, not `tools/deploy.py`.
+
+Release `2026-12-27-literature` is live since 2026-12-27 19:28 CET as deploy `6b3158c8bf560f97d6f9bf12`.
+
+It was published with `cmd/sitepub` from commit `182edf19bb29`, after the design authority had approved the texts.
