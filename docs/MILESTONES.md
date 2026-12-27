@@ -1,6 +1,6 @@
 # Milestones of the website
 
-This page puts the [requirements](REQUIREMENTS.md) into delivery steps. The design authority decided the order on 2026-12-26. There are no dates yet. Each step ends with tests, an independent review and a release that the design authority approves.
+This page puts the [requirements](REQUIREMENTS.md) into delivery steps. The design authority decided the order on 2026-12-26. There are no dates yet. Each step ends with tests, an independent review and a release. Since 2026-12-27 the project lead publishes checked changes directly while they stay within the agreed functions, and tells the design authority when a larger package is live. (Decision) A visible function that is not agreed, and the wording of the survey, still need the design authority first.
 
 | Step | Contents | Requirements |
 |---|---|---|
