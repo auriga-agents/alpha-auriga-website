@@ -141,6 +141,7 @@
     "date-format": "^long$",
     "keywords[]": "^\"[^\"\\\\{}]*\"$",
     "eol": "^lf$",
+    "code-tools": "^false$",
     "license": "^CC BY$",
     "author[].name": "^(?:\"[^\"\\\\{}]*\"|\\pL[^\"'\\\\{}\\[\\]#:&*!|>%@`<]*)$",
     "author[].email": "^[\\w.+-]+@[\\w.-]+$",

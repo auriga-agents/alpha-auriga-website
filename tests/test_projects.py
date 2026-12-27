@@ -98,7 +98,8 @@ def normalize_attrs(tag, attrs, strip_heading_anchored):
 def rendered_page_findings(rendered_html, generated_html_body):
     """Compare rendered page root against generated html_body; catch stale _site, <aside>, extra classes and source modals."""
     findings = []
-    if 'quarto-embedded-source-code-modal' in rendered_html or 'quarto-code-tools-source' in rendered_html:
+    page_ids = set(HtmlCheck(rendered_html).ids)
+    if 'quarto-embedded-source-code-modal' in page_ids or 'quarto-code-tools-source' in page_ids:
         findings.append('rendered page contains Quarto source-code modal or button')
     rendered_root = extract_projects_root(rendered_html)
     generated_root = extract_projects_root(generated_html_body)
