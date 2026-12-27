@@ -17,12 +17,23 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / 'configuration/projects.json'
 DATA = ROOT / 'data/projects/projects.json'
 CODE = ('tools/projects_page.py', 'assets/projects.js', 'assets/projects.css')
+EXPECTED_PLANNED = {
+    ('project-scaffolder', 'alpha-auriga-website'),
+    ('project-scaffolder', 'market-intelligence-pulse'),
+    ('e-dub-ba-a', 'project-scaffolder'),
+    ('hassaleh-episteme', 'hassaleh-nig-kas'),
+    ('hassaleh-habitat', 'hassaleh-nig-kas'),
+    ('vigil', 'hassaleh-nig-kas'),
+    ('vigil', 'idao'),
+    ('market-intelligence-pulse', 'alpha-auriga-website'),
+    ('mul-al-lul', 'hassaleh-habitat'),
+}
 
 
 class HtmlCheck(HTMLParser):
     def __init__(self, text):
         super().__init__()
-        self.ids, self.attrs, self.heads = [], [], []
+        self.ids, self.attrs, self.heads, self.texts = [], [], [], []
         self.feed(text)
         self.close()
 
@@ -33,6 +44,11 @@ class HtmlCheck(HTMLParser):
         self.attrs.append((tag, attrs))
         if re.fullmatch(r'h[1-6]', tag):
             self.heads.append(int(tag[1]))
+
+    def handle_data(self, data):
+        stripped = ' '.join(data.split())
+        if stripped:
+            self.texts.append(stripped)
 
 
 def unlinked_relation_mentions(entries, relations, lang):
@@ -58,33 +74,80 @@ def unlinked_relation_mentions(entries, relations, lang):
     return missing
 
 
-def quarto_margin_findings(html):
-    """Return findings if Quarto injected margin-layout classes or <aside> into the projects root."""
-    match = re.search(r'<div class="[^"]*\baa-projects\b[^"]*"[^>]*>.*?(?=<script\b)', html, flags=re.S)
-    if not match:
-        return ['missing .aa-projects container']
-    parsed = HtmlCheck(match[0])
-    bad_classes = {'page-columns', 'page-full', 'column-margin', 'margin-sidebar'}
+def extract_projects_root(html):
+    match = re.search(r'<div class="[^"]*\baa-projects\b[^"]*"[^>]*>.*?(?=\n?<script\b)', html, flags=re.S)
+    return match[0] if match else ''
+
+
+def normalize_attrs(tag, attrs, strip_heading_anchored):
+    out = {}
+    for key, value in attrs.items():
+        if key == 'hidden' and value in (None, ''):
+            out[key] = ''
+        elif key == 'class':
+            classes = set((value or '').split())
+            if strip_heading_anchored and re.fullmatch(r'h[1-6]', tag):
+                classes.discard('anchored')
+            if classes:
+                out[key] = tuple(sorted(classes))
+        else:
+            out[key] = value
+    return out
+
+
+def rendered_page_findings(rendered_html, generated_html_body):
+    """Compare rendered page root against generated html_body; catch stale _site, <aside>, extra classes and source modals."""
     findings = []
-    saw_atlas = False
-    saw_peek = False
-    for tag, attrs in parsed.attrs:
-        classes = set((attrs.get('class') or '').split())
-        if tag == 'aside':
-            findings.append('unexpected <aside> inside .aa-projects')
-        overlap = classes & bad_classes
-        if overlap:
-            findings.append(f'Quarto layout classes {sorted(overlap)} on <{tag}>')
-        if 'atlas' in classes:
-            saw_atlas = True
-        if 'peek' in classes:
-            saw_peek = True
-            if tag != 'div' or attrs.get('role') != 'region':
-                findings.append(f'unexpected .peek element <{tag} role={attrs.get("role")!r}>')
-    if not saw_atlas:
-        findings.append('missing .atlas element')
-    if not saw_peek:
-        findings.append('missing .peek element')
+    if 'quarto-embedded-source-code-modal' in rendered_html or 'quarto-code-tools-source' in rendered_html:
+        findings.append('rendered page contains Quarto source-code modal or button')
+    rendered_root = extract_projects_root(rendered_html)
+    generated_root = extract_projects_root(generated_html_body)
+    if not rendered_root:
+        return findings + ['missing .aa-projects container in rendered HTML']
+    if not generated_root:
+        return findings + ['missing .aa-projects container in generated HTML']
+    rendered = HtmlCheck(rendered_root)
+    generated = HtmlCheck(generated_root)
+
+    for label, parsed in (('generated', generated), ('rendered', rendered)):
+        saw_atlas, saw_peek = False, False
+        for tag, attrs in parsed.attrs:
+            classes = set((attrs.get('class') or '').split())
+            if tag == 'aside':
+                findings.append(f'unexpected <aside> inside {label} .aa-projects')
+            if 'atlas' in classes:
+                saw_atlas = True
+            if 'peek' in classes:
+                saw_peek = True
+                if tag != 'div' or attrs.get('role') != 'region' or not attrs.get('id') or 'aria-live' in attrs:
+                    findings.append(f'unexpected {label} .peek element <{tag} attrs={attrs!r}>')
+        if not saw_atlas:
+            findings.append(f'missing .atlas element in {label} HTML')
+        if not saw_peek:
+            findings.append(f'missing .peek element in {label} HTML')
+
+    if len(rendered.attrs) != len(generated.attrs):
+        findings.append(f'rendered root tag count ({len(rendered.attrs)}) differs from generated html_body ({len(generated.attrs)})')
+        return findings
+
+    for idx, ((r_tag, r_attrs), (g_tag, g_attrs)) in enumerate(zip(rendered.attrs, generated.attrs)):
+        if r_tag != g_tag:
+            findings.append(f'element {idx} tag mismatch: rendered <{r_tag}> vs generated <{g_tag}>')
+            continue
+        r_classes = set((r_attrs.get('class') or '').split())
+        g_classes = set((g_attrs.get('class') or '').split())
+        if re.fullmatch(r'h[1-6]', r_tag):
+            r_classes.discard('anchored')
+        if r_classes != g_classes:
+            findings.append(f'element {idx} <{r_tag}> classes {sorted(r_classes)} differ from generated {sorted(g_classes)}')
+        r_norm = normalize_attrs(r_tag, r_attrs, strip_heading_anchored=True)
+        g_norm = normalize_attrs(g_tag, g_attrs, strip_heading_anchored=False)
+        if r_norm != g_norm:
+            findings.append(f'element {idx} <{r_tag}> attributes differ from generated html_body')
+
+    if rendered.texts != generated.texts:
+        findings.append('rendered root text differs from generated html_body (outdated _site)')
+
     return findings
 
 
@@ -142,24 +205,52 @@ class ProjectsSchemaAndLiteralsTest(unittest.TestCase):
         self.assertTrue(literals.findings('x.css', ".aa-projects { color: #ffffff; }\n", known))
         self.assertTrue(literals.findings('x.css', ".aa-projects { gap: 1rem; }\n", known))
 
+    def test_geometry_helpers_fail_loudly_without_hidden_fallbacks(self):
+        with self.assertRaises(ValueError):
+            pp.trim_curve([(0, 0), (1, 0), (2, 0)], 50, 50, 20)
+        with self.assertRaises(ValueError):
+            pp.trim_curve([(0, 0), (5, 0), (10, 0)], 8, 8, 20)
+        with self.assertRaises(ValueError):
+            pp.quadratic_mid((10, 10), (10, 10), 20)
+
+    def test_single_wide_break_configured_kinds_and_data_colors(self):
+        catalog = pp.Catalog(CONFIG)
+        wide_break = catalog.config['wideBreak']
+        css = catalog.style_text()
+        self.assertIn(f'@media (max-width: {wide_break})', css)
+        for g in catalog.galaxies:
+            self.assertIn(f'.aa-projects .g-{g["id"]} {{ --g: {g["color"]}; }}', css)
+        for lang, t in catalog.config['languages'].items():
+            self.assertIn('{galaxies}', t['mapLabel'])
+            self.assertIn('{projects}', t['omittedEdgesNote'])
+            body = catalog.html_body(lang)
+            self.assertIn(f'data-narrow-query="(max-width: {wide_break})"', body)
+            self.assertIn(t['mapLabel'].format(galaxies=len(catalog.galaxies)), unescape(body))
+            self.assertNotIn('{galaxies}', body)
+            self.assertNotIn('{projects}', body)
+        # Shared names stand in configuration, not duplicated as literals in code.
+        for name in CODE:
+            text = (ROOT / name).read_text(encoding='utf-8')
+            self.assertNotIn('--peek', text, name)
+        self.assertNotRegex((ROOT / 'tools/projects_page.py').read_text(encoding='utf-8'), r'''['"#=]p-''')
+        self.assertNotRegex((ROOT / 'assets/projects.js').read_text(encoding='utf-8'), r'''['"#=]p-''')
+
 
 class ProjectsPageTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = pp.Catalog(CONFIG)
-        cls.raw_data = settings.read(DATA)
 
     def test_pages_match_sources_and_are_deterministic(self):
         second = pp.Catalog(CONFIG)
         for lang, t in self.catalog.config['languages'].items():
             qmd = self.catalog.qmd(lang)
             self.assertEqual(qmd, second.qmd(lang))
+            self.assertIn('\ncode-tools: false\n', qmd)
             self.assertEqual((ROOT / t['source']).read_text(encoding='utf-8'), qmd)
 
     def test_all_projects_and_relations_present_in_html_and_markdown(self):
-        self.assertEqual([g['id'] for g in self.catalog.galaxies], [g['id'] for g in self.raw_data['galaxies']])
-        self.assertEqual([p['id'] for p in self.catalog.items], [p['id'] for p in self.raw_data['entries']])
-        self.assertEqual(len(self.catalog.relations), len(self.raw_data['relations']))
+        prefix = self.catalog.config['panel']['entryPrefix']
         with tempfile.TemporaryDirectory() as tmp:
             self.catalog.write_markdown(Path(tmp))
             for lang, t in self.catalog.config['languages'].items():
@@ -178,11 +269,16 @@ class ProjectsPageTest(unittest.TestCase):
                 self.assertEqual(parsed.heads[0], 2)
                 for a, b in zip(parsed.heads, parsed.heads[1:]):
                     self.assertLessEqual(b - a, 1, lang)
+                # Markdown sections match project and galaxy entries independently
+                md_galaxies = re.findall(r'^## (.+)$', md, flags=re.M)
+                md_projects = re.findall(r'^### (.+)$', md, flags=re.M)
+                self.assertEqual(md_galaxies, [g['texts'][lang]['name'] for g in self.catalog.galaxies])
+                self.assertEqual(md_projects, [p['texts'][lang]['name'] for p in self.catalog.items])
                 # Complete content in both HTML text section and standalone Markdown
                 plain_html = unescape(html)
                 for p in self.catalog.items:
                     tx = p['texts'][lang]
-                    self.assertEqual(html.count(f'id="p-{p["id"]}"'), 1)
+                    self.assertEqual(html.count(f'id="{prefix}{p["id"]}"'), 1)
                     self.assertEqual(html.count(f'data-project="{p["id"]}"'), 3)  # wide SVG, phone SVG, text card
                     for field in ('name', 'purpose', 'relations', 'state'):
                         self.assertIn(tx[field], plain_html)
@@ -200,7 +296,15 @@ class ProjectsPageTest(unittest.TestCase):
         for lang in self.catalog.config['languages']:
             self.assertIn(('hassaleh-dars', 'project-scaffolder'), unlinked_relation_mentions(self.catalog.items, trimmed, lang))
 
-    def test_relation_direction_and_subproject_labels(self):
+    def test_relation_direction_subproject_labels_and_specific_edges(self):
+        prefix = self.catalog.config['panel']['entryPrefix']
+        # Point 4: hassaleh-episteme -> mac-ai-codex is builds-on (existing).
+        ep_mac = [r for r in self.catalog.relations if r['from'] == 'hassaleh-episteme' and r['to'] == 'mac-ai-codex']
+        self.assertEqual(len(ep_mac), 1)
+        self.assertEqual((ep_mac[0]['kind'], ep_mac[0]['state']), ('builds-on', 'existing'))
+        # Point 5: house-operations has no relations to a single other project.
+        self.assertEqual([r for r in self.catalog.relations if 'house-operations' in (r['from'], r['to'])], [])
+
         sub_edges = [rel for rel in self.catalog.relations if rel['kind'] == 'subproject']
         self.assertTrue(sub_edges)
         for lang, t in self.catalog.config['languages'].items():
@@ -209,33 +313,164 @@ class ProjectsPageTest(unittest.TestCase):
                 child_id, parent_id = rel['to'], rel['from']
                 parent_name = self.catalog.project_by_id[parent_id]['texts'][lang]['name']
                 child_name = self.catalog.project_by_id[child_id]['texts'][lang]['name']
-                child_card = re.search(rf'<article id="p-{re.escape(child_id)}"(?:\s|>).*?</article>', html, flags=re.S)[0]
-                parent_card = re.search(rf'<article id="p-{re.escape(parent_id)}"(?:\s|>).*?</article>', html, flags=re.S)[0]
-                self.assertIn(f'<strong>{t["subprojectOfLabel"]}:</strong> <a href="#p-{parent_id}">{parent_name}</a>', unescape(child_card))
+                child_card = re.search(rf'<article id="{re.escape(prefix)}{re.escape(child_id)}"(?:\s|>).*?</article>', html, flags=re.S)[0]
+                parent_card = re.search(rf'<article id="{re.escape(prefix)}{re.escape(parent_id)}"(?:\s|>).*?</article>', html, flags=re.S)[0]
+                self.assertIn(f'<strong>{t["subprojectOfLabel"]}:</strong> <a href="#{prefix}{parent_id}">{parent_name}</a>', unescape(child_card))
                 inc_match = re.search(rf'<strong>{re.escape(t["incomingLabel"])}:</strong>.*?</li>', unescape(child_card))
                 if inc_match:
-                    self.assertNotIn(f'href="#p-{parent_id}"', inc_match[0])
+                    self.assertNotIn(f'href="#{prefix}{parent_id}"', inc_match[0])
                 self.assertIn(f'<strong>{t["subprojectsLabel"]}:</strong>', unescape(parent_card))
-                self.assertIn(f'<a href="#p-{child_id}">{child_name}</a>', unescape(parent_card))
+                self.assertIn(f'<a href="#{prefix}{child_id}">{child_name}</a>', unescape(parent_card))
+
+    def test_planned_relations_marked_in_panel_lists_and_markdown_only(self):
+        prefix = self.catalog.config['panel']['entryPrefix']
+        actual_planned = {(r['from'], r['to']) for r in self.catalog.relations if r['state'] == 'planned'}
+        self.assertEqual(actual_planned, EXPECTED_PLANNED)
+        drawn_planned = {(r['from'], r['to']) for r in self.catalog.drawn_relations() if r['state'] == 'planned'}
+        drawn_existing = {(r['from'], r['to']) for r in self.catalog.drawn_relations() if r['state'] == 'existing'}
+
+        for lang, t in self.catalog.config['languages'].items():
+            mark = t['plannedMark']
+            html = self.catalog.html_body(lang)
+            md = self.catalog.markdown(lang)
+
+            # Map SVG edges and legend carry planned class only for planned edges
+            parsed = HtmlCheck(html)
+            svg_planned, svg_existing = set(), set()
+            for tag, attrs in parsed.attrs:
+                if tag == 'g' and 'data-from' in attrs and 'data-to' in attrs:
+                    pair = (attrs['data-from'], attrs['data-to'])
+                    classes = set((attrs.get('class') or '').split())
+                    if 'planned' in classes:
+                        self.assertEqual(attrs.get('data-state'), 'planned')
+                        svg_planned.add(pair)
+                    else:
+                        self.assertEqual(attrs.get('data-state'), 'existing')
+                        svg_existing.add(pair)
+            self.assertEqual(svg_planned, drawn_planned)
+            self.assertEqual(svg_existing, drawn_existing)
+            self.assertIn(f'<g class="edge planned">', html)
+            self.assertIn(f'<span>{t["edgeStates"]["planned"]}</span>', unescape(html))
+            self.assertIn(f'data-planned-mark="{mark}"', html)
+
+            # Split Markdown by project section (### Name)
+            md_sections = {}
+            parts = re.split(r'^### (.+)$', md, flags=re.M)
+            for name, body in zip(parts[1::2], parts[2::2]):
+                md_sections[name] = body
+
+            for p in self.catalog.items:
+                pid = p['id']
+                pname = p['texts'][lang]['name']
+                card_html = re.search(rf'<article id="{re.escape(prefix)}{re.escape(pid)}"(?:\s|>).*?</article>', html, flags=re.S)[0]
+                card_tag = HtmlCheck(card_html).attrs[0][1]
+                sub_of, inc, sub_p, out = self.catalog.neighbors(pid)
+                groups = (
+                    (t['subprojectOfLabel'], 'data-subproject-of-planned', sub_of),
+                    (t['incomingLabel'], 'data-incoming-planned', inc),
+                    (t['subprojectsLabel'], 'data-subprojects-planned', sub_p),
+                    (t['outgoingLabel'], 'data-outgoing-planned', out),
+                )
+                for label, attr_name, group in groups:
+                    # 1. Selection panel data attributes
+                    expected_planned_ids = [other for other, is_planned in group if is_planned]
+                    actual_panel_ids = [x for x in card_tag[attr_name].split(',') if x]
+                    self.assertEqual(actual_panel_ids, expected_planned_ids, (lang, pid, attr_name))
+
+                    if not group:
+                        continue
+
+                    # 2. HTML text list card
+                    li_match = re.search(rf'<li><strong>{re.escape(label)}:</strong>\s*(.*?)</li>', unescape(card_html), flags=re.S)
+                    self.assertIsNotNone(li_match, (lang, pid, label))
+                    li_items = [item.strip() for item in li_match[1].split(',')]
+                    self.assertEqual(len(li_items), len(group), (lang, pid, label))
+                    for item_html, (other, is_planned) in zip(li_items, group):
+                        other_name = self.catalog.project_by_id[other]['texts'][lang]['name']
+                        expected_fragment = (
+                            f'<a href="#{prefix}{other}">{other_name}</a> <span class="rel-planned">{mark}</span>'
+                            if is_planned else f'<a href="#{prefix}{other}">{other_name}</a>'
+                        )
+                        self.assertEqual(item_html, expected_fragment, (lang, pid, label, other))
+
+                    # 3. Standalone Markdown
+                    md_match = re.search(rf'^- \*\*{re.escape(label)}:\*\* (.+)$', md_sections[pname], flags=re.M)
+                    self.assertIsNotNone(md_match, (lang, pid, label))
+                    md_items = [item.strip() for item in md_match[1].split(',')]
+                    expected_md_items = [
+                        f'{self.catalog.project_by_id[other]["texts"][lang]["name"]} {mark}'
+                        if is_planned else self.catalog.project_by_id[other]['texts'][lang]['name']
+                        for other, is_planned in group
+                    ]
+                    self.assertEqual(md_items, expected_md_items, (lang, pid, label))
 
     def test_undrawn_relations_are_noted_and_stay_complete_in_lists(self):
+        prefix = self.catalog.config['panel']['entryPrefix']
         drawn = self.catalog.drawn_relations()
         omitted = [rel for rel in self.catalog.relations if rel['draw'] != 'map']
-        for lang, t in self.catalog.config['languages'].items():
+        for lang in self.catalog.config['languages']:
             html = self.catalog.html_body(lang)
             self.assertEqual(html.count('data-from="'), len(drawn) * 2)  # wide SVG and phone SVG
             if omitted:
-                self.assertIn(t['omittedEdgesNote'], unescape(html))
+                self.assertIn(self.catalog.omitted_note(lang), unescape(html))
                 for rel in omitted:
-                    target_card = re.search(rf'<article id="p-{re.escape(rel["to"])}"(?:\s|>).*?</article>', html, flags=re.S)[0]
-                    source_card = re.search(rf'<article id="p-{re.escape(rel["from"])}"(?:\s|>).*?</article>', html, flags=re.S)[0]
-                    self.assertIn(f'href="#p-{rel["from"]}"', target_card)
-                    self.assertIn(f'href="#p-{rel["to"]}"', source_card)
+                    target_card = re.search(rf'<article id="{re.escape(prefix)}{re.escape(rel["to"])}"(?:\s|>).*?</article>', html, flags=re.S)[0]
+                    source_card = re.search(rf'<article id="{re.escape(prefix)}{re.escape(rel["from"])}"(?:\s|>).*?</article>', html, flags=re.S)[0]
+                    self.assertIn(f'href="#{prefix}{rel["from"]}"', target_card)
+                    self.assertIn(f'href="#{prefix}{rel["to"]}"', source_card)
 
-    def test_rendered_projects_pages_have_no_quarto_margin_classes(self):
-        # Negative controls prove Quarto margin classes and <aside> are caught.
-        self.assertTrue(quarto_margin_findings('<div class="aa-projects"><div class="atlas page-columns page-full"><div class="peek" role="region"></div></div></div><script></script>'))
-        self.assertTrue(quarto_margin_findings('<div class="aa-projects"><div class="atlas"><aside class="peek"></aside></div></div><script></script>'))
+    def test_panel_accessibility_focus_ring_and_skip_targets(self):
+        panel_id = self.catalog.config['panel']['id']
+        css = self.catalog.style_text()
+        self.assertIn('.aa-projects .body-node:focus-visible .focus-ring', css)
+        self.assertIn('.aa-projects .body-node:focus-visible { outline: none; }', css)
+        for lang, t in self.catalog.config['languages'].items():
+            html = self.catalog.html_body(lang)
+            parsed = HtmlCheck(html)
+            # Filter region has its own label distinct from the galaxy group label (NIT 4)
+            self.assertNotEqual(t['filterRegionLabel'], t['filterGalaxyLabel'])
+            controls_tags = [attrs for tag, attrs in parsed.attrs if tag == 'div' and 'controls' in (attrs.get('class') or '').split()]
+            self.assertEqual(len(controls_tags), 1)
+            self.assertEqual(controls_tags[0].get('role'), 'region')
+            self.assertEqual(controls_tags[0].get('aria-label'), t['filterRegionLabel'])
+            # Panel has configured id, role=region, hidden, and no aria-live (Point 6)
+            peek_tags = [attrs for tag, attrs in parsed.attrs if tag == 'div' and 'peek' in (attrs.get('class') or '').split()]
+            self.assertEqual(len(peek_tags), 1)
+            self.assertEqual(peek_tags[0].get('id'), panel_id)
+            self.assertEqual(peek_tags[0].get('role'), 'region')
+            self.assertNotIn('aria-live', peek_tags[0])
+            # Every body (stars, planets, moons) in both wide and phone maps gets an SVG .focus-ring (Point 7)
+            body_nodes = [attrs for tag, attrs in parsed.attrs if tag == 'a' and 'body-node' in (attrs.get('class') or '').split()]
+            focus_rings = [attrs for tag, attrs in parsed.attrs if tag == 'circle' and 'focus-ring' in (attrs.get('class') or '').split()]
+            self.assertEqual(len(body_nodes), len(self.catalog.items) * 2)
+            self.assertEqual(len(focus_rings), len(self.catalog.items) * 2)
+            # Skip targets #map and #list are focusable with tabindex="-1" (NIT 11)
+            for target_id in ('map', 'list'):
+                sec = [attrs for tag, attrs in parsed.attrs if tag == 'section' and attrs.get('id') == target_id]
+                self.assertEqual(len(sec), 1)
+                self.assertEqual(sec[0].get('tabindex'), '-1')
+            # Both maps tag galaxy titles/layers with data-galaxy (NIT 12)
+            wide_layers = [attrs.get('data-galaxy') for tag, attrs in parsed.attrs if tag == 'g' and 'galaxy-layer' in (attrs.get('class') or '').split()]
+            phone_heads = [attrs.get('data-galaxy') for tag, attrs in parsed.attrs if tag == 'text' and 'phone-galaxy' in (attrs.get('class') or '').split()]
+            expected_galaxies = [g['id'] for g in self.catalog.galaxies]
+            self.assertEqual(wide_layers, expected_galaxies)
+            self.assertEqual(phone_heads, expected_galaxies)
+
+    def test_rendered_projects_pages_match_generated_root_and_omit_source_modal(self):
+        clean_gen = '<div class="aa-projects"><div class="atlas"><div id="project-panel" class="peek" role="region" hidden></div></div></div><script></script>'
+        self.assertEqual(rendered_page_findings(clean_gen, clean_gen), [])
+        # Negative controls: unexpected Quarto layout classes (including column-main/content-column/column-page),
+        # <aside>, stale rendered HTML when generated body switches to <aside>, and Quarto source modal.
+        for bad_cls in ('page-columns page-full', 'column-main', 'content-column', 'column-page'):
+            bad = f'<div class="aa-projects"><div class="atlas {bad_cls}"><div id="project-panel" class="peek" role="region" hidden></div></div></div><script></script>'
+            self.assertTrue(rendered_page_findings(bad, clean_gen), bad_cls)
+        aside_rendered = '<div class="aa-projects"><div class="atlas"><aside id="project-panel" class="peek" role="region" hidden></aside></div></div><script></script>'
+        self.assertTrue(rendered_page_findings(aside_rendered, clean_gen))
+        # Returning <aside> in generated html_body while an old clean _site lies on disk must fail!
+        self.assertTrue(rendered_page_findings(clean_gen, aside_rendered))
+        with_modal = clean_gen + '<div id="quarto-embedded-source-code-modal"></div>'
+        self.assertTrue(rendered_page_findings(with_modal, clean_gen))
+
         site_pages = {
             lang: ROOT / '_site' / t['directory'] / (self.catalog.config['pageSlug'] + '.html')
             for lang, t in self.catalog.config['languages'].items()
@@ -243,7 +478,7 @@ class ProjectsPageTest(unittest.TestCase):
         if all(path.exists() for path in site_pages.values()):
             for lang, path in site_pages.items():
                 with self.subTest(lang=lang, path=path.name):
-                    self.assertEqual(quarto_margin_findings(path.read_text(encoding='utf-8')), [])
+                    self.assertEqual(rendered_page_findings(path.read_text(encoding='utf-8'), self.catalog.html_body(lang)), [])
         else:
             for lang, t in self.catalog.config['languages'].items():
                 with tempfile.TemporaryDirectory() as tmp:
@@ -252,7 +487,7 @@ class ProjectsPageTest(unittest.TestCase):
                         ['quarto', 'render', str(ROOT / t['source']), '--to', 'html', '--output', out.name, '--output-dir', tmp],
                         check=True, capture_output=True, text=True,
                     )
-                    self.assertEqual(quarto_margin_findings(out.read_text(encoding='utf-8')), [])
+                    self.assertEqual(rendered_page_findings(out.read_text(encoding='utf-8'), self.catalog.html_body(lang)), [])
 
     def test_no_foreign_loads_storage_network_or_leaked_internals(self):
         files = [ROOT / 'en/projects.qmd', ROOT / 'de/projects.qmd', ROOT / 'assets/projects.css', ROOT / 'assets/projects.js']
@@ -268,7 +503,7 @@ class ProjectsPageTest(unittest.TestCase):
                 self.assertRegex(part.strip(), r'^\.aa-projects\b')
         # Privacy / redaction checks: no local paths, hostnames, accounts, financial figures or Telegram IDs
         forbidden = re.compile(r'/Users/|~/Workspaces|127\.0\.0\.1|uranus-2|\bu2(?:ai|bamaup|knowledge|db)\b|\bingoadm\b|\$\d|\bEUR\b|€|Telegram\s+\d', re.I)
-        for path in (DATA, ROOT / 'en/projects.qmd', ROOT / 'de/projects.qmd'):
+        for path in (DATA, CONFIG, ROOT / 'en/projects.qmd', ROOT / 'de/projects.qmd'):
             self.assertIsNone(forbidden.search(path.read_text(encoding='utf-8')), path.name)
 
     def test_navigation_menus_link_to_projects_page(self):

@@ -167,7 +167,7 @@ class PageTest(unittest.TestCase):
 
     def test_same_sources_same_bytes_as_the_release(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(
-                r.collection, 'pages', lambda lang, prefix, prior: r.collection.pages_with(lang, prefix, prior, True)):
+                r.collection, 'pages', lambda lang, prefix, prior: r.collection.pages_with(lang, prefix, prior, include_earlier=True)):
             r.build(SURVEY, Path(tmp) / 'out')
             self.assertTrue(tree(Path(tmp) / 'out') == tree(RELEASE))
 

@@ -8,14 +8,36 @@
     "style": "assets/projects.css",
     "script": "assets/projects.js"
   },
-  "narrowQuery": "(max-width: 900px)",
+  "wideBreak": "900px",
   "panel": {
+    "id": "project-panel",
+    "entryPrefix": "p-",
     "headerId": "quarto-header",
+    "heightVar": "--peek",
+    "topVar": "--peek-top",
     "clearancePx": 16,
     "edgePx": 10
   },
+  "badgeStyles": {
+    "active": {
+      "background": "rgba(36, 98, 78, 0.55)",
+      "border": "#82e6d6"
+    },
+    "dormant": {
+      "background": "rgba(84, 70, 48, 0.55)",
+      "border": "#ffce86"
+    },
+    "public": {
+      "background": "rgba(36, 74, 118, 0.55)",
+      "border": "#99c7ff"
+    }
+  },
+  "edgeDashes": {
+    "subproject": "5 4",
+    "feeds": "2 4",
+    "planned": "10 4 2 4"
+  },
   "look": {
-    "wideBreak": "900px",
     "phoneBreak": "680px",
     "maxWidth": "82rem",
     "measure": "76ch",
@@ -23,6 +45,7 @@
     "muted": "#c2d2e1",
     "bright": "#ffffff",
     "link": "#99c7ff",
+    "kickerColor": "#82e6d6",
     "surface": "rgba(13, 21, 34, 0.88)",
     "surfaceStrong": "rgba(16, 25, 39, 0.96)",
     "card": "rgba(21, 31, 46, 0.90)",
@@ -38,16 +61,6 @@
     "btnBorder": "#66798f",
     "btnActiveBg": "#1c4a72",
     "btnActiveBorder": "#99c7ff",
-    "badgeActiveBg": "rgba(36, 98, 78, 0.55)",
-    "badgeActiveBorder": "#82e6d6",
-    "badgeDormantBg": "rgba(84, 70, 48, 0.55)",
-    "badgeDormantBorder": "#ffce86",
-    "badgePublicBg": "rgba(36, 74, 118, 0.55)",
-    "badgePublicBorder": "#99c7ff",
-    "galaxyFoundations": "#99c7ff",
-    "galaxyHassaleh": "#ffce86",
-    "galaxyPublic": "#82e6d6",
-    "galaxyResearch": "#e6b9ff",
     "galaxyNebulaOpacity": "0.09",
     "galaxyStrokeOpacity": "0.34",
     "stopCore": "#ffffff",
@@ -58,9 +71,8 @@
     "haloOpacity": "0.28",
     "dormantDash": "4 4",
     "edgeColor": "#8fa6be",
+    "edgeHeadHole": "#080f1c",
     "edgeBuildsWidth": "1.6",
-    "edgeSubDash": "5 4",
-    "edgeFeedsDash": "2 4",
     "edgeOpacity": "0.52",
     "edgeActiveWidth": "2.6",
     "edgeActiveOpacity": "1",
@@ -141,8 +153,20 @@
       "planet": 6,
       "moon": 4
     },
-    "ringOffset": 5,
-    "dormantOffset": 8,
+    "haloOffset": {
+      "star": 5
+    },
+    "legendHaloOffset": {
+      "star": 3
+    },
+    "statusRingOffset": {
+      "dormant": 8
+    },
+    "legendStatusRingOffset": {
+      "dormant": 5
+    },
+    "legendStatusRadius": 6,
+    "focusRingOffset": 5,
     "hitMinRadius": 22,
     "hitExtra": 8,
     "labelGapAbove": 12,
@@ -153,7 +177,7 @@
     "curveSamples": 160,
     "edgeStartPad": 3,
     "edgeEndPad": 5,
-    "arrowLength": 8,
+    "arrowLength": 9,
     "arrowAngle": 0.45,
     "charWidthPx": 9.0,
     "labelHeightPx": 20,
@@ -180,11 +204,10 @@
       { "x": 488, "y": 692, "r": 1.1 },
       { "x": 938, "y": 688, "r": 1.3 }
     ],
-    "legendEdgeWidth": 44,
+    "legendEdgeWidth": 48,
     "legendEdgeHeight": 14,
     "legendBodyWidth": 28,
     "legendBodyHeight": 28,
-    "legendStarRingOffset": 3,
     "legendEdgePadX": 2,
     "legendArrowPadY": 2
   },
@@ -196,13 +219,14 @@
       "title": "Our projects",
       "kicker": "Auriga Agents · Project map",
       "mapHeading": "Projects and how they belong together",
-      "mapLabel": "Cosmic map of Auriga Agents projects, grouped into four galaxies with directed relations",
+      "mapLabel": "Cosmic map of Auriga Agents projects, grouped into {galaxies} galaxies with directed relations",
       "mapHint": "Select a star, planet or moon to highlight its relations and read a summary.",
       "mapKeys": "Keyboard: Tab to move, Enter or Space to open, Arrow keys to step through bodies, Escape to close.",
       "skipMap": "Skip cosmic map to full project list",
       "selectionLabel": "Selected project details",
       "listHeading": "All projects as text",
       "listIntro": "Every project on the map, with its purpose, its links to the other projects and one sentence on its current state.",
+      "filterRegionLabel": "Project filters",
       "filterGalaxyLabel": "Galaxy",
       "filterStatusLabel": "State",
       "filterAll": "All",
@@ -216,8 +240,10 @@
       "outgoingLabel": "Feeds into or used by",
       "subprojectOfLabel": "Sub-project of",
       "subprojectsLabel": "Has the sub-project",
-      "omittedEdgesNote": "To keep the map readable, some cross-galaxy foundation arrows from Project Scaffolder are omitted from the drawing; every relation appears in the selection panel and the text list below.",
-      "noLinksLabel": "Works across the whole project family without a single upstream dependency.",
+      "plannedMark": "(planned)",
+      "omittedEdgesNote": "To keep the map readable, some cross-galaxy foundation arrows from {projects} are omitted from the drawing; every relation appears in the selection panel and the text list below.",
+      "listConjunction": "and",
+      "noLinksLabel": "Has no relation to a single other project.",
       "purposeLabel": "What it is for",
       "relationsLabel": "How it belongs to the others",
       "stateLabel": "Current state",
@@ -257,6 +283,10 @@
         "builds-on": "Foundation for",
         "subproject": "Has the sub-project",
         "feeds": "Feeds"
+      },
+      "edgeStates": {
+        "existing": "Existing relation",
+        "planned": "Planned relation"
       }
     },
     "de": {
@@ -266,15 +296,16 @@
       "title": "Unsere Projekte",
       "kicker": "Auriga Agents · Projektkarte",
       "mapHeading": "Projekte und wie sie zusammengehören",
-      "mapLabel": "Sternenkarte der Projekte von Auriga Agents, geordnet in vier Galaxien mit gerichteten Beziehungen",
+      "mapLabel": "Sternenkarte der Projekte von Auriga Agents, geordnet in {galaxies} Galaxien mit gerichteten Beziehungen",
       "mapHint": "Wählen Sie einen Stern, Planeten oder Mond, um seine Verbindungen hervorzuheben und eine Kurzbeschreibung zu lesen.",
       "mapKeys": "Tastatur: Tab zum Wechseln, Eingabe oder Leertaste zum Öffnen, Pfeiltasten zum Weitergehen, Escape zum Schließen.",
       "skipMap": "Projektkarte überspringen und zur vollständigen Textliste gehen",
       "selectionLabel": "Angaben zum ausgewählten Projekt",
       "listHeading": "Alle Projekte als Text",
       "listIntro": "Jedes Projekt der Karte mit seinem Zweck, seinen Verbindungen zu den anderen Projekten und einem Satz zum Stand.",
+      "filterRegionLabel": "Projektfilter",
       "filterGalaxyLabel": "Galaxie",
-      "filterStatusLabel": "Status",
+      "filterStatusLabel": "Stand",
       "filterAll": "Alle",
       "filterStatusText": "{shown} von {total} Projekten sichtbar.",
       "filterEmpty": "Kein Projekt passt zu dieser Auswahl.",
@@ -283,11 +314,13 @@
       "toEntryLabel": "Vollständigen Eintrag unten lesen",
       "backToMapLabel": "Zurück zur Karte",
       "incomingLabel": "Baut auf oder erhält von",
-      "outgoingLabel": "Liefert an oder trägt",
+      "outgoingLabel": "Liefert an oder wird genutzt von",
       "subprojectOfLabel": "Teilprojekt von",
       "subprojectsLabel": "Hat das Teilprojekt",
-      "omittedEdgesNote": "Für eine übersichtliche Karte sind einige galaxieübergreifende Grundlagenpfeile von Project Scaffolder nicht eingezeichnet; alle Beziehungen stehen im Auswahlfeld und in der Textliste unten.",
-      "noLinksLabel": "Wirkt projektübergreifend ohne einzelne vorgelagerte Abhängigkeit.",
+      "plannedMark": "(geplant)",
+      "omittedEdgesNote": "Für eine übersichtliche Karte sind einige galaxieübergreifende Grundlagenpfeile von {projects} nicht eingezeichnet; alle Beziehungen stehen im Auswahlfeld und in der Textliste unten.",
+      "listConjunction": "und",
+      "noLinksLabel": "Hat keine Beziehung zu einem einzelnen anderen Projekt.",
       "purposeLabel": "Wofür es da ist",
       "relationsLabel": "Wie es zu den anderen gehört",
       "stateLabel": "Stand",
@@ -327,6 +360,10 @@
         "builds-on": "Grundlage für",
         "subproject": "Hat das Teilprojekt",
         "feeds": "Liefert an"
+      },
+      "edgeStates": {
+        "existing": "Bestehende Beziehung",
+        "planned": "Geplante Beziehung"
       }
     }
   }

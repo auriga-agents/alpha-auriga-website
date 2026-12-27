@@ -49,6 +49,10 @@
             "type": "string",
             "pattern": "^(?:[a-z0-9-]+)$"
           },
+          "color": {
+            "type": "string",
+            "pattern": "^(?:#[0-9a-f]{6})$"
+          },
           "cx": {
             "type": "integer",
             "minimum": 0
@@ -99,6 +103,7 @@
         },
         "required": [
           "id",
+          "color",
           "cx",
           "cy",
           "rx",
@@ -268,6 +273,10 @@
           "draw": {
             "type": "string",
             "pattern": "^(?:map|list-only)$"
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^(?:existing|planned)$"
           }
         },
         "required": [
@@ -275,7 +284,8 @@
           "to",
           "kind",
           "bow",
-          "draw"
+          "draw",
+          "state"
         ],
         "additionalProperties": false
       }

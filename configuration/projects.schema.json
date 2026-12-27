@@ -41,25 +41,32 @@
       ],
       "additionalProperties": false
     },
-    "look": {
-      "type": "object",
-      "properties": {},
-      "required": [],
-      "additionalProperties": {
-        "type": "string",
-        "pattern": "^(?:[^\\r\\n]+)$"
-      }
-    },
-    "narrowQuery": {
+    "wideBreak": {
       "type": "string",
-      "pattern": "^(?:\\(max-width: [0-9.]+(?:px|rem)\\))$"
+      "pattern": "^(?:[0-9.]+(?:px|rem))$"
     },
     "panel": {
       "type": "object",
       "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?:[a-z0-9-]+)$"
+        },
+        "entryPrefix": {
+          "type": "string",
+          "pattern": "^(?:[a-z0-9-]+)$"
+        },
         "headerId": {
           "type": "string",
           "pattern": "^(?:[a-z0-9-]+)$"
+        },
+        "heightVar": {
+          "type": "string",
+          "pattern": "^(?:--[a-z0-9-]+)$"
+        },
+        "topVar": {
+          "type": "string",
+          "pattern": "^(?:--[a-z0-9-]+)$"
         },
         "clearancePx": {
           "type": "integer",
@@ -71,11 +78,56 @@
         }
       },
       "required": [
+        "id",
+        "entryPrefix",
         "headerId",
+        "heightVar",
+        "topVar",
         "clearancePx",
         "edgePx"
       ],
       "additionalProperties": false
+    },
+    "badgeStyles": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "background": {
+            "type": "string",
+            "pattern": "^(?:[^\\r\\n]+)$"
+          },
+          "border": {
+            "type": "string",
+            "pattern": "^(?:[^\\r\\n]+)$"
+          }
+        },
+        "required": [
+          "background",
+          "border"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "edgeDashes": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[0-9]+(?: [0-9]+)+)$"
+      }
+    },
+    "look": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[^\\r\\n]+)$"
+      }
     },
     "map": {
       "type": "object",
@@ -150,57 +202,65 @@
         },
         "radiiWide": {
           "type": "object",
-          "properties": {
-            "star": {
-              "type": "integer",
-              "minimum": 6
-            },
-            "planet": {
-              "type": "integer",
-              "minimum": 4
-            },
-            "moon": {
-              "type": "integer",
-              "minimum": 3
-            }
-          },
-          "required": [
-            "star",
-            "planet",
-            "moon"
-          ],
-          "additionalProperties": false
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 3
+          }
         },
         "radiiPhone": {
           "type": "object",
-          "properties": {
-            "star": {
-              "type": "integer",
-              "minimum": 4
-            },
-            "planet": {
-              "type": "integer",
-              "minimum": 3
-            },
-            "moon": {
-              "type": "integer",
-              "minimum": 3
-            }
-          },
-          "required": [
-            "star",
-            "planet",
-            "moon"
-          ],
-          "additionalProperties": false
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 3
+          }
         },
-        "ringOffset": {
-          "type": "integer",
-          "minimum": 2
+        "haloOffset": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
         },
-        "dormantOffset": {
+        "legendHaloOffset": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "statusRingOffset": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "legendStatusRingOffset": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "legendStatusRadius": {
           "type": "integer",
           "minimum": 3
+        },
+        "focusRingOffset": {
+          "type": "integer",
+          "minimum": 2
         },
         "hitMinRadius": {
           "type": "integer",
@@ -321,10 +381,6 @@
           "type": "integer",
           "minimum": 20
         },
-        "legendStarRingOffset": {
-          "type": "integer",
-          "minimum": 1
-        },
         "legendEdgePadX": {
           "type": "integer",
           "minimum": 1
@@ -354,8 +410,12 @@
         "phoneSameColBend",
         "radiiWide",
         "radiiPhone",
-        "ringOffset",
-        "dormantOffset",
+        "haloOffset",
+        "legendHaloOffset",
+        "statusRingOffset",
+        "legendStatusRingOffset",
+        "legendStatusRadius",
+        "focusRingOffset",
         "hitMinRadius",
         "hitExtra",
         "labelGapAbove",
@@ -380,7 +440,6 @@
         "legendEdgeHeight",
         "legendBodyWidth",
         "legendBodyHeight",
-        "legendStarRingOffset",
         "legendEdgePadX",
         "legendArrowPadY"
       ],
@@ -445,6 +504,10 @@
             "type": "string",
             "pattern": "^(?:.+)$"
           },
+          "filterRegionLabel": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
           "filterGalaxyLabel": {
             "type": "string",
             "pattern": "^(?:.+)$"
@@ -497,7 +560,15 @@
             "type": "string",
             "pattern": "^(?:.+)$"
           },
+          "plannedMark": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
           "omittedEdgesNote": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          },
+          "listConjunction": {
             "type": "string",
             "pattern": "^(?:.+)$"
           },
@@ -547,85 +618,48 @@
           },
           "bodies": {
             "type": "object",
-            "properties": {
-              "star": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              },
-              "planet": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              },
-              "moon": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              }
-            },
-            "required": [
-              "star",
-              "planet",
-              "moon"
-            ],
-            "additionalProperties": false
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
           },
           "statuses": {
             "type": "object",
-            "properties": {
-              "active": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              },
-              "dormant": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              }
-            },
-            "required": [
-              "active",
-              "dormant"
-            ],
-            "additionalProperties": false
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
           },
           "visibilities": {
             "type": "object",
-            "properties": {
-              "public": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              },
-              "internal": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              }
-            },
-            "required": [
-              "public",
-              "internal"
-            ],
-            "additionalProperties": false
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
           },
           "edgeKinds": {
             "type": "object",
-            "properties": {
-              "builds-on": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              },
-              "subproject": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              },
-              "feeds": {
-                "type": "string",
-                "pattern": "^(?:.+)$"
-              }
-            },
-            "required": [
-              "builds-on",
-              "subproject",
-              "feeds"
-            ],
-            "additionalProperties": false
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          },
+          "edgeStates": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
           }
         },
         "required": [
@@ -642,6 +676,7 @@
           "selectionLabel",
           "listHeading",
           "listIntro",
+          "filterRegionLabel",
           "filterGalaxyLabel",
           "filterStatusLabel",
           "filterAll",
@@ -655,7 +690,9 @@
           "outgoingLabel",
           "subprojectOfLabel",
           "subprojectsLabel",
+          "plannedMark",
           "omittedEdgesNote",
+          "listConjunction",
           "noLinksLabel",
           "purposeLabel",
           "relationsLabel",
@@ -669,7 +706,8 @@
           "bodies",
           "statuses",
           "visibilities",
-          "edgeKinds"
+          "edgeKinds",
+          "edgeStates"
         ],
         "additionalProperties": false
       }
@@ -682,9 +720,11 @@
     "siteUrl",
     "pageSlug",
     "files",
-    "look",
-    "narrowQuery",
+    "wideBreak",
     "panel",
+    "badgeStyles",
+    "edgeDashes",
+    "look",
     "map",
     "languages"
   ],

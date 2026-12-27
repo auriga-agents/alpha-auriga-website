@@ -32,6 +32,8 @@
     }
     node.setAttribute('role', 'button')
     node.setAttribute('tabindex', '0')
+    node.setAttribute('aria-controls', peek.id)
+    node.setAttribute('aria-expanded', 'false')
     node.append(...link.childNodes)
     link.replaceWith(node)
   }
@@ -41,24 +43,27 @@
   const cardById = id => document.getElementById(say.entryPrefix + id)
 
   const clearSelection = restoreFocus => {
+    const previous = chosen
     atlas.classList.remove('active')
     for (const el of all('.on, .prev, .next', atlas)) el.classList.remove('on', 'prev', 'next')
     peek.classList.remove('above')
     peek.hidden = true
-    if (restoreFocus && chosen) chosen.focus({preventScroll: true})
+    if (previous) previous.setAttribute('aria-expanded', 'false')
     chosen = null
+    if (restoreFocus && previous) previous.focus({preventScroll: true})
   }
 
   // Place the panel inside the visible area, below the header and clear of the chosen body.
   const place = (node, centerFirst) => {
     if (centerFirst) node.scrollIntoView({block: 'center', behavior: 'instant'})
     const header = document.getElementById(say.headerId)
-    const headH = header ? Math.max(header.offsetHeight, header.getBoundingClientRect().bottom) : 0
+    if (!header) throw new Error(say.headerId)
+    const headH = Math.max(header.offsetHeight, header.getBoundingClientRect().bottom)
     const topLimit = headH + edgeInset
     peek.classList.remove('above')
     const peekH = peek.offsetHeight
-    root.style.setProperty('--peek', px(peekH))
-    root.style.setProperty('--peek-top', px(topLimit))
+    root.style.setProperty(say.heightVar, px(peekH))
+    root.style.setProperty(say.topVar, px(topLimit))
 
     const nodeR = node.getBoundingClientRect()
     const atlasR = atlas.getBoundingClientRect()
@@ -86,10 +91,18 @@
     peek.scrollTop = 0
   }
 
-  const selectNode = (node, centerFirst) => {
-    if (!node || chosen === node) return
+  const selectNode = (node, centerFirst, moveFocus) => {
+    if (!node) return
+    if (chosen === node) {
+      if (moveFocus) {
+        const heading = peek.querySelector('h3')
+        if (heading) heading.focus({preventScroll: true})
+      }
+      return
+    }
     clearSelection(false)
     chosen = node
+    node.setAttribute('aria-expanded', 'true')
     const map = node.closest('.map')
     const id = node.dataset.project
     for (const edge of all('.edge[data-from]:not([hidden])', map)) {
@@ -104,9 +117,11 @@
     node.classList.add('on')
     atlas.classList.add('active')
     const card = cardById(id)
+    if (!card) throw new Error(id)
     const head = make('div', '', 'peek-head')
     const titleBox = make('div', '', '')
     const title = make('h3', card.dataset.name, '')
+    title.setAttribute('tabindex', '-1')
     const badges = card.querySelector('.badges').cloneNode(true)
     titleBox.append(title, badges)
     const closeBtn = make('button', say.closeLabel, '')
@@ -116,30 +131,31 @@
 
     const parts = [head, make('p', card.dataset.purpose, ''), make('p', card.dataset.state, '')]
     const groups = [
-      [say.subprojectOfLabel, idList(card.dataset.subprojectOf)],
-      [say.incomingLabel, idList(card.dataset.incoming)],
-      [say.subprojectsLabel, idList(card.dataset.subprojects)],
-      [say.outgoingLabel, idList(card.dataset.outgoing)],
+      [say.subprojectOfLabel, idList(card.dataset.subprojectOf), new Set(idList(card.dataset.subprojectOfPlanned))],
+      [say.incomingLabel, idList(card.dataset.incoming), new Set(idList(card.dataset.incomingPlanned))],
+      [say.subprojectsLabel, idList(card.dataset.subprojects), new Set(idList(card.dataset.subprojectsPlanned))],
+      [say.outgoingLabel, idList(card.dataset.outgoing), new Set(idList(card.dataset.outgoingPlanned))],
     ]
     let totalLinks = 0
-    for (const [label, list] of groups) {
+    for (const [label, list, plannedSet] of groups) {
       if (list.length === 0) continue
       totalLinks += list.length
       const row = make('div', '', 'go')
       row.append(make('span', label + ':', 'go-title'))
       for (const otherId of list) {
         const otherCard = cardById(otherId)
-        if (!otherCard) continue
-        const btn = make('button', otherCard.dataset.name, '')
+        if (!otherCard) throw new Error(otherId)
+        const text = plannedSet.has(otherId)
+          ? otherCard.dataset.name + ' ' + say.plannedMark
+          : otherCard.dataset.name
+        const btn = make('button', text, '')
         btn.type = 'button'
+        btn.setAttribute('aria-label', label + ': ' + text)
         btn.addEventListener('click', () => {
           const target = nodeById(otherId, activeMap())
           if (target && target.hasAttribute('hidden')) resetFilters()
           const resolved = nodeById(otherId, activeMap())
-          if (resolved) {
-            selectNode(resolved, true)
-            resolved.focus({preventScroll: true})
-          }
+          if (resolved) selectNode(resolved, true, true)
         })
         row.append(btn)
       }
@@ -157,21 +173,22 @@
     }
     parts.push(linksRow)
     peek.className = 'peek ' + card.dataset.galaxyClass
-    peek.replaceChildren(...parts)
     peek.hidden = false
+    peek.replaceChildren(...parts)
     place(node, centerFirst)
+    if (moveFocus) title.focus({preventScroll: true})
   }
 
   for (const node of all('.body-node', atlas)) {
     node.addEventListener('click', event => {
       event.preventDefault()
-      selectNode(node, false)
+      selectNode(node, false, true)
     })
     node.addEventListener('keydown', event => {
       const key = event.key
       if (key === ' ' || key === 'Enter') {
         event.preventDefault()
-        selectNode(node, false)
+        selectNode(node, false, true)
         return
       }
       const step = key === 'ArrowRight' || key === 'ArrowDown' ? 1 : key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 0
@@ -181,21 +198,26 @@
       const next = list[(list.indexOf(node) + step + list.length) % list.length]
       if (next) {
         next.focus({preventScroll: true})
-        selectNode(next, false)
+        selectNode(next, false, false)
       }
     })
   }
 
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && chosen) clearSelection(true)
+    if (event.key !== 'Escape' || !chosen) return
+    const target = event.target
+    if (!(target instanceof Element) || !root.contains(target)) return
+    if (target.closest('input, textarea, select, [contenteditable]')) return
+    clearSelection(true)
   })
   matchMedia(root.dataset.narrowQuery).addEventListener('change', () => clearSelection(false))
 
   const cards = all('.card[data-project]', root)
-  const applyFilters = () => {
+  const applyFilters = announce => {
     clearSelection(false)
     let shown = 0
     const visible = new Set()
+    const visibleGalaxies = new Set()
     for (const card of cards) {
       const okGalaxy = activeGalaxy === '' || card.dataset.galaxy === activeGalaxy
       const okStatus = activeStatus === '' || card.dataset.status === activeStatus
@@ -204,11 +226,15 @@
       if (show) {
         shown += 1
         visible.add(card.dataset.project)
+        visibleGalaxies.add(card.dataset.galaxy)
       }
     }
     for (const group of all('.galaxy-group[data-galaxy]', root)) {
       const hasCard = all('.card[data-project]:not([hidden])', group).length > 0
       group.hidden = !hasCard
+    }
+    for (const layer of all('.galaxy-layer[data-galaxy], .phone-galaxy[data-galaxy]', atlas)) {
+      layer.toggleAttribute('hidden', !visibleGalaxies.has(layer.dataset.galaxy))
     }
     for (const node of all('.body-node[data-project]', atlas)) {
       node.toggleAttribute('hidden', !visible.has(node.dataset.project))
@@ -223,16 +249,18 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.filterStatus === activeStatus))
     }
     emptyNote.hidden = shown > 0
-    statusEl.textContent = shown === 0
-      ? statusEl.dataset.empty
-      : statusEl.dataset.template.replace('{shown}', String(shown)).replace('{total}', String(cards.length))
+    if (announce) {
+      statusEl.textContent = shown === 0
+        ? statusEl.dataset.empty
+        : statusEl.dataset.template.replace('{shown}', String(shown)).replace('{total}', String(cards.length))
+    }
   }
 
   const resetFilters = () => {
     const empty = ''
     activeGalaxy = empty
     activeStatus = empty
-    applyFilters()
+    applyFilters(true)
   }
 
   controls.hidden = false
@@ -241,10 +269,10 @@
     if (!btn) return
     if ('filterGalaxy' in btn.dataset) {
       activeGalaxy = btn.dataset.filterGalaxy
-      applyFilters()
+      applyFilters(true)
     } else if ('filterStatus' in btn.dataset) {
       activeStatus = btn.dataset.filterStatus
-      applyFilters()
+      applyFilters(true)
     } else if ('reset' in btn.dataset) {
       resetFilters()
     }
@@ -260,10 +288,10 @@
     if (target.closest('[hidden]')) resetFilters()
     if (target.dataset.project && activeMap()) {
       const node = nodeById(target.dataset.project, activeMap())
-      if (node && !node.hasAttribute('hidden')) selectNode(node, false)
+      if (node && !node.hasAttribute('hidden')) selectNode(node, false, false)
     }
   })
 
   for (const hint of all('.js-only', root)) hint.hidden = false
-  applyFilters()
+  applyFilters(false)
 })()

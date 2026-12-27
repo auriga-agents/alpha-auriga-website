@@ -84,7 +84,7 @@ class ContentTest(unittest.TestCase):
                 patched.start()
                 self.addCleanup(patched.stop)
             for name in ('one', 'two'):
-                c.build_with(Path(tmp) / name, True)
+                c.build_with(Path(tmp) / name, include_earlier=True)
                 built = tree(Path(tmp) / name)
                 self.assertEqual(built.keys(), tree(RELEASE).keys())
                 for path, data in tree(RELEASE).items():
