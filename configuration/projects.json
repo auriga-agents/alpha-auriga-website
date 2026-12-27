@@ -4,6 +4,7 @@
   "reviewIntervalDays": 14,
   "siteUrl": "https://alpha-auriga.com/",
   "pageSlug": "projects",
+  "menuAfter": "about.html",
   "files": {
     "style": "assets/projects.css",
     "script": "assets/projects.js"

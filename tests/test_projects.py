@@ -28,6 +28,12 @@ EXPECTED_PLANNED = {
     ('market-intelligence-pulse', 'alpha-auriga-website'),
     ('mul-al-lul', 'hassaleh-habitat'),
     ('hassaleh-canon', 'hassaleh-nexus'),
+    ('project-scaffolder', 'hassaleh-nexus'),
+    ('hassaleh-nig-kas', 'hassaleh-nexus'),
+    ('kisib', 'hassaleh-nexus'),
+    ('project-scaffolder', 'hassaleh-rabt'),
+    ('hassaleh-canon', 'hassaleh-rabt'),
+    ('vigil', 'hassaleh-rabt'),
 }
 
 
@@ -478,10 +484,12 @@ class ProjectsPageTest(unittest.TestCase):
             self.catalog.items[:] = items
             self.catalog.project_by_id.update({p['id']: p for p in items})
 
-    def test_the_new_projects_are_planned_or_free_of_relations(self):
-        about = lambda pid: [rel for rel in self.catalog.relations if pid in (rel['from'], rel['to'])]
-        self.assertEqual(about('hassaleh-nexus'), [{'from': 'hassaleh-canon', 'to': 'hassaleh-nexus', 'kind': 'builds-on', 'state': 'planned'}])
-        self.assertEqual(about('hassaleh-rabt'), [])
+    def test_the_dormant_newcomers_wait_for_their_foundations(self):
+        about = lambda pid: {(rel['from'], rel['kind'], rel['state']) for rel in self.catalog.relations if rel['to'] == pid}
+        self.assertEqual(about('hassaleh-nexus'), {('project-scaffolder', 'builds-on', 'planned'), ('hassaleh-canon', 'builds-on', 'planned'),
+                                                  ('hassaleh-nig-kas', 'feeds', 'planned'), ('kisib', 'feeds', 'planned')})
+        self.assertEqual(about('hassaleh-rabt'), {(pid, 'builds-on', 'planned') for pid in ('project-scaffolder', 'hassaleh-canon', 'vigil')})
+        self.assertFalse([rel for rel in self.catalog.relations if rel['from'] in ('hassaleh-nexus', 'hassaleh-rabt')])
 
     def test_the_drawing_stays_still_on_request_and_never_moves_for_long(self):
         self.assertEqual(motion_findings(self.catalog.style_text()), [])
@@ -496,7 +504,7 @@ class ProjectsPageTest(unittest.TestCase):
     def test_every_setting_is_used(self):
         code = ''.join((ROOT / name).read_text(encoding='utf-8') for name in CODE)
         config = self.catalog.config
-        shared = [*config['look'], *config['panel'], *config['map'], *config['map']['galaxy']]
+        shared = ["menuAfter", *config["look"], *config['panel'], *config['map'], *config['map']['galaxy']]
         shared += [key for part in (*config['map']['layouts'].values(), *config['languages'].values()) for key in part]
         unused = {key for key in shared if not re.search(rf'(?<!\w){re.escape(key)}(?!\w)', code)}
         self.assertEqual(unused, set())
@@ -638,6 +646,19 @@ class ProjectsPageTest(unittest.TestCase):
         forbidden = re.compile(r'/Users/|~/Workspaces|127\.0\.0\.1|uranus-2|\bu2(?:ai|bamaup|knowledge|db)\b|\bingoadm\b|\$\d|\bEUR\b|€|Telegram\s+\d', re.I)
         for path in (DATA, CONFIG, ROOT / 'en/projects.qmd', ROOT / 'de/projects.qmd'):
             self.assertIsNone(forbidden.search(path.read_text(encoding='utf-8')), path.name)
+
+    def test_the_menu_of_a_finished_page_gets_one_entry_and_nothing_else_changes(self):
+        for lang, t in self.catalog.config['languages'].items():
+            item = '<li><a class="dropdown-item" href="{}about.html"{}><span class="dropdown-text">About</span></a></li>\n'
+            for base, mark in (('./', ''), ('./', ' aria-current="page"'), ('/', '')):
+                page = '<ul>\n' + item.format(base, mark) + '</ul>\n<a href="./about.html">x</a>'
+                entry = f'<li><a class="dropdown-item" href="{base}projects.html"><span class="dropdown-text">{t["title"]}</span></a></li>\n'
+                found = self.catalog.with_menu_entry(page, lang)
+                self.assertEqual(found.replace(entry, ''), page)
+                self.assertIn(item.format(base, mark) + entry, found)
+                for wrong in (found, page + item.format(base, mark), '<ul></ul>'):
+                    with self.assertRaises(ValueError):
+                        self.catalog.with_menu_entry(wrong, lang)
 
     def test_navigation_menus_link_to_projects_page(self):
         for lang, label in (('en', 'Our projects'), ('de', 'Unsere Projekte')):

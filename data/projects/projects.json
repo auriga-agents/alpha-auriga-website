@@ -334,14 +334,14 @@
           "name": "VIGIL",
           "shortName": "VIGIL",
           "purpose": "A proposed supervision service on macOS that isolates registered WebAssembly components and lets callers reconnect to durable invocation results.",
-          "relations": "A sub-project of Mac AI Codex that is planned as an isolation layer for IDAO and for future integration ports of Hassaleh Nig-kas.",
+          "relations": "A sub-project of Mac AI Codex that is planned as an isolation layer for IDAO and for future integration ports of Hassaleh Nig-kas, and as a foundation for Hassaleh Rabt.",
           "state": "Active in early preparation; the concept and requirements milestone is accepted, and the macOS feasibility pilot awaits scheduling."
         },
         "de": {
           "name": "VIGIL",
           "shortName": "VIGIL",
           "purpose": "Ein geplanter Überwachungsdienst unter macOS, der registrierte WebAssembly-Komponenten isoliert ausführt und Aufrufern den erneuten Zugriff auf dauerhaft gespeicherte Ergebnisse ermöglicht.",
-          "relations": "Ein Teilprojekt von Mac AI Codex, das als Isolationsschicht für IDAO und für künftige Schnittstellen von Hassaleh Nig-kas vorgesehen ist.",
+          "relations": "Ein Teilprojekt von Mac AI Codex, das als Isolationsschicht für IDAO und für künftige Schnittstellen von Hassaleh Nig-kas sowie als Grundlage für Hassaleh Rabt vorgesehen ist.",
           "state": "Aktiv in der frühen Vorbereitung; der Konzept- und Anforderungs-Meilenstein ist abgenommen, der macOS-Machbarkeitspilot wartet auf die Terminierung."
         }
       }
@@ -371,14 +371,14 @@
           "name": "Hassaleh Canon",
           "shortName": "Hassaleh Canon",
           "purpose": "Central authority for unified TypeDB and ArcadeDB database schemas, shared master data, reusable Rust database libraries and the cross-platform administration tool Hassaleh Control.",
-          "relations": "Builds on Project Scaffolder and supplies the shared schemas and agent-memory models used by Hassaleh Dars, Hassaleh Episteme, Hassaleh Habitat, BamaUp, MUL.AL.LUL, Xenolinguistics and Mac AI Codex; Hassaleh Nexus is to build on them later.",
+          "relations": "Builds on Project Scaffolder and supplies the shared schemas and agent-memory models used by Hassaleh Dars, Hassaleh Episteme, Hassaleh Habitat, BamaUp, MUL.AL.LUL, Xenolinguistics and Mac AI Codex; Hassaleh Nexus and Hassaleh Rabt are to build on them later.",
           "state": "Active with multiple accepted releases covering shared data domains and per-agent memory schemas."
         },
         "de": {
           "name": "Hassaleh Canon",
           "shortName": "Hassaleh Canon",
           "purpose": "Zentrale Instanz für einheitliche TypeDB- und ArcadeDB-Datenbankschemata, gemeinsame Stammdaten, wiederverwendbare Rust-Datenbankbibliotheken und das plattformübergreifende Verwaltungswerkzeug Hassaleh Control.",
-          "relations": "Baut auf Project Scaffolder auf und liefert die gemeinsamen Schemata und Agenten-Gedächtnismodelle für Hassaleh Dars, Hassaleh Episteme, Hassaleh Habitat, BamaUp, MUL.AL.LUL, Xenolinguistics und Mac AI Codex; Hassaleh Nexus soll später darauf aufsetzen.",
+          "relations": "Baut auf Project Scaffolder auf und liefert die gemeinsamen Schemata und Agenten-Gedächtnismodelle für Hassaleh Dars, Hassaleh Episteme, Hassaleh Habitat, BamaUp, MUL.AL.LUL, Xenolinguistics und Mac AI Codex; Hassaleh Nexus und Hassaleh Rabt sollen später darauf aufsetzen.",
           "state": "Aktiv mit mehreren abgenommenen Versionen für gemeinsame Datenbereiche und persönliche Gedächtnisschemata der Agenten."
         }
       }
@@ -482,14 +482,14 @@
           "name": "Hassaleh Nig-kas",
           "shortName": "Hassaleh Nig-kas",
           "purpose": "An agent-native economic control plane, obligation ledger and verifiable clearing and settlement layer that keeps policy checks separate from model outputs.",
-          "relations": "Builds on Project Scaffolder; ports to Hassaleh Habitat, Hassaleh Episteme and VIGIL are planned.",
+          "relations": "Builds on Project Scaffolder; ports to Hassaleh Habitat, Hassaleh Episteme and VIGIL are planned, and it is to be connected to Hassaleh Nexus later.",
           "state": "Active; its first three milestones are accepted, and the fourth milestone is currently on hold."
         },
         "de": {
           "name": "Hassaleh Nig-kas",
           "shortName": "Hassaleh Nig-kas",
           "purpose": "Eine auf KI-Agenten zugeschnittene wirtschaftliche Steuerungsebene mit einem Verzeichnis der Verpflichtungen sowie nachprüfbarer Verrechnung und Abwicklung, die Regelprüfungen strikt von Modellausgaben trennt.",
-          "relations": "Baut auf Project Scaffolder auf; Schnittstellen zu Hassaleh Habitat, Hassaleh Episteme und VIGIL sind geplant.",
+          "relations": "Baut auf Project Scaffolder auf; Schnittstellen zu Hassaleh Habitat, Hassaleh Episteme und VIGIL sind geplant, und später soll es an Hassaleh Nexus angebunden werden.",
           "state": "Aktiv; die ersten drei Meilensteine sind abgenommen, der vierte Meilenstein ist derzeit angehalten."
         }
       }
@@ -556,15 +556,15 @@
           "name": "Hassaleh Rabt",
           "shortName": "Hassaleh Rabt",
           "purpose": "A planned shared message store for people and AI agents: e-mails and chat messages are to come together in one graph, agents may draft replies, and nothing is sent without the approval of a human.",
-          "relations": "Belongs to the Hassaleh family; no technical connection to a single other project has been decided yet.",
-          "state": "Dormant; the requirements and a concept of the architecture exist, but no program code yet."
+          "relations": "Is to build on Project Scaffolder, Hassaleh Canon and VIGIL.",
+          "state": "Dormant; the requirements and a concept of the architecture exist, but no program code yet. Work continues once the foundations are in place."
         },
         "de": {
           "name": "Hassaleh Rabt",
           "shortName": "Hassaleh Rabt",
           "purpose": "Ein geplanter gemeinsamer Nachrichtenspeicher für Menschen und KI-Agenten: E-Mails und Chatnachrichten sollen in einem Graphen zusammenkommen, Agenten dürfen Antworten entwerfen, und ohne Freigabe durch einen Menschen wird nichts versendet.",
-          "relations": "Gehört zur Hassaleh-Familie; eine technische Verbindung zu einem einzelnen anderen Projekt ist noch nicht festgelegt.",
-          "state": "Ruhend; Anforderungen und ein Architekturkonzept liegen vor, Programmcode gibt es noch nicht."
+          "relations": "Soll auf Project Scaffolder, Hassaleh Canon und VIGIL aufbauen.",
+          "state": "Ruhend; Anforderungen und ein Architekturkonzept liegen vor, Programmcode gibt es noch nicht. Es geht weiter, sobald die Grundlagen stehen."
         }
       }
     },
@@ -927,15 +927,15 @@
           "name": "Hassaleh Nexus",
           "shortName": "Hassaleh Nexus",
           "purpose": "A research project for a knowledge graph of the financial markets that links companies, securities and economic data with world events, so that every statement can be traced to its facts and sources.",
-          "relations": "Is to build on Hassaleh Canon as the foundation for its data structures.",
-          "state": "Dormant; the project is at an early stage before its first release, and the import of worldwide geographic and event data has been paused since September 2026."
+          "relations": "Is to build on Project Scaffolder, and on Hassaleh Canon as the foundation for its data structures; Hassaleh Nig-kas and Kišib Wallets are to be connected to it later.",
+          "state": "Dormant; the project is at an early stage before its first release, and the import of worldwide geographic and event data has been paused since September 2026. Work continues once the foundations are in place."
         },
         "de": {
           "name": "Hassaleh Nexus",
           "shortName": "Hassaleh Nexus",
           "purpose": "Ein Forschungsprojekt für einen Wissensgraphen der Finanzmärkte, der Unternehmen, Wertpapiere und Wirtschaftsdaten mit Weltereignissen verknüpft, sodass sich jede Aussage auf ihre Fakten und Quellen zurückführen lässt.",
-          "relations": "Soll auf Hassaleh Canon als Grundlage für seine Datenstrukturen aufsetzen.",
-          "state": "Ruhend; das Projekt ist in einem frühen Stadium vor der ersten Veröffentlichung, und der Import weltweiter Geo- und Ereignisdaten pausiert seit September 2026."
+          "relations": "Soll auf Project Scaffolder und, als Grundlage für seine Datenstrukturen, auf Hassaleh Canon aufsetzen; Hassaleh Nig-kas und Kišib Wallets sollen später angebunden werden.",
+          "state": "Ruhend; das Projekt ist in einem frühen Stadium vor der ersten Veröffentlichung, und der Import weltweiter Geo- und Ereignisdaten pausiert seit September 2026. Es geht weiter, sobald die Grundlagen stehen."
         }
       }
     },
@@ -964,14 +964,14 @@
           "name": "Kišib Wallets",
           "shortName": "Kišib Wallets",
           "purpose": "An early-stage, security-oriented wallet project with a shared Rust core for native macOS and Android hosts.",
-          "relations": "Builds on Project Scaffolder.",
+          "relations": "Builds on Project Scaffolder and is to be connected to Hassaleh Nexus later.",
           "state": "Dormant; non-production lab and prototype builds exist, paused until standard alignment is complete."
         },
         "de": {
           "name": "Kišib Wallets",
           "shortName": "Kišib Wallets",
           "purpose": "Ein Wallet-Projekt in einem frühen Stadium mit Schwerpunkt auf Sicherheit und einem gemeinsamen Rust-Kern für native macOS- und Android-Anwendungen.",
-          "relations": "Baut auf Project Scaffolder auf.",
+          "relations": "Baut auf Project Scaffolder auf und soll später an Hassaleh Nexus angebunden werden.",
           "state": "Ruhend; frühe Labor- und Prototypstände liegen vor, das Projekt pausiert bis zur Standardangleichung."
         }
       }
@@ -1081,6 +1081,18 @@
       "state": "existing"
     },
     {
+      "from": "project-scaffolder",
+      "to": "hassaleh-nexus",
+      "kind": "builds-on",
+      "state": "planned"
+    },
+    {
+      "from": "project-scaffolder",
+      "to": "hassaleh-rabt",
+      "kind": "builds-on",
+      "state": "planned"
+    },
+    {
       "from": "hassaleh-canon",
       "to": "bamaup",
       "kind": "builds-on",
@@ -1129,6 +1141,12 @@
       "state": "planned"
     },
     {
+      "from": "hassaleh-canon",
+      "to": "hassaleh-rabt",
+      "kind": "builds-on",
+      "state": "planned"
+    },
+    {
       "from": "hassaleh-episteme",
       "to": "mac-ai-codex",
       "kind": "builds-on",
@@ -1171,6 +1189,12 @@
       "state": "planned"
     },
     {
+      "from": "vigil",
+      "to": "hassaleh-rabt",
+      "kind": "builds-on",
+      "state": "planned"
+    },
+    {
       "from": "idao",
       "to": "market-intelligence-pulse",
       "kind": "feeds",
@@ -1187,6 +1211,18 @@
       "to": "fisi-study-lab",
       "kind": "subproject",
       "state": "existing"
+    },
+    {
+      "from": "hassaleh-nig-kas",
+      "to": "hassaleh-nexus",
+      "kind": "feeds",
+      "state": "planned"
+    },
+    {
+      "from": "kisib",
+      "to": "hassaleh-nexus",
+      "kind": "feeds",
+      "state": "planned"
     }
   ]
 }

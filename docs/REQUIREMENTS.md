@@ -110,7 +110,7 @@ This page says what the website has to do next: the boxes for questions, the sur
 - **AW-PRJ-01** A public page MUST present our current projects briefly: what each is for, how they belong together and what the whole is for. (Decision) The menu links to it, and the project lead checks at the configured interval that it is current. (Proposal)
 - **AW-PRJ-02** The page MUST show the projects with their relations as the stars of one galaxy, with a touch of science fiction. (Decision of 2026-12-27) Each spiral arm holds one group of projects. (Proposal)
 - **AW-PRJ-03** The same contents MUST be readable as text, on a small screen, with the keyboard and by a screen reader, and the page MUST NOT load anything from foreign hosts. (Proposal)
-- **AW-PRJ-04** The design authority MUST see the texts before the first publication, because some projects are not public. (Proposal) The design authority released the texts of the first 20 projects on 2026-12-27 and asked for Hassaleh Nexus and Hassaleh Rabt on the page. (Decision)
+- **AW-PRJ-04** The design authority MUST see the texts before the first publication, because some projects are not public. (Proposal) The design authority released the texts of the first 20 projects on 2026-12-27 and asked for Hassaleh Nexus and Hassaleh Rabt on the page, whose texts and the new design the design authority released on the same day. (Decision)
 
 ## 9. Protected area
 

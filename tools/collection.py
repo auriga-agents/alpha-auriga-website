@@ -15,12 +15,13 @@ import json
 from pathlib import Path
 import re
 
-from tools import deploy, history_page, library_page, navigation, reading
+from tools import deploy, history_page, library_page, navigation, projects_page, reading
 
 ROOT = deploy.ROOT
 PORTRAITS = ROOT / 'releases/2026-12-24-portraits'
 STYLE = '<link rel="stylesheet" href="styles.css">'
 LANGUAGES = (('en', ''), ('de', 'de/'))
+PROJECTS = ROOT / 'configuration/projects.json'  # the menu leads to the projects page since its release
 
 
 def published():
@@ -158,7 +159,7 @@ def pages(lang, prefix, prior):
 
 
 def pages_with(lang, prefix, prior, include_earlier):
-    """Build both collection pages, optionally including the retired earlier source list for historical rebuilds."""
+    """Build both collection pages. A historical rebuild has the retired earlier source list and no menu entry of the projects page."""
     home = (navigation.SETTINGS / prefix / 'index.html').read_text()  # the header before `menu` adds its groups
     old_refs = earlier(prior[prefix + 'bibliography.html'].decode()) if include_earlier else ''
     for name, root, (title, article, info, own) in (
@@ -168,7 +169,10 @@ def pages_with(lang, prefix, prior, include_earlier):
         info = {'@context': 'https://schema.org', '@type': 'WebPage', 'url': f'{reading.SITE}{path}.html', 'name': title,
                 'inLanguage': lang, 'genre': 'Nonfiction', **info}
         label, text = reading.companion(reading.document(name, lang, escape(title), info, f'<main>{plain(article, lang)}</main>'), path)
-        yield name, label, shell(name, lang, title, info, article, root, home), text, list(entries(name, title, own))
+        html = shell(name, lang, title, info, article, root, home)
+        if not include_earlier:
+            html = projects_page.Catalog(PROJECTS).with_menu_entry(html, lang)
+        yield name, label, html, text, list(entries(name, title, own))
 
 
 def build(out):

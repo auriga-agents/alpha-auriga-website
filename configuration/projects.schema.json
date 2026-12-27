@@ -23,6 +23,11 @@
       "type": "string",
       "pattern": "^(?:[a-z0-9-]+)$"
     },
+    "menuAfter": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9-]+\\.html)$",
+      "description": "The entry of the menu behind which the page stands."
+    },
     "files": {
       "type": "object",
       "properties": {
@@ -960,6 +965,7 @@
     "reviewIntervalDays",
     "siteUrl",
     "pageSlug",
+    "menuAfter",
     "files",
     "wideBreak",
     "panel",

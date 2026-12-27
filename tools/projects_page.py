@@ -11,6 +11,7 @@ from html import escape
 import math
 from pathlib import Path
 import random
+import re
 from string import Template
 
 from tools import settings
@@ -596,6 +597,17 @@ class Catalog:
         updated = t['updatedLabel'].format(date=self.format_date(self.data['updated'], lang))
         lines += ['', updated, '']
         return '\n'.join(lines)
+
+    def with_menu_entry(self, html, lang):
+        """A finished page of the site whose menu also leads to the projects page. Everything else stays byte for byte."""
+        t = self.config['languages'][lang]
+        item = re.compile(r'(?P<start><li><a class="dropdown-item" href=")(?P<base>[^"]*)' + re.escape(self.config['menuAfter'])
+                          + r'"(?: aria-current="page")?>(?P<text><span class="dropdown-text">)[^<]*(?P<end></span></a></li>\r?\n)')
+        found = item.findall(html)
+        require(len(found) == 1, f'Expected one menu entry {self.config["menuAfter"]}, found {len(found)}')
+        page = self.config['pageSlug'] + Path(self.config['menuAfter']).suffix
+        require(page not in html, 'The menu already has the entry')
+        return item.sub(lambda m: f'{m[0]}{m["start"]}{m["base"]}{page}">{m["text"]}{escape(t["title"])}{m["end"]}', html)
 
     def write_pages(self):
         for lang, t in self.config['languages'].items():
