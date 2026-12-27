@@ -40,7 +40,7 @@ READING_ATTRIBUTES = set('lang data-bs-theme charset name content rel href hrefl
 # Function addresses, and the names and the form (UUID) of the visitor ID in ts/meta.ts.
 READING_PRIVATE = re.compile(r'\.netlify/|client_id|browser_id|client\.fid|aaFid|visitor-id|(?<![a-z0-9])fid(?![a-z0-9])|'
                              r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', re.I)
-# The production deploys of this tool since the survey answers were removed, as recorded in releases/README.md.
+# The production deploys of both tools since the survey answers were removed, as recorded in releases/README.md.
 # The commit that records a release adds its ID. Every other deploy is refused: older ones can have survey answers.
 SAFE_ROLLBACKS = frozenset({
     '6b2c4654d4ab3f86df99a3bb',  # 2026-12-24-interim
@@ -54,6 +54,7 @@ SAFE_ROLLBACKS = frozenset({
     '6b2f9f5f3ec230330a1b8bc2',  # 2026-12-26-floating
     '6b300b1342e71ccad1d13a53',  # 2026-12-26-inanna-portrait
     '6b301be902a86bf8d7afede2',  # 2026-12-26-inanna-background
+    '6b30f253f6d9115dd3fed688',  # 2026-12-27-projects, published by cmd/sitepub
 })
 FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
 RUNTIME = 'provided.al2'
