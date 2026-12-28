@@ -173,6 +173,7 @@
       "lines": "1.4",
       "noteHeight": "11rem",
       "bold": "700",
+      "longWord": "14",
       "faint": ".5",
       "missingAfter": "4s",
       "change": ".2s",

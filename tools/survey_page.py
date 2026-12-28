@@ -258,6 +258,41 @@ class Survey:
     def file_text(self, lang):
         return f'<!-- Made by python3 -m tools.survey_page. Do not change it here. -->\n```{{=html}}\n{self.part(lang)}\n```\n'
 
+    # ── Text copy and search of the site: what a visitor sees at first ───
+
+    def opening(self, lang):
+        """The paragraphs in front of the questions, or all that a closed page says."""
+        if self.page['state'] == 'closed':
+            return [self.own['closedPage'][lang], self.fill(self.results_text()[lang], lang)]
+        top = [self.own['previewTop'][lang]] if self.page['state'] == 'preview' else []
+        return [*top, *(self.fill(text[lang], lang) for text in self.texts['notice']['paragraphs'])]
+
+    def search_text(self, lang):
+        return '\n'.join(self.opening(lang))
+
+    def markdown(self, lang):
+        opening = '\n\n'.join(self.opening(lang))
+        if self.page['state'] == 'closed':
+            return opening + '\n'
+        out = [opening]
+
+        def ask(q, number):
+            out.append(f'### {f"{number}. " if number else ""}{q["text"][lang]}')
+            out.extend(self.fill(text[lang], lang) for text in q['help'])
+            rows = [*(self.fill(text, lang) for _, text in self.choices(q, lang)), *(text[lang] for text in q['none'])]
+            if rows:
+                out.append(' · '.join(rows) if q['control'] == CHOSEN[1] else '\n'.join(f'- {row}' for row in rows))
+
+        ask(self.texts['first'], 0)
+        out += [f'## {self.own["questionsTitle"][lang]}', self.texts['introduction'][lang]]
+        for number, q in enumerate(self.texts['questions'], 1):
+            ask(q, number)
+        out += [f'## {self.own["detailsTitle"][lang]}', self.texts['details']['note'][lang]]
+        for group in self.groups:
+            for q in group['questions']:
+                ask(q, 0)
+        return '\n\n'.join(out) + '\n'
+
     # ── Description for programs ─────────────────────────────────────────
 
     def answer_schema(self, q):

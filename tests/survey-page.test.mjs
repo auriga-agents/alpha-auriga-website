@@ -60,7 +60,7 @@ const open = async (state, lang, {size = SIZES[0], results = [], without = [], .
     const url = new URL(route.request().url()), file = join(site, state, url.pathname)
     requests.push(`${route.request().method()} ${url.href}`)
     if (without.some(name => url.pathname.endsWith(name))) return route.abort()
-    if (url.origin === ORIGIN && !url.search && route.request().method() === 'GET' && existsSync(file)) return route.fulfill({body: readFileSync(file), contentType: TYPES[extname(file)] ?? 'text/plain'})
+    if (url.origin === ORIGIN && !(url.search && file.endsWith('.html')) && route.request().method() === 'GET' && existsSync(file)) return route.fulfill({body: readFileSync(file), contentType: TYPES[extname(file)] ?? 'text/plain'})
     problems.push(route.request().url())
     return route.fulfill({status: 404, body: ''})
   })
@@ -88,7 +88,7 @@ const sendButton = (page, part) => page.locator(`[data-form=${part}] [data-send]
 const said = (page, part) => page.locator(`[data-said=${part}]`)
 const spoken = async (page, part) => (await said(page, part).locator('p').allInnerTexts()).map(text => text.trim())
 const focused = place => place.evaluate(element => element === document.activeElement)
-const stored = page => page.evaluate(async () => [localStorage.length, sessionStorage.length, document.cookie, (await indexedDB.databases()).length, JSON.stringify(history.state)])
+const stored = page => page.evaluate(async () => [{...localStorage}, {...sessionStorage}, document.cookie.split('; ').sort(), (await indexedDB.databases()).length, JSON.stringify(history.state)])
 const first = texts.questions[0]
 const arrived = {result: 'arrived', retryAt: null}
 

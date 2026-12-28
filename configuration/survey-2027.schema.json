@@ -632,6 +632,7 @@
             "lines",
             "noteHeight",
             "bold",
+            "longWord",
             "faint",
             "missingAfter",
             "change",
@@ -691,6 +692,10 @@
               "pattern": "^(?:\\d*\\.?\\d+(?:px|rem|s)?)$"
             },
             "bold": {
+              "type": "string",
+              "pattern": "^(?:\\d*\\.?\\d+(?:px|rem|s)?)$"
+            },
+            "longWord": {
               "type": "string",
               "pattern": "^(?:\\d*\\.?\\d+(?:px|rem|s)?)$"
             },

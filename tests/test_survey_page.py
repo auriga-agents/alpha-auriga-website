@@ -429,6 +429,33 @@ class PageTest(unittest.TestCase):
                 self.assertEqual(test_foreign.foreign_loads(Path('survey.html'), survey.part(lang)), set())
 
 
+class CopyTest(unittest.TestCase):
+    """The text copy of the page and its entry in the search of the site show what a visitor sees at first."""
+
+    def test_the_text_copy(self):
+        texts = settings.load(QUESTIONS)
+        survey = survey_page.Survey(CONFIGURATION)
+        for lang in ('en', 'de'):
+            copy = survey.markdown(lang)
+            asked = [texts['first'], *texts['questions'], *(q for group in texts['details']['groups'] for q in group['questions'])]
+            for text in (*texts['notice']['paragraphs'], texts['introduction'], texts['details']['note'], texts['proposed']['previewTop'], *(q['text'] for q in asked),
+                         *(c['text'] for q in asked for c in q['choices'])):
+                self.assertIn(survey.fill(text[lang], lang), copy)
+            self.assertIn({'en': 'Germany', 'de': 'Deutschland'}[lang], copy)
+
+    def test_neither_shows_the_second_part(self):
+        texts = settings.load(QUESTIONS)
+        for change in ({}, DECIDED | {'page.state': 'open'}, DECIDED | {'page.state': 'closed'}):
+            survey = changed(change)
+            for lang in ('en', 'de'):
+                for shown in (survey.markdown(lang), survey.search_text(lang)):
+                    self.assertGreater(len(shown), 40)
+                    for text in (texts['presentation']['title'], texts['second'][0]['text'], texts['proposed']['scriptMissing'], texts['proposed']['readMoreTitle']):
+                        self.assertNotIn(text[lang], shown)
+                    self.assertNotIn('.html', shown)
+        self.assertNotIn(texts['introduction']['en'], changed(DECIDED | {'page.state': 'closed'}).markdown('en'))
+
+
 class DescriptionTest(unittest.TestCase):
     def setUp(self):
         self.survey = changed(DECIDED | {'page.state': 'open'})
