@@ -533,3 +533,109 @@ func TestOverlayToken(t *testing.T) {
 	delete(w.host, "packages")
 	o.expects(1, "Missing key: host.packages", overlayTool, "plan", "--source", "live")
 }
+
+// A function that needs a moment is asked again.
+func TestOverlayProbeNeedsAMoment(t *testing.T) {
+	w := newRulesWorld(t)
+	w.entries["taker"] = w.changed("taker", func(e *function) { e.Probe = []probe{{"/api/survey/v1/answers", 200, map[string]string{}, "ready"}} })
+	w.approves("taker", w.entries["taker"])
+	w.keep(first, w.entries)
+	w.set("times", "readBackWait", "20s")
+	w.netlify.replies = map[string]reply{"taker": {502, nil, ""}}
+	w.netlify.hook = func(http.ResponseWriter, *http.Request, func()) bool {
+		if len(w.netlify.asked) > 3 {
+			w.netlify.replies["taker"] = reply{200, nil, "ready"}
+		}
+		return false
+	}
+	o := w.asOverlay("moment")
+	o.expects(0, `"published": true`, overlayTool, o.publishOverlay()...)
+}
+
+// The answers could be those of a deploy that came in between: then nothing calls the release good.
+func TestOverlayMovedDuringTheProbes(t *testing.T) {
+	w := newRulesWorld(t)
+	o := w.asOverlay("moved")
+	args := o.publishOverlay()
+	w.netlify.hook = func(_ http.ResponseWriter, r *http.Request, _ func()) bool {
+		if w.netlify.live != first && w.netlify.live != other && r.URL.Path == "/.netlify/functions/cleaner" {
+			d := *w.netlify.deploys[w.netlify.live]
+			w.netlify.deploys[other], w.netlify.live = &d, other
+		}
+		return false
+	}
+	o.expects(1, "Production moved during the release", overlayTool, args...)
+	if last := w.lastState(); last.State != created || w.netlify.live != other {
+		t.Errorf("journal %+v, live %s", last, w.netlify.live)
+	}
+}
+
+// tools/deploy.py tidies up as sitepub does, and keeps the pending state of the other program.
+func TestOverlayTidies(t *testing.T) {
+	w := newRulesWorld(t)
+	w.set("state", "goodStates", 1)
+	o := w.asOverlay("tidy")
+	old := w.entries["taker"].Package
+	next := w.changed("taker", func(e *function) { e.Package = w.again("taker", "next") })
+	w.approves("taker", next, w.entries["taker"])
+	w.expect(0, "Live: ", w.confirmed()...)
+	own := w.netlify.live
+	w.approves("taker", next)
+	w.own("good/notes.txt", []byte("x"))
+	w.own("packages/notes.txt", []byte("x"))
+	o.expects(0, `"published": true`, overlayTool, o.publishOverlay()...)
+	live := w.netlify.live
+	w.soundWithNotes("overlay")
+	if got := w.names("good"); !slices.Equal(got, []string{own + ".json", live + ".json", "notes.txt"}) || slices.Contains(w.names("packages"), old+".zip") {
+		t.Errorf("states %v, packages %v", got, w.names("packages"))
+	}
+	// A package that only a kept state names stays.
+	w.approves("taker", w.changed("taker", func(e *function) { e.Package = w.again("taker", "third") }))
+	(&app{config: must(loadWorld(w.world)), out: os.Stderr}).tidy(live)
+	w.own("good/"+strings.Repeat("0", 64)+".pending", []byte("closed long ago"))
+	o.expects(0, "rolled back", overlayTool, "rollback", "--expect", live, "--to", own, "--back-despite", "taker")
+	if got := w.names("good"); slices.ContainsFunc(got, func(name string) bool { return strings.HasSuffix(name, ".pending") }) || !slices.Contains(w.names("packages"), next.Package+".zip") {
+		t.Errorf("states %v, packages %v", got, w.names("packages"))
+	}
+	// An entry of sitepub in doubt, and the word of a person for one of tools/deploy.py.
+	w = newRulesWorld(t)
+	w.release(w.page()...)
+	_, set := w.journalRecord()
+	set(func(r *record) { r.State = unclear })
+	pending := w.lastState().Print + ".pending"
+	w.line(record{Tool: overlayTool, Action: actionPublish, State: unclear, Deploy: other, Previous: first, Time: time.Now()})
+	w.asOverlay("both").expects(0, "accepted", overlayTool, "resolve", "--live", w.netlify.live)
+	if !slices.Contains(w.names("good"), pending) {
+		t.Errorf("the pending state of the other program is gone: %v", w.names("good"))
+	}
+	w.expect(0, "Accepted: ", "resolve", "--live", w.netlify.live)
+	w.sound("both")
+}
+
+func TestOverlayResolveNeedsPackages(t *testing.T) {
+	w := newRulesWorld(t)
+	o := w.asOverlay("packages")
+	o.expects(0, `"published": true`, overlayTool, o.publishOverlay()...)
+	_, set := w.journalRecord()
+	set(func(r *record) { r.State = unclear })
+	for _, dir := range []string{"packages", "state/packages"} {
+		check(os.Remove(filepath.Join(w.dir, dir, w.entries["taker"].Package+".zip")))
+	}
+	o.expects(1, "no approved package for function taker", overlayTool, "resolve", "--live", w.netlify.live)
+}
+
+// Also a plan is refused with the way out of the open entry, and not with one that does not help.
+func TestOverlayInDoubt(t *testing.T) {
+	w := newRulesWorld(t)
+	o := w.asOverlay("in doubt")
+	o.expects(0, `"published": true`, overlayTool, o.publishOverlay()...)
+	_, set := w.journalRecord()
+	for state, reason := range map[string]string{created: "The last publish of this tool has no result yet; look at the site, then run resolve, or rollback if it is live", unclear: "The site is in doubt since a publish of tools/deploy.py"} {
+		set(func(r *record) { r.State = state })
+		o.expects(1, reason, overlayTool, "plan", "--source", "live")
+	}
+	// The stop file is about changes. A plan changes nothing.
+	set(func(*record) {})
+	w.own("STOP", []byte("x"))
+	o.expects(1, "STOP is set", overlayTool, "publish", "--source", "live", "--confirm-plan", unplanned)
+}

@@ -781,20 +781,19 @@ class PlanTest(unittest.TestCase):
         computer = Computer(self)
         host = computer.file
         computer.keep(FILES)
-        with contextlib.nullcontext():
-            for publish, mode in ((False, 'plan'), (False, 'draft'), (True, 'publish')):
-                review = self.plan(publish=publish)[0]
-                given = ['--host', str(host)] + ([] if mode == 'plan' else ['--confirm-plan', review['planSha256']])
-                for expect, refused in ((NEW, True), (DEPLOY, False)):
-                    server = Server(review, context='production' if publish else 'deploy-preview')
-                    with (self.subTest(mode=mode, expect=expect), patch.object(d, 'Netlify', return_value=server), redirect_stderr(io.StringIO()),
-                          redirect_stdout(io.StringIO()), patch('sys.argv', ['deploy.py', mode, *given, '--expect', expect])):
-                        if refused:
-                            with self.assertRaisesRegex(d.Refusal, f'{DEPLOY} is live, not {NEW}'):
-                                d.main()
-                            self.assertEqual(server.writes, [])
-                        else:
+        for publish, mode in ((False, 'plan'), (False, 'draft'), (True, 'publish')):
+            review = self.plan(publish=publish)[0]
+            given = ['--host', str(host)] + ([] if mode == 'plan' else ['--confirm-plan', review['planSha256']])
+            for expect, refused in ((NEW, True), (DEPLOY, False)):
+                server = Server(review, context='production' if publish else 'deploy-preview')
+                with (self.subTest(mode=mode, expect=expect), patch.object(d, 'Netlify', return_value=server), redirect_stderr(io.StringIO()),
+                      redirect_stdout(io.StringIO()), patch('sys.argv', ['deploy.py', mode, *given, '--expect', expect])):
+                    if refused:
+                        with self.assertRaisesRegex(d.Refusal, f'{DEPLOY} is live, not {NEW}'):
                             d.main()
+                        self.assertEqual(server.writes, [])
+                    else:
+                        d.main()
 
     def test_no_rollback_across_a_release_of_the_other_tool(self):
         other = 'c' * 24
@@ -840,33 +839,32 @@ class PlanTest(unittest.TestCase):
         computer = Computer(self)
         state, host = computer.state, computer.file
         computer.keep(FILES)
-        with contextlib.nullcontext():
-            review = self.plan(publish=True)[0]
-            server = Server(review, context='production')
+        review = self.plan(publish=True)[0]
+        server = Server(review, context='production')
 
-            def run(*args):
-                with (patch.object(d, 'Netlify', return_value=server), patch('sys.argv', ['deploy.py', *args, '--host', str(host)]),
-                      redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()) as out):
-                    d.main()
-                return out.getvalue()
-            publish = ('publish', '--confirm-plan', review['planSha256'])
-            resolve = ('resolve', '--live', DEPLOY)
-            with self.assertRaisesRegex(d.Refusal, 'Nothing is open'):
-                run(*resolve)
-            d.note(state, 'publish', 'started', previous=DEPLOY)
-            with self.assertRaisesRegex(d.Refusal, 'run resolve'):
-                run(*publish)
-            with self.assertRaisesRegex(d.Refusal, f'{DEPLOY} is live, not {NEW}'):
-                run('resolve', '--live', NEW)
-            with self.assertRaisesRegex(d.Refusal, 'can still have an effect'):
-                run(*resolve)
-            with patch.dict(d.SETTINGS['times'], unclearWait='0s'):
-                self.assertIn(DEPLOY, run(*resolve))
-            (state / 'STOP').write_text('x')
-            with self.assertRaisesRegex(d.Refusal, 'STOP is set'):
-                run(*publish)
-            self.assertEqual(server.writes, [])
-            self.assertIn(NEW, run(*publish, '--despite-stop'))
+        def run(*args):
+            with (patch.object(d, 'Netlify', return_value=server), patch('sys.argv', ['deploy.py', *args, '--host', str(host)]),
+                  redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()) as out):
+                d.main()
+            return out.getvalue()
+        publish = ('publish', '--confirm-plan', review['planSha256'])
+        resolve = ('resolve', '--live', DEPLOY)
+        with self.assertRaisesRegex(d.Refusal, 'Nothing is open'):
+            run(*resolve)
+        d.note(state, 'publish', 'started', previous=DEPLOY)
+        with self.assertRaisesRegex(d.Refusal, 'run resolve'):
+            run(*publish)
+        with self.assertRaisesRegex(d.Refusal, f'{DEPLOY} is live, not {NEW}'):
+            run('resolve', '--live', NEW)
+        with self.assertRaisesRegex(d.Refusal, 'can still have an effect'):
+            run(*resolve)
+        with patch.dict(d.SETTINGS['times'], unclearWait='0s'):
+            self.assertIn(DEPLOY, run(*resolve))
+        (state / 'STOP').write_text('x')
+        with self.assertRaisesRegex(d.Refusal, 'STOP is set'):
+            run(*publish)
+        self.assertEqual(server.writes, [])
+        self.assertIn(NEW, run(*publish, '--despite-stop'))
 
     def test_after_the_first_write_every_error_leaves_the_entry_open(self):
         """TestStates of cmd/sitepub has the lost answers. Here: Ctrl-C, errors before a write, and drafts."""
@@ -1023,36 +1021,35 @@ class PlanTest(unittest.TestCase):
     def test_every_change_takes_the_lock_and_the_journal(self):
         computer = Computer(self)
         state, host = computer.state, computer.file
-        with contextlib.nullcontext():
-            review = self.plan(publish=True)[0]
-            confirm = ['--confirm-plan', review['planSha256']]
-            for args, server, states in (
-                    (['publish', *confirm], Server(review, context='production'), ['started', 'created', 'live']),
-                    (['publish', *confirm], Server(review, context='wrong'), ['started']),
-                    (['rollback', '--to', DEPLOY, '--expect', NEW], Server(review), ['started', 'rolled-back'])):
-                if args[0] == 'rollback':
-                    server.live = NEW
-                journal = state / d.SETTINGS['state']['journal']
-                journal.unlink(missing_ok=True)
-                (state / 'STOP').unlink(missing_ok=True)
-                computer.keep(FILES)
-                before = 1
-                if args[0] == 'rollback':
-                    before = 2
-                    d.note(state, 'publish', 'live', deploy=NEW, previous=DEPLOY)
-                with (self.subTest(args=args[0], states=states), patch.object(d, 'Netlify', return_value=server),
-                      patch('sys.argv', ['deploy.py', *args, '--host', str(host)]), redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO())):
-                    with d.site_lock(state), self.assertRaisesRegex(d.Refusal, 'site lock'):
+        review = self.plan(publish=True)[0]
+        confirm = ['--confirm-plan', review['planSha256']]
+        for args, server, states in (
+                (['publish', *confirm], Server(review, context='production'), ['started', 'created', 'live']),
+                (['publish', *confirm], Server(review, context='wrong'), ['started']),
+                (['rollback', '--to', DEPLOY, '--expect', NEW], Server(review), ['started', 'rolled-back'])):
+            if args[0] == 'rollback':
+                server.live = NEW
+            journal = state / d.SETTINGS['state']['journal']
+            journal.unlink(missing_ok=True)
+            (state / 'STOP').unlink(missing_ok=True)
+            computer.keep(FILES)
+            before = 1
+            if args[0] == 'rollback':
+                before = 2
+                d.note(state, 'publish', 'live', deploy=NEW, previous=DEPLOY)
+            with (self.subTest(args=args[0], states=states), patch.object(d, 'Netlify', return_value=server),
+                  patch('sys.argv', ['deploy.py', *args, '--host', str(host)]), redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO())):
+                with d.site_lock(state), self.assertRaisesRegex(d.Refusal, 'site lock'):
+                    d.main()
+                self.assertEqual(server.writes, [])
+                if states == ['started']:
+                    with self.assertRaises(d.Refusal):
                         d.main()
-                    self.assertEqual(server.writes, [])
-                    if states == ['started']:
-                        with self.assertRaises(d.Refusal):
-                            d.main()
-                    else:
-                        d.main()
-                    lines = [json.loads(line) for line in journal.read_text().splitlines()][before:]
-                    self.assertEqual([line['state'] for line in lines], states)
-                    self.assertEqual({(line['tool'], line['action']) for line in lines}, {('tools/deploy.py', args[0])})
+                else:
+                    d.main()
+                lines = [json.loads(line) for line in journal.read_text().splitlines()][before:]
+                self.assertEqual([line['state'] for line in lines], states)
+                self.assertEqual({(line['tool'], line['action']) for line in lines}, {('tools/deploy.py', args[0])})
 
     def test_every_recorded_release_and_nothing_else_is_a_rollback_target(self):
         text = (d.ROOT / 'releases/README.md').read_text()
