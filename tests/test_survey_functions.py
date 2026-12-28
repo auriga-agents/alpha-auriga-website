@@ -103,13 +103,34 @@ class ScriptTest(unittest.TestCase):
 
     def test_the_times_of_the_cleaning_fit_together(self):
         whole = settings.load(configuration(self.tmp))
-        seal_script.check_times(whole)
+        seal_script.check(whole)
         for change in ({'cleanCounterHours': 48}, {'cleanCounterHours': 24}, {'cleanEntryDays': 30}, {'cleanEntryDays': 2}, {'drainHours': 24 * 28}, {'counterHours': 25}, {'holdingDays': 29}):
             with self.subTest(change=change):
                 with self.assertRaisesRegex(settings.ConfigurationError, 'cleanCounterHours|cleanEntryDays'):
-                    seal_script.check_times(whole | change)
+                    seal_script.check(whole | change)
                 with self.assertRaises(settings.ConfigurationError):
                     seal_script.script(configuration(self.tmp, **change))
+
+    def refused(self, reason, whole, changes):
+        for change in changes:
+            with self.subTest(change=change):
+                with self.assertRaisesRegex(settings.ConfigurationError, reason):
+                    seal_script.check(whole | change)
+                with self.assertRaisesRegex(settings.ConfigurationError, reason):
+                    seal_script.script(configuration(self.tmp, **change))
+
+    def test_the_limits_fit_together(self):
+        whole = settings.load(configuration(self.tmp))
+        most = whole['blockNetworks'] * whole['dayLimit']
+        self.refused('dayLimit must be below oddDayLeast', whole, ({'dayLimit': whole['oddDayLeast']}, {'oddDayLeast': whole['dayLimit']}))
+        self.refused('dayTotal must be above', whole, ({'dayTotal': most}, {'dayLimit': whole['dayLimit'] + 14}, {'blockNetworks': 300}))
+        seal_script.check(whole | {'dayTotal': most + 1, 'oddDayLeast': whole['dayLimit'] + 1})
+
+    def test_no_name_stands_for_two_things(self):
+        whole = settings.load(configuration(self.tmp))
+        names, collector = whole['names'], whole['collector']
+        self.refused('names must differ', whole, [{'names': names | {'total': names[other]}} for other in names if other != 'total'])
+        self.refused('paths must differ', whole, ({'collector': collector | {'permitPath': collector['entriesPath']}}, {'collector': collector | {'entriesPath': whole['answersPath']}}, {'answersPath': collector['permitPath']}))
 
     def test_without_a_key_there_is_no_script(self):
         with self.assertRaisesRegex(settings.ConfigurationError, 'needs the setting sealingKey'):

@@ -13,14 +13,21 @@ const networkOf = (ip: string, ipv6Bits: number) => {
   return /^0{80}1{16}/.test(all) ? all.slice(96) : `:${all.slice(0, ipv6Bits)}`
 }
 
-/** One more in a counter that several requests change at the same time. */
-const count = async (settings: Settings, store: Store, key: string, most: number) => {
-  for (let tries = 0; tries < settings.counterTries; tries++) {
-    const found = await store.get(key), before = found ? Number(found.data) : 0
-    if (!(before < most)) return "full"
-    if ((await store.set(key, String(before + 1), unchanged(found))).modified) return "counted"
+/**
+ * One more in the first counter that takes it. Several requests change them at the same time: if one is busy, the next
+ * one is tried, and the busy one again after the others. The tries count for all counters together. Only if all of them
+ * are full, the limit is reached.
+ */
+const count = async (settings: Settings, store: Store, counters: {key: string, most: number}[]) => {
+  const left = [...counters]
+  for (let tries = 0; left.length && tries < settings.counterTries;) {
+    const counter = left.shift()!, found = await store.get(counter.key), before = found ? Number(found.data) : 0
+    if (!(before < counter.most)) continue
+    if ((await store.set(counter.key, String(before + 1), unchanged(found))).modified) return "counted"
+    left.push(counter)
+    tries++
   }
-  return "busy"
+  return left.length ? "busy" : "full"
 }
 
 /** The random value of a day. Without it, nobody can tell which network a code stands for. */
@@ -44,14 +51,11 @@ const codeOf = async (settings: Settings, store: Store, day: string, ip: string)
  */
 export const countMessage = async (settings: Settings, store: Store, day: string, ip: string) => {
   const {names, dayLimit, dayTotal, totalParts} = settings
-  const network = await count(settings, store, `${names.network}/${day}/${await codeOf(settings, store, day, ip)}`, dayLimit)
+  const network = await count(settings, store, [{key: `${names.network}/${day}/${await codeOf(settings, store, day, ip)}`, most: dayLimit}])
   if (network !== "counted") return network === "full" ? "network" : network
   const start = crypto.getRandomValues(new Uint32Array(1))[0]
-  for (let i = 0; i < totalParts; i++) {
-    const part = (start + i) % totalParts
-    // The parts together have exactly dayTotal, also if it cannot be divided.
-    const total = await count(settings, store, `${names.total}/${day}/${part}`, Math.floor((dayTotal + part) / totalParts))
-    if (total !== "full") return total
-  }
-  return "survey"
+  const parts = Array.from({length: totalParts}, (_, i) => (start + i) % totalParts)
+  // The parts together have exactly dayTotal, also if it cannot be divided.
+  const total = await count(settings, store, parts.map(part => ({key: `${names.total}/${day}/${part}`, most: Math.floor((dayTotal + part) / totalParts)})))
+  return total === "full" ? "survey" : total
 }

@@ -1,6 +1,8 @@
 {
   "counterTries": 40,
-  "dayLimit": 120,
+  "dayLimit": 80,
+  "dayTotal": 24000,
+  "blockNetworks": 256,
   "burstLimit": 60,
   "unsealed": "outdated",
   "answersPath": "answers",
@@ -9,7 +11,7 @@
   "messageMore": 512,
   "sealedMore": 1136,
   "randomBytes": 32,
-  "cleanCounterHours": 25,
+  "cleanCounterHours": 28,
   "cleanEntryDays": 29,
   "statusMethod": "GET",
   "collector": {
@@ -17,6 +19,7 @@
     "permitPath": "permit",
     "timeHeader": "x-survey-time",
     "signatureHeader": "x-survey-signature",
+    "signatureBytes": 64,
     "most": 1024,
     "listMost": 2000,
     "replies": {

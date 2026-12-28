@@ -4,6 +4,7 @@
 
 import {AEAD_AES_256_GCM, CipherSuite, KDF_HKDF_SHA256} from "hpke"
 import {KEM_MLKEM768_X25519} from "@panva/hpke-noble"
+import {base64url, encode, fromBase64url} from "../survey/bytes.ts"
 
 /** What the page gets: one of its results, and for a limit the time of the next try. */
 type Sent = {result: string, retryAt?: number | null}
@@ -15,18 +16,20 @@ declare const SURVEY: Readonly<{
 }>
 
 const {survey, format, keyId} = SURVEY
-const encode = (text: string) => new TextEncoder().encode(text)
+// An answer that names something in its body comes before one of the same status that names nothing.
+const replies = Object.values(SURVEY.replies).sort((a, b) => Object.keys(b.body).length - Object.keys(a.body).length)
 const suite = new CipherSuite(KEM_MLKEM768_X25519, KDF_HKDF_SHA256, AEAD_AES_256_GCM)
 
 const seal = async (text: Uint8Array) => {
-  const key = Uint8Array.from(atob(SURVEY.sealingKey.replaceAll("-", "+").replaceAll("_", "/")), sign => sign.charCodeAt(0))
   // Filled with spaces, so that the size says nothing about the answers.
   const filled = encode(" ".repeat(SURVEY.paddedBytes))
   filled.set(text)
   const info = encode([SURVEY.infoPrefix, survey, format, keyId].join("/"))
-  const {encapsulatedSecret, ciphertext} = await suite.Seal(await suite.DeserializePublicKey(key), filled, {info})
-  const sealed = btoa(String.fromCharCode(...encapsulatedSecret, ...ciphertext)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "")
-  return JSON.stringify({format, survey, key: keyId, sealed})
+  const {encapsulatedSecret, ciphertext} = await suite.Seal(await suite.DeserializePublicKey(fromBase64url(SURVEY.sealingKey)!), filled, {info})
+  const sealed = new Uint8Array(encapsulatedSecret.length + ciphertext.length)
+  sealed.set(encapsulatedSecret)
+  sealed.set(ciphertext, encapsulatedSecret.length)
+  return JSON.stringify({format, survey, key: keyId, sealed: base64url(sealed)})
 }
 
 // One message for each entry: whoever sends again sends the same bytes. It is gone when the page forgets the entry.
@@ -37,11 +40,11 @@ const read = async (answer: Response): Promise<Sent> => {
   try {
     body = Object(await answer.json())
   } catch { /* Netlify answers some requests itself, without a body. */ }
-  const known = Object.values(SURVEY.replies).find(reply =>
+  const known = replies.find(reply =>
     reply.status === answer.status && Object.entries(reply.body).every(([name, value]) => body[name] === value))
   if (!known) return {result: SURVEY.unclear}
   const wait = answer.headers.get("retry-after")
-  return {result: known.page, retryAt: wait === null ? wait : Date.now() + Number(wait) * 1000}
+  return {result: known.page, retryAt: /^\d+$/.test(String(wait)) && Number(wait) > 0 ? Date.now() + Number(wait) * 1000 : null}
 }
 
 export const send = async (entry: object): Promise<Sent> => {
@@ -59,15 +62,24 @@ export const send = async (entry: object): Promise<Sent> => {
     messages.delete(entry)
     return {result: SURVEY.unsealed}
   }
-  let answer
+  let timer, answer
   try {
-    answer = await fetch(`${SURVEY.apiPath}/${SURVEY.answersPath}`, {
+    const controller = new AbortController()
+    timer = setTimeout(() => controller.abort(), SURVEY.requestSeconds * 1000)
+    answer = fetch(`${SURVEY.apiPath}/${SURVEY.answersPath}`, {
       method: "POST", headers: {"content-type": "application/json"}, body,
       credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", redirect: "error",
-      signal: AbortSignal.timeout(SURVEY.requestSeconds * 1000),
+      signal: controller.signal,
     })
   } catch {
-    return {result: SURVEY.unclear}
+    clearTimeout(timer)
+    return {result: SURVEY.unsealed}  // This browser cannot do it: nothing has gone out.
   }
-  return read(answer)
+  try {
+    return await read(await answer)
+  } catch {
+    return {result: SURVEY.unclear}
+  } finally {
+    clearTimeout(timer)
+  }
 }

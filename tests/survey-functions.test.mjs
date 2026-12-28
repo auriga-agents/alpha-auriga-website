@@ -7,10 +7,12 @@ import {keepPermit} from '../functions/survey/permit.ts'
 import {cleanUp} from '../functions/survey/clean.ts'
 import {serveCollector} from '../functions/survey/collector.ts'
 import {showStatus} from '../functions/survey/status.ts'
+import {isDay} from '../functions/survey/names.ts'
+import {base64url, fromBase64url} from '../functions/survey/bytes.ts'
 import {createHash} from 'node:crypto'
 
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url)))
-const NOW = '2027-02-03T10:11:12.345Z', DAY = '2027-02-03', IP = '203.0.113.77'
+const HOUR = 3_600_000, NOW = '2027-02-03T10:11:12.345Z', DAY = '2027-02-03', IP = '203.0.113.77'
 const base64 = bytes => Buffer.from(bytes).toString('base64url')
 const keys = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify'])
 const strange = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify'])
@@ -20,6 +22,7 @@ const SETTINGS = {
   signatureKey: base64(await crypto.subtle.exportKey('raw', keys.publicKey)),
 }
 const SEALED = SETTINGS.paddedBytes + SETTINGS.sealedMore
+const LONG = {permitMinutes: 100_000}  // for tests that go over several days with one permit
 
 /** A storage as Netlify Blobs with strong consistency. Each call waits a little, so parallel requests really mix. */
 class Memory {
@@ -106,7 +109,7 @@ test('an entry arrives, and only what the design names is kept', async () => {
 })
 
 test('the storage holds no address and no time finer than the day', async () => {
-  const {store, send} = await world({permit: {until: '2027-02-03T23:00:00Z'}})
+  const {store, send} = await world({...LONG, permit: {until: '2027-02-03T23:00:00Z'}})
   for (const ip of [IP, '2001:db8:1234:5678:9abc::1']) assert.equal((await send(undefined, {ip})).status, 202)
   const entries = [...store.items].filter(([key]) => key !== SETTINGS.names.permit)
   const whole = JSON.stringify(entries.map(([key, {data}]) => [key.replace(/(?<=^(?:network|entry)\/.*\/)[0-9a-f]+$/, ''), data.startsWith('{') ? {...JSON.parse(data), sealed: ''} : key.startsWith('random') ? '' : data]))
@@ -168,6 +171,16 @@ test('no entry without a good permit', async () => {
   }
 })
 
+test('a permit holds only for its time, also if the clock here is slow', async () => {
+  const until = Date.parse(PERMIT.until), from = until - (SETTINGS.permitMinutes * 60 + SETTINGS.signatureSeconds) * 1000
+  for (const [time, want] of [[from - 1, 'paused'], [from, 'arrived'], [until - 1, 'arrived'], [until, 'paused'], [until - 2 * HOUR, 'paused'], [until - 48 * HOUR, 'paused']]) {
+    const {send} = await world({now: new Date(time).toISOString()})
+    assert.equal((await send()).result, want, new Date(time).toISOString())
+  }
+  const {send} = await world({now: new Date(until - 48 * HOUR).toISOString(), permit: {open: false}})
+  assert.equal((await send()).result, 'closed', 'the order to close has no beginning')
+})
+
 test('the permit is read anew for each request', async () => {
   const {store, send, clock} = await world()
   assert.equal((await send()).status, 202)
@@ -182,20 +195,21 @@ test('the permit is read anew for each request', async () => {
 test('the highest number wins', async () => {
   const {settings, store, send} = await world({permit: null})
   const keep = async (change, by) => keepPermit(settings, store, await signed(change, by))
-  assert.equal(await keep({number: 7}), true)
+  assert.equal(await keep({number: 7}), 'kept')
   const kept = store.items.get('permit').data
-  for (const [name, change, by] of [['the same', {number: 7}], ['an older one', {number: 6, until: '2027-02-03T23:00:00Z'}], ['by somebody else', {number: 9}, strange], ['another key', {number: 9, key: 'k2'}], ['no whole number', {number: 7.5}]]) {
-    assert.equal(await keep(change, by), false, name)
+  for (const [name, change, by] of [['the same number with other contents', {number: 7, open: false}], ['an older one', {number: 6, until: '2027-02-03T23:00:00Z'}], ['by somebody else', {number: 9}, strange], ['another key', {number: 9, key: 'k2'}], ['no whole number', {number: 7.5}]]) {
+    assert.equal(await keep(change, by), 'old', name)
     assert.equal(store.items.get('permit').data, kept, name)
   }
-  assert.equal(await keep({number: 8, open: false}), true)
-  assert.equal(await keep({number: 7}), false, 'an old permit does not open a closed survey')
+  assert.equal(await keep({number: 7}), 'kept', 'the same once more')
+  assert.equal(await keep({number: 8, open: false}), 'kept')
+  assert.equal(await keep({number: 7}), 'old', 'an old permit does not open a closed survey')
   assert.deepEqual(short(await send()), [503, 'closed'])
   // Several at the same time, in any order: the highest one stays.
   await Promise.all([12, 15, 11, 14, 13].map(number => keep({number})))
   assert.equal(JSON.parse(JSON.parse(store.items.get('permit').data).text).number, 15)
   store.items.set('permit', {data: 'damaged', etag: '"z"'})
-  assert.equal(await keep({number: 16}), true, 'a damaged one does not block for ever')
+  assert.equal(await keep({number: 16}), 'kept', 'a damaged one does not block for ever')
 })
 
 test('the same message twice is stored once', async () => {
@@ -237,7 +251,7 @@ test('50 parallel requests at the limit of the survey', async () => {
 })
 
 test('one of the counters of the survey is full: the others are used', async () => {
-  const {store, send} = await world({dayTotal: 32, totalParts: 4})
+  const {store, send} = await world({dayTotal: 32, totalParts: 4, counterTries: 1})  // a full one is no try
   for (const part of [0, 1, 3]) store.items.set(`total/${DAY}/${part}`, {data: '8', etag: `"f${part}"`})
   for (let i = 0; i < 8; i++) assert.equal((await send()).status, 202)
   assert.equal(store.items.get(`total/${DAY}/2`).data, '8')
@@ -248,6 +262,25 @@ test('a damaged counter lets nothing through', async () => {
   const {store, send} = await world({totalParts: 1})
   store.items.set(`total/${DAY}/0`, {data: 'x', etag: '"x"'})
   assert.deepEqual(short(await send()), [429, 'survey'])
+})
+
+test('a busy counter of the survey: the others are used, and the tries count for all together', async () => {
+  const busy = async (parts, change = {}) => {
+    const made = await world({totalParts: 4, dayTotal: 32, ...change}), set = made.store.set.bind(made.store)
+    made.store.set = async (key, ...rest) => parts.some(part => key === `total/${DAY}/${part}`) ? {modified: false} : set(key, ...rest)
+    return {...made, reads: () => made.store.calls.filter(([call, key]) => call === 'get' && key.startsWith('total')).length}
+  }
+  for (let i = 0; i < 10; i++) {
+    const {store, send, reads} = await busy([0, 1, 3])
+    assert.deepEqual(short(await send()), [202, 'arrived'])
+    assert.deepEqual([store.under('total'), reads() <= 4], [[`total/${DAY}/2`], true])
+  }
+  const all = await busy([0, 1, 2, 3], {counterTries: 6})
+  assert.deepEqual([short(await all.send()), all.reads()], [[503, 'again'], 6])
+  // Three are full and one is busy: nobody knows yet whether the limit is reached.
+  const last = await busy([2], {counterTries: 6})
+  for (const part of [0, 1, 3]) last.store.items.set(`total/${DAY}/${part}`, {data: '8', etag: '"f"'})
+  assert.deepEqual([short(await last.send()), last.reads()], [[503, 'again'], 6 + 3])
 })
 
 test('a counter that others change all the time ends after the tries of the settings', async () => {
@@ -261,12 +294,12 @@ test('a counter that others change all the time ends after the tries of the sett
   }
   const {settings, store} = await world()
   store.set = async () => ({modified: false})
-  assert.equal(await keepPermit(settings, store, await signed({number: 8})), false)
+  assert.equal(await keepPermit(settings, store, await signed({number: 8})), 'busy')
   assert.equal(store.calls.length, SETTINGS.counterTries)
 })
 
 test('a limit says when it ends', async () => {
-  const {send, clock, store} = await world({dayLimit: 1, permit: {until: '2027-02-05T00:00:00Z'}})
+  const {send, clock, store} = await world({...LONG, dayLimit: 1, permit: {until: '2027-02-05T00:00:00Z'}})
   await send()
   const answer = await send()
   assert.deepEqual([...short(answer), answer.headers['retry-after']], [429, 'network', String(Math.ceil((Date.parse('2027-02-04T00:00:00Z') - Date.parse(NOW)) / 1000))])
@@ -276,12 +309,12 @@ test('a limit says when it ends', async () => {
 })
 
 test('two networks with one code share a limit, and the code changes with the day', async () => {
-  const {store, send, clock} = await world({codeBits: 1, dayLimit: 3, permit: {until: '2027-02-20T00:00:00Z'}})
+  const {store, send, clock} = await world({...LONG, codeBits: 1, dayLimit: 3, permit: {until: '2027-02-20T00:00:00Z'}})
   const answers = []
   for (let i = 0; i < 20; i++) answers.push(await send(undefined, {ip: `198.51.100.${i}`}))
   assert.ok(store.under('network').length <= 2)
   assert.deepEqual(counts(answers), {'202 arrived': 3 * store.under('network').length, '429 network': 20 - 3 * store.under('network').length})
-  const wide = await world({permit: {until: '2027-02-20T00:00:00Z'}})
+  const wide = await world({...LONG, permit: {until: '2027-02-20T00:00:00Z'}})
   await wide.send()
   wide.clock.now = '2027-02-04T10:00:00Z'
   await wide.send()
@@ -363,7 +396,8 @@ test('it writes nothing itself', async t => {
 
 /*───── Cleaning ───────────────────────────────────────────────────────*/
 
-const HOUR = 3_600_000, at = (day, hours = 0) => new Date(Date.parse(day) + hours * HOUR).toISOString()
+const at = (day, hours = 0) => new Date(Date.parse(day) + hours * HOUR).toISOString()
+const DUE = at(DAY, SETTINGS.cleanCounterHours + 1)  // the counters of this day have to go, its entries stay
 const fill = (store, day, {random = 1, network = 3, total = 2, entry = 3} = {}) => {
   const put = (key, data = '1') => store.items.set(key, {data, etag: '"f"'})
   if (random) put(`random/${day}`)
@@ -373,7 +407,8 @@ const fill = (store, day, {random = 1, network = 3, total = 2, entry = 3} = {}) 
 }
 const cleaning = async ({now = NOW, ...change} = {}) => {
   const {store, clock, settings} = await world({now, ...change})
-  return {store, clock, settings, clean: cleanUp(settings, store, () => new Date(clock.now))}
+  clock.passed = 0
+  return {store, clock, settings, clean: cleanUp(settings, store, () => new Date(clock.now), () => clock.passed)}
 }
 
 test('cleaning over the whole time: nothing goes too early, nothing stays too long', async () => {
@@ -388,7 +423,6 @@ test('cleaning over the whole time: nothing goes too early, nothing stays too lo
   }
   // The last hour in which something was there before the run of this hour.
   assert.deepEqual(last, {random: SETTINGS.cleanCounterHours, network: SETTINGS.cleanCounterHours, total: SETTINGS.cleanCounterHours, entry: SETTINGS.cleanEntryDays * 24})
-  assert.ok(SETTINGS.cleanCounterHours > 24 && SETTINGS.cleanCounterHours < SETTINGS.counterHours && SETTINGS.cleanEntryDays < SETTINGS.holdingDays)
   assert.deepEqual([...store.items], [['permit', permit]])
 })
 
@@ -402,16 +436,16 @@ test('today and yesterday around midnight stay', async () => {
 })
 
 test('the random value of a day goes before its counters', async () => {
-  const {store, clean} = await cleaning({now: at(DAY, 26)})
+  const {store, clean} = await cleaning({now: DUE})
   fill(store, DAY)
   await clean()
   const deleted = store.calls.filter(([call]) => call === 'delete').map(([, key]) => key.split('/')[0])
   assert.deepEqual([deleted[0], deleted.length], ['random', 6])
 })
 
-test('20,000 counters go in batches, with a stop in the middle, and the next run goes on', async () => {
-  const {store, clock, clean} = await cleaning({now: at(DAY, 26)})
-  fill(store, DAY, {network: 20_000, total: 16, entry: 5})
+test('the counters of a full day go in batches, with a stop in the middle, and the next run goes on', async () => {
+  const {store, clock, clean} = await cleaning({now: DUE})
+  fill(store, DAY, {network: SETTINGS.dayTotal, total: 16, entry: 5})
   let running = 0, most = 0
   store.turn = async function (call) {
     if (call !== 'delete') return
@@ -419,21 +453,55 @@ test('20,000 counters go in batches, with a stop in the middle, and the next run
     await new Promise(setImmediate)
     running--
     // Each batch takes three seconds.
-    if (!running) clock.now = new Date(Date.parse(clock.now) + 3000).toISOString()
+    if (!running) clock.passed += 3000
   }
   const first = await clean()
   assert.equal(most, SETTINGS.cleanBatch)
   assert.equal(first.finished, false)
   const left = store.under('network').length
-  assert.ok(left > 0 && left < 20_000, String(left))
+  assert.ok(left > 0 && left < SETTINGS.dayTotal, String(left))
   let runs = 1
   while (!(await clean()).finished) runs++
-  assert.ok(runs < 23, String(runs))
+  assert.ok(runs < SETTINGS.counterHours - SETTINGS.cleanCounterHours, String(runs))
   assert.deepEqual([store.under('network').length, store.under('total').length, store.under('entry').length, store.under('random').length], [0, 0, 5, 0])
 })
 
+test('no time is left: the random value stays for the next run, and that is said', async () => {
+  const {store, clock, clean} = await cleaning({now: DUE})
+  fill(store, DAY, {network: 0, total: 0, entry: 0})
+  store.turn = async call => { if (call === 'level') clock.passed += SETTINGS.cleanSeconds * 1000 }
+  assert.deepEqual(await clean(), {deleted: 0, failed: 0, unknown: 0, finished: false})
+  assert.equal(store.under('random').length, 1)
+  store.turn = async () => {}
+  assert.deepEqual(await clean(), {deleted: 1, failed: 0, unknown: 0, finished: true})
+})
+
+test('pages with only unknown names also end with the time', async () => {
+  const {store, clock, clean} = await cleaning({now: DUE})
+  store.page = 1
+  for (let i = 0; i < 40; i++) store.items.set(`network/${DAY}/X${i}`, {data: '1', etag: '"s"'})
+  let pages = 0
+  store.turn = async call => { if (call === 'page') { pages++; clock.passed += 1000 } }
+  assert.deepEqual([(await clean()).finished, pages], [false, SETTINGS.cleanSeconds])
+})
+
+test('a clock that is set during a run changes nothing', async () => {
+  for (const hours of [-5, 5]) {
+    const {store, clock, clean} = await cleaning({now: DUE})
+    fill(store, DAY, {network: 3 * SETTINGS.cleanBatch})
+    store.turn = async call => { if (call === 'delete') { clock.now = at(DUE, hours); clock.passed += 1 } }
+    const {finished} = await clean()
+    assert.deepEqual([finished, store.under('network').length, store.under('entry').length], [true, 0, 3], String(hours))
+    // And the time of a run ends, whatever the clock shows.
+    fill(store, DAY, {network: 3 * SETTINGS.cleanBatch})
+    clock.now = DUE
+    store.turn = async call => { if (call === 'delete') { clock.now = at(DUE, hours); clock.passed += 50 } }
+    assert.equal((await clean()).finished, false)
+  }
+})
+
 test('two runs at once, and an entry that arrives in between', async () => {
-  const {store, clean, settings} = await cleaning({now: at(DAY, 24 * 29 + 1), closes: '2027-04-01T00:00:00Z', permit: {until: '2027-04-01T00:00:00Z'}})
+  const {store, clean, settings} = await cleaning({now: at(DAY, 24 * 29 + 1), closes: '2027-04-01T00:00:00Z', ...LONG, permit: {until: '2027-04-01T00:00:00Z'}})
   fill(store, DAY, {network: 40, entry: 40})
   const now = new Date(at(DAY, 24 * 29 + 1)), take = takeAnswers(settings, store, () => now)
   const [a, b, answer] = await Promise.all([clean(), clean(), take(new Request('https://survey.test/', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(message())}), {ip: IP})])
@@ -443,7 +511,7 @@ test('two runs at once, and an entry that arrives in between', async () => {
 })
 
 test('a deletion that fails is counted and tried again by the next run', async () => {
-  const {store, clean} = await cleaning({now: at(DAY, 26)})
+  const {store, clean} = await cleaning({now: DUE})
   fill(store, DAY)
   store.fail = (call, key) => call === 'delete' && key === `network/${DAY}/1`
   assert.deepEqual(await clean(), {deleted: 5, failed: 1, unknown: 0, finished: false})
@@ -453,7 +521,7 @@ test('a deletion that fails is counted and tried again by the next run', async (
 })
 
 test('a random value that cannot be deleted keeps nothing else', async () => {
-  const {store, clean} = await cleaning({now: at(DAY, 26)})
+  const {store, clean} = await cleaning({now: DUE})
   fill(store, DAY)
   store.fail = (call, key) => call === 'delete' && key.startsWith('random')
   assert.equal((await clean()).failed, 1)
@@ -476,8 +544,8 @@ const collector = async ({now = NOW, ...change} = {}) => {
   const {store, clock, settings, send} = await world({now, ...change}), handler = serveCollector(settings, store, () => new Date(clock.now))
   const {timeHeader, signatureHeader} = settings.collector
   const ask = async (method, path, content = '', {by = keys, time = clock.now, sign = {}} = {}) => {
-    const whole = `${settings.apiPath}/${path}`, words = {method, path: whole, time, content, ...sign}
-    const text = [words.method, words.path, words.time, createHash('sha256').update(words.content).digest('base64url')].join('\n')
+    const whole = `${settings.apiPath}/${path}`, words = {method, path: whole, time, content, line: `${settings.survey}/${settings.keyId}`, ...sign}
+    const text = [words.line, words.method, words.path, words.time, createHash('sha256').update(words.content).digest('base64url')].join('\n')
     const headers = {[timeHeader]: time, [signatureHeader]: base64(await crypto.subtle.sign('Ed25519', by.privateKey, Buffer.from(text)))}
     const answer = await handler(new Request(`https://survey.test${whole}`, {method, headers, body: method === 'GET' ? undefined : content}))
     return {status: answer.status, body: await answer.json(), cache: answer.headers.get('cache-control')}
@@ -516,6 +584,8 @@ test('the list says what is too old and what is unknown', async () => {
   const {body} = await ask('GET', 'entries')
   assert.deepEqual(body.oldest, {random: '2027-01-20', network: '2027-01-20', total: '2027-01-19', entry: '2027-01-20'})
   assert.deepEqual([body.unknown, body.entries.length], [2, 6])
+  for (const name of ['', '/x', '/aa']) store.items.set(`entry/${DAY}/${name}`, {data: '', etag: ''})
+  assert.equal((await ask('GET', 'entries')).body.unknown, 5, 'also without a last part')
 })
 
 test('a list has an end: the oldest days first, and no page more than needed', async () => {
@@ -554,12 +624,65 @@ test('only the own computer, only now, and only what it has signed', async () =>
   for (const [what, args] of Object.entries({
     'wrong key': [good, {by: strange}], 'too old': [good, {time: late(-SETTINGS.signatureSeconds - 1)}], 'from the future': [good, {time: late(SETTINGS.signatureSeconds + 1)}],
     'no time': [good, {time: 'x'}], 'other time': [good, {sign: {time: late(1)}}], 'other path': [good, {sign: {path: `${settings.apiPath}/entries/${DAY}/aa`}}],
+    'other survey': [good, {sign: {line: '2027-2/k1'}}], 'other key': [good, {sign: {line: '2027-1/k2'}}],
     'other content': [good, {sign: {content: hash('x')}}], 'other method': [good, {sign: {method: 'GET'}}],
   })) assert.deepEqual(await ask('DELETE', path, ...args).then(({status, body}) => [status, body]), [401, {result: 'denied'}], what)
   const plain = await handler(new Request(`https://survey.test${settings.apiPath}/entries`))
   assert.equal(plain.status, 401)
   assert.deepEqual([JSON.stringify([...store.items]), store.calls], [before, []], 'nothing was changed or even read')
   for (const seconds of [-SETTINGS.signatureSeconds, SETTINGS.signatureSeconds]) assert.equal((await ask('GET', 'entries', '', {time: late(seconds)})).status, 200)
+})
+
+test('a "closed" also counts if the clocks differ, and nothing else does', async () => {
+  for (const hours of [-1, 1]) {
+    const {store, send, ask, handler, settings} = await collector(), time = at(NOW, hours), says = ({status, body}) => [status, body.result]
+    const sent = message()
+    await send(sent)
+    const [key] = store.under('entry'), path = `entries/${key.slice('entry/'.length)}`, before = JSON.stringify([...store.items])
+    const closed = await signed({number: 8, open: false}), good = hash(store.items.get(key).data)
+    store.calls = []
+    for (const [what, args] of Object.entries({
+      open: ['PUT', 'permit', await signed({number: 8}), {time}], list: ['GET', 'entries', '', {time}], read: ['GET', path, '', {time}], delete: ['DELETE', path, good, {time}],
+      'closed by somebody else': ['PUT', 'permit', await signed({number: 8, open: false}, strange), {time}], 'closed for another key': ['PUT', 'permit', await signed({number: 8, open: false, key: 'k2'}), {time}],
+      'closed for another survey': ['PUT', 'permit', await signed({number: 8, open: false, survey: '2027-2'}), {time}], 'request of somebody else': ['PUT', 'permit', closed, {time, by: strange}],
+      'closed at another address': ['DELETE', path, closed, {time}], 'closed with another method': ['POST', 'permit', closed, {time}], 'other time': ['PUT', 'permit', closed, {time, sign: {time: NOW}}],
+      'no time': ['PUT', 'permit', closed, {time: 'x'}],
+    })) assert.deepEqual(says(await ask(...args)), [401, 'denied'], `${what}, ${hours}`)
+    assert.deepEqual([JSON.stringify([...store.items]), store.calls], [before, []])
+    for (let i = 0; i < 2; i++) assert.deepEqual((({status, body}) => [status, body])(await ask('PUT', 'permit', closed, {time})), [200, {result: 'kept', number: 8}])
+    assert.deepEqual(short(await send()), [503, 'closed'])
+    assert.ok(handler && settings)
+  }
+})
+
+test('without a good form of the signature nothing is read, and the answer is always the same', async () => {
+  const {handler, settings: {apiPath, collector: {timeHeader, signatureHeader, signatureBytes, most}}} = await collector()
+  const good = {[timeHeader]: NOW, [signatureHeader]: base64(new Uint8Array(signatureBytes))}
+  const ask = async (headers, path = 'permit', length = most + 1, method = 'PUT') => {
+    const request = new Request(`https://survey.test${apiPath}/${path}`, {method, headers, body: 'x'.repeat(length)})
+    return [(await handler(request)).status, request.bodyUsed]
+  }
+  for (const [what, change] of Object.entries({
+    'no headers': null, 'no time': {[timeHeader]: ''}, 'no signature': {[signatureHeader]: ''}, 'time is none': {[timeHeader]: 'x'}, 'signature too short': {[signatureHeader]: base64(new Uint8Array(signatureBytes - 1))},
+    'signature too long': {[signatureHeader]: base64(new Uint8Array(signatureBytes + 1))}, 'other signs': {[signatureHeader]: `+${good[signatureHeader].slice(1)}`},
+  })) for (const length of [1, most + 1, 1_000_000]) assert.deepEqual(await ask(change ? {...good, ...change} : {}, 'permit', length), [401, false], `${what}, ${length}`)
+  // The clocks differ, and only a permit can be a "closed": the others are not read either.
+  for (const [path, method] of [['entries/x', 'DELETE'], ['permit', 'DELETE'], ['entries', 'PUT']]) assert.deepEqual(await ask({...good, [timeHeader]: at(NOW, 1)}, path, 1, method), [401, false], path)
+  assert.deepEqual(await ask({...good, 'content-length': String(most + 1)}, 'permit', 1), [413, false], 'announced as too large')
+  assert.deepEqual(await ask(good), [413, true])
+  assert.deepEqual(await ask(good, 'permit', most), [401, true])
+})
+
+test('the bytes of a request are signed, not their text', async () => {
+  const {store, handler, settings: {apiPath, survey, keyId, collector: {timeHeader, signatureHeader}}} = await collector()
+  const path = `${apiPath}/entries/${DAY}/aa`
+  store.items.set(`entry/${DAY}/aa`, {data: 'x', etag: ''})
+  const ask = async (sent, signedBytes) => {
+    const text = [`${survey}/${keyId}`, 'DELETE', path, NOW, createHash('sha256').update(signedBytes).digest('base64url')].join('\n')
+    return (await handler(new Request(`https://survey.test${path}`, {method: 'DELETE', body: sent, headers: {[timeHeader]: NOW, [signatureHeader]: base64(await crypto.subtle.sign('Ed25519', keys.privateKey, Buffer.from(text)))}}))).status
+  }
+  assert.equal(await ask(Buffer.from([0xff]), Buffer.from([0xff])), 409, 'signed, and not the digest of the entry')
+  assert.equal(await ask(Buffer.from([0xff]), Buffer.from([0xfe])), 401)
 })
 
 test('a signed permit is no signed request, and the other way round', async () => {
@@ -592,6 +715,13 @@ test('a new permit over the way of the collector', async () => {
   assert.deepEqual(await put({number: 8}), [409, {result: 'old', number: 8}], 'the same number with other contents')
   assert.deepEqual(await put({number: 9}, strange), [409, {result: 'old', number: 8}])
   assert.equal(JSON.parse(JSON.parse(store.items.get('permit').data).text).open, false)
+  // Others are faster each time: that says nothing about the number.
+  const set = store.set
+  store.set = async () => ({modified: false})
+  assert.deepEqual(await put({number: 9}), [503, {result: 'again'}])
+  store.set = set
+  store.items.set('permit', {data: 'x', etag: '"x"'})
+  assert.deepEqual(await ask('PUT', 'permit', 'x').then(({status, body}) => [status, body]), [409, {result: 'old', number: null}], 'the same damaged text is no permit')
   store.items.clear()
   assert.deepEqual(await ask('PUT', 'permit', 'x').then(({status, body}) => [status, body]), [409, {result: 'old', number: null}])
   assert.deepEqual(await ask('PUT', 'permit', 'x'.repeat(SETTINGS.collector.most + 1)).then(({status, body}) => [status, body]), [413, {result: 'size'}])
@@ -605,6 +735,15 @@ test('the way of the collector: an error of the storage is never a success', asy
   assert.deepEqual(await ask('DELETE', `entries/${name}`, hash(data)).then(({status, body}) => [status, body]), [503, {result: 'again'}])
   store.fail = () => true
   for (const args of [['GET', 'entries'], ['GET', `entries/${name}`], ['DELETE', `entries/${name}`, hash(data)], ['PUT', 'permit', await signed({number: 99})]]) assert.equal((await ask(...args)).status, 503, args[0])
+})
+
+/*───── Small parts ────────────────────────────────────────────────────*/
+
+test('the first day that a clock knows is a day, and long bytes can be written', () => {
+  assert.deepEqual(['1970-01-01', '1969-12-31', DAY, '1970-1-1', '1970-01-32', '', 'x'].map(isDay), [true, true, true, false, false, false, false])
+  const long = new Uint8Array(1_000_000).fill(251)
+  assert.equal(base64url(long), base64(long))
+  assert.deepEqual(fromBase64url(base64(long)), long)
 })
 
 /*───── Status ─────────────────────────────────────────────────────────*/

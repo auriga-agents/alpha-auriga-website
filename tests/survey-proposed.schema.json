@@ -6,6 +6,17 @@
       "minimum": 1
     },
     "dayLimit": {
+      "description": "Messages of one network in a day. Less than oddDayLeast, so that one network alone cannot make a day odd",
+      "type": "integer",
+      "minimum": 1
+    },
+    "dayTotal": {
+      "description": "Messages of all together in a day. More than blockNetworks times dayLimit",
+      "type": "integer",
+      "minimum": 1
+    },
+    "blockNetworks": {
+      "description": "Networks of ipv6Bits (56) in one IPv6 block of the usual size (/48), as somebody gets it from one provider. One block alone must not use up a day",
       "type": "integer",
       "minimum": 1
     },
@@ -14,7 +25,7 @@
       "minimum": 1
     },
     "unsealed": {
-      "description": "Result for the page when an entry cannot be sealed; one of page.results",
+      "description": "Result for the page when its browser cannot seal or send an entry, so that nothing has gone out; one of page.results",
       "type": "string",
       "pattern": "^(?:[A-Za-z]+)$"
     },
@@ -80,6 +91,11 @@
         "signatureHeader": {
           "type": "string",
           "pattern": "^(?:x-[a-z-]+)$"
+        },
+        "signatureBytes": {
+          "description": "Length of a signature (Ed25519)",
+          "type": "integer",
+          "minimum": 64
         },
         "most": {
           "description": "Longest content of a signed request, in bytes",
@@ -297,6 +313,7 @@
         "permitPath",
         "timeHeader",
         "signatureHeader",
+        "signatureBytes",
         "most",
         "listMost",
         "replies"
@@ -347,7 +364,7 @@
       }
     },
     "replies": {
-      "description": "Answers of the function. The order counts: pause is the 429 of Netlify, which has no body",
+      "description": "Answers of the function. pause is the 429 of Netlify, which has no body; the page takes it only if no answer with a body fits",
       "type": "object",
       "properties": {
         "arrived": {
@@ -714,6 +731,8 @@
   "required": [
     "counterTries",
     "dayLimit",
+    "dayTotal",
+    "blockNetworks",
     "burstLimit",
     "unsealed",
     "answersPath",

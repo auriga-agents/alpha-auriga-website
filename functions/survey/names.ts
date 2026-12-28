@@ -8,7 +8,7 @@ type Kind = typeof kinds[number]
 /** The start of a day, or NaN if the text is none. */
 const startOf = (day: string) => {
   const start = new Date(`${day}T00:00:00Z`)
-  return start.getTime() && start.toISOString().startsWith(`${day}T`) ? start.getTime() : NaN
+  return !isNaN(start.getTime()) && start.toISOString().startsWith(`${day}T`) ? start.getTime() : NaN
 }
 
 /** Whether the last part of a key can be one of ours. */

@@ -1,24 +1,34 @@
-import {base64url, encode, isSigned} from "./bytes.ts"
+import {base64url, encode, fromBase64url, isSigned} from "./bytes.ts"
 import {daysOf, isDay, isLast} from "./names.ts"
-import {keepPermit, numberOf} from "./permit.ts"
+import {isClosing, keepPermit, numberOf} from "./permit.ts"
 import {answer, type Settings} from "./settings.ts"
 import type {Store} from "./store.ts"
 
-const digest = async (text: string) => base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", encode(text))))
+const digest = async (bytes: BufferSource) => base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)))
 
 /**
  * The way for the own computer: list, read and delete entries, and bring a new permit. Each request is signed over
- * method, path, time and the digest of its content, four lines. Everything here can be repeated without harm, so a
- * request that somebody has recorded gives nothing new.
+ * five lines: survey and key name with "/" between them, method, path, time, digest of the content. Everything here can
+ * be repeated without harm, so a request that somebody has recorded gives nothing new.
  */
 export const serveCollector = (settings: Settings, store: Store, clock: () => Date) => {
   const {collector, names, replies} = settings
   const say = (name: keyof typeof collector.replies, more?: object) => answer(settings, collector.replies[name], more)
 
-  const isOwn = async (request: Request, path: string, content: string) => {
+  /** The content of a request of the own computer, or the answer to all others. */
+  const read = async (request: Request, path: string) => {
     const time = request.headers.get(collector.timeHeader), signature = request.headers.get(collector.signatureHeader)
-    if (!time || !signature || !(Math.abs(clock().getTime() - Date.parse(time)) <= settings.signatureSeconds * 1000)) return false
-    return isSigned(settings.signatureKey, [request.method, path, time, await digest(content)].join("\n"), signature)
+    if (!time || isNaN(Date.parse(time)) || !signature || fromBase64url(signature)?.length !== collector.signatureBytes) return say("denied")
+    const inTime = Math.abs(clock().getTime() - Date.parse(time)) <= settings.signatureSeconds * 1000
+    // If the clocks differ, only the order to close counts. So nothing else has to be read.
+    if (!inTime && !(request.method === "PUT" && path === `${settings.apiPath}/${collector.permitPath}`)) return say("denied")
+    if (Number(request.headers.get("content-length")) > collector.most) return answer(settings, replies.size)
+    const bytes = new Uint8Array(await request.arrayBuffer())
+    if (bytes.length > collector.most) return answer(settings, replies.size)
+    const text = [`${settings.survey}/${settings.keyId}`, request.method, path, time, await digest(bytes)].join("\n")
+    if (!await isSigned(settings.signatureKey, text, signature)) return say("denied")
+    const content = new TextDecoder().decode(bytes)
+    return inTime || await isClosing(settings, content) ? content : say("denied")
   }
 
   const list = async () => {
@@ -44,9 +54,9 @@ export const serveCollector = (settings: Settings, store: Store, clock: () => Da
   const serve = async (method: string, path: string, content: string) => {
     if (path === collector.entriesPath && method === "GET") return list()
     if (path === collector.permitPath && method === "PUT") {
-      const kept = await keepPermit(settings, store, content), there = await store.get(names.permit)
-      // Sent again although it is there: a success. So the own computer can send it until it hears that.
-      return say(kept || there?.data === content ? "kept" : "old", {number: await numberOf(settings, there?.data)})
+      const kept = await keepPermit(settings, store, content)
+      if (kept === "busy") return answer(settings, replies.again)
+      return say(kept, {number: await numberOf(settings, (await store.get(names.permit))?.data)})
     }
     const [first, day, last, ...more] = path.split("/")
     if (first !== collector.entriesPath || !day || !last || more.length || !isDay(day) || !isLast(last)) return say("nothing")
@@ -54,7 +64,7 @@ export const serveCollector = (settings: Settings, store: Store, clock: () => Da
     const key = `${names.entry}/${day}/${last}`, found = await store.get(key)
     if (method === "GET") return found ? say("found", {data: found.data}) : say("missing")
     // An entry is never overwritten, so nothing can come between this comparison and the deletion.
-    if (found && await digest(found.data) !== content) return say("other")
+    if (found && await digest(encode(found.data)) !== content) return say("other")
     if (found) await store.delete(key)
     return say("gone")
   }
@@ -62,9 +72,8 @@ export const serveCollector = (settings: Settings, store: Store, clock: () => Da
   return async (request: Request) => {
     try {
       const {pathname, search} = new URL(request.url), path = pathname + search
-      const content = await request.text()
-      if (encode(content).length > collector.most) return answer(settings, replies.size)
-      if (!await isOwn(request, path, content)) return say("denied")
+      const content = await read(request, path)
+      if (typeof content !== "string") return content
       return path.startsWith(`${settings.apiPath}/`) ? await serve(request.method, path.slice(settings.apiPath.length + 1), content) : say("nothing")
     } catch {
       return answer(settings, replies.again)

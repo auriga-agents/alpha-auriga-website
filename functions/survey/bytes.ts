@@ -1,5 +1,6 @@
 export const encode = (text: string) => new TextEncoder().encode(text)
-export const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "")
+// Sign by sign: a call with all bytes as its arguments fails if there are many.
+export const base64url = (bytes: Uint8Array) => btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join("")).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "")
 
 /** The bytes of a text in base64url, or nothing if it is not the only way to write them. */
 export const fromBase64url = (text: string) => {

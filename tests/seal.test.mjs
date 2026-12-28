@@ -29,7 +29,9 @@ before(async () => {
   pair = await suite.GenerateKeyPair(true)
   const key = Buffer.from(await suite.SerializePublicKey(pair.publicKey)).toString('base64url')
   execFileSync('python3', ['-c', 'import sys\nfrom pathlib import Path\nfrom tests.test_survey_functions import configuration\nfrom tools import seal_script\n' +
-    'Path(sys.argv[1], "seal.mjs").write_bytes(seal_script.script(configuration(sys.argv[1], sealingKey=sys.argv[2])))', dir, key]);
+    // The answer without a body stands first here: the order in the settings must not count.
+    'import json\nreplies = json.loads(sys.argv[3])\n' +
+    'Path(sys.argv[1], "seal.mjs").write_bytes(seal_script.script(configuration(sys.argv[1], sealingKey=sys.argv[2], replies=replies)))', dir, key, JSON.stringify({pause: replies.pause, ...replies})]);
   ({send} = await import(pathToFileURL(join(dir, 'seal.mjs'))))
 })
 after(() => dir && rmSync(dir, {recursive: true}))
@@ -126,6 +128,60 @@ test('a limit says from when it can be tried again', {skip}, async t => {
   const {result, retryAt} = await send({...ENTRY})
   assert.equal(result, 'survey')
   assert.ok(Math.abs(new Date(retryAt) - Date.now() - 3_600_000) < 5000)
+})
+
+test('a time that says nothing is none', {skip}, async t => {
+  for (const wait of ['0', '-5', '', ' ', '1.5', '1e3', 'soon', 'Wed, 03 Feb 2027 10:11:12 GMT']) {
+    network(t, reply('survey', {'retry-after': wait}))
+    assert.deepEqual(await send({...ENTRY}), {result: 'survey', retryAt: null}, wait)
+    t.mock.restoreAll()
+  }
+})
+
+test('without an answer the request ends after the time of the settings', {skip}, async t => {
+  t.mock.timers.enable({apis: ['setTimeout']})
+  // The first gives no answer at all, the second one without an end.
+  for (const begin of [() => new Promise(() => {}), async () => new Response(new ReadableStream(), {status: 202})]) {
+    let signal
+    t.mock.method(globalThis, 'fetch', async (_address, options) => {
+      signal = options.signal
+      const answer = begin(), end = new Promise((_, refuse) => signal.addEventListener('abort', () => refuse(signal.reason)))
+      const got = await Promise.race([answer, end])
+      return {status: got.status, headers: got.headers, json: () => Promise.race([got.json(), end])}
+    })
+    const sent = send({...ENTRY})
+    while (!signal) await new Promise(setImmediate)
+    await new Promise(setImmediate)
+    t.mock.timers.tick(SETTINGS.requestSeconds * 1000 - 1)
+    assert.equal(signal.aborted, false)
+    t.mock.timers.tick(1)
+    assert.equal(signal.aborted, true)
+    assert.deepEqual(await sent, {result: 'unknown'})
+  }
+})
+
+test('no timer stays after an answer', {skip}, async t => {
+  network(t, reply('arrived'), new TypeError('no network'))
+  const set = t.mock.method(globalThis, 'setTimeout'), cleared = t.mock.method(globalThis, 'clearTimeout')
+  for (const want of ['arrived', 'unknown']) assert.equal((await send({...ENTRY})).result, want)
+  const own = set.mock.calls.filter(({arguments: [, time]}) => time === SETTINGS.requestSeconds * 1000).map(({result}) => result)
+  assert.equal(own.length, 2)
+  for (const timer of own) assert.ok(cleared.mock.calls.some(({arguments: [given]}) => given === timer))
+})
+
+test('what fails before the request goes out is "outdated", and the message stays the same', {skip}, async t => {
+  const asked = network(t, reply('again'), reply('arrived')), entry = {...ENTRY}
+  assert.equal((await send(entry)).result, 'again')
+  const {fetch, AbortController} = globalThis
+  for (const [name, value] of [['AbortController', undefined], ['fetch', undefined], ['fetch', () => { throw new TypeError('old browser') }]]) {
+    globalThis[name] = value
+    try { assert.deepEqual(await send(entry), {result: 'outdated'}, name) } finally { Object.assign(globalThis, {fetch, AbortController}) }
+  }
+  const {timeout} = AbortSignal
+  AbortSignal.timeout = undefined
+  try { assert.equal((await send(entry)).result, 'arrived', 'this one is not needed') } finally { AbortSignal.timeout = timeout }
+  assert.equal(asked.length, 2)
+  assert.equal(asked[0].options.body, asked[1].options.body)
 })
 
 /** The function with an open survey, and what its storage holds. */
