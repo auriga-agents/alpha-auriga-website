@@ -27,17 +27,19 @@ type change struct {
 }
 
 type plan struct {
-	Site     string            `json:"site"`
-	Commit   string            `json:"commit"`
-	Shell    string            `json:"shell"`
-	Scope    string            `json:"scope,omitempty"`
-	Pages    []string          `json:"pages,omitempty"`
-	Previous string            `json:"previous"` // live deploy that the plan was made from
-	Changes  []change          `json:"changes"`
-	Sources  map[string]string `json:"sources"` // digest of the source of each page
-	Tree     string            `json:"tree,omitempty"`
-	Want     inventory         `json:"-"`
-	Print    string            `json:"fingerprint"`
+	Site      string            `json:"site"`
+	Commit    string            `json:"commit"`
+	Shell     string            `json:"shell"`
+	Scope     string            `json:"scope,omitempty"`
+	Pages     []string          `json:"pages,omitempty"`
+	Previous  string            `json:"previous"` // live deploy that the plan was made from
+	Changes   []change          `json:"changes"`
+	Functions []entryChange     `json:"functions,omitempty"` // only in a function release
+	Sources   map[string]string `json:"sources"`             // digest of the source of each page
+	Tree      string            `json:"tree,omitempty"`
+	Despite   string            `json:"despite,omitempty"` // the function that --back-despite names
+	Want      inventory         `json:"-"`
+	Print     string            `json:"fingerprint"`
 
 	brought  []string          // shared files that no released page has, with the page that brings them
 	files    map[string][]byte // new bytes by site path
@@ -56,7 +58,7 @@ func (p *plan) counts() (added, replaced, unchanged int) {
 }
 
 func (p *plan) fingerprint() string {
-	return digestOf([]any{p.Site, p.Commit, p.Shell, p.Scope, p.Pages, p.Previous, p.Sources, p.Want})
+	return digestOf([]any{p.Site, p.Commit, p.Shell, p.Scope, p.Pages, p.Previous, p.Sources, p.Want, p.Functions, p.Despite})
 }
 
 // A planner collects the selected sources and the resulting files.
@@ -91,6 +93,23 @@ func (a *app) pushed(repo repository, commit string, branches []string) (id stri
 	return id, nil
 }
 
+// base reads what every plan starts from: the live deploy and the journal, in a state that is certain.
+func (a *app) base() (previous string, live inventory, journal []record, err error) {
+	if err = a.know(); err != nil {
+		return
+	}
+	if previous, err = a.netlify.published(); err != nil {
+		return
+	}
+	if live, err = a.netlify.inventory(previous); err != nil {
+		return
+	}
+	if journal, err = a.journal(); err != nil {
+		return
+	}
+	return previous, live, journal, a.clear(journal, previous)
+}
+
 func (a *app) plan(s selection) (*plan, error) {
 	repo := a.repository()
 	commit, err := a.pushed(repo, s.commit, a.config.branches(s))
@@ -101,24 +120,13 @@ func (a *app) plan(s selection) (*plan, error) {
 	if err != nil {
 		return nil, err
 	}
-	previous, err := a.netlify.published()
+	previous, live, journal, err := a.base()
 	if err != nil {
-		return nil, err
-	}
-	live, err := a.netlify.inventory(previous)
-	if err != nil {
-		return nil, err
-	}
-	journal, err := a.journal()
-	if err != nil {
-		return nil, err
-	}
-	if err := a.clear(journal, previous); err != nil {
 		return nil, err
 	}
 	p := &planner{config: a.config, repo: repo, journal: journal, live: live, commit: commit, files: map[string][]byte{},
 		sources: map[string]string{}, landings: map[*scope]bool{}, bindings: map[string]string{}}
-	result := &plan{Site: a.config.Site.ID, Commit: commit, Shell: shell, Scope: s.scope, Pages: s.pages, Previous: previous}
+	result := &plan{Site: a.config.Site.ID, Commit: commit, Shell: shell, Scope: s.scope, Pages: s.pages, Previous: previous, Despite: a.despite}
 	scope := a.config.Scopes[s.scope]
 	switch {
 	case scope != nil && len(s.pages) == 0:
@@ -151,6 +159,9 @@ func (a *app) plan(s selection) (*plan, error) {
 	}
 	slices.SortFunc(result.Changes, func(x, y change) int { return strings.Compare(x.Path, y.Path) })
 	if err := p.check(result, scope); err != nil {
+		return nil, err
+	}
+	if err := a.checkFunctionRules(result, journal); err != nil {
 		return nil, err
 	}
 	if result.packages, err = a.config.packages(live.Entries); err != nil {
@@ -729,7 +740,7 @@ func (p *planner) check(result *plan, selected *scope) error {
 			return refuse("%s has %d bytes, limit %d", name, len(data), s.rules.PageLimit)
 		}
 		rendered := slices.ContainsFunc(p.pages, func(x *page) bool { return x.output == name })
-		if err := p.config.checkLinks(string(data), name, want.Files, s != nil || rendered); err != nil {
+		if err := p.config.checkLinks(string(data), name, want, s != nil || rendered); err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
 	}
@@ -775,9 +786,10 @@ func guard(live, want inventory, permitted func(change) bool) error {
 	return nil
 }
 
-// checkLinks wants a file on the site for every local address of a page and no load from a foreign host. exact is false
-// for a finished page outside the scopes, which a person has reviewed.
-func (c *config) checkLinks(html, name string, files map[string]string, exact bool) error {
+// checkLinks wants a file on the site for every local address of a page and no load from a foreign host. A link, but
+// nothing that the page loads, may also lead to the route of a function. exact is false for a finished page outside the
+// scopes, which a person has reviewed.
+func (c *config) checkLinks(html, name string, all inventory, exact bool) error {
 	tokens, err := tokenize(html, exact)
 	if err != nil {
 		return err
@@ -800,7 +812,7 @@ func (c *config) checkLinks(html, name string, files map[string]string, exact bo
 		if t.path == "" {
 			continue
 		}
-		if files[c.served(t.path)] == "" {
+		if all.Files[c.served(t.path)] == "" && (r.load || !all.hasRoute(t.path)) {
 			return refuse("%q is neither live nor selected", r.url)
 		}
 	}

@@ -25,7 +25,8 @@ var exceptions = map[string]string{
 	"d": "field of a function in the Netlify API", "g": "field of a function in the Netlify API", "m": "field of a function in the Netlify API", "n": "field of a function in the Netlify API",
 	"r": "field of a function in the Netlify API", "bd": "field of a function in the Netlify API", "dn": "field of a function in the Netlify API", "rg": "field of a function in the Netlify API",
 	"p": "field of a function in the Netlify API", "tr": "field of a function in the Netlify API",
-	"packed": "name of a form that the code implements", "binary": "name of a form that the code implements",
+	"application/json": "media type of the Netlify API",
+	"packed":           "name of a form that the code implements", "binary": "name of a form that the code implements",
 	"text": "HTML token", "-": "separator of a date", "/": "separator of paths", "header": "HTML element", "{name}": "placeholder of the configuration",
 	"/sites/": "Netlify API", "/deploys": "Netlify API", "/deploys/": "Netlify API", "/files": "Netlify API", "/functions/": "Netlify API", "/restore": "Netlify API",
 	"^sha256:[0-9a-f]{64}$": "form of a digest", `^\d{4}-\d{2}-\d{2}$`: "form of a date", "http://www.w3.org/2000/svg": "XML namespace of SVG",
@@ -180,6 +181,9 @@ func TestSettingsAreFound(t *testing.T) {
 func TestNoDefaults(t *testing.T) {
 	w := newWorld(t)
 	version := w.config["functions"].(map[string]any)["approved"].(map[string]any)["version"].([]any)
+	version[0].(map[string]any)["routes"] = []any{"/api/version"}
+	version[0].(map[string]any)["probe"] = []any{map[string]any{"address": "/api/version", "status": 200, "headers": map[string]any{"content-type": "text/plain"}, "body": "x"}}
+	w.set("functions", "removed", map[string]any{"version": []any{strings.Repeat("0", 64)}})
 	version[0].(map[string]any)["limit"] = []any{map[string]any{"windowLimit": 1, "windowSize": 60, "aggregateBy": []any{"ip"}}}
 	for file, original := range map[string]map[string]any{"publisher.json": w.config, "host.json": w.host} {
 		var visit func(value any, at string)
@@ -202,7 +206,7 @@ func TestNoDefaults(t *testing.T) {
 			if !ok {
 				return
 			}
-			free := strings.Count(at, ".") == 1 && regexp.MustCompile(`\.(?:scopes|rules|styles|scripts)$`).MatchString(at) || strings.HasSuffix(at, ".attributes") || strings.HasSuffix(at, ".pageMetadata") || at == "configuration.functions.approved" || at == "configuration.functions.kinds"
+			free := strings.Count(at, ".") == 1 && regexp.MustCompile(`\.(?:scopes|rules|styles|scripts)$`).MatchString(at) || strings.HasSuffix(at, ".attributes") || strings.HasSuffix(at, ".headers") || at == "configuration.functions.removed" || strings.HasSuffix(at, ".pageMetadata") || at == "configuration.functions.approved" || at == "configuration.functions.kinds"
 			for _, name := range slices.Sorted(maps.Keys(fields)) {
 				old := fields[name]
 				if !free && name != "$schema" {

@@ -24,7 +24,9 @@ type app struct {
 	netlify *netlify
 	web     *http.Client // reads public pages, without the token
 	out     io.Writer
-	auto    bool // started by watch: the stop file counts until the last moment
+	auto    bool   // started by watch: the stop file counts until the last moment
+	despite string // --back-despite: the function that may lose its way back in this run
+	states  []kept // see know
 }
 
 // stateFile is a file that tools/deploy.py shares.
@@ -256,7 +258,7 @@ func (a *app) close(open *record, current string) (closed bool, err error) {
 			return false, err
 		} else if now.digest() != open.Manifest {
 			reason = fmt.Errorf("%s is live and differs from the plan", current)
-		} else if reason = a.readBack(a.config.Service.PublicAddress, open.Files, now.Files); reason == nil {
+		} else if reason = a.verify(a.config.Service.PublicAddress, open.Files, now); reason == nil {
 			if err := a.stillLive(current); err != nil {
 				return false, err
 			}
@@ -271,26 +273,50 @@ func (a *app) close(open *record, current string) (closed bool, err error) {
 
 // publish sends a confirmed plan: draft, read-back, production, read-back. The caller holds the site lock.
 func (a *app) publish(p *plan) error {
-	if len(p.Changes) == 0 {
-		return refuse("nothing to publish")
+	entry, err := a.draft(p)
+	requested := false
+	if err == nil {
+		requested, err = a.send(p, entry)
+	}
+	// From the first request for production on, every failure needs a person. watch also stops itself after a failed draft:
+	// it must not start the same release again and again.
+	var sent alarm
+	if err != nil && (requested || a.auto && errors.As(err, &sent)) {
+		return a.alarm("%v", err)
+	}
+	return err
+}
+
+// draft makes a draft of a confirmed plan and checks it. It changes nothing that is live and never stops watch. A failure
+// after the first request is an alarm.
+func (a *app) draft(p *plan) (entry record, err error) {
+	if len(p.Changes) == 0 && len(p.Functions) == 0 {
+		return entry, refuse("nothing to publish")
 	}
 	if err := a.unmoved(p); err != nil {
-		return err
+		return entry, err
 	}
 	files := map[string]string{}
 	for _, c := range p.Changes {
 		files[c.Path] = c.New
 	}
-	entry := record{Action: actionDraft, State: started, Previous: p.Previous, Commit: p.Commit, Print: p.Print, Manifest: p.Want.digest(),
-		Scope: p.Scope, Tree: p.Tree, Sources: p.Sources, Files: files}
+	entry = record{Action: actionDraft, State: started, Previous: p.Previous, Commit: p.Commit, Print: p.Print, Manifest: p.Want.digest(),
+		Scope: p.Scope, Tree: p.Tree, Sources: p.Sources, Files: files, Despite: p.Despite}
 	if err := a.note(entry); err != nil {
-		return err
+		return entry, err
 	}
-	// From here on every failure needs a person: watch must not start the same release again and again.
-	if err := a.send(p, entry); err != nil {
-		return a.alarm("%v", err)
+	draft, err := a.deploy(p, true)
+	if err != nil {
+		return entry, alarmed("draft: %v; the live site is unchanged", err)
 	}
-	return nil
+	fmt.Fprintf(a.out, "Draft: %s\n", draft)
+	if err := a.verify(strings.ReplaceAll(a.config.Service.DraftAddress, "{deploy}", draft), entry.Files, p.Want); err != nil {
+		return entry, alarmed("read-back of the draft: %v; the live site is unchanged", err)
+	}
+	if err := a.unmoved(p); err != nil {
+		return entry, alarmed("%v", err)
+	}
+	return entry, nil
 }
 
 // stillLive looks once more after a read-back: the pages could be those of a deploy that came in between.
@@ -310,27 +336,21 @@ func (a *app) unmoved(p *plan) error {
 	return err
 }
 
-func (a *app) send(p *plan, entry record) error {
-	times, service := a.config.Times, a.config.Service
-	draft, err := a.deploy(p, true)
-	if err != nil {
-		return fmt.Errorf("draft: %w; the live site is unchanged", err)
-	}
-	fmt.Fprintf(a.out, "Draft: %s\n", draft)
-	if err := a.readBack(strings.ReplaceAll(service.DraftAddress, "{deploy}", draft), entry.Files, p.Want.Files); err != nil {
-		return fmt.Errorf("read-back of the draft: %w; the live site is unchanged", err)
-	}
-	if err := a.unmoved(p); err != nil {
-		return err
-	}
+// send makes the production deploy of a plan that was good as a draft. requested says that a request for it went out.
+func (a *app) send(p *plan, entry record) (requested bool, err error) {
 	if reason, ok := a.stopped(); ok && a.auto {
-		return fmt.Errorf("stopped before the release: %s", reason)
+		return false, alarmed("stopped before the release: %s", reason)
 	}
 	// A draft has other variables for the functions, so production gets its own deploy of the same files.
 	entry.Action = actionPublish
 	if err := a.note(entry); err != nil {
-		return err
+		return false, alarmed("%v; the live site is unchanged", err)
 	}
+	return true, a.release(p, entry)
+}
+
+func (a *app) release(p *plan, entry record) error {
+	times := a.config.Times
 	made, err := a.netlify.create(p.Want, false, p.Previous)
 	if err == nil { // an ID from an answer that was refused proves nothing
 		entry.Deploy, entry.State = made.ID, created
@@ -355,7 +375,7 @@ func (a *app) send(p *plan, entry record) error {
 	if err := a.netlify.finished(current, p.Want, times.DeployWait.Duration, times.DeployPause.Duration); err != nil {
 		return a.undo(entry, err)
 	}
-	if err := a.readBack(service.PublicAddress, entry.Files, p.Want.Files); err != nil {
+	if err := a.verify(a.config.Service.PublicAddress, entry.Files, p.Want); err != nil {
 		return a.undo(entry, err)
 	}
 	if err := a.stillLive(current); err != nil {
@@ -462,6 +482,21 @@ func (a *app) owner(journal []record, deploy string) string {
 	return "the journal does not name the program that made it"
 }
 
+// mayReturn checks a way back before a person takes it. For a release that fails its check, the plan has decided it.
+func (a *app) mayReturn(journal []record, id string) error {
+	if a.states == nil {
+		return errNoStates
+	}
+	if err := checkClock(journal, time.Now()); err != nil {
+		return err
+	}
+	if err := a.wayBack(id, nil); err != nil {
+		return err
+	}
+	_, err := a.netlify.inventory(id) // rule 8
+	return err
+}
+
 // rollback undoes the last release of this program and stops watch, which would publish it again. It also takes a
 // release that never got a clear result, if exactly that one is live. If another one is live, it refuses.
 func (a *app) rollback() error {
@@ -508,6 +543,10 @@ func (a *app) rollback() error {
 		if r.Tool != a.config.State.PageTool || r.Action != actionPublish || r.State == rolledBack {
 			continue
 		}
+		if err := a.mayReturn(journal, r.Previous); err != nil {
+			return err
+		}
+		r.Despite = a.despite
 		if err := a.restore(r, "rollback command"); err != nil {
 			return err
 		}
@@ -556,7 +595,7 @@ func (a *app) resolve(named string) error {
 
 // readBack opens the files over HTTPS and compares status, bytes, markers and local links. all has every file that the
 // site should serve. A new file can need a moment, so failed ones are read again until the time is over.
-func (a *app) readBack(base string, files, all map[string]string) error {
+func (a *app) readBack(base string, files map[string]string, all inventory) error {
 	open := make([]string, 0, len(files))
 	for name := range files {
 		open = append(open, name)
@@ -590,7 +629,7 @@ func (a *app) readBack(base string, files, all map[string]string) error {
 }
 
 // readPages checks the content of served pages.
-func (a *app) readPages(base string, pages, all map[string]string) error {
+func (a *app) readPages(base string, pages map[string]string, all inventory) error {
 	links := map[string]bool{}
 	for name, html := range pages {
 		s := a.config.scopeOf(name)
@@ -606,7 +645,7 @@ func (a *app) readPages(base string, pages, all map[string]string) error {
 			return err
 		}
 		for _, r := range found {
-			if t, err := resolve(r.url, name, a.config.Site.Domain); err == nil && t.path != "" {
+			if t, err := resolve(r.url, name, a.config.Site.Domain); err == nil && t.path != "" && !all.hasRoute(t.path) { // a function may take no GET
 				links[a.config.served(t.path)] = true
 			}
 		}
@@ -687,7 +726,7 @@ func (a *app) checkPublic(everything bool) error {
 	if err != nil {
 		return err
 	}
-	if err := a.readBack(a.config.Service.PublicAddress, files, now.Files); err != nil {
+	if err := a.verify(a.config.Service.PublicAddress, files, now); err != nil {
 		return err
 	}
 	fmt.Fprintf(a.out, "%d files are correct on %s.\n", len(files), a.config.Service.PublicAddress)
@@ -705,6 +744,9 @@ func (a *app) watch(name string, send bool) error {
 		return err
 	}
 	a.auto = true
+	if err := a.know(); err != nil {
+		return err
+	}
 	scope := a.config.Scopes[name]
 	if scope == nil {
 		return refuse("the configuration has no scope %q", name)
@@ -761,10 +803,17 @@ func (a *app) watch(name string, send bool) error {
 			last = r.Tree
 		}
 	}
+	// Other functions than the approved ones need a person: otherwise the reports would stop in silence.
+	told := func(err error) error {
+		if functions := (unapproved{}); errors.As(err, &functions) {
+			return report("%v", err)
+		}
+		return err
+	}
 	if len(published) > 0 {
 		now, err := a.netlify.inventory(current)
 		if err != nil {
-			return err
+			return told(err)
 		}
 		for _, file := range slices.Sorted(maps.Keys(published)) {
 			if now.Files[file] == published[file] {
@@ -783,7 +832,7 @@ func (a *app) watch(name string, send bool) error {
 	}
 	p, err := a.plan(selection{commit: head, scope: name})
 	if err != nil {
-		return err
+		return told(err)
 	}
 	a.show(p)
 	if len(p.Changes) == 0 || !send {
@@ -794,7 +843,37 @@ func (a *app) watch(name string, send bool) error {
 
 func (a *app) show(p *plan) {
 	added, replaced, unchanged := p.counts()
-	fmt.Fprintf(a.out, "Commit %s, shell %s, live %s\nNew %d, replaced %d, unchanged %d\n", p.Commit, p.Shell, p.Previous, added, replaced, unchanged)
+	if p.Commit == "" {
+		fmt.Fprintf(a.out, "Functions, live %s\n", p.Previous)
+	} else {
+		fmt.Fprintf(a.out, "Commit %s, shell %s, live %s\nNew %d, replaced %d, unchanged %d\n", p.Commit, p.Shell, p.Previous, added, replaced, unchanged)
+	}
+	for _, f := range p.Functions {
+		mark := "~"
+		if f.Old == nil {
+			mark = "+"
+		} else if f.New == nil {
+			mark = "-"
+		}
+		fmt.Fprintf(a.out, "%s %s\n", mark, f.Name)
+		for _, one := range []struct {
+			when  string
+			entry *function
+		}{{"old", f.Old}, {"new", f.New}} {
+			if one.entry != nil {
+				data, _ := json.Marshal(one.entry)
+				fmt.Fprintf(a.out, "  %s %s\n", one.when, data)
+			}
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(a.config.Functions.Approved)) {
+		if f, there := p.Want.Entries[name]; !there || !f.same(a.config.Functions.Approved[name][0]) {
+			fmt.Fprintf(a.out, "Not released: function %s; plan --functions shows its approved entry\n", name)
+		}
+	}
+	if p.Despite != "" {
+		fmt.Fprintf(a.out, "A failed release may stop function %s: --back-despite\n", p.Despite)
+	}
 	for _, c := range p.Changes {
 		mark := "+"
 		if c.Old != "" {

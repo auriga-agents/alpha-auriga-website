@@ -20,7 +20,7 @@ func nodeFunctions() map[string]function {
 	taker.Package, cleaner.Package = sha(packed("taker")), sha(packed("cleaner"))
 	taker.Routes = []string{"/api/survey/v1/answers"}
 	check(json.Unmarshal([]byte(`[{"WindowLimit":60,"WindowSize":60,"AggregateBy":["ip","domain"]}]`), &taker.Limit))
-	cleaner.Schedule = "@hourly"
+	cleaner.Schedule, cleaner.Probe = "@hourly", []probe{{"/.netlify/functions/cleaner", 403, map[string]string{}, ""}}
 	return map[string]function{"taker": taker, "cleaner": cleaner}
 }
 
@@ -63,7 +63,7 @@ func TestFunctionsStayInAPageRelease(t *testing.T) {
 // While a function moves, several entries are approved. A page release keeps the live one and not the first of the list.
 func TestThePageReleaseKeepsTheLiveEntry(t *testing.T) {
 	moved := nodeFunctions()["cleaner"]
-	moved.Package, moved.Schedule = sha(packed("version")), ""
+	moved.Package, moved.Schedule, moved.Probe = sha(packed("version")), "", nil
 	entries := []function{moved, goFunction("version"), {Package: sha(goPackage("before")), Runtime: "provided.al2", Routes: []string{}}}
 	for i, one := range entries {
 		w := newWorld(t)
@@ -205,6 +205,7 @@ func TestApprovedEntries(t *testing.T) {
 	approved := functions["approved"].(map[string]any)
 	entry := approved["version"].([]any)[0].(map[string]any)
 	limit := map[string]any{"windowLimit": 1, "windowSize": 60, "aggregateBy": []any{"ip"}}
+	entry["routes"] = []any{"/api/version"}
 	for _, one := range []struct {
 		in     map[string]any
 		key    string

@@ -35,8 +35,14 @@ type function struct {
 		WindowLimit, WindowSize int
 		AggregateBy             []string
 	}
-	Schedule string
+	Schedule  string
+	KeepUntil deadline // until then the function and its schedule must stay
+	Probe     []probe
 }
+
+// same says whether two entries have the same package and the same settings. keepUntil and probe are none: Netlify does not
+// get them.
+func (f function) same(other function) bool { return digestOf(f.shown()) == digestOf(other.shown()) }
 
 func (f function) buildData() any {
 	if f.BootstrapVersion == "" {
@@ -108,10 +114,10 @@ func (f function) shown() map[string]any {
 	return all
 }
 
-// approved finds the entry of the configuration that a listed function has: the package and every setting.
-func (c *config) approved(name string, listed map[string]json.RawMessage, schedule any) (function, error) {
+// matching finds the entry that a listed function has, with the package and every setting.
+func matching(name string, entries []function, listed map[string]json.RawMessage, schedule any) (function, error) {
 	reason := "its package is not approved"
-	for _, f := range c.Functions.Approved[name] {
+	for _, f := range entries {
 		var differ []string
 		for key, want := range f.shown() {
 			var got any
@@ -145,7 +151,7 @@ func schedules(entries map[string]function) []any {
 	return list
 }
 
-// checkFunctions compares the approved list with the kinds of packages that the configuration names.
+// checkFunctions applies the rules that need only the configuration.
 func (c *config) checkFunctions() error {
 	for runtime, kind := range c.Functions.Kinds {
 		if kind.Form != formPacked && (kind.Form != formBinary || len(kind.Files) != 1) {
@@ -153,22 +159,22 @@ func (c *config) checkFunctions() error {
 		}
 	}
 	for name, entries := range c.Functions.Approved {
-		seen := map[string]bool{}
-		for _, f := range entries {
+		for i, f := range entries {
 			if _, known := c.Functions.Kinds[f.Runtime]; !known {
 				return refuse("function %s has an unknown runtime", name)
 			}
-			if id := digestOf(f); seen[id] {
+			if slices.ContainsFunc(entries[:i], f.same) {
 				return refuse("function %s has the same entry twice", name)
-			} else {
-				seen[id] = true
 			}
-			if len(f.Limit) > 1 {
-				return refuse("function %s has more than one limit", name)
+			if err := c.checkSchedule(name, f); err != nil {
+				return err
+			}
+			if err := c.checkLimit(name, f); err != nil {
+				return err
 			}
 		}
 	}
-	return nil
+	return c.checkNames()
 }
 
 // packages reads the approved packages of these functions, by their digest, and only in the form of their runtime.
@@ -184,7 +190,10 @@ func (c *config) packages(entries map[string]function) (map[string][]byte, error
 		if err != nil || sha(data) != f.Package {
 			return nil, refuse("the package of function %s is not the published one", name)
 		}
-		kind := c.Functions.Kinds[f.Runtime]
+		kind, known := c.Functions.Kinds[f.Runtime]
+		if !known { // possible for a kept state
+			return nil, refuse("function %s has an unknown runtime", name)
+		}
 		if kind.Form == formPacked {
 			names := []string{}
 			for _, file := range kind.Files {

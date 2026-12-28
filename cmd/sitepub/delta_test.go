@@ -158,7 +158,7 @@ func TestOtherLoadsInStyles(t *testing.T) {
 		`a{background:url(a /*)} body{background:url(https://example.org/x.png)} c{background:url(*/b)}`, "a{background:url(a\t/*)} body{background:url(https://example.org/x.png)} c{background:url(*/b)}",
 		`a{background:url(https://example.org/x.png`, `a{background:\75rl(https://example.org/x.png`, `a{background:\75rl(a b)}`, `a{background:url("x.png" x)}`, "a{color:red}\x00", "a{color:red}\x1b(B", "a{color:red}\u009b", "a{color:red}\xff", "\xfe\xff\x00a")
 	inPage := func(css string) error {
-		return settings.checkLinks("<html><head><style>"+css+"</style></head></html>", "/x.html", map[string]string{"/x.html": "1"}, true)
+		return settings.checkLinks("<html><head><style>"+css+"</style></head></html>", "/x.html", inventory{Files: map[string]string{"/x.html": "1"}}, true)
 	}
 	shared := func(css string) error {
 		s := must(newSite(settings, time.Unix(1, 0)))
@@ -176,7 +176,7 @@ func TestOtherLoadsInStyles(t *testing.T) {
 		if err := shared(css); err == nil || strings.Contains(err.Error(), "does not exist") {
 			t.Errorf("accepted in a shared style: %s: %v", css, err)
 		}
-		if err := settings.checkLinks(`<p style='`+strings.ReplaceAll(css, "'", "&#39;")+`'>x</p>`, "/x.html", nil, true); strings.Contains(css, `(`) && err == nil {
+		if err := settings.checkLinks(`<p style='`+strings.ReplaceAll(css, "'", "&#39;")+`'>x</p>`, "/x.html", inventory{}, true); strings.Contains(css, `(`) && err == nil {
 			t.Errorf("accepted in an attribute: %s", css)
 		}
 	}
@@ -211,7 +211,7 @@ func TestForeignAddresses(t *testing.T) {
 	const gone = "\x1b(B"
 	hidden := "@im" + gone + "port \"ht" + gone + "tps:/" + gone + "/example.org/x.css\";"
 	read := func(html string) error {
-		return settings.checkLinks(html, "/x.html", map[string]string{"/x.html": "1", "/x.png": "1"}, true)
+		return settings.checkLinks(html, "/x.html", inventory{Files: map[string]string{"/x.html": "1", "/x.png": "1"}}, true)
 	}
 	for _, bad := range []string{
 		`<link rel="preload" as="image" imagesrcset="https://example.org/x.png 1x">`, `<link rel="icon" href="/x.png" imagesrcset="/x.png 1x, //example.org/x.png 2x">`,
@@ -250,7 +250,7 @@ func TestForeignAddresses(t *testing.T) {
 // N-09: in a drawing, a title and a style are markup for a browser.
 func TestDrawings(t *testing.T) {
 	read := func(html string) error {
-		return settings.checkLinks(html, "/x.html", map[string]string{"/x.html": "1"}, true)
+		return settings.checkLinks(html, "/x.html", inventory{Files: map[string]string{"/x.html": "1"}}, true)
 	}
 	for _, bad := range []string{
 		`<svg><title><img src="https://example.org/x.png"></title></svg>`, `<svg><style><img src="https://example.org/x.png"></style></svg>`, `<svg><style>&#64;import "https://example.org/x.css";</style></svg>`,
@@ -506,12 +506,14 @@ func TestInDoubt(t *testing.T) {
 	w.netlify.hook, w.netlify.damage = nil, ""
 	w.lift()
 	blocked(w, commit)
+	w.keepAll()
 	w.expect(0, "Live again: "+first, "rollback")
 	w.lift()
 	w.expect(0, "Live: ", watchArgs...)
 
 	// An open release without an ID does not take a deploy that the journal knows as one of the other program.
 	w = newWorld(t)
+	w.keepAll()
 	w.commit(finished())
 	w.expect(0, "Live: ", watchArgs...)
 	_, set = w.journalRecord()
@@ -528,6 +530,7 @@ func TestInDoubt(t *testing.T) {
 // Without a stop file and without a journal entry on the disk, no rollback is sent.
 func TestNoStopFile(t *testing.T) {
 	w := newWorld(t)
+	w.keepAll()
 	w.commit(finished())
 	w.expect(0, "Live: ", watchArgs...)
 	own := w.netlify.live
@@ -549,6 +552,7 @@ func TestNoStopFile(t *testing.T) {
 // N-03: a release or rollback that had no effect changes nothing. The release before it counts again.
 func TestAbandoned(t *testing.T) {
 	w := newWorld(t)
+	w.keepAll()
 	w.commit(finished())
 	w.expect(0, "Live: ", watchArgs...)
 	own := w.netlify.live

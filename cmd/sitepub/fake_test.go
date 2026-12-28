@@ -58,6 +58,7 @@ func hostExample() (host map[string]any) {
 
 // The tests run this binary under other names as npm, tsc and Quarto. So the publisher starts real child processes.
 func TestMain(m *testing.M) {
+	keptStates = madeStates
 	switch filepath.Base(os.Args[0]) {
 	case "npm":
 		if !slices.Contains(os.Args, "--offline") {
@@ -217,6 +218,49 @@ type fakeNetlify struct {
 	onlyNew  bool                        // Netlify asks only for new packages, as on 2026-12-28, and not for all, as on 2026-12-23
 	slow     int                         // so many times a new deploy is not ready yet
 	alter    func(deploy map[string]any) // changes what a deploy shows
+	replies  map[string]reply            // what a function answers, by its name; otherwise its name
+	asked    []string                    // every request that reached the address of a function: draft or live, method, path
+}
+
+type reply struct {
+	status  int
+	headers map[string]string
+	body    string
+}
+
+// function answers for the address of a function, as Netlify did on 2026-12-28: 403 for one with a schedule, 404 for the
+// old address of one with a route. It says whether the address belongs to a function.
+func (f *fakeNetlify) function(w http.ResponseWriter, r *http.Request, d *fakeDeploy, path string) bool {
+	var crons []struct{ Name string }
+	check(json.Unmarshal(must(json.Marshal(d.schedules)), &crons))
+	for name := range d.Functions {
+		routes, _ := d.config[name]["routes"].([]any)
+		own := path == "/.netlify/functions/"+name
+		answer, found := f.replies[name]
+		if !found {
+			answer = reply{200, map[string]string{"content-type": "text/plain"}, name}
+		}
+		if own && slices.ContainsFunc(crons, func(c struct{ Name string }) bool { return c.Name == name }) {
+			answer = reply{status: 403}
+			if open, found := f.replies[name]; found {
+				answer = open
+			}
+		} else if own && len(routes) > 0 {
+			answer = reply{status: 404}
+		} else if !own && !slices.ContainsFunc(routes, func(one any) bool {
+			return one.(map[string]any)["pattern"] == strings.ToLower(strings.TrimSuffix(path, "/"))
+		}) {
+			continue
+		}
+		f.asked = append(f.asked, map[bool]string{true: "draft ", false: "live "}[d.draft]+r.Method+" "+path)
+		for key, value := range answer.headers {
+			w.Header().Set(key, value)
+		}
+		w.WriteHeader(answer.status)
+		io.WriteString(w, answer.body)
+		return true
+	}
+	return false
 }
 
 type fakeDeploy struct {
@@ -450,6 +494,9 @@ func (f *fakeNetlify) serve(w http.ResponseWriter, r *http.Request, d *fakeDeplo
 	if r.Header.Get("Authorization") != "" {
 		f.requests = append(f.requests, "token sent to a public host")
 	}
+	if f.function(w, r, d, name) {
+		return
+	}
 	name = settings.served(name)
 	data := f.bytes[d.Files[name]]
 	if data == nil {
@@ -475,6 +522,52 @@ type world struct {
 	config  map[string]any // committed file
 	host    map[string]any // private file
 	out     bytes.Buffer
+	states  []kept // made ones, see keep
+}
+
+// madeStates gives the program the states that a test has made. A world without them is the real program before part D.
+// They are in a file, because some tests start the program as a process of its own.
+func madeStates(a *app, _ []record) (states []kept, err error) {
+	data, err := os.ReadFile(filepath.Join(filepath.Dir(a.config.host.State), "made.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	return states, errors.Join(err, json.Unmarshal(data, &states))
+}
+
+// keep makes a state of a good release, with entries as the configuration has them.
+func (w *world) keep(deploy string, entries map[string]function) {
+	one := kept{deploy, map[string]function{}}
+	for name, e := range entries {
+		one.Functions[name] = asLoaded(e)
+	}
+	w.states = append(slices.DeleteFunc(w.states, func(s kept) bool { return s.Deploy == deploy }), one)
+	w.saveStates()
+}
+
+func asLoaded(e function) (loaded function) {
+	check(json.Unmarshal(must(json.Marshal(configEntry(e))), &loaded))
+	return loaded
+}
+
+func (w *world) saveStates() {
+	put(filepath.Join(w.dir, "made.json"), string(must(json.Marshal(w.states))))
+}
+
+// keepAll makes a state for every deploy that a test with the functions in Go can have.
+func (w *world) keepAll() {
+	entries, ids := map[string]function{}, []string{first, strings.Repeat("b", 24)}
+	for name := range settings.Functions.Approved {
+		entries[name] = asLoaded(goFunction(name))
+	}
+	for i := range 40 {
+		ids = append(ids, fmt.Sprintf("%024x", i), fmt.Sprintf("%s%02d", strings.Repeat("e", 22), i))
+	}
+	w.states = nil
+	for _, id := range ids {
+		w.states = append(w.states, kept{id, entries})
+	}
+	w.saveStates()
 }
 
 func (w *world) git(args ...string) string {
@@ -618,8 +711,12 @@ func configEntry(e function) map[string]any {
 	for _, l := range e.Limit {
 		limits = append(limits, map[string]any{"windowLimit": l.WindowLimit, "windowSize": l.WindowSize, "aggregateBy": l.AggregateBy})
 	}
+	probes := []any{}
+	for _, p := range e.Probe {
+		probes = append(probes, map[string]any{"address": p.Address, "status": p.Status, "headers": p.Headers, "body": p.Body})
+	}
 	return map[string]any{"package": e.Package, "runtime": e.Runtime, "invocationMode": e.InvocationMode, "bootstrapVersion": e.BootstrapVersion, "apiVersion": e.APIVersion,
-		"priority": e.Priority, "routes": append([]string{}, e.Routes...), "limit": limits, "schedule": e.Schedule}
+		"priority": e.Priority, "routes": append([]string{}, e.Routes...), "limit": limits, "schedule": e.Schedule, "keepUntil": e.KeepUntil, "probe": probes}
 }
 
 func (w *world) set(part, key string, value any) { w.config[part].(map[string]any)[key] = value }

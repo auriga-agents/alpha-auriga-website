@@ -40,7 +40,8 @@ type record struct {
 	Scope    string            `json:"scope,omitempty"`
 	Tree     string            `json:"tree,omitempty"`
 	Sources  map[string]string `json:"sources,omitempty"`
-	Files    map[string]string `json:"files,omitempty"` // new and replaced files
+	Files    map[string]string `json:"files,omitempty"`   // new and replaced files
+	Despite  string            `json:"despite,omitempty"` // the function that --back-despite names
 	Note     string            `json:"note,omitempty"`
 }
 

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -42,6 +43,9 @@ type netlify struct {
 	token  string
 	client *http.Client
 	write  bool // false: only GET
+
+	kept    map[string]kept       // the states of good releases by deploy; nil: the program keeps none
+	leaving map[string][]function // entries that may be live and are not approved any more
 }
 
 // webClient follows no redirects and uses no proxy.
@@ -77,7 +81,7 @@ func connect(c config, write bool) (*netlify, error) {
 	if err != nil || strings.TrimSpace(token) == "" {
 		return nil, refuse("cannot read the token")
 	}
-	return &netlify{c, token, webClient(c.Times.Request.Duration), write}, nil
+	return &netlify{config: c, token: token, client: webClient(c.Times.Request.Duration), write: write}, nil
 }
 
 // request sends one request, once. Errors name the operation, never the token or the answer.
@@ -173,6 +177,16 @@ type inventory struct {
 // digest covers files and packages and not the settings of the functions, as every line of the journal has it.
 func (i inventory) digest() string { return digestOf([]any{i.Files, i.Functions}) }
 
+// hasRoute says whether a function answers at this address.
+func (i inventory) hasRoute(address string) bool {
+	for _, f := range i.Entries {
+		if slices.Contains(f.Routes, address) {
+			return true
+		}
+	}
+	return false
+}
+
 func empty(raw json.RawMessage) bool {
 	s := string(raw)
 	return s == "" || s == "null" || s == "[]" || s == "{}"
@@ -195,6 +209,7 @@ func (n *netlify) inventory(id string) (inventory, error) {
 	if info.Region != site.DeployRegion || info.Edge || !empty(info.Overrides) || !empty(info.Config) {
 		return result, disapprove("unsupported settings in deploy %s", id)
 	}
+	last, kept := n.kept[id]
 	crons := map[string]any{}
 	for _, s := range info.Schedules {
 		if _, twice := crons[s.Name]; twice {
@@ -212,17 +227,29 @@ func (n *netlify) inventory(id string) (inventory, error) {
 		if memory != known.Memory || region != site.Region {
 			return result, disapprove("function %q has its own region or memory; review required", name)
 		}
-		if _, twice := result.Functions[name]; twice || len(known.Approved[name]) == 0 {
+		entries := append(slices.Clone(known.Approved[name]), n.leaving[name]...)
+		if _, twice := result.Functions[name]; twice || len(entries) == 0 {
+			if f := last.Functions[name]; kept && !twice && n.config.isRemoved(name, f) {
+				return result, disapprove("function %q stands in removed, but its keepUntil is not over", name)
+			}
 			return result, disapprove("unexpected function %q", name)
 		}
-		entry, err := n.config.approved(name, fn, crons[name])
+		entry, err := matching(name, entries, fn, crons[name])
 		if err != nil {
 			return result, err
+		}
+		if kept { // rule 8, and the state also knows keepUntil and probe
+			sent, there := last.Functions[name]
+			if !there || !sent.same(entry) {
+				return result, disapprove("function %q is not the one that was sent last; review required", name)
+			}
+			entry = sent
 		}
 		delete(crons, name)
 		result.Functions[name], result.Entries[name] = entry.Package, entry
 	}
-	if len(result.Functions) != len(known.Approved) {
+	// Without a state only the configuration says which functions there are. A new deploy is compared with its plan.
+	if n.kept == nil && len(result.Functions) != len(known.Approved) || kept && len(result.Functions) != len(last.Functions) {
 		return result, disapprove("a function is missing in deploy %s", id)
 	}
 	if len(crons) > 0 {
@@ -334,7 +361,7 @@ func (n *netlify) finished(id string, want inventory, wait, pause time.Duration)
 	if err != nil {
 		return err
 	}
-	if got.digest() != want.digest() || digestOf(got.Entries) != digestOf(want.Entries) {
+	if got.digest() != want.digest() || !maps.EqualFunc(got.Entries, want.Entries, function.same) {
 		return refuse("deploy %s differs from the plan", id)
 	}
 	return nil

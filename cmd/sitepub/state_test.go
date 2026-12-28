@@ -378,6 +378,7 @@ func (w *stateWorld) mustRun(tool string, args ...string) {
 func newStateWorld(t *testing.T, s scenario, name string) (*stateWorld, []string) {
 	w := &stateWorld{world: newWorld(t), scenario: s, name: s.tool + " " + s.name + ", " + name, wait: "1h"}
 	private(filepath.Join(w.dir, "home/.openclaw/secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
+	w.keepAll()
 	w.set("times", "readBackWait", "0s") // one try, so that the number of requests does not depend on the clock
 	args := s.prepare(w)
 	w.netlify.damage, w.netlify.complete = s.damage, s.complete

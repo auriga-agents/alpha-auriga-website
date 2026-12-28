@@ -91,7 +91,21 @@ type config struct {
 			Form  string
 			Files []string
 		}
+		Names  pattern
+		Closed struct { // the address of a function with a schedule
+			Address string
+			Status  int
+		}
+		Hiding struct { // the files that a route would hide
+			Endings   []string
+			Directory string
+		}
+		Limits struct {
+			Rules, Window int
+			AggregateBy   []string
+		}
 		Approved map[string][]function // the first entry of a function is the wanted one, the others may be live
+		Removed  map[string][]string   // packages that the next function release takes away
 	}
 	Repository struct{ Remote, Branch, ShellCommit string }
 	State      struct{ Lock, Journal, Stop, PageTool, OverlayTool string }

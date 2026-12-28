@@ -583,6 +583,7 @@ func TestStopAndWayBack(t *testing.T) {
 
 func TestRollback(t *testing.T) {
 	w := newWorld(t)
+	w.keepAll()
 	w.expect(1, "no release of this program", "rollback")
 	w.release("--commit", w.commit(example("")), "--scope", "mip")
 	own := w.netlify.live
@@ -602,6 +603,7 @@ func TestRollback(t *testing.T) {
 // a plan builds on it, and the own rollback works as before.
 func TestReleaseComesBackFromTheOtherProgram(t *testing.T) {
 	w := newWorld(t)
+	w.keepAll()
 	w.release("--commit", w.commit(example("")), "--scope", "mip")
 	own, other := w.netlify.live, strings.Repeat("b", 24)
 	journal := w.dir + "/state/" + settings.State.Journal

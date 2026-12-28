@@ -285,6 +285,7 @@ func TestReviewSettleFunctions(t *testing.T) {
 func TestReviewRollback(t *testing.T) {
 	for _, done := range []bool{true, false} {
 		w := newWorld(t)
+		w.keepAll()
 		w.release("--commit", w.commit(example("")), "--scope", "mip")
 		own := w.netlify.live
 		w.set("times", "unclearWait", "0s")
@@ -325,6 +326,7 @@ func TestReviewRollback(t *testing.T) {
 func TestReviewRollbackOfUnclear(t *testing.T) {
 	for _, state := range []string{started, created} {
 		w := newWorld(t)
+		w.keepAll()
 		w.release("--commit", w.commit(example("")), "--scope", "mip")
 		before := w.netlify.live
 		w.release("--commit", w.commit(second()), "--scope", "mip")
