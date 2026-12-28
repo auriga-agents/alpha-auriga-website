@@ -67,6 +67,7 @@ func TestRealSite(t *testing.T) {
 			return err
 		}))
 	}
+	w.keep(first, goFunctions())
 	check(os.RemoveAll(filepath.Join(w.work, "en/labs"))) // only synthetic reports here
 	// Publish the new projects pages before reports whose navbar links to /projects.html.
 	w.release("--commit", source, "--page", "en/projects.qmd", "--page", "de/projects.qmd")
