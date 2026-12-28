@@ -9,7 +9,7 @@ export type Send = (entry: Entry) => Promise<Sent>
 
 type Settings = {
   language: string, locale: string, timeFormat: Intl.DateTimeFormatOptions, noKind: string, enough: string[],
-  finishes: string, returns: string, unclear: string, messages: Record<Part, Record<string, string[]>>, withoutTime: string,
+  finishes: string, returns: string, unclear: string, messages: Record<Part, Record<string, string[]>>, withoutTime: Record<string, string>,
   empty: Record<Part, string>, tooLong: string, sending: string, tried: Record<Part, string>
 }
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
@@ -25,8 +25,10 @@ export const start = (send?: Send) => {
   const kinds = [...root.querySelectorAll<HTMLElement>('[data-for]')]
   const waiting: Partial<Record<Part, Entry>> = {}
   const refused: Partial<Record<Part, Problem>> = {}
+  const parts = ['first', 'second'] as const
   let kind = page.noKind
-  let busy = false
+  // Counts how often somebody has left the page. What was still on its way then belongs to an earlier stay.
+  let stay = 0
 
   /*───── Reading the form ─────────────────────────────────────────────*/
 
@@ -55,14 +57,21 @@ export const start = (send?: Send) => {
     const p = document.createElement('p'), link = document.createElement('a')
     link.href = `#${target.id}`
     link.textContent = text
-    link.addEventListener('click', event => {
-      event.preventDefault()
-      const field = target.matches('fieldset') ? target.querySelector<HTMLElement>('input, select, textarea') : target
-      target.scrollIntoView()
-      field!.focus({preventScroll: true})
-    })
     p.append(link)
     return p
+  }
+
+  // A jump inside the page. The address stays as it is: it would tell how far somebody has come, and cost a press of "back".
+  const jump = (event: MouseEvent) => {
+    // Quarto writes the name of the page in front of "#", so the aim decides, not the form of the address.
+    const link = (event.target as Element).closest('a')
+    const target = link?.hash && document.getElementById(link.hash.slice(1))
+    if (!target || !root.contains(target)) return
+    event.preventDefault()
+    if (event.type !== 'click') return
+    const field = target.matches('fieldset') ? target.querySelector<HTMLElement>('input, select, textarea') : target
+    target.scrollIntoView()
+    field!.focus({preventScroll: true})
   }
 
   const tell = (part: Part, ...content: HTMLElement[]) => {
@@ -74,16 +83,16 @@ export const start = (send?: Send) => {
 
   const clear = (part: Part) => {
     delete refused[part]
-    one(`[data-said=${part}]`).hidden = true
+    const place = one(`[data-said=${part}]`)
+    place.hidden = true
+    place.replaceChildren()
     for (const error of forms[part].querySelectorAll('.error')) {
       const group = error.closest('fieldset')!
-      const field = written(group)
-      for (const element of [group, field]) {
-        const others = element?.getAttribute('aria-describedby')?.split(' ').filter(id => id !== error.id).join(' ')
-        if (others) element!.setAttribute('aria-describedby', others)
-        else element?.removeAttribute('aria-describedby')
-      }
-      field?.removeAttribute('aria-invalid')
+      const described = written(group) || group
+      const others = described.getAttribute('aria-describedby')!.split(' ').filter(id => id !== error.id).join(' ')
+      if (others) described.setAttribute('aria-describedby', others)
+      else described.removeAttribute('aria-describedby')
+      described.removeAttribute('aria-invalid')
       error.remove()
     }
   }
@@ -96,7 +105,9 @@ export const start = (send?: Send) => {
     error.className = 'error'
     error.id = `${group.id}-error`
     group.querySelector('legend')!.after(error)
-    for (const element of [group, field]) element?.setAttribute('aria-describedby', [element.getAttribute('aria-describedby'), error.id].filter(Boolean).join(' '))
+    // A text field says it itself. If its group said it too, it would be read twice.
+    const described = field || group
+    described.setAttribute('aria-describedby', [described.getAttribute('aria-describedby'), error.id].filter(Boolean).join(' '))
     field?.setAttribute('aria-invalid', 'true')
     tell(part, paragraph(text), linkTo(group, group.querySelector('legend')!.textContent!))
   }
@@ -104,7 +115,7 @@ export const start = (send?: Send) => {
   const withTime = (text: string, at: Sent['retryAt']) => {
     if (!text.includes('{time}')) return text
     const time = new Date(at || NaN)
-    return isNaN(time.getTime()) ? page.withoutTime : text.replace('{time}', time.toLocaleString(page.locale, page.timeFormat))
+    return isNaN(time.getTime()) ? page.withoutTime[text] : text.replace('{time}', time.toLocaleString(page.locale, page.timeFormat))
   }
 
   /*───── The way through the page ─────────────────────────────────────*/
@@ -113,13 +124,18 @@ export const start = (send?: Send) => {
     for (const field of forms[part].querySelectorAll<Field | HTMLButtonElement>('fieldset :is(input, select, textarea, button)')) field.disabled = locked
   }
 
+  // While something is on its way, no button takes a press.
+  const pause = (paused: boolean) => {
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-send], [data-skip]')) button.disabled = paused
+  }
+
   const finish = (part: Part) => {
     delete waiting[part]
     forms[part].reset()
-    forms[part].remove()
+    forms[part].hidden = true
     if (part === 'first') second.hidden = false
     else {
-      kind = page.noKind
+      showDetails()
       more.hidden = false
     }
   }
@@ -167,7 +183,6 @@ export const start = (send?: Send) => {
   }
 
   const submit = async (part: Part) => {
-    if (busy) return
     const entry = waiting[part] || make(part)
     if (!entry) return
     if (!send) {
@@ -176,20 +191,22 @@ export const start = (send?: Send) => {
     }
     // The entry is made once. Until it has arrived, each further try hands over this same one, so nobody counts twice.
     waiting[part] = entry
-    busy = true
+    const now = stay
+    pause(true)
     lock(part, true)
-    one(`[data-said=${part}]`).hidden = true
+    clear(part)
     const progress = one(`[data-progress=${part}]`)
     progress.textContent = page.sending
-    let sent: Sent = {result: page.unclear}
+    let sent: Sent | undefined
     try {
       sent = await send(entry)
     } catch { /* No answer: nobody knows whether it has arrived. */ }
+    if (now !== stay) return
     progress.textContent = ''
-    busy = false
+    pause(false)
     const said = page.messages[part]
-    const result = sent.result in said ? sent.result : page.unclear
-    const texts = said[result].map(text => withTime(text, sent.retryAt))
+    const result = sent && Object.hasOwn(said, sent.result) ? sent.result : page.unclear
+    const texts = said[result].map(text => withTime(text, sent?.retryAt))
     if (result === page.finishes) {
       goOn(part, texts)
       return
@@ -203,30 +220,31 @@ export const start = (send?: Send) => {
 
   /*───── Nothing stays ────────────────────────────────────────────────*/
 
-  // A browser can keep a page that somebody leaves and show it again. Then it is empty.
+  // A browser can keep a page that somebody leaves and show it again. Then it is the empty survey from its beginning.
   const forget = () => {
-    for (const part of ['first', 'second'] as const) {
+    stay++
+    for (const part of parts) {
       delete waiting[part]
       forms[part].reset()
+      forms[part].hidden = false
       clear(part)
       lock(part, false)
+      one(`[data-progress=${part}]`).textContent = ''
     }
-    if (!forms.first.isConnected && forms.second.isConnected) {
-      second.hidden = true
-      finish('second')
-    }
+    pause(false)
+    second.hidden = true
+    more.hidden = true
     showDetails()
   }
 
   /*───── Start ────────────────────────────────────────────────────────*/
 
-  for (const part of ['first', 'second'] as const) {
+  for (const part of parts) {
     forms[part].addEventListener('submit', event => event.preventDefault())
     forms[part].querySelector('[data-send]')!.addEventListener('click', () => void submit(part))
   }
   asked.addEventListener('change', showDetails)
   one('[data-skip]').addEventListener('click', () => {
-    if (busy) return
     clear('second')
     finish('second')
     more.querySelector('h2')!.focus()
@@ -244,8 +262,11 @@ export const start = (send?: Send) => {
     for (const radio of radios) radio.addEventListener('change', () => { field.value = '' })
   }
   // After the listeners above, which can change the form themselves
-  for (const part of ['first', 'second'] as const) for (const event of ['input', 'change']) forms[part].addEventListener(event, () => review(part))
+  for (const part of parts) for (const event of ['input', 'change']) forms[part].addEventListener(event, () => review(part))
+  root.addEventListener('click', jump)
+  root.addEventListener('auxclick', jump)
   addEventListener('pagehide', forget)
+  addEventListener('pageshow', event => { if (event.persisted) scrollTo(0, 0) })
   showDetails()
   for (const button of root.querySelectorAll('button')) button.disabled = false
   for (const missing of root.querySelectorAll('[data-missing]')) missing.remove()

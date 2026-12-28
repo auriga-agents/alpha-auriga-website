@@ -2,10 +2,12 @@
 // Never part of the built page.
 let last
 export const send = async entry => {
-  const {results, calls} = globalThis.surveyStandIn
-  calls.push({entry: JSON.parse(JSON.stringify(entry)), again: entry === last})
+  const state = globalThis.surveyStandIn
+  state.calls.push({entry: JSON.parse(JSON.stringify(entry)), again: entry === last})
   last = entry
-  const next = results.shift()
+  let next = state.results.shift()
+  // The test decides later how this one ends.
+  if (next === 'hold') next = await new Promise(resolve => { state.release = resolve })
   if (next === 'throw') throw new Error('no answer')
   return next
 }

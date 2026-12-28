@@ -72,7 +72,9 @@
   "dayLimit": 40,
   "counterHours": 48,
   "ipv6Bits": 56,
+  "ipv6BitsMost": 128,
   "codeBits": 16,
+  "codeBitsMost": 256,
   "counterTries": 5,
   "dayTotal": 20000,
   "totalParts": 16,
@@ -131,7 +133,7 @@
       },
       "again": {
         "first": ["sendAgain"],
-        "second": ["secondNotStored"]
+        "second": ["secondNotStored", "secondAgain"]
       },
       "unknown": {
         "first": ["notSure"],
@@ -177,6 +179,8 @@
       "faint": ".5",
       "missingAfter": "4s",
       "change": ".2s",
+      "panelShare": "60%",
+      "edgeShare": "60%",
       "wide": "48rem"
     }
   }

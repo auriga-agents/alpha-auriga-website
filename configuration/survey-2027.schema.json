@@ -57,7 +57,9 @@
     "dayLimit",
     "counterHours",
     "ipv6Bits",
+    "ipv6BitsMost",
     "codeBits",
+    "codeBitsMost",
     "counterTries",
     "dayTotal",
     "totalParts",
@@ -346,7 +348,15 @@
       "type": "integer",
       "minimum": 1
     },
+    "ipv6BitsMost": {
+      "type": "integer",
+      "minimum": 1
+    },
     "codeBits": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "codeBitsMost": {
       "type": "integer",
       "minimum": 1
     },
@@ -636,6 +646,8 @@
             "faint",
             "missingAfter",
             "change",
+            "panelShare",
+            "edgeShare",
             "wide"
           ],
           "properties": {
@@ -710,6 +722,14 @@
             "change": {
               "type": "string",
               "pattern": "^(?:\\d*\\.?\\d+(?:px|rem|s)?)$"
+            },
+            "panelShare": {
+              "type": "string",
+              "pattern": "^(?:\\d{1,2}%)$"
+            },
+            "edgeShare": {
+              "type": "string",
+              "pattern": "^(?:\\d{1,2}%)$"
             },
             "wide": {
               "type": "string",
