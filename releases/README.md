@@ -61,3 +61,7 @@ It was published with `cmd/sitepub` from commit `182edf19bb29`, after the design
 Release `2026-12-28-complete` is live since 2026-12-28 03:28 CET as deploy `6b31c957ef7f593c0e8043af`.
 
 It is the first complete release: all pages come from the sources in this repository (commit `0b0ec7a3cd08`), with the design in `_brand.yml` and `theme.scss`. 27 files are new, 71 changed, none is gone. It was published with `tools/deploy.py --source build`; the way back is `tools/deploy.py rollback`, as long as `cmd/sitepub` has not published on top.
+
+Release `2026-12-28-survey-preview` is live since 2026-12-28 09:27 CET as deploy `6b321d580fabb2020f22013e`.
+
+It has the new survey page as a preview: everything can be tried, nothing can be sent (commit `10ee5a901fea`). 2 files are new, 9 changed, none is gone; the four functions are the same. It was published with `tools/deploy.py --source build`; the way back is `tools/deploy.py rollback`, as long as `cmd/sitepub` has not published on top.

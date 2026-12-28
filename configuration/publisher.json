@@ -57,7 +57,7 @@
   "repository": {
     "remote": "origin",
     "branch": "main",
-    "shellCommit": "6aeb94aefc73ace5b6eb06437dfa35a083ca899b61e7e6529e09075a3b3633c6"
+    "shellCommit": "10ee5a901fea1ab5993729135a7f54afdcfda4fc504712fba126e8397ba0a1b6"
   },
   "state": {
     "lock": "site.lock",
