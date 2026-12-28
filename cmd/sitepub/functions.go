@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"hash/crc32"
 	"io"
 	"maps"
@@ -24,20 +25,21 @@ const (
 // A function is one approved package with all settings that Netlify gets for it. The digest of the package covers only
 // its code, so package and settings are always compared together. An empty value is not sent.
 type function struct {
-	Package          string // SHA-256 of the zip
-	Runtime          string
-	InvocationMode   string
-	BootstrapVersion string
-	APIVersion       int
-	Priority         int
-	Routes           []string
+	Package          string   `json:"package"` // SHA-256 of the zip
+	Runtime          string   `json:"runtime"`
+	InvocationMode   string   `json:"invocationMode"`
+	BootstrapVersion string   `json:"bootstrapVersion"`
+	APIVersion       int      `json:"apiVersion"`
+	Priority         int      `json:"priority"`
+	Routes           []string `json:"routes"`
 	Limit            []struct {
-		WindowLimit, WindowSize int
-		AggregateBy             []string
-	}
-	Schedule  string
-	KeepUntil deadline // until then the function and its schedule must stay
-	Probe     []probe
+		WindowLimit int      `json:"windowLimit"`
+		WindowSize  int      `json:"windowSize"`
+		AggregateBy []string `json:"aggregateBy"`
+	} `json:"limit"`
+	Schedule  string   `json:"schedule"`
+	KeepUntil deadline `json:"keepUntil"` // until then the function and its schedule must stay
+	Probe     []probe  `json:"probe"`
 }
 
 // same says whether two entries have the same package and the same settings. keepUntil and probe are none: Netlify does not
@@ -177,16 +179,23 @@ func (c *config) checkFunctions() error {
 	return c.checkNames()
 }
 
-// packages reads the approved packages of these functions, by their digest, and only in the form of their runtime.
+// packages reads the packages of these functions, by their digest, and only in the form of their runtime: from the approved
+// directory, and what is not there any more from the one of the program.
 func (c *config) packages(entries map[string]function) (map[string][]byte, error) {
 	found := map[string][]byte{}
 	for name, f := range entries {
-		file := filepath.Join(c.host.Packages, strings.ReplaceAll(c.Functions.Package, "{package}", f.Package))
+		file := filepath.Join(c.host.Packages, c.packageFile(f.Package))
 		info, err := os.Lstat(file)
-		if err != nil || !info.Mode().IsRegular() {
+		var data []byte
+		if errors.Is(err, os.ErrNotExist) {
+			if data, err = c.readOwn(c.State.Packages, c.packageFile(f.Package)); err != nil {
+				return nil, refuse("no approved package for function %s", name)
+			}
+		} else if err != nil || !info.Mode().IsRegular() {
 			return nil, refuse("no approved package for function %s", name)
+		} else {
+			data, err = os.ReadFile(file)
 		}
-		data, err := os.ReadFile(file)
 		if err != nil || sha(data) != f.Package {
 			return nil, refuse("the package of function %s is not the published one", name)
 		}

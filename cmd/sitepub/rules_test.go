@@ -13,8 +13,7 @@ import (
 	"time"
 )
 
-// Function releases and rules 1 to 9 of the functions. The states of good releases are made here: the real program has
-// none before part D.
+// Function releases and rules 1 to 9 of the functions. The state of the first deploy is made here, see keep.
 
 var (
 	future  = deadline{time.Now().Add(48 * time.Hour).UTC().Truncate(time.Second)}
@@ -101,7 +100,7 @@ func TestFunctionRelease(t *testing.T) {
 	w.netlify.replies = map[string]reply{"taker": {405, map[string]string{"content-type": "text/plain"}, "POST only"}}
 	w.expect(0, "Not released: function status", append([]string{"plan"}, w.page()...)...)
 	out := w.expect(0, "Fingerprint", general...)
-	for _, part := range []string{"~ taker", "+ status", w.entries["taker"].Package, taker.Package, `"WindowLimit":60`, `"WindowLimit":30`} {
+	for _, part := range []string{"~ taker", "+ status", w.entries["taker"].Package, taker.Package, `"windowLimit":60`, `"windowLimit":30`} {
 		if !strings.Contains(out, part) {
 			t.Errorf("the plan does not show %q:\n%s", part, out)
 		}
@@ -134,7 +133,6 @@ func TestFunctionRelease(t *testing.T) {
 	// Afterwards nothing is left to do.
 	all := maps.Clone(w.entries)
 	all["taker"], all["status"] = taker, added
-	w.keep(w.netlify.live, all)
 	out = w.expect(0, "Fingerprint", general...)
 	w.expect(1, "nothing to publish", "publish", "--functions", "--confirm", printRule.FindStringSubmatch(out)[1])
 	w.expect(1, "nothing to publish", "draft", "--functions", "--confirm", printRule.FindStringSubmatch(out)[1])
@@ -159,34 +157,6 @@ func TestFunctionsApart(t *testing.T) {
 	w.expect(1, "not the confirmed one", "publish", "--functions", "--confirm", none)
 	w.expect(1, "not the confirmed one", "draft", "--functions", "--confirm", none)
 	w.untouched()
-}
-
-// The real program keeps no states before part D: what needs one is refused, and pages go on as before.
-func TestWithoutStates(t *testing.T) {
-	w := newRulesWorld(t)
-	check(os.Remove(filepath.Join(w.dir, "made.json")))
-	args := w.page()
-	w.expect(1, "keeps no states", general...)
-	w.expect(1, "keeps no states", append([]string{"plan", "--back-despite", "cleaner"}, args...)...)
-	w.release(args...)
-	w.expect(0, "are correct", "check")
-	own, count := w.netlify.live, len(w.writes())
-	w.expect(1, "keeps no states", "rollback")
-	if w.netlify.live != own || len(w.writes()) != count || w.stopFile() != "" {
-		t.Errorf("live %s, stop %q", w.netlify.live, w.stopFile())
-	}
-	// A page release that fails still goes back by itself.
-	w.netlify.public = func(name string, data []byte) []byte {
-		if name == landingPage {
-			return append(data, '!')
-		}
-		return data
-	}
-	w.commit(example(""))
-	w.expect(3, own+" is live again", watchArgs...)
-	if keptStates(&app{config: must(loadWorld(w.world))}, nil); w.netlify.live != own {
-		t.Error(w.netlify.live)
-	}
 }
 
 // The fingerprint covers the package, every setting, keepUntil, probe, and the lifted way back.
@@ -294,7 +264,6 @@ func TestRule3(t *testing.T) {
 	// The entry in `removed` may stay.
 	rest := maps.Clone(w.entries)
 	delete(rest, "taker")
-	w.keep(w.netlify.live, rest)
 	w.expect(0, "Fingerprint", general...)
 	w.expect(0, "Fingerprint", append([]string{"plan"}, w.page()...)...)
 }
@@ -344,11 +313,14 @@ func TestRule4(t *testing.T) {
 func TestRule4Clock(t *testing.T) {
 	w := newRulesWorld(t)
 	page := append([]string{"plan"}, w.page()...)
-	line := func(at time.Time) {
-		check(os.MkdirAll(filepath.Join(w.dir, "state"), 0o700))
-		private(filepath.Join(w.dir, "state", settings.State.Journal), string(must(json.Marshal(record{Time: at, Tool: pageTool, Action: actionPublish, State: live, Deploy: first, Previous: other})))+"\n")
-	}
+	d := *w.netlify.deploys[first]
+	w.netlify.deploys[other] = &d
 	w.keep(other, w.entries)
+	before := must(os.ReadFile(w.state(settings.State.Journal)))
+	line := func(at time.Time) {
+		w.own(settings.State.Journal, before)
+		w.line(record{Time: at, Tool: pageTool, Action: actionPublish, State: live, Deploy: first, Previous: other})
+	}
 	line(time.Now().Add(time.Hour))
 	for _, args := range [][]string{general, page, {"rollback"}} {
 		w.expect(1, "the clock is before the last line of the journal", args...)
@@ -366,16 +338,19 @@ func TestRule5(t *testing.T) {
 	page := append([]string{"plan"}, w.page()...)
 	for _, name := range []string{"/api/survey/v1/answers", "/api/survey/v1/answers.html", "/api/survey/v1/answers.htm", "/api/survey/v1/answers/index.html", "/api/survey/v1/answers/index.htm", "/API/Survey/v1/Answers.HTML"} {
 		files[name] = fileDigest([]byte("x"))
+		w.keep(first, w.entries)
 		w.expect(1, "the route /api/survey/v1/answers of function taker hides the file "+name, general...)
 		w.expect(1, "hides the file "+name, page...)
 		delete(files, name)
 	}
 	for _, name := range []string{"/api/survey/v1/answers/openapi.json", "/api/survey/v1/answersheet.html", "/api/survey/v1.html"} {
 		files[name] = fileDigest([]byte("x"))
+		w.keep(first, w.entries)
 		w.expect(0, "Fingerprint", general...)
 		w.expect(0, "Fingerprint", page...)
 		delete(files, name)
 	}
+	w.keep(first, w.entries)
 	// A page that a release brings.
 	commit := w.commit(map[string]*string{"releases/r1/api/survey/v1/answers.html": str("<p>x</p>")})
 	w.expect(1, "hides the file /api/survey/v1/answers.html", "plan", "--commit", commit, "--page", "releases/r1/api/survey/v1/answers.html")
@@ -383,9 +358,11 @@ func TestRule5(t *testing.T) {
 	w.approves("taker", w.changed("taker", func(e *function) { e.Routes = []string{"/api/survey/index"} }), taker)
 	for _, name := range []string{"/api/survey.html", "/api/survey/index.html"} {
 		files[name] = fileDigest([]byte("x"))
+		w.keep(first, w.entries)
 		w.expect(1, "hides the file "+name, general...)
 		delete(files, name)
 	}
+	w.keep(first, w.entries)
 	w.approves("taker", w.changed("taker", func(e *function) { e.Routes = []string{"/api/x", "/api/x"} }), taker)
 	w.expect(1, "functions taker and taker have the same route /api/x", general...)
 	w.approves("taker", taker)
@@ -566,7 +543,6 @@ func TestSettleAsksTheFunctions(t *testing.T) {
 	for _, closed := range []bool{true, false} {
 		w := newRulesWorld(t)
 		w.release(w.page()...)
-		w.keep(w.netlify.live, w.entries)
 		_, set := w.journalRecord()
 		set(func(r *record) { r.State = created })
 		w.commit(example(""))
@@ -586,7 +562,6 @@ func TestSettleAsksTheFunctions(t *testing.T) {
 func TestCheckAsksTheFunctions(t *testing.T) {
 	w := newRulesWorld(t)
 	w.release(w.page()...)
-	w.keep(w.netlify.live, w.entries)
 	w.expect(0, "are correct", "check")
 	w.netlify.replies = map[string]reply{"cleaner": {200, nil, "cleaned"}}
 	w.expect(1, "function cleaner: /.netlify/functions/cleaner: HTTP 200", "check")
@@ -649,7 +624,7 @@ func TestDraftOfPages(t *testing.T) {
 	}
 	// An open release of an earlier run is not the business of a draft.
 	w = newRulesWorld(t)
-	private(filepath.Join(w.dir, "state", settings.State.Journal), `{"tool":"sitepub","action":"publish","state":"started","previous":"`+first+`"}`+"\n")
+	w.line(record{Tool: pageTool, Action: actionPublish, State: started, Previous: first})
 	w.expect(1, "has no result yet", append([]string{"draft", "--confirm", strings.Repeat("0", 64)}, w.page()...)...)
 	if w.lastState().State != started || w.stopFile() != "" {
 		t.Error("a draft closed a release")
@@ -663,7 +638,6 @@ func TestWatchTellsAboutFunctions(t *testing.T) {
 		w.commit(example(""))
 		if published {
 			w.expect(0, "Live: ", watchArgs...)
-			w.keep(w.netlify.live, w.entries)
 		}
 		own := w.netlify.live
 		w.approves("taker", w.changed("taker", func(e *function) { e.Priority = 11 }))
@@ -688,7 +662,6 @@ func TestLinksToRoutes(t *testing.T) {
 	if slices.ContainsFunc(w.netlify.asked, func(r string) bool { return !strings.HasSuffix(r, "/cleaner") }) {
 		t.Errorf("the read-back asked %v", w.netlify.asked)
 	}
-	w.keep(w.netlify.live, w.entries)
 	for _, html := range []string{`<p><a href="/api/survey/v1/other">x</a></p>`, `<p><a href="/api/survey/v1/answers/">x</a></p>`, `<p><a href="/.netlify/functions/taker">x</a></p>`, `<p><img src="/api/survey/v1/answers"></p>`} {
 		w.expect(1, "neither live nor selected", append([]string{"plan"}, release(html)...)...)
 	}
@@ -707,7 +680,6 @@ func TestWayBack(t *testing.T) {
 		d.schedules = []any{}
 		w.keep(first, w.entries)
 		w.approves("cleaner", cleaner)
-		w.entries["cleaner"] = cleaner
 		return w
 	}
 	w := begin()
@@ -723,7 +695,6 @@ func TestWayBack(t *testing.T) {
 		t.Errorf("journal: %+v", last)
 	}
 	// Now its state exists, and nobody can take the cleaning back by hand.
-	w.keep(own, w.entries)
 	for _, args := range [][]string{{"rollback"}, {"rollback", "--back-despite", "cleaner"}} {
 		w.expect(1, "function cleaner may not disappear before", args...)
 	}
@@ -735,7 +706,6 @@ func TestWayBack(t *testing.T) {
 	if last := w.lastState(); last.Despite != "" {
 		t.Errorf("journal: %+v", last)
 	}
-	w.keep(w.netlify.live, w.entries)
 	w.expect(1, "--back-despite cleaner lifts nothing", append([]string{"plan", "--back-despite", "cleaner"}, w.page()...)...)
 	w.expect(1, "--back-despite cleaner lifts nothing", "rollback", "--back-despite", "cleaner")
 	w.expect(0, "Live again: "+own, "rollback")
@@ -775,8 +745,8 @@ func TestWayBackRules(t *testing.T) {
 	// No state, no way back.
 	w := newRulesWorld(t)
 	page := w.page()
-	w.states = []kept{}
 	w.keep(other, w.entries)
+	once(w.state("good/" + first + ".json"))
 	w.expect(1, "no kept state of deploy "+first, general...)
 	w.expect(1, "no kept state of deploy "+first, append([]string{"plan"}, page...)...)
 	w.expect(1, "no kept state of deploy "+first, append([]string{"plan", "--back-despite", "taker"}, page...)...)
@@ -785,7 +755,6 @@ func TestWayBackRules(t *testing.T) {
 	begin := func() *rulesWorld {
 		w := newRulesWorld(t)
 		w.release(w.page()...)
-		w.keep(w.netlify.live, w.entries)
 		return w
 	}
 	refused := func(w *rulesWorld, reason string, args ...string) {
@@ -797,8 +766,7 @@ func TestWayBackRules(t *testing.T) {
 		}
 	}
 	w = begin()
-	w.states = w.states[1:]
-	w.saveStates()
+	once(w.state("good/" + first + ".json"))
 	refused(w, "no kept state of deploy "+first)
 
 	// 1 and 2: its package was withdrawn since then.
@@ -809,9 +777,6 @@ func TestWayBackRules(t *testing.T) {
 		w.approves("taker", taker(w), w.entries["taker"])
 		out := w.expect(0, "~ taker", general...)
 		w.expect(0, "Live: ", "publish", "--functions", "--confirm", printRule.FindStringSubmatch(out)[1])
-		now := maps.Clone(w.entries)
-		now["taker"] = taker(w)
-		w.keep(w.netlify.live, now)
 		w.approves("taker", taker(w))
 	}
 	w = newRulesWorld(t)
@@ -854,8 +819,6 @@ func TestWayBackRules(t *testing.T) {
 	w.approves("taker", w.entries["taker"], w.changed("taker", func(e *function) { e.Priority = 11 }))
 	refused(w, `function "taker" is not the one that was sent last`)
 	w.approves("taker", w.changed("taker", func(e *function) { e.Priority = 11 }))
-	w.states = slices.DeleteFunc(w.states, func(s kept) bool { return s.Deploy != first })
-	w.saveStates()
 	refused(w, `function "taker" is not the one that was sent last`, "--back-despite", "taker")
 	w.approves("taker", w.entries["taker"])
 	d.config["taker"]["priority"] = 10

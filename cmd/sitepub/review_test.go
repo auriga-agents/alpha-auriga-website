@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"maps"
 	"net/http"
@@ -181,10 +182,27 @@ func (w *world) journalRecord() (record, func(func(*record))) {
 			from = i
 		}
 	}
+	before, _ := os.ReadFile(w.state("good/" + last.Deploy + ".json"))
 	return last, func(change func(*record)) {
 		r := last
 		change(&r)
+		if r.Action == actionPublish && r.inDoubt() && len(before) > 0 {
+			var one kept
+			check(json.Unmarshal(before, &one))
+			one.Deploy = ""
+			data := must(json.Marshal(one))
+			w.own("good/"+r.Print+".pending", data)
+			r.Good = sha(data)
+			once(w.state("good/" + last.Deploy + ".json"))
+		}
 		check(os.WriteFile(file, append([]byte(strings.Join(lines[:from], "\n")+"\n"), append(must(json.Marshal(r)), '\n')...), 0o600))
+	}
+}
+
+// once takes a file away that may be gone already.
+func once(name string) {
+	if err := os.Remove(name); err != nil && !errors.Is(err, os.ErrNotExist) {
+		panic(err)
 	}
 }
 
@@ -247,7 +265,7 @@ func TestReviewSettleFunctions(t *testing.T) {
 	}{
 		"unexpected":                  {field("n", "x"), true, "unexpected function"},
 		"twice":                       {functions(func(all []any) []any { return append(all, all[0]) }), true, "unexpected function"},
-		"missing":                     {functions(func(all []any) []any { return all[1:] }), true, "a function is missing"},
+		"missing":                     {functions(func(all []any) []any { return all[1:] }), true, "differs from the plan"},
 		"schedule twice":              {crons("chat", "chat"), true, "has two schedules"},
 		"schedule without a function": {crons("x"), true, "a schedule without a function"},
 		"own memory":                  {field("m", 2048), true, "its own region or memory"},
@@ -285,7 +303,6 @@ func TestReviewSettleFunctions(t *testing.T) {
 func TestReviewRollback(t *testing.T) {
 	for _, done := range []bool{true, false} {
 		w := newWorld(t)
-		w.keepAll()
 		w.release("--commit", w.commit(example("")), "--scope", "mip")
 		own := w.netlify.live
 		w.set("times", "unclearWait", "0s")
@@ -326,7 +343,6 @@ func TestReviewRollback(t *testing.T) {
 func TestReviewRollbackOfUnclear(t *testing.T) {
 	for _, state := range []string{started, created} {
 		w := newWorld(t)
-		w.keepAll()
 		w.release("--commit", w.commit(example("")), "--scope", "mip")
 		before := w.netlify.live
 		w.release("--commit", w.commit(second()), "--scope", "mip")

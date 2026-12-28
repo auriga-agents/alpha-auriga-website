@@ -21,6 +21,7 @@ const usage = `Usage: sitepub COMMAND [options]
   check    [--all]                                                      open the published files
   rollback                                                              restore the deploy before the last release
   resolve  --live DEPLOY                                                accept the live deploy after a person looked at it
+  adopt    --live DEPLOY                                                the same for one that no program has kept a state of
   watch    --scope NAME [--publish]                                     one automatic pass, a dry run by default
 
 plan, draft, publish and rollback take --back-despite FUNCTION: this run may take or keep a way back that is not allowed
@@ -108,7 +109,7 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 		flags.StringVar(&s.scope, "scope", "", "")
 		flags.BoolVar(&send, "publish", false, "")
 	case "rollback":
-	case "resolve":
+	case "resolve", "adopt":
 		flags.StringVar(&named, "live", "", "")
 	default:
 		return flag.ErrHelp
@@ -118,7 +119,7 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 	}
 	if *file == "" || *host == "" || name == "watch" && s.scope == "" || (name == "publish" || name == "draft") && !sha256Rule.MatchString(confirm) ||
 		functions && (s.commit != "" || len(s.pages) > 0 || s.scope != "") ||
-		name == "resolve" && !deployRule.MatchString(named) {
+		(name == "resolve" || name == "adopt") && !deployRule.MatchString(named) {
 		return flag.ErrHelp
 	}
 	c, err := loadConfig(*file, *host)
@@ -134,15 +135,14 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 			return err
 		}
 	}
-	if writes || name == "resolve" {
+	if writes || name == "resolve" || name == "adopt" {
 		release, err := a.lock()
 		if err != nil {
 			return err
 		}
 		defer release()
 	}
-	// resolve is the way out when a state is damaged, so it needs none.
-	if name != "watch" && name != "resolve" {
+	if name != "watch" {
 		if err := a.know(); err != nil {
 			return err
 		}
@@ -185,6 +185,8 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 		return a.rollback()
 	case "resolve":
 		return a.resolve(named)
+	case "adopt":
+		return a.adopt(named)
 	}
 	return a.watch(s.scope, send)
 }

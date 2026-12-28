@@ -58,7 +58,6 @@ func hostExample() (host map[string]any) {
 
 // The tests run this binary under other names as npm, tsc and Quarto. So the publisher starts real child processes.
 func TestMain(m *testing.M) {
-	keptStates = madeStates
 	switch filepath.Base(os.Args[0]) {
 	case "npm":
 		if !slices.Contains(os.Args, "--offline") {
@@ -72,7 +71,17 @@ func TestMain(m *testing.M) {
 		fakeQuarto()
 	case "late":
 		fakeLate()
-	case "sitepub": // the program itself, for tests that end it in the middle
+	case "sitepub": // the program itself, for tests that end it in the middle: before a change on the disk with this number
+		count, end := 0, os.Getenv("SITEPUB_END")
+		step = func(name string) {
+			if file := os.Getenv("SITEPUB_STEPS"); file != "" {
+				put(file, string(append(must(os.ReadFile(file)), name+"\n"...)))
+			}
+			if count++; fmt.Sprint(count) == end {
+				check(syscall.Kill(os.Getpid(), syscall.SIGKILL))
+				select {}
+			}
+		}
 		os.Exit(command(os.Args[1:], os.Stdout, os.Stderr))
 	default:
 		os.Exit(m.Run())
@@ -522,52 +531,55 @@ type world struct {
 	config  map[string]any // committed file
 	host    map[string]any // private file
 	out     bytes.Buffer
-	states  []kept // made ones, see keep
 }
 
-// madeStates gives the program the states that a test has made. A world without them is the real program before part D.
-// They are in a file, because some tests start the program as a process of its own.
-func madeStates(a *app, _ []record) (states []kept, err error) {
-	data, err := os.ReadFile(filepath.Join(filepath.Dir(a.config.host.State), "made.json"))
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil
-	}
-	return states, errors.Join(err, json.Unmarshal(data, &states))
-}
-
-// keep makes a state of a good release, with entries as the configuration has them.
+// keep makes the state of a good release and the line of the journal that names it, as the design describes them, and
+// without the code under test. The entries have the form of the configuration.
 func (w *world) keep(deploy string, entries map[string]function) {
-	one := kept{deploy, map[string]function{}}
-	for name, e := range entries {
-		one.Functions[name] = asLoaded(e)
+	w.netlify.Lock()
+	d := w.netlify.deploys[deploy]
+	if d == nil {
+		d = w.netlify.deploys[first]
 	}
-	w.states = append(slices.DeleteFunc(w.states, func(s kept) bool { return s.Deploy == deploy }), one)
-	w.saveStates()
+	one := kept{Format: 1, Deploy: deploy, Time: time.Now().UTC(), Tool: settings.State.PageTool, Files: maps.Clone(d.Files), Functions: map[string]function{}}
+	w.netlify.Unlock()
+	packages := map[string]string{}
+	for name, e := range entries {
+		one.Functions[name], packages[name] = asLoaded(e), e.Package
+		if data, err := os.ReadFile(filepath.Join(w.dir, "packages", e.Package+".zip")); err == nil {
+			w.own("packages/"+e.Package+".zip", data)
+		}
+	}
+	data := must(json.Marshal(one))
+	w.own("good/"+deploy+".json", data)
+	w.line(record{Time: one.Time, Tool: one.Tool, Action: actionResolve, State: accepted, Deploy: deploy, Good: sha(data), Manifest: digestOf([]any{one.Files, packages}), Settings: settingsDigest(one.Functions)})
+}
+
+// good reads the state of a deploy without the code under test.
+func (w *world) good(deploy string) (one kept) {
+	check(json.Unmarshal(must(os.ReadFile(w.state("good/"+deploy+".json"))), &one))
+	return one
+}
+
+func (w *world) state(name string) string { return filepath.Join(w.dir, "state", name) }
+
+// own writes a file of the state directory with the rights that the program wants.
+func (w *world) own(name string, data []byte) {
+	check(os.MkdirAll(filepath.Dir(w.state(name)), 0o700))
+	if err := os.Remove(w.state(name)); err != nil && !errors.Is(err, os.ErrNotExist) {
+		panic(err)
+	}
+	check(os.WriteFile(w.state(name), data, 0o600))
+}
+
+func (w *world) line(r record) {
+	old, _ := os.ReadFile(w.state(settings.State.Journal))
+	w.own(settings.State.Journal, append(append(old, must(json.Marshal(r))...), '\n'))
 }
 
 func asLoaded(e function) (loaded function) {
 	check(json.Unmarshal(must(json.Marshal(configEntry(e))), &loaded))
 	return loaded
-}
-
-func (w *world) saveStates() {
-	put(filepath.Join(w.dir, "made.json"), string(must(json.Marshal(w.states))))
-}
-
-// keepAll makes a state for every deploy that a test with the functions in Go can have.
-func (w *world) keepAll() {
-	entries, ids := map[string]function{}, []string{first, strings.Repeat("b", 24)}
-	for name := range settings.Functions.Approved {
-		entries[name] = asLoaded(goFunction(name))
-	}
-	for i := range 40 {
-		ids = append(ids, fmt.Sprintf("%024x", i), fmt.Sprintf("%s%02d", strings.Repeat("e", 22), i))
-	}
-	w.states = nil
-	for _, id := range ids {
-		w.states = append(w.states, kept{id, entries})
-	}
-	w.saveStates()
 }
 
 func (w *world) git(args ...string) string {
@@ -669,6 +681,7 @@ func newWorld(t *testing.T) *world {
 		"sandbox": map[string]any{"program": "/usr/bin/sandbox-exec", "read": []any{"/usr/lib", "/usr/bin", "/usr/share", "/bin", "/System", filepath.Join(dir, "bin"),
 			filepath.Dir(must(filepath.EvalSymlinks(must(os.Executable())))), configurationDir},
 			"sysctl": hostExample()["sandbox"].(map[string]any)["sysctl"]}}
+	w.keep(first, entries)
 	return w
 }
 
@@ -681,6 +694,14 @@ func goPackage(name string) []byte {
 	must(must(z.CreateHeader(head)).Write([]byte("\x7fELF " + name)))
 	check(z.Close())
 	return out.Bytes()
+}
+
+func goFunctions() map[string]function {
+	all := map[string]function{}
+	for name := range settings.Functions.Approved {
+		all[name] = goFunction(name)
+	}
+	return all
 }
 
 func goFunction(name string) function {

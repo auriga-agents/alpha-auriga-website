@@ -37,6 +37,8 @@ type record struct {
 	Commit   string            `json:"commit,omitempty"`
 	Print    string            `json:"fingerprint,omitempty"`
 	Manifest string            `json:"manifest,omitempty"` // digest of the complete file and function list
+	Settings string            `json:"settings,omitempty"` // digest of the settings of all functions
+	Good     string            `json:"good,omitempty"`     // digest of the kept state: of the pending one as long as there is no result
 	Scope    string            `json:"scope,omitempty"`
 	Tree     string            `json:"tree,omitempty"`
 	Sources  map[string]string `json:"sources,omitempty"`
@@ -92,6 +94,17 @@ func operations(journal []record) []record {
 					o.State = abandoned
 				}
 			}
+			if r.Good == "" { // from before the kept states
+				continue
+			}
+			at := len(all) - 1
+			for at >= 0 && (all[at].Deploy != r.Deploy || all[at].Action == actionRollback || all[at].State == abandoned || all[at].State == failed) {
+				at--
+			}
+			if at < 0 { // live, but no release: a rollback never takes it back
+				at, all = len(all), append(all, record{Time: r.Time, Tool: r.Tool, Action: actionResolve, State: live, Deploy: r.Deploy})
+			}
+			all[at].Good, all[at].Manifest, all[at].Settings = r.Good, r.Manifest, r.Settings
 		default:
 			at := len(all) - 1
 			for at >= 0 && !(all[at].Tool == r.Tool && all[at].Action == r.Action && all[at].inDoubt() && (all[at].Deploy == "" || all[at].Deploy == r.Deploy)) {

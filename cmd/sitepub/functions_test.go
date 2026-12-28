@@ -39,6 +39,7 @@ func newFunctionWorld(t *testing.T) *world {
 	fresh := newNetlify(nil, entries)
 	fresh.Close()
 	d.Functions, d.config, d.schedules, old.packages = fresh.deploys[first].Functions, fresh.deploys[first].config, fresh.deploys[first].schedules, fresh.packages
+	w.keep(first, entries)
 	return w
 }
 
@@ -83,6 +84,7 @@ func TestThePageReleaseKeepsTheLiveEntry(t *testing.T) {
 		fresh.Close()
 		d := w.netlify.deploys[first]
 		d.Functions, d.config, d.schedules, w.netlify.packages = fresh.deploys[first].Functions, fresh.deploys[first].config, fresh.deploys[first].schedules, fresh.packages
+		w.keep(first, all)
 		w.release("--commit", w.commit(map[string]*string{"en/about.qmd": str("---\ntitle: \"about\"\n---\n\nNew.\n")}), "--page", "en/about.qmd")
 		if now := w.netlify.deploys[w.netlify.live]; w.netlify.live == first || now.Functions["version"] != one.Package {
 			t.Errorf("entry %d: %s is live with %s", i, w.netlify.live, now.Functions["version"])
@@ -169,11 +171,17 @@ func TestEverySettingIsCompared(t *testing.T) {
 		"unknown field": {change("taker", "zz", "new"), "ok"},
 	}
 	w := newFunctionWorld(t)
+	copied := *w.netlify.deploys[first]
+	w.netlify.deploys["bbbbbbbbbbbbbbbbbbbbbbbb"] = &copied
+	entries := nodeFunctions()
+	for name := range settings.Functions.Approved {
+		entries[name] = goFunction(name)
+	}
+	w.keep("bbbbbbbbbbbbbbbbbbbbbbbb", entries)
 	w.write()
 	c := must(loadConfig(w.file("publisher.json"), w.file("host.json")))
 	n := must(connect(c, false))
-	copied := *w.netlify.deploys[first]
-	w.netlify.deploys["bbbbbbbbbbbbbbbbbbbbbbbb"] = &copied
+	n.kept = map[string]kept{"bbbbbbbbbbbbbbbbbbbbbbbb": w.good("bbbbbbbbbbbbbbbbbbbbbbbb")}
 	for name, one := range cases {
 		w.netlify.alter = one.alter
 		_, err := n.inventory("bbbbbbbbbbbbbbbbbbbbbbbb")

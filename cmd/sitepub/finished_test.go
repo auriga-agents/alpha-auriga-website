@@ -196,6 +196,7 @@ func TestEveryPage(t *testing.T) {
 		t.Error("pages are missing")
 	}
 	before := w.liveFiles()
+	w.keep(first, goFunctions())
 	w.release(append([]string{"--commit", w.commit(files)}, args...)...)
 	for name, data := range files {
 		if w.liveFile(strings.TrimPrefix(name, "releases/all")) != *data {

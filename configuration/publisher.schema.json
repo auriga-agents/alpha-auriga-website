@@ -457,6 +457,36 @@
           "type": "string",
           "pattern": "^(?:.+)$"
         },
+        "good": {
+          "description": "Directory of the states of good releases",
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_-]+)$"
+        },
+        "goodFile": {
+          "description": "State of a good release; {deploy} stands for its ID",
+          "type": "string",
+          "pattern": "^(?:\\{deploy\\}\\.[a-z]+)$"
+        },
+        "pendingFile": {
+          "description": "State of a release without a result; {fingerprint} stands for the one of its plan",
+          "type": "string",
+          "pattern": "^(?:\\{fingerprint\\}\\.[a-z]+)$"
+        },
+        "packages": {
+          "description": "Directory of the function packages that a kept state or the configuration names. It belongs to the program and is never the approved directory of the host file",
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_-]+)$"
+        },
+        "temporary": {
+          "description": "A file while it is written",
+          "type": "string",
+          "pattern": "^(?:\\{name\\}\\.[a-z]+)$"
+        },
+        "goodStates": {
+          "description": "So many of the newest states are kept; those of the live deploy, of the one before and of releases without a result always",
+          "type": "integer",
+          "minimum": 1
+        },
         "pageTool": {
           "description": "This program",
           "type": "string",
@@ -472,6 +502,12 @@
         "lock",
         "journal",
         "stop",
+        "good",
+        "goodFile",
+        "pendingFile",
+        "packages",
+        "temporary",
+        "goodStates",
         "pageTool",
         "overlayTool"
       ],

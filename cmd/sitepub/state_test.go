@@ -18,7 +18,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 )
 
 // The table "States of the journal" in DEPLOYER-DESIGN.md, for both programs on one server and one journal: every
@@ -54,17 +53,21 @@ type stateWorld struct {
 	*world
 	scenario
 	name    string
-	wait    string // unclearWait
+	wait    string   // unclearWait
+	env     []string // of a process of sitepub
 	child   *os.Process
 	overlay int
 	before  map[string]string // for each deploy that neither program made: what was live before it
 	other   string            // the last of them
 }
 
-// journalLines reads the journal without the code under test.
+// journalLines reads the journal without the code under test, and without the first line, with the state of the first deploy.
 func (w *stateWorld) journalLines() (lines []map[string]any) {
 	data, _ := os.ReadFile(filepath.Join(w.dir, "state", settings.State.Journal))
-	for _, line := range bytes.Split(bytes.TrimSpace(data), []byte("\n")) {
+	for i, line := range bytes.Split(bytes.TrimSpace(data), []byte("\n")) {
+		if i == 0 && bytes.Contains(line, []byte(first)) && bytes.Contains(line, []byte(accepted)) {
+			continue
+		}
 		var entry map[string]any
 		if json.Unmarshal(line, &entry) == nil && entry["action"] != "draft" {
 			lines = append(lines, entry)
@@ -138,19 +141,11 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 	if tool == settings.State.PageTool {
 		w.set("times", "unclearWait", w.wait)
 		if !child {
-			// Another test can start a process at this moment. Until its program runs, it holds a copy of the lock.
-			code, out := w.run(args...)
-			for range 1000 {
-				if code != exitBusy {
-					break
-				}
-				time.Sleep(10 * time.Millisecond)
-				code, out = w.run(args...)
-			}
-			return code, out
+			return w.run(args...)
 		}
 		w.write()
 		cmd = exec.Command(filepath.Join(w.dir, "bin/sitepub"), append([]string{args[0], "--config", w.file("publisher.json"), "--host", host}, args[1:]...)...)
+		cmd.Env = append(os.Environ(), w.env...)
 	} else {
 		w.write()
 		root := must(filepath.Abs("../.."))
@@ -248,6 +243,7 @@ func (w *stateWorld) recover() {
 		}
 		live := w.netlify.live
 		if code == 0 && !w.wrong() {
+			w.sound(w.name)
 			if code, out := w.step(overlayTool, w.publishOverlay()...); code != 0 || w.wrong() {
 				w.t.Errorf("%s: the other program is blocked: %s\n%s", w.name, out, history)
 			}
@@ -266,6 +262,8 @@ func (w *stateWorld) recover() {
 		theirs := strings.Contains(out, "of "+overlayTool)
 		tool, args := pageTool, []string{"rollback"}
 		switch {
+		case !w.wrong() && strings.Contains(out, "adopt --live "+live): // neither program has kept a state of it
+			args = []string{"adopt", "--live", live}
 		case !w.wrong() && (theirs || strings.Contains(out, "doubt")):
 			args = []string{"resolve", "--live", live}
 			if theirs {
@@ -378,7 +376,6 @@ func (w *stateWorld) mustRun(tool string, args ...string) {
 func newStateWorld(t *testing.T, s scenario, name string) (*stateWorld, []string) {
 	w := &stateWorld{world: newWorld(t), scenario: s, name: s.tool + " " + s.name + ", " + name, wait: "1h"}
 	private(filepath.Join(w.dir, "home/.openclaw/secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
-	w.keepAll()
 	w.set("times", "readBackWait", "0s") // one try, so that the number of requests does not depend on the clock
 	args := s.prepare(w)
 	w.netlify.damage, w.netlify.complete = s.damage, s.complete
@@ -670,6 +667,8 @@ func TestLostID(t *testing.T) {
 	w.calm()
 	w.wait = "1h" // nothing is left to wait for
 	w.expects(0, "", overlayTool, w.publishOverlay()...)
+	w.expects(3, "then use adopt --live "+w.netlify.live, pageTool, watchArgs...) // tools/deploy.py keeps no states yet
+	w.expects(0, "Accepted", pageTool, "adopt", "--live", w.netlify.live)
 	w.expects(0, "Live: ", pageTool, watchArgs...)
 
 	w, _ = newStateWorld(t, bad, "lost way back")

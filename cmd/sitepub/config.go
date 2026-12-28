@@ -108,8 +108,12 @@ type config struct {
 		Removed  map[string][]string   // packages that the next function release takes away
 	}
 	Repository struct{ Remote, Branch, ShellCommit string }
-	State      struct{ Lock, Journal, Stop, PageTool, OverlayTool string }
-	Languages  []language
+	State      struct {
+		Lock, Journal, Stop, PageTool, OverlayTool       string
+		Good, GoodFile, PendingFile, Packages, Temporary string
+		GoodStates                                       int
+	}
+	Languages []language
 	// Links between the languages
 	LanguageMenu   struct{ HomeMark, Link, Replacement string }
 	Sources        []source
@@ -297,6 +301,18 @@ func loadConfig(file, hostFile string) (config, error) {
 	}
 	if err := c.checkFunctions(); err != nil {
 		return c, err
+	}
+	// Tidying up takes files away, so it may never meet the approved packages of a person.
+	own, err := realPath(filepath.Join(c.host.State, c.State.Packages))
+	if err != nil {
+		return c, err
+	}
+	approved, err := realPath(c.host.Packages)
+	if err != nil {
+		return c, err
+	}
+	if within(own, approved) || within(approved, own) {
+		return c, refuse("the approved packages need a directory of their own, not the one of the program in the state directory")
 	}
 	c.dir = dir
 	for name, s := range c.Scopes {

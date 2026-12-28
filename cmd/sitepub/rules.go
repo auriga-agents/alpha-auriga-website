@@ -34,51 +34,10 @@ func (d *deadline) UnmarshalJSON(data []byte) (err error) {
 
 // A probe is one GET request to a function, with the answer that it must get.
 type probe struct {
-	Address string
-	Status  int
-	Headers map[string]string
-	Body    string
-}
-
-// A kept state is what this computer still knows of a good release. Netlify does not know keepUntil and probe.
-type kept struct {
-	Deploy    string
-	Functions map[string]function // complete entries
-}
-
-// keptStates returns the kept states of this site, or nil if the program keeps none. That is so before part D: what needs
-// a state is refused, and page releases go on without one.
-var keptStates = func(*app, []record) ([]kept, error) { return nil, nil }
-
-var errNoStates = refuse("this program keeps no states of good releases yet, so it can neither release functions nor decide about a way back")
-
-// know reads the kept states. With them, a function may be live that is not approved any more: one with its package in
-// `removed` whose time is over, and the one that --back-despite names.
-func (a *app) know() error {
-	journal, err := a.journal()
-	if err != nil {
-		return err
-	}
-	if a.states, err = keptStates(a, journal); err != nil {
-		return err
-	}
-	if a.states == nil {
-		if a.despite != "" {
-			return errNoStates
-		}
-		return nil
-	}
-	n, now := a.netlify, time.Now()
-	n.kept, n.leaving = map[string]kept{}, map[string][]function{}
-	for _, s := range a.states {
-		n.kept[s.Deploy] = s
-		for name, f := range s.Functions {
-			if name == a.despite || a.config.isRemoved(name, f) && !guarded(a.states, name, now) {
-				n.leaving[name] = append(n.leaving[name], f)
-			}
-		}
-	}
-	return nil
+	Address string            `json:"address"`
+	Status  int               `json:"status"`
+	Headers map[string]string `json:"headers"`
+	Body    string            `json:"body"`
 }
 
 func (c *config) isRemoved(name string, f function) bool {
@@ -228,17 +187,13 @@ func checkClock(journal []record, now time.Time) error {
 	return nil
 }
 
-// checkFunctionRules applies the rules to a plan before anything is sent. Without kept states only those hold that need
-// none; the live functions are approved then, because the inventory takes no others.
+// checkFunctionRules applies the rules to a plan before anything is sent.
 func (a *app) checkFunctionRules(p *plan, journal []record) error {
 	if err := a.config.checkRoutes(p.Want); err != nil {
 		return err
 	}
 	if err := a.config.checkLimits(p.Want.Entries); err != nil {
 		return err
-	}
-	if a.states == nil {
-		return nil
 	}
 	now := time.Now()
 	if err := checkClock(journal, now); err != nil {
@@ -252,19 +207,20 @@ func (a *app) checkFunctionRules(p *plan, journal []record) error {
 	if err := checkGuarded(a.states, p.Want.Entries, now); err != nil {
 		return err
 	}
-	return a.wayBack(p.Previous, p.Want.Entries)
+	return a.wayBack(p.Previous, p.Want.Entries, false)
 }
 
 // wayBack says whether a deploy may be live again: rules 1, 2, 4 and 7 on its kept state. Rule 8 is a part of every
 // inventory. next has the functions of a release that is not live yet; a rollback by hand has none, because the states
-// know the live ones. --back-despite lifts rules 1, 2 and 4 for one function, and never the time of a kept state.
-func (a *app) wayBack(id string, next map[string]function) error {
+// know the live ones. --back-despite lifts rules 1, 2 and 4 for one function, and never the time of a kept state. lifted
+// says that it has already lifted something, see mayReturn.
+func (a *app) wayBack(id string, next map[string]function, lifted bool) error {
 	back, found := a.netlify.kept[id]
 	if !found {
 		return refuse("no kept state of deploy %s, so there is no way back to it", id)
 	}
 	wrong := func(err error) error { return fmt.Errorf("no way back to %s: %w", id, err) }
-	now, lifted := time.Now(), false
+	now := time.Now()
 	if err := a.config.checkLimits(back.Functions); err != nil {
 		return wrong(err)
 	}
@@ -309,9 +265,6 @@ func (a *app) planFunctions() (*plan, error) {
 	previous, live, journal, err := a.base()
 	if err != nil {
 		return nil, err
-	}
-	if a.states == nil {
-		return nil, errNoStates
 	}
 	p := &plan{Site: a.config.Site.ID, Previous: previous, Despite: a.despite, Want: inventory{live.Files, map[string]string{}, map[string]function{}}}
 	names := map[string]bool{}

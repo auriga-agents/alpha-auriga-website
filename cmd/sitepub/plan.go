@@ -93,7 +93,7 @@ func (a *app) pushed(repo repository, commit string, branches []string) (id stri
 	return id, nil
 }
 
-// base reads what every plan starts from: the live deploy and the journal, in a state that is certain.
+// base reads what every plan starts from: the live deploy with its kept state and the journal, when both are certain.
 func (a *app) base() (previous string, live inventory, journal []record, err error) {
 	if err = a.know(); err != nil {
 		return
@@ -101,13 +101,14 @@ func (a *app) base() (previous string, live inventory, journal []record, err err
 	if previous, err = a.netlify.published(); err != nil {
 		return
 	}
-	if live, err = a.netlify.inventory(previous); err != nil {
-		return
-	}
 	if journal, err = a.journal(); err != nil {
 		return
 	}
-	return previous, live, journal, a.clear(journal, previous)
+	if err = a.clear(journal, previous); err != nil {
+		return
+	}
+	live, err = a.known(previous)
+	return
 }
 
 func (a *app) plan(s selection) (*plan, error) {
@@ -162,10 +163,10 @@ func (a *app) plan(s selection) (*plan, error) {
 		return nil, err
 	}
 	if err := a.checkFunctionRules(result, journal); err != nil {
-		return nil, err
+		return nil, concern{err}
 	}
 	if result.packages, err = a.config.packages(live.Entries); err != nil {
-		return nil, err
+		return nil, concern{err}
 	}
 	result.Print = result.fingerprint()
 	return result, nil

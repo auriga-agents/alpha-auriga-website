@@ -180,6 +180,12 @@
     "lock": "site.lock",
     "journal": "journal.jsonl",
     "stop": "STOP",
+    "good": "good",
+    "goodFile": "{deploy}.json",
+    "pendingFile": "{fingerprint}.pending",
+    "packages": "packages",
+    "temporary": "{name}.new",
+    "goodStates": 5,
     "pageTool": "sitepub",
     "overlayTool": "tools/deploy.py"
   },

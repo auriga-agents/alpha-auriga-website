@@ -44,7 +44,7 @@ type netlify struct {
 	client *http.Client
 	write  bool // false: only GET
 
-	kept    map[string]kept       // the states of good releases by deploy; nil: the program keeps none
+	kept    map[string]kept       // the states of good releases by deploy
 	leaving map[string][]function // entries that may be live and are not approved any more
 }
 
@@ -248,8 +248,7 @@ func (n *netlify) inventory(id string) (inventory, error) {
 		delete(crons, name)
 		result.Functions[name], result.Entries[name] = entry.Package, entry
 	}
-	// Without a state only the configuration says which functions there are. A new deploy is compared with its plan.
-	if n.kept == nil && len(result.Functions) != len(known.Approved) || kept && len(result.Functions) != len(last.Functions) {
+	if kept && len(result.Functions) != len(last.Functions) { // a new deploy is compared with its plan
 		return result, disapprove("a function is missing in deploy %s", id)
 	}
 	if len(crons) > 0 {
@@ -279,6 +278,9 @@ func (n *netlify) inventory(id string) (inventory, error) {
 		if result.Files[core] == "" {
 			return result, refuse("incomplete inventory of deploy %s: no %s", id, core)
 		}
+	}
+	if kept && !maps.Equal(result.Files, last.Files) {
+		return result, disapprove("deploy %s has other files than its kept state", id)
 	}
 	return result, nil
 }

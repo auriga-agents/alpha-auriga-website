@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"maps"
 	"net/http"
 	"os"
@@ -9,7 +8,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 )
@@ -169,6 +167,7 @@ func TestPackages(t *testing.T) {
 	put(file, "other")
 	w.expect(1, "not the published one", "plan", "--commit", commit, "--scope", "mip")
 	check(os.Remove(file))
+	check(os.RemoveAll(w.state("packages")))
 	w.expect(1, "no approved package", "plan", "--commit", commit, "--scope", "mip")
 	put(file+".other", string(goPackage("chat")))
 	check(os.Symlink(file+".other", file)) // the right bytes, but a link
@@ -407,6 +406,7 @@ func TestMovedProduction(t *testing.T) {
 	moved.Files["/about.html"] = strings.Repeat("a", 40)
 	w.netlify.deploys[other] = &moved
 	w.netlify.live = other
+	w.keep(other, goFunctions())
 	w.expect(1, "not the confirmed one", append([]string{"publish", "--confirm", confirm}, args...)...)
 	if w.creates() != 0 {
 		t.Error("a run with an old plan wrote something")
@@ -497,14 +497,12 @@ func TestOpenRelease(t *testing.T) {
 	commit := w.commit(example(""))
 	w.release("--commit", commit, "--scope", "mip")
 	journal := filepath.Join(w.dir, "state", settings.State.Journal)
-	var last record
-	lines := strings.Split(strings.TrimSpace(string(must(os.ReadFile(journal)))), "\n")
-	check(json.Unmarshal([]byte(lines[len(lines)-1]), &last))
+	_, set := w.journalRecord()
 	open := func(change func(*record)) {
-		r := last
-		r.State, r.Deploy = started, ""
-		change(&r)
-		put(journal, string(must(json.Marshal(r)))+"\n")
+		set(func(r *record) {
+			r.State, r.Deploy = started, ""
+			change(r)
+		})
 	}
 	// It is live: the run only completes the journal.
 	open(func(*record) {})
@@ -583,7 +581,6 @@ func TestStopAndWayBack(t *testing.T) {
 
 func TestRollback(t *testing.T) {
 	w := newWorld(t)
-	w.keepAll()
 	w.expect(1, "no release of this program", "rollback")
 	w.release("--commit", w.commit(example("")), "--scope", "mip")
 	own := w.netlify.live
@@ -603,7 +600,6 @@ func TestRollback(t *testing.T) {
 // a plan builds on it, and the own rollback works as before.
 func TestReleaseComesBackFromTheOtherProgram(t *testing.T) {
 	w := newWorld(t)
-	w.keepAll()
 	w.release("--commit", w.commit(example("")), "--scope", "mip")
 	own, other := w.netlify.live, strings.Repeat("b", 24)
 	journal := w.dir + "/state/" + settings.State.Journal
@@ -663,6 +659,7 @@ func TestSettingsOfTheSite(t *testing.T) {
 
 func TestCommandLine(t *testing.T) {
 	w := newWorld(t)
+	before := string(must(os.ReadFile(w.state(settings.State.Journal))))
 	for _, args := range [][]string{{"plan", "extra"}, {"publish", "--commit", "a"}, {"watch"}, {"unknown"}, {"plan", "--confirm", "x"}} {
 		if code, _ := w.run(args...); code != exitUsage {
 			t.Errorf("%v: code %d", args, code)
@@ -671,7 +668,7 @@ func TestCommandLine(t *testing.T) {
 	w.expect(1, "name pages or a scope", "plan", "--commit", w.shell)
 	w.expect(1, `no scope "all"`, "watch", "--scope", "all")
 	w.expect(1, "name pages or a scope", "plan", "--commit", w.shell, "--scope", "mip", "--page", "en/about.qmd")
-	if err := syscall.Access(filepath.Join(w.dir, "state", settings.State.Journal), 0); err == nil {
+	if string(must(os.ReadFile(w.state(settings.State.Journal)))) != before {
 		t.Error("a plan wrote a journal")
 	}
 }

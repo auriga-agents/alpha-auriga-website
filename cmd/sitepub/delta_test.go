@@ -36,6 +36,9 @@ func TestSameStates(t *testing.T) {
 			case "resolve":
 				r.State = "accepted"
 			}
+			if r.Action != "resolve" { // tools/deploy.py does not know these fields yet, and they change nothing
+				r.Good, r.Settings, r.Despite = pick("", "x"), pick("", "x"), pick("", "x")
+			}
 			journal = append(journal, r)
 		}
 		journals = append(journals, journal)
@@ -506,14 +509,12 @@ func TestInDoubt(t *testing.T) {
 	w.netlify.hook, w.netlify.damage = nil, ""
 	w.lift()
 	blocked(w, commit)
-	w.keepAll()
 	w.expect(0, "Live again: "+first, "rollback")
 	w.lift()
 	w.expect(0, "Live: ", watchArgs...)
 
 	// An open release without an ID does not take a deploy that the journal knows as one of the other program.
 	w = newWorld(t)
-	w.keepAll()
 	w.commit(finished())
 	w.expect(0, "Live: ", watchArgs...)
 	_, set = w.journalRecord()
@@ -530,7 +531,6 @@ func TestInDoubt(t *testing.T) {
 // Without a stop file and without a journal entry on the disk, no rollback is sent.
 func TestNoStopFile(t *testing.T) {
 	w := newWorld(t)
-	w.keepAll()
 	w.commit(finished())
 	w.expect(0, "Live: ", watchArgs...)
 	own := w.netlify.live
@@ -552,7 +552,6 @@ func TestNoStopFile(t *testing.T) {
 // N-03: a release or rollback that had no effect changes nothing. The release before it counts again.
 func TestAbandoned(t *testing.T) {
 	w := newWorld(t)
-	w.keepAll()
 	w.commit(finished())
 	w.expect(0, "Live: ", watchArgs...)
 	own := w.netlify.live
