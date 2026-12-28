@@ -20,6 +20,7 @@ from tools import settings
 
 ROOT = Path(__file__).resolve().parents[1]
 CHOSEN = ('radio', 'select')
+TIME = '{time}'
 
 
 def require(condition, reason):
@@ -159,30 +160,33 @@ class Survey:
     def name(self, *parts):
         return '-'.join((self.page['idPrefix'], *parts))
 
+    def hints(self, q):
+        return [*q['help'], *([self.own['shortHelp']] if q['control'] not in CHOSEN and q['choices'] else [])]
+
     def question_html(self, q, lang, number):
         """One group: question, help, choices or text field, and a way to take an answer back."""
         name, said = q['id'], []
         legend = self.name(name, 'question')
         shown = f'<span class="number">{number}.</span> ' if number else ''
+        control, writes = q['control'], q['control'] not in CHOSEN
         body = [f'<legend id="{legend}">{shown}{self.say(q["text"], lang)}</legend>']
-        for i, text in enumerate(q['help']):
+        for i, text in enumerate(self.hints(q)):
             said.append(self.name(name, 'help', str(i)))
             body.append(f'<p class="help" id="{said[-1]}">{self.say(text, lang)}</p>')
         none = [['', self.say(text, lang)] for text in q['none']]
         rows = [*([escape(code), escape(self.fill(text, lang), quote=False)] for code, text in self.choices(q, lang)), *none]
         described = f' aria-describedby="{" ".join(said)}"' if said else ''
-        control = q['control']
         if control == CHOSEN[1]:
             options = ''.join(f'<option value="{code}">{text}</option>' for code, text in [['', self.own_text('choose', lang)], *rows])
             body.append(f'<select id="{self.name(name)}" aria-labelledby="{legend}">{options}</select>')
-        elif control != CHOSEN[0]:
+        elif writes:
             attributes = f'id="{self.name(name)}" aria-labelledby="{legend}"{described} maxlength="{self.limit(q)}"'
             body.append(f'<input type="text" {attributes}>' if q['choices'] else f'<textarea {attributes}></textarea>')
         if control != CHOSEN[1]:
             body += [f'<label class="choice"><input type="radio" name="{self.name(name)}" value="{code}"> <span>{text}</span></label>' for code, text in rows]
         if control == CHOSEN[0] and not none:
             body.append(f'<button type="button" class="remove" data-remove disabled>{self.own_text("remove", lang)}</button>')
-        return f'<fieldset id="{self.name(name, "group")}" data-question="{name}"{described}>' + '\n'.join(body) + '</fieldset>'
+        return f'<fieldset id="{self.name(name, "group")}" data-question="{name}"{"" if writes else described}>' + '\n'.join(body) + '</fieldset>'
 
     def notice_html(self, lang):
         return '\n'.join(f'<p>{self.say(text, lang)}</p>' for text in self.texts['notice']['paragraphs'])
@@ -195,7 +199,7 @@ class Survey:
         for number, source in enumerate(shown['sources'], 1):
             text = self.rich({lang: source['text']}, lang, [], ' lang="en"')
             note = ''.join(f'. {self.say(note, lang)}' for note in source['note'])
-            out.append(f'<li id="{self.name("source", str(number))}">{text}, {self.link(source["address"], escape(source["address"]))}{note}</li>')
+            out.append(f'<li id="{self.name("source", str(number))}" tabindex="-1">{text}, {self.link(source["address"], escape(source["address"]))}{note}</li>')
         return '\n'.join([*out, '</ol>'])
 
     def handed(self, lang):
@@ -207,8 +211,12 @@ class Survey:
             'language': lang, 'locale': self.languages[lang]['locale'], 'timeFormat': page['timeFormat'], 'noKind': page['noKind'], 'enough': self.texts['enough'],
             'finishes': page['finishes'], 'returns': page['returns'], 'unclear': page['unclear'],
             'messages': {part: {result: [text(name) for name in said[part]] for result, said in page['results'].items()} for part in parts},
-            'withoutTime': text('sendAgain'), 'empty': {'first': text('nothingChosen'), 'second': text('secondEmpty')}, 'tooLong': text('tooLong'),
+            'withoutTime': {text(name): self.without_time(text(name), lang) for name in self.texts['messages'] if TIME in text(name)}, 'empty': {'first': text('nothingChosen'), 'second': text('secondEmpty')}, 'tooLong': text('tooLong'),
             'sending': text('sending'), 'tried': {'first': text('previewFirst'), 'second': text('previewSecond')}}
+
+    def without_time(self, text, lang):
+        """A message about a limit if nobody knows how long it holds: the sentence with the time gives way to one without it."""
+        return ' '.join([*(sentence for sentence in re.split(r'(?<=\.) ', text) if TIME not in sentence), self.own['later'][lang]])
 
     def script_html(self, lang):
         data = json.dumps(self.handed(lang), ensure_ascii=False).replace('<', '\\u003c')
@@ -228,7 +236,7 @@ class Survey:
         missing = f'<p class="missing" data-missing>{own("scriptMissing")}</p>'
         note = f'<p class="preview">{own("previewButton")}</p>' if preview else ''
         button = lambda name: f'<button type="button" class="send" data-send disabled>{own("previewSend" if preview else name)}</button>'
-        said = lambda part: f'<p class="progress" role="status" data-progress="{part}"></p>\n<div class="message" data-said="{part}" tabindex="-1" hidden></div>'
+        said = lambda part: f'<p class="on-its-way" role="status" data-progress="{part}"></p>\n<div class="message" data-said="{part}" tabindex="-1" hidden></div>'
         title, notice = self.say(texts['notice']['title'], lang), self.notice_html(lang)
         out = [head]
         if preview:
@@ -261,24 +269,26 @@ class Survey:
     # ── Text copy and search of the site: what a visitor sees at first ───
 
     def opening(self, lang):
-        """The paragraphs in front of the questions, or all that a closed page says."""
+        """What stands above the title of the notice, and the paragraphs of the notice, or all that a closed page says."""
         if self.page['state'] == 'closed':
-            return [self.own['closedPage'][lang], self.fill(self.results_text()[lang], lang)]
+            return [], [self.own['closedPage'][lang], self.fill(self.results_text()[lang], lang)]
         top = [self.own['previewTop'][lang]] if self.page['state'] == 'preview' else []
-        return [*top, *(self.fill(text[lang], lang) for text in self.texts['notice']['paragraphs'])]
+        return top, [self.fill(text[lang], lang) for text in self.texts['notice']['paragraphs']]
 
     def search_text(self, lang):
-        return '\n'.join(self.opening(lang))
+        top, rest = self.opening(lang)
+        return '\n'.join([*top, *rest])
 
     def markdown(self, lang):
-        opening = '\n\n'.join(self.opening(lang))
+        opening = self.opening(lang)
         if self.page['state'] == 'closed':
-            return opening + '\n'
-        out = [opening]
+            return '\n\n'.join(opening[1]) + '\n'
+        top, rest = opening
+        out = [*top, f'## {self.texts["notice"]["title"][lang]}', *rest]
 
         def ask(q, number):
             out.append(f'### {f"{number}. " if number else ""}{q["text"][lang]}')
-            out.extend(self.fill(text[lang], lang) for text in q['help'])
+            out.extend(self.fill(text[lang], lang) for text in self.hints(q))
             rows = [*(self.fill(text, lang) for _, text in self.choices(q, lang)), *(text[lang] for text in q['none'])]
             if rows:
                 out.append(' · '.join(rows) if q['control'] == CHOSEN[1] else '\n'.join(f'- {row}' for row in rows))
@@ -326,7 +336,7 @@ class Survey:
         choices = {lang: self.choices(q, lang) for lang in self.languages}
         words = {lang: dict(rows) for lang, rows in choices.items()}
         ids = [code for code, _ in choices[next(iter(self.languages))]]
-        return {'id': q['id'], 'text': q['text'], 'help': q['help'], 'choices': [{'id': code, 'text': {lang: words[lang][code] for lang in self.languages}} for code in ids], 'none': q['none']}
+        return {'id': q['id'], 'text': q['text'], 'help': self.hints(q), 'choices': [{'id': code, 'text': {lang: words[lang][code] for lang in self.languages}} for code in ids], 'none': q['none']}
 
     def description(self):
         c, texts = self.config, self.texts

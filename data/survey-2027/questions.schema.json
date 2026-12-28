@@ -1166,6 +1166,9 @@
         "send",
         "sending",
         "tooLong",
+        "shortHelp",
+        "secondAgain",
+        "later",
         "sourcesTitle",
         "sendSecond",
         "skip",
@@ -1410,6 +1413,60 @@
           }
         },
         "tooLong": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "shortHelp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "secondAgain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "later": {
           "type": "object",
           "additionalProperties": false,
           "required": [

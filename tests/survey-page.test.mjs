@@ -14,8 +14,8 @@ try { ({chromium} = createRequire(import.meta.url)('playwright')) } catch { /* r
 const skip = chromium ? false : 'needs Playwright: NODE_PATH=DIR/node_modules'
 
 const ORIGIN = 'https://survey.test'
-const SIZES = [{width: 390, height: 844}, {width: 820, height: 1180}, {width: 1280, height: 900}, {width: 1180, height: 820}]
-const LANDSCAPE = SIZES[3]
+const SIZES = [{width: 390, height: 844}, {width: 820, height: 1180}, {width: 1280, height: 900}, {width: 1180, height: 820}, {width: 320, height: 568}]
+const LANDSCAPE = SIZES[3], NARROW = SIZES[4]
 const LANGS = ['en', 'de']
 const TOUCH = 44
 const texts = JSON.parse(readFileSync('data/survey-2027/questions.json'))
@@ -24,7 +24,16 @@ const {proposed: own, messages} = texts
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml'}
 const RETRY = '2027-02-02T00:00:00Z'
 const shots = process.env.SURVEY_SHOTS
-let site, browser
+let site, browser, keeper
+
+// The theme of the website as plain CSS, from its own source, so that a new colour or picture also counts here.
+const theme = () => {
+  const old = existsSync('styles.css'), brand = old ? '' : readFileSync('_brand.yml', 'utf8')
+  const colours = Object.fromEntries([...brand.matchAll(/^ +([a-z-]+): "(#[0-9a-f]{6})"/gim)].map(([, name, value]) => [name, value]))
+  const parts = name => [1, 3, 5].map(at => parseInt(colours[name].slice(at, at + 2), 16)).join(', ')
+  return readFileSync(old ? 'styles.css' : 'theme.scss', 'utf8').replace(/@font-face\s*\{[^}]*\}/g, '').replace(/^(?:\/\/|\$).*$/gm, '')
+    .replace(/rgba\(\$brand-([a-z-]+)/g, (_, name) => `rgba(${parts(name)}`).replace(/\$brand-([a-z-]+)/g, (_, name) => colours[name]).replace(/#\{(.*?)\}/g, '$1')
+}
 
 before(async () => {
   if (skip) return
@@ -40,22 +49,25 @@ before(async () => {
       mkdirSync(dir, {recursive: true})
       writeFileSync(join(dir, 'survey.html'), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'"><title>Survey</title><link rel="icon" href="data:,">
-<style>:root{--clr-link:#8cb4ff;--clr-border:#777;--clr-panel:#333;--clr-panel-solid:#2b3035;--clr-text-main:#dce4eb;--clr-text-light:#e0e0e0;--radius:4px}
-*{box-sizing:border-box}body{margin:0;padding:12px;background:#1a1a1a;color:#dce4eb;font:16px/1.5 sans-serif}a{color:#8cb4ff}</style></head>
-<body><nav><a hreflang="en" href="/survey.html">English</a> <a hreflang="de" href="/de/survey.html">Deutsch</a></nav><main>${part}</main></body></html>`)
+<style>*{box-sizing:border-box}.progress{display:flex;height:16px}body{margin:0;padding:26px;font:16px/1.5 sans-serif}\n${theme()}</style></head>
+<body><script>addEventListener('DOMContentLoaded', () => document.querySelectorAll('a[href^="#"]').forEach(a => { a.href = 'survey.html' + a.getAttribute('href') }))</script><nav><a hreflang="en" href="/survey.html">English</a> <a hreflang="de" href="/de/survey.html">Deutsch</a></nav><main>${part}</main></body></html>`)
     }
   }
+  if (!built) for (const state of ['preview', 'open']) for (const lang of ['', 'de']) cpSync('images/inanna-background.webp', join(site, state, lang, 'images/inanna-background.webp'))
   for (const state of ['preview', 'open']) for (const lang of ['', 'de']) cpSync('js/survey-2027.js', join(site, state, lang, 'survey-2027.js'))
   for (const lang of ['', 'de']) cpSync('tests/survey-2027-stand-in.mjs', join(site, 'open', lang, 'seal.js'))
   browser = await chromium.launch()
+  // Only the complete browser keeps a page that somebody leaves.
+  keeper = await chromium.launch({channel: 'chromium', ignoreDefaultArgs: ['--disable-back-forward-cache']})
 })
 after(async () => {
   await browser?.close()
+  await keeper?.close()
   if (site) rmSync(site, {recursive: true})
 })
 
-const open = async (state, lang, {size = SIZES[0], results = [], without = [], ...more} = {}) => {
-  const context = await browser.newContext({viewport: size, hasTouch: size.width < 1000, locale: lang, serviceWorkers: 'block', ...more})
+const open = async (state, lang, {size = SIZES[0], results = [], without = [], keeps = false, ...more} = {}) => {
+  const context = await (keeps ? keeper : browser).newContext({viewport: size, hasTouch: size.width < 1000, locale: lang, serviceWorkers: 'block', ...more})
   const requests = [], problems = []
   await context.route('**/*', route => {
     const url = new URL(route.request().url()), file = join(site, state, url.pathname)
@@ -65,7 +77,9 @@ const open = async (state, lang, {size = SIZES[0], results = [], without = [], .
     problems.push(route.request().url())
     return route.fulfill({status: 404, body: ''})
   })
-  await context.addInitScript(all => { globalThis.surveyStandIn = {results: all, calls: []} }, results)
+  await context.addInitScript(all => { globalThis.surveyStandIn = {results: all, calls: []}
+    addEventListener('pageshow', event => { globalThis.surveyKept = event.persisted })
+  }, results)
   const page = await context.newPage()
   page.setDefaultTimeout(8000)
   page.on('pageerror', error => { if (!without.length) problems.push(error.message) })
@@ -91,6 +105,9 @@ const spoken = async (page, part) => (await said(page, part).locator('p').allInn
 const focused = place => place.evaluate(element => element === document.activeElement)
 const stored = page => page.evaluate(async () => [{...localStorage}, {...sessionStorage}, document.cookie.split('; ').sort(), (await indexedDB.databases()).length, JSON.stringify(history.state)])
 const first = texts.questions[0]
+const inWords = (name, lang) => messages[name][lang].replace('{burstSeconds}', settings.burstSeconds)
+// A message about a limit without its sentence about the time
+const withoutTime = (name, lang) => [...inWords(name, lang).split(/(?<=\.) /).filter(sentence => !sentence.includes('{time}')), own.later[lang]].join(' ')
 const arrived = {result: 'arrived', retryAt: null}
 
 const each = (name, run) => test(name, {skip}, run)
@@ -114,7 +131,7 @@ each('small screens: no sideways scrolling, large targets, every state', async (
       assert.deepEqual([found.outside, found.cut, found.small], [[], [], []], `${state} ${lang} ${size.width}`)
     }
     const picture = async (name, place) => {
-      if (!shots || state !== 'preview' || size === LANDSCAPE && !/^[12]-/.test(name)) return
+      if (!shots || state !== 'preview' || size === LANDSCAPE && !/^[12]-/.test(name) || size === NARROW && !/^[14]-/.test(name)) return
       mkdirSync(shots, {recursive: true})
       if (place) await place.evaluate(e => e.scrollIntoView())
       await page.screenshot({path: join(shots, `${lang}-${size.width}-${name}.png`), fullPage: !place})
@@ -333,17 +350,21 @@ each('the details follow the kind, and only those of this kind are handed over',
 each('each result of send has its message, the focus, and the same entry again', async () => {
   const names = {pause: 'shortPause', network: 'limitNetwork', survey: 'limitSurvey', closed: 'surveyClosed', paused: 'surveyPaused', again: 'sendAgain', unknown: 'notSure'}
   for (const lang of LANGS) {
-    const results = [...Object.keys(names).map(result => ({result, retryAt: RETRY})), {result: 'something new'}, 'throw', {result: 'network'}, arrived]
-    const want = [...Object.values(names), 'notSure', 'notSure', 'sendAgain', 'firstArrived']
+    const results = [...Object.keys(names).map(result => ({result, retryAt: RETRY})), {result: 'something new'}, 'throw', null, undefined, {}, {result: 'toString'}, {result: '__proto__'}, {result: 'network'}, {result: 'survey', retryAt: 'soon'}, arrived]
+    const want = [...Object.values(names), ...Array(7).fill('notSure'), 'limitNetwork', 'limitSurvey', 'firstArrived'], timed = Object.keys(names).length
     const {page, calls, close} = await open('open', lang, {results, timezoneId: 'Europe/Berlin'})
     await choose(page, first.id, 'yes_future')
     for (const [i, name] of want.entries()) {
       await sendButton(page, 'first').click()
       await page.waitForFunction(n => globalThis.surveyStandIn.calls.length === n && !document.querySelector('[data-said=first]').hidden, i + 1)
       const time = {en: /February 2 at 01:00\sAM/, de: /2\. Februar um 01:00/}[lang]
-      const text = (await spoken(page, 'first'))[0], [start, end] = messages[name][lang].replace('{burstSeconds}', settings.burstSeconds).split('{time}')
-      assert.ok(text.startsWith(start) && text.endsWith(end ?? ''), `${name}: ${text}`)
-      if (end !== undefined) assert.match(text, time)
+      assert.equal(await page.locator('[data-progress=first]').textContent(), '')
+      const text = (await spoken(page, 'first'))[0], [start, end] = inWords(name, lang).split('{time}')
+      if (end !== undefined && i >= timed) assert.equal(text, withoutTime(name, lang))
+      else {
+        assert.ok(text.startsWith(start) && text.endsWith(end ?? ''), `${name}: ${text}`)
+        if (end !== undefined) assert.match(text, time)
+      }
       assert.ok(await focused(said(page, 'first')), name)
       assert.equal(await page.locator('[data-second]').isVisible(), name === 'firstArrived')
       if (name !== 'firstArrived') assert.ok(await group(page, first.id).locator('input').first().isDisabled())
@@ -404,7 +425,7 @@ each('second part: skipped, the focus goes to the links and nothing more is hand
     assert.equal(await page.locator('[data-links]').isVisible(), false)
     await page.locator('[data-skip]').click()
     assert.ok(await focused(page.locator('[data-links] h2')))
-    assert.equal(await page.locator('form[data-form]').count(), 0)
+    assert.equal(await page.locator('form[data-form]:visible').count(), 0)
     assert.equal((await calls()).length, 1)
     await close()
   }
@@ -434,9 +455,31 @@ each('second part: empty is refused, half filled and full are sent, with a new I
     assert.deepEqual({...two.entry, id: ''}, {id: '', part: 2, kind: 'ai', answers})
     assert.notEqual(one.entry.id, two.entry.id)
     assert.deepEqual([two.again, three.again, four.again], [false, true, true])
-    assert.equal(await page.locator('form[data-form]').count(), 0)
+    assert.equal(await page.locator('form[data-form]:visible').count(), 0)
     await close()
   }
+})
+
+each('second part: each result has its message, and none speaks of the first answers as if they were lost', async () => {
+  const wanted = lang => ({tooLong: [], pause: [inWords('shortPause', lang)], closed: [], paused: [], again: [own.secondAgain[lang]],
+    network: [withoutTime('limitNetwork', lang)], survey: [withoutTime('limitSurvey', lang)]})
+  for (const lang of LANGS) for (const [result, more] of Object.entries(wanted(lang))) {
+    const {page, close} = await toSecond('open', lang, [{result}])
+    await choose(page, 'view_changed', 'no')
+    await sendButton(page, 'second').click()
+    await said(page, 'second').waitFor()
+    assert.deepEqual(await spoken(page, 'second'), [messages.secondNotStored[lang], ...more], result)
+    await close()
+  }
+})
+
+each('skipping also takes the message of the second part away', async () => {
+  const {page, close} = await toSecond('open', 'en', [])
+  await sendButton(page, 'second').click()
+  assert.ok(await said(page, 'second').isVisible())
+  await page.locator('[data-skip]').click()
+  assert.equal(await said(page, 'second').isVisible(), false)
+  await close()
 })
 
 each('the timeline is not recommended before the end, and its link opens a new tab', async () => {
@@ -474,26 +517,126 @@ each('the other language in the middle, and the back button: nothing is carried 
   await close()
 })
 
-each('a page that the browser keeps and shows again is empty', async () => {
-  // The browser of the tests keeps no pages, so the test sends the event of leaving itself.
-  const leave = page => page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true})))
-  const {page, calls, close} = await open('open', 'en', {results: [{result: 'unknown'}, arrived]})
-  await choose(page, 'kind', 'human')
-  await choose(page, first.id, 'no')
-  await sendButton(page, 'first').click()
-  await page.waitForFunction(() => !document.querySelector('[data-said=first]').hidden)
-  await leave(page)
+const isEmpty = async (page, lang) => {
+  assert.equal(await page.locator('[data-form=first]').isVisible(), true)
+  assert.equal(await page.locator('[data-second]').isVisible(), false)
+  assert.equal(await page.locator('[data-links]').isVisible(), false)
   assert.equal(await page.locator('[data-survey] input:checked').count(), 0)
+  assert.deepEqual(await page.locator('[data-survey] :is(input[type=text], textarea, select)').evaluateAll(all => all.filter(e => e.value).length), 0)
   assert.equal(await group(page, 'age').isVisible(), false)
-  await choose(page, first.id, 'unsure')
-  await sendButton(page, 'first').click()
-  await page.locator('[data-second]').waitFor()
-  const [one, two] = await calls()
-  assert.notEqual(one.entry.id, two.entry.id)
+  for (const part of ['first', 'second']) {
+    assert.equal(await said(page, part).isVisible(), false)
+    assert.equal(await said(page, part).textContent(), '')
+    assert.equal(await page.locator(`[data-progress=${part}]`).textContent(), '')
+    assert.equal(await sendButton(page, part).isEnabled(), true)
+  }
+  assert.equal(await page.locator('[data-survey] fieldset :is(input, select, textarea):disabled').count(), 0)
+  assert.equal(await page.locator('.error').count(), 0)
+}
+// Leaves the page and comes back with the button of the browser, which has kept it.
+const leaveAndComeBack = async page => {
+  await page.goto(`${ORIGIN}/de/survey.html`)
+  await page.goBack({waitUntil: 'commit'})
+  await page.waitForFunction(() => globalThis.surveyKept !== undefined)
+  assert.equal(await page.evaluate(() => globalThis.surveyKept), true, 'the browser has kept the page')
+}
+
+each('left while sending: the kept page is empty and stays so, however the sending ends', async () => {
+  const ends = [...Object.keys(settings.page.results).map(result => ({result, retryAt: RETRY})), 'throw', null]
+  for (const part of ['first', 'second']) for (const end of ends) {
+    const {page, calls, close} = await open('open', 'en', {keeps: true, results: part === 'first' ? ['hold', arrived] : [arrived, 'hold', arrived]})
+    await choose(page, 'kind', 'human')
+    await choose(page, 'age', '30_44')
+    await choose(page, first.id, 'no')
+    await sendButton(page, 'first').click()
+    if (part === 'second') {
+      await page.locator('[data-second]').waitFor()
+      await choose(page, 'view_changed', 'no')
+      await sendButton(page, 'second').click()
+    }
+    await page.waitForFunction(() => globalThis.surveyStandIn.release)
+    assert.equal(await page.locator(`[data-progress=${part}]`).innerText(), own.sending.en)
+    for (const button of await page.locator('[data-send]:visible, [data-skip]:visible').all()) assert.equal(await button.isEnabled(), false)
+    await leaveAndComeBack(page)
+    await isEmpty(page)
+    await page.evaluate(async how => {
+      globalThis.surveyStandIn.release(how)
+      await new Promise(done => setTimeout(done, 50))
+    }, end)
+    await isEmpty(page)
+    await choose(page, first.id, 'unsure')
+    await sendButton(page, 'first').click()
+    await page.locator('[data-second]').waitFor()
+    const all = (await calls()).filter(call => call.entry.part === 1), [one, two] = all
+    assert.equal(all.length, 2)
+    assert.notEqual(one.entry.id, two.entry.id)
+    assert.deepEqual([two.again, two.entry.kind, two.entry.answers], [false, 'none', {[first.id]: 'unsure'}])
+    await close()
+  }
+})
+
+each('a page that the browser has kept begins again with the empty survey', async () => {
+  const stages = {
+    answered: async () => {},
+    refused: async page => { await choose(page, first.id, 'no'); await group(page, first.id).locator('[data-remove]').click(); await sendButton(page, 'first').click() },
+    'not sure': async page => { await choose(page, first.id, 'no'); await sendButton(page, 'first').click(); await said(page, 'first').waitFor() },
+    'second part': async page => { await stages['not sure'](page); await sendButton(page, 'first').click(); await choose(page, 'view_changed', 'no') },
+    skipped: async page => { await stages['second part'](page); await page.locator('[data-skip]').click() },
+    sent: async page => { await stages['second part'](page); await sendButton(page, 'second').click(); await page.locator('[data-links]').waitFor() },
+  }
+  for (const [stage, go] of Object.entries(stages)) {
+    const {page, calls, close} = await open('open', 'en', {keeps: true, results: [{result: 'unknown'}, arrived, arrived, arrived]})
+    await choose(page, 'kind', 'human')
+    await group(page, 'reason').locator('textarea').fill(stage === 'refused' ? '' : 'A reason')
+    await go(page)
+    await leaveAndComeBack(page)
+    await isEmpty(page)
+    assert.equal(await page.evaluate(() => scrollY), 0, stage)
+    const before = (await calls()).length
+    await page.evaluate(() => { globalThis.surveyStandIn.results = [{result: 'arrived'}] })
+    await choose(page, first.id, 'unsure')
+    await sendButton(page, 'first').click()
+    await page.locator('[data-second]').waitFor()
+    const last = (await calls())[before]
+    assert.deepEqual([last.again, last.entry.kind, last.entry.answers], [false, 'none', {[first.id]: 'unsure'}])
+    await close()
+  }
+})
+
+each('a finished part keeps nothing in its hidden form', async () => {
+  const {page, close} = await toSecond('open', 'en', [arrived])
+  const chosenIn = part => page.locator(`[data-form=${part}] input:checked`).count()
+  assert.equal(await chosenIn('first'), 0)
   await choose(page, 'view_changed', 'no')
-  await leave(page)
-  assert.equal(await page.locator('form[data-form]').count(), 0)
-  assert.equal(await page.locator('[data-links]').isVisible(), true)
+  await sendButton(page, 'second').click()
+  await page.locator('[data-links]').waitFor()
+  assert.equal(await chosenIn('second'), 0)
+  assert.deepEqual(await page.locator('[data-for]').evaluateAll(all => all.filter(e => !e.hidden).map(e => e.dataset.for)), ['human ai none'])
+  await close()
+})
+
+each('a jump inside the page leaves no trace in the address, shows its aim and does not cost a press of "back"', async () => {
+  const {page, context, close} = await toSecond('open', 'en', [])
+  const clean = `${ORIGIN}/survey.html`
+  const inSight = async place => {
+    assert.ok(await focused(place))
+    const {top, bottom} = await place.evaluate(e => e.getBoundingClientRect())
+    assert.ok(top >= 0 && top < SIZES[0].height && bottom > 0, `at ${top}`)
+  }
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  await said(page, 'first').locator('a').evaluate(e => e.click())
+  await inSight(page.locator('[data-second] h2'))
+  for (const number of [1, 8]) {
+    await page.locator('[data-second] h2').evaluate(e => e.scrollIntoView())
+    const link = page.locator(`[data-second] a[href$="#aa-survey-source-${number}"]`)
+    await link.click()
+    await inSight(page.locator(`#aa-survey-source-${number}`))
+    await link.click({button: 'middle'})
+    assert.equal(page.url(), clean)
+  }
+  assert.equal(context.pages().length, 1)
+  await page.goBack()
+  assert.notEqual(page.url(), clean)
   await close()
 })
 
@@ -566,6 +709,144 @@ each('keyboard and screen reader', async () => {
     await page.keyboard.press('Enter')
     assert.ok(await focused(page.locator('[data-second] h2')))
     assert.equal((await calls()).length, 1)
+    await close()
+  }
+})
+
+each('a field says its help and its error once, and "sending" can be announced', async () => {
+  const {page, close} = await open('open', 'en')
+  await choose(page, 'kind', 'ai')
+  for (const id of ['reason', 'provider', 'model', 'version']) {
+    const field = group(page, id).locator('input[type=text], textarea')
+    const help = await field.getAttribute('aria-describedby')
+    assert.equal(await page.locator(`#${help}`).isVisible(), true)
+    if (id !== 'reason') assert.equal(await page.locator(`#${help}`).innerText(), own.shortHelp.en.replace('{shortText}', settings.shortText))
+    assert.equal(await group(page, id).getAttribute('aria-describedby'), null)
+    await field.evaluate(e => { e.value = 'x'.repeat(e.maxLength + 1) })
+    await sendButton(page, 'first').click()
+    assert.equal(await field.getAttribute('aria-describedby'), `${help} ${await group(page, id).locator('.error').getAttribute('id')}`)
+    assert.equal(await group(page, id).getAttribute('aria-describedby'), null)
+    await field.fill('')
+  }
+  const status = page.getByRole('status')
+  assert.deepEqual(await status.evaluateAll(all => all.map(e => [e.dataset.progress, e.textContent, getComputedStyle(e).display, e.getBoundingClientRect().height])), [['first', '', 'block', 0], ['second', '', 'block', 0]],
+    'the empty lines are there before their text')
+  await close()
+})
+
+each('letters twice as large: nothing of the survey is cut or wider than the page', async () => {
+  for (const lang of LANGS) for (const size of [SIZES[0], NARROW]) {
+    const {page, close} = await open('open', lang, {size, results: [arrived]})
+    await page.addStyleTag({content: 'html { font-size: 32px !important }'})
+    const outside = () => page.locator('[data-survey] *').evaluateAll(all => all.filter(e => e.checkVisibility() && e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).map(e => e.outerHTML.slice(0, 90)))
+    await choose(page, 'kind', 'ai')
+    assert.deepEqual(await outside(), [])
+    await choose(page, first.id, 'no')
+    await sendButton(page, 'first').click()
+    await page.locator('[data-second]').waitFor()
+    assert.deepEqual(await outside(), [])
+    await close()
+  }
+})
+
+// The lowest contrast of everything in the survey, at the place of the picture behind it that is worst for it.
+const contrasts = page => page.evaluate(async () => {
+  const root = document.querySelector('[data-survey]'), body = getComputedStyle(document.body)
+  const pen = Object.assign(document.createElement('canvas'), {width: 1, height: 1}).getContext('2d', {willReadFrequently: true})
+  const colour = text => {
+    pen.clearRect(0, 0, 1, 1)
+    pen.fillStyle = text
+    pen.fillRect(0, 0, 1, 1)
+    const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data
+    return [r, g, b, a / 255]
+  }
+  const over = ([r, g, b, a], under) => [r, g, b].map((value, i) => value * a + under[i] * (1 - a))
+  const light = rgb => rgb.map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0)
+  // The picture, under the lightest shade that the theme lays over it
+  const picture = new Image()
+  picture.src = body.backgroundImage.match(/url\("([^"]+)"\)/)[1]
+  await picture.decode()
+  const canvas = Object.assign(document.createElement('canvas'), {width: picture.naturalWidth, height: picture.naturalHeight}), draw = canvas.getContext('2d')
+  draw.drawImage(picture, 0, 0)
+  const shade = body.backgroundImage.match(/rgba?\([^)]+\)/g).map(colour).sort((a, b) => a[3] - b[3])[0]
+  const data = draw.getImageData(0, 0, canvas.width, canvas.height).data, seen = new Set()
+  for (let i = 0; i < data.length; i += 4) seen.add((data[i] | 7) << 16 | (data[i + 1] | 7) << 8 | (data[i + 2] | 7))
+  const places = [...seen].map(rgb => over(shade, [rgb >> 16, rgb >> 8 & 255, rgb & 255]))
+  const layers = element => {
+    const found = []
+    for (let e = element; e !== document.body; e = e.parentElement) {
+      const {backgroundColor} = getComputedStyle(e)
+      if (colour(backgroundColor)[3]) found.unshift(backgroundColor)
+    }
+    return found
+  }
+  const known = new Map()
+  // The colour on its own ground, against another ground
+  const ratio = (front, own, ground) => {
+    const key = [front, own, ground].join('|')
+    if (!known.has(key)) {
+      const lay = (place, list) => list.reduce((under, text) => over(colour2(text), under), place)
+      known.set(key, Math.min(...places.map(place => {
+        const a = light(over(colour2(front), lay(place, own))), b = light(lay(place, ground))
+        return (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
+      }).reduce((least, r) => [Math.min(least[0], r)], [Infinity])))
+    }
+    return known.get(key)
+  }
+  const colours = new Map(), colour2 = text => colours.get(text) ?? colours.set(text, colour(text)).get(text)
+  const found = {text: [], edge: []}
+  const note = (kind, element, r) => found[kind].push([Math.round(r * 100) / 100, `${element.tagName}.${element.className} ${element.textContent.trim().slice(0, 30)}`])
+  const visited = body.getPropertyValue('--clr-link-visited')
+  for (const e of root.querySelectorAll('*')) {
+    if (!e.checkVisibility() || e.matches('option, style, script')) continue
+    const style = getComputedStyle(e), ground = layers(e)
+    if (e.matches('select, input[type=text], textarea') || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) {
+      note('text', e, ratio(style.color, ground, ground))
+      if (e.closest('a')) note('text', e, ratio(visited, ground, ground))
+    }
+    if (e.matches('.choice, select, input[type=text], textarea, button')) {
+      if (!parseFloat(style.borderTopWidth)) throw new Error('no border')
+      note('edge', e, ratio(style.borderTopColor, ground, ground))
+      note('edge', e, ratio(style.borderTopColor, ground, layers(e.parentElement)))
+    }
+  }
+  for (const e of root.querySelectorAll('select, input[type=text], textarea, a, button, summary, .choice input, [tabindex="-1"]')) {
+    if (!e.checkVisibility()) continue
+    const before = document.activeElement
+    e.focus({preventScroll: true})
+    const ring = e.closest('.choice') ?? e, style = getComputedStyle(ring)
+    if (style.outlineStyle !== 'solid' || parseFloat(style.outlineWidth) < 2) throw new Error(`no ring: ${e.outerHTML.slice(0, 90)}`)
+    const ground = layers(ring.parentElement)
+    note('edge', ring, ratio(style.outlineColor, ground, ground))
+    before.focus({preventScroll: true})
+  }
+  const least = list => list.sort((a, b) => a[0] - b[0])[0]
+  return {text: least(found.text), edge: least(found.edge), places: places.length, brightest: Math.max(...places.map(light))}
+})
+
+each('text, links, edges and the ring of the keyboard stand out, also at the brightest place of the picture', async t => {
+  for (const [state, size] of [['preview', SIZES[0]], ['open', SIZES[2]]]) {
+    const {page, close} = await open(state, 'de', {size, results: [arrived]})
+    const look = async stage => {
+      await page.keyboard.press('Shift')
+      const {text, edge, places} = await contrasts(page)
+      t.diagnostic(`${size.width} ${stage}: text ${text.join(' ')} | edge ${edge.join(' ')}`)
+      assert.ok(places > 100, 'the picture has loaded')
+      assert.ok(text[0] >= 4.5, `${stage}: ${text}`)
+      assert.ok(edge[0] >= 3, `${stage}: ${edge}`)
+    }
+    await page.locator('details').evaluate(e => { e.open = true })
+    await choose(page, 'kind', 'human')
+    await sendButton(page, 'first').click()
+    await look('refused, human')
+    await choose(page, first.id, 'no')
+    await choose(page, 'kind', 'ai')
+    await look('answered, AI')
+    await sendButton(page, 'first').click()
+    await page.locator('[data-second]').waitFor()
+    await look('second part')
+    await page.locator('[data-skip]').click()
+    await look('end')
     await close()
   }
 })

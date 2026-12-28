@@ -131,7 +131,7 @@
       },
       "again": {
         "first": ["sendAgain"],
-        "second": ["secondNotStored"]
+        "second": ["secondNotStored", "secondAgain"]
       },
       "unknown": {
         "first": ["notSure"],
@@ -177,6 +177,8 @@
       "faint": ".5",
       "missingAfter": "4s",
       "change": ".2s",
+      "panelShare": "60%",
+      "edgeShare": "60%",
       "wide": "48rem"
     }
   }

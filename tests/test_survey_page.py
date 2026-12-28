@@ -429,6 +429,26 @@ class PageTest(unittest.TestCase):
                 self.assertEqual(test_foreign.foreign_loads(Path('survey.html'), survey.part(lang)), set())
 
 
+class HintTest(unittest.TestCase):
+    def test_a_short_field_says_how_long_its_text_can_be(self):
+        survey, texts = survey_page.Survey(CONFIGURATION), settings.load(QUESTIONS)
+        described = json.dumps(changed(DECIDED | {'page.state': 'open'}).description(), ensure_ascii=False)
+        for lang in ('en', 'de'):
+            hint = survey.fill(texts['proposed']['shortHelp'][lang], lang)
+            self.assertIn('60', hint)
+            self.assertEqual(Reader(survey.part(lang)).text().count(hint), 3)
+            self.assertEqual(survey.markdown(lang).count(hint), 3)
+            self.assertEqual(described.count(hint), 3)
+
+    def test_a_limit_without_a_time_asks_for_a_later_try(self):
+        survey, texts = survey_page.Survey(CONFIGURATION), settings.load(QUESTIONS)
+        for lang in ('en', 'de'):
+            for text, instead in survey.handed(lang)['withoutTime'].items():
+                self.assertIn('{time}', text)
+                self.assertTrue(instead.endswith(' ' + texts['proposed']['later'][lang]) and '{time}' not in instead)
+                self.assertGreater(len(instead), 60)
+
+
 class CopyTest(unittest.TestCase):
     """The text copy of the page and its entry in the search of the site show what a visitor sees at first."""
 
@@ -442,6 +462,9 @@ class CopyTest(unittest.TestCase):
                          *(c['text'] for q in asked for c in q['choices'])):
                 self.assertIn(survey.fill(text[lang], lang), copy)
             self.assertIn({'en': 'Germany', 'de': 'Deutschland'}[lang], copy)
+            levels = [len(mark) for mark in re.findall(r'^(#+) ', '# Title\n\n' + copy, re.M)]
+            self.assertTrue(all(b <= a + 1 for a, b in zip(levels, levels[1:])), levels[:5])
+            self.assertIn(f'## {texts["notice"]["title"][lang]}\n', copy)
 
     def test_neither_shows_the_second_part(self):
         texts = settings.load(QUESTIONS)

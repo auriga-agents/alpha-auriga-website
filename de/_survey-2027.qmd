@@ -3,7 +3,8 @@
 <div class="aa-survey" data-survey>
 <style>
 /* The form of the survey. Colours are the names of the theme; sizes and times are settings of the configuration. */
-.aa-survey { max-width: 46rem; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14; }
+/* The survey lies on a panel of its own, because the picture of the page can be bright. On a small screen the panel takes its room from the edge of the page. */
+.aa-survey { --edge: color-mix(in srgb, var(--clr-text-main) 60%, transparent); max-width: calc(46rem + 2 * .75rem); margin: .75rem calc(-1 * .75rem); padding: .75rem; border-radius: var(--radius); background: color-mix(in srgb, var(--clr-bg-main) 60%, transparent); overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14; }
 .aa-survey [hidden] { display: none; }
 .aa-survey h2 { margin-top: 2.5rem; font-size: 1.5rem; }
 .aa-survey fieldset { min-width: 0; margin: 0 0 2.5rem; padding: .75rem; background: var(--clr-panel); }
@@ -13,16 +14,16 @@
 .aa-survey .help { font-size: .95rem; }
 
 /* A whole row is the target for the finger */
-.aa-survey .choice { display: flex; align-items: center; gap: .75rem; min-height: 3rem; margin: 0 0 .25rem; padding: .25rem .75rem; border: 1px solid var(--clr-border); border-radius: var(--radius); cursor: pointer; }
+.aa-survey .choice { display: flex; align-items: center; gap: .75rem; min-height: 3rem; margin: 0 0 .25rem; padding: .25rem .75rem; border: 1px solid var(--edge); border-radius: var(--radius); cursor: pointer; }
 .aa-survey .choice span { min-width: 0; }
 .aa-survey .choice input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; }
 .aa-survey .choice:has(:checked) { border-color: var(--clr-link); background: var(--clr-panel-solid); box-shadow: inset 3px 0 0 var(--clr-link); }
-.aa-survey .choice:has(:focus-visible), .aa-survey button:focus-visible, .aa-survey summary:focus-visible, .aa-survey [tabindex]:focus { outline: 3px solid var(--clr-link); outline-offset: 3px; }
-.aa-survey select, .aa-survey input[type=text], .aa-survey textarea { width: 100%; min-height: 3rem; margin: 0 0 .75rem; padding: .25rem .75rem; }
+.aa-survey .choice:has(:focus-visible), .aa-survey :is(button, summary, a, select, input[type=text], textarea):focus-visible, .aa-survey [tabindex]:focus { outline: 3px solid var(--clr-link); outline-offset: 3px; }
+.aa-survey select, .aa-survey input[type=text], .aa-survey textarea { width: 100%; min-height: 3rem; margin: 0 0 .75rem; padding: .25rem .75rem; border: 1px solid var(--edge); }
 .aa-survey textarea { height: 11rem; }
 .aa-survey select option { background: var(--clr-panel-solid); color: var(--clr-text-main); }
 
-.aa-survey button { min-height: 3rem; margin: .75rem .75rem 0 0; padding: .25rem 2.5rem; border: 1px solid var(--clr-border); border-radius: var(--radius); background: var(--clr-panel-solid); color: var(--clr-text-light); }
+.aa-survey button { max-width: 100%; min-height: 3rem; margin: .75rem .75rem 0 0; padding: .25rem 1.5rem; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--clr-panel-solid); color: var(--clr-text-light); }
 .aa-survey .send { border: 3px solid var(--clr-link); font-size: 1.15rem; font-weight: 700; }
 .aa-survey button:disabled { opacity: .5; }
 .aa-survey .remove { margin-top: .25rem; padding: .25rem .75rem; font-size: .95rem; }
@@ -33,7 +34,8 @@
 .aa-survey .preview, .aa-survey .missing { border-style: dashed; }
 .aa-survey .message p:last-child { margin-bottom: 0; }
 .aa-survey .error { padding-left: .75rem; border-left: 3px solid var(--clr-link); font-weight: 700; }
-.aa-survey .progress:empty { display: none; }
+/* The empty line stays in the page, otherwise a screen reader misses its first text */
+.aa-survey .on-its-way:empty { margin: 0; }
 
 /* The script takes this away. It shows only after a while, so that it does not flash on a slow connection. */
 .aa-survey .missing { animation: aa-survey-late 4s step-end; }
@@ -151,7 +153,7 @@
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="no"> <span>Nein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="unknown"> <span>Weiß ich nicht</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
-<fieldset id="aa-survey-reason-group" data-question="reason" aria-describedby="aa-survey-reason-help-0"><legend id="aa-survey-reason-question"><span class="number">12.</span> Was ist der wichtigste Grund für Ihre Antwort auf Frage 1?</legend>
+<fieldset id="aa-survey-reason-group" data-question="reason"><legend id="aa-survey-reason-question"><span class="number">12.</span> Was ist der wichtigste Grund für Ihre Antwort auf Frage 1?</legend>
 <p class="help" id="aa-survey-reason-help-0">Freiwillig, höchstens 1000 Zeichen. Bitte schreiben Sie keine Namen und nichts anderes, woran man Sie erkennt. Wir veröffentlichen Ihren Text nie. Wir zählen nur, welche Gründe oft genannt werden.</p>
 <textarea id="aa-survey-reason" aria-labelledby="aa-survey-reason-question" aria-describedby="aa-survey-reason-help-0" maxlength="1000"></textarea></fieldset>
 </div>
@@ -199,15 +201,18 @@
 </div>
 <div data-for="ai" hidden>
 <fieldset id="aa-survey-provider-group" data-question="provider"><legend id="aa-survey-provider-question">Welches Unternehmen oder Projekt stellt Ihr Modell bereit?</legend>
-<input type="text" id="aa-survey-provider" aria-labelledby="aa-survey-provider-question" maxlength="60">
+<p class="help" id="aa-survey-provider-help-0">Höchstens 60 Zeichen.</p>
+<input type="text" id="aa-survey-provider" aria-labelledby="aa-survey-provider-question" aria-describedby="aa-survey-provider-help-0" maxlength="60">
 <label class="choice"><input type="radio" name="aa-survey-provider" value="unknown"> <span>Weiß ich nicht</span></label>
 <label class="choice"><input type="radio" name="aa-survey-provider" value=""> <span>Keine Angabe</span></label></fieldset>
 <fieldset id="aa-survey-model-group" data-question="model"><legend id="aa-survey-model-question">Wie heißt Ihr Modell?</legend>
-<input type="text" id="aa-survey-model" aria-labelledby="aa-survey-model-question" maxlength="60">
+<p class="help" id="aa-survey-model-help-0">Höchstens 60 Zeichen.</p>
+<input type="text" id="aa-survey-model" aria-labelledby="aa-survey-model-question" aria-describedby="aa-survey-model-help-0" maxlength="60">
 <label class="choice"><input type="radio" name="aa-survey-model" value="unknown"> <span>Weiß ich nicht</span></label>
 <label class="choice"><input type="radio" name="aa-survey-model" value=""> <span>Keine Angabe</span></label></fieldset>
 <fieldset id="aa-survey-version-group" data-question="version"><legend id="aa-survey-version-question">Welche Version ist es?</legend>
-<input type="text" id="aa-survey-version" aria-labelledby="aa-survey-version-question" maxlength="60">
+<p class="help" id="aa-survey-version-help-0">Höchstens 60 Zeichen.</p>
+<input type="text" id="aa-survey-version" aria-labelledby="aa-survey-version-question" aria-describedby="aa-survey-version-help-0" maxlength="60">
 <label class="choice"><input type="radio" name="aa-survey-version" value="unknown"> <span>Weiß ich nicht</span></label>
 <label class="choice"><input type="radio" name="aa-survey-version" value=""> <span>Keine Angabe</span></label></fieldset>
 <fieldset id="aa-survey-environment-group" data-question="environment"><legend id="aa-survey-environment-question">Wo laufen Sie gerade?</legend>
@@ -250,7 +255,7 @@
 <p class="missing" data-missing>Das Skript dieser Seite wurde nicht geladen. Deshalb kann nichts gesendet werden. Bitte laden Sie die Seite neu, bevor Sie antworten.</p>
 <button type="button" class="send" data-send disabled>Weiter, ohne zu senden</button>
 </form>
-<p class="progress" role="status" data-progress="first"></p>
+<p class="on-its-way" role="status" data-progress="first"></p>
 <div class="message" data-said="first" tabindex="-1" hidden></div>
 <section data-second aria-labelledby="aa-survey-presentation" hidden>
 <h2 id="aa-survey-presentation" tabindex="-1">Woraus könnte künstliche Intelligenz bestehen?</h2>
@@ -264,14 +269,14 @@
 <h3>Quellen</h3>
 <p class="help">Die Links öffnen sich in einem neuen Tab.</p>
 <ol class="sources">
-<li id="aa-survey-source-1">Vaswani et al. (2017), <cite lang="en">Attention Is All You Need</cite>, <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/1706.03762</a></li>
-<li id="aa-survey-source-2">Kudithipudi et al. (2025), <cite lang="en">Neuromorphic computing at scale</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-08253-8" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-08253-8</a></li>
-<li id="aa-survey-source-3">Dorkenwald et al. (2024), <cite lang="en">Neuronal wiring diagram of an adult brain</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-07558-y" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-07558-y</a></li>
-<li id="aa-survey-source-4">Shiu et al. (2024), <cite lang="en">A Drosophila computational brain model reveals sensorimotor processing</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-07763-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-07763-9</a></li>
-<li id="aa-survey-source-5">Kagan et al. (2022), <cite lang="en">In vitro neurons learn and exhibit sentience when embodied in a simulated game-world</cite>, Neuron, <a href="https://doi.org/10.1016/j.neuron.2022.09.001" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.neuron.2022.09.001</a>. Andere Forscher widersprachen dem Wort „sentience“ (Empfindungsvermögen) im Titel.</li>
-<li id="aa-survey-source-6">Cai et al. (2023), <cite lang="en">Brain organoid reservoir computing for artificial intelligence</cite>, Nature Electronics, <a href="https://doi.org/10.1038/s41928-023-01069-w" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41928-023-01069-w</a></li>
-<li id="aa-survey-source-7">Smirnova et al. (2023), <cite lang="en">Organoid intelligence (OI): the new frontier in biocomputing and intelligence-in-a-dish</cite>, Frontiers in Science, <a href="https://doi.org/10.3389/fsci.2023.1017235" target="_blank" rel="noopener noreferrer">https://doi.org/10.3389/fsci.2023.1017235</a></li>
-<li id="aa-survey-source-8">Butlin et al. (2026), <cite lang="en">Identifying indicators of consciousness in AI systems</cite>, Trends in Cognitive Sciences, <a href="https://doi.org/10.1016/j.tics.2025.10.011" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.tics.2025.10.011</a></li>
+<li id="aa-survey-source-1" tabindex="-1">Vaswani et al. (2017), <cite lang="en">Attention Is All You Need</cite>, <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/1706.03762</a></li>
+<li id="aa-survey-source-2" tabindex="-1">Kudithipudi et al. (2025), <cite lang="en">Neuromorphic computing at scale</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-08253-8" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-08253-8</a></li>
+<li id="aa-survey-source-3" tabindex="-1">Dorkenwald et al. (2024), <cite lang="en">Neuronal wiring diagram of an adult brain</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-07558-y" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-07558-y</a></li>
+<li id="aa-survey-source-4" tabindex="-1">Shiu et al. (2024), <cite lang="en">A Drosophila computational brain model reveals sensorimotor processing</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-07763-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-07763-9</a></li>
+<li id="aa-survey-source-5" tabindex="-1">Kagan et al. (2022), <cite lang="en">In vitro neurons learn and exhibit sentience when embodied in a simulated game-world</cite>, Neuron, <a href="https://doi.org/10.1016/j.neuron.2022.09.001" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.neuron.2022.09.001</a>. Andere Forscher widersprachen dem Wort „sentience“ (Empfindungsvermögen) im Titel.</li>
+<li id="aa-survey-source-6" tabindex="-1">Cai et al. (2023), <cite lang="en">Brain organoid reservoir computing for artificial intelligence</cite>, Nature Electronics, <a href="https://doi.org/10.1038/s41928-023-01069-w" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41928-023-01069-w</a></li>
+<li id="aa-survey-source-7" tabindex="-1">Smirnova et al. (2023), <cite lang="en">Organoid intelligence (OI): the new frontier in biocomputing and intelligence-in-a-dish</cite>, Frontiers in Science, <a href="https://doi.org/10.3389/fsci.2023.1017235" target="_blank" rel="noopener noreferrer">https://doi.org/10.3389/fsci.2023.1017235</a></li>
+<li id="aa-survey-source-8" tabindex="-1">Butlin et al. (2026), <cite lang="en">Identifying indicators of consciousness in AI systems</cite>, Trends in Cognitive Sciences, <a href="https://doi.org/10.1016/j.tics.2025.10.011" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.tics.2025.10.011</a></li>
 </ol>
 <form data-form="second" autocomplete="off" novalidate>
 <div data-answers>
@@ -294,14 +299,14 @@
 <button type="button" class="skip" data-skip disabled>Zweiten Teil überspringen</button>
 </form>
 </section>
-<p class="progress" role="status" data-progress="second"></p>
+<p class="on-its-way" role="status" data-progress="second"></p>
 <div class="message" data-said="second" tabindex="-1" hidden></div>
 <section data-links hidden>
 <h2 tabindex="-1">Mehr lesen</h2>
 <p class="help">Die Links öffnen sich in einem neuen Tab.</p>
 <p><a href="events.html" target="_blank" rel="noopener noreferrer">Was geschehen ist</a>, eine Zeitlinie mit Quellen · <a href="bibliography.html" target="_blank" rel="noopener noreferrer">Bibliographie</a> · <strong><span class="mark mark-fiction">Fiktion:</span></strong> <a href="timeline.html" target="_blank" rel="noopener noreferrer">Genesis</a>, unsere erfundene Geschichte über eine zum Teil biologische KI der Zukunft</p>
 </section>
-<script type="application/json" data-settings>{"language": "de", "locale": "de-DE", "timeFormat": {"day": "numeric", "month": "long", "hour": "2-digit", "minute": "2-digit"}, "noKind": "none", "enough": ["ai_can_be_conscious", "knowable", "evidence", "wellbeing", "ai_rights", "who_decides", "doubt", "development", "self_conscious", "reason"], "finishes": "arrived", "returns": "tooLong", "unclear": "unknown", "messages": {"first": {"arrived": ["Vielen Dank! Ihre verschlüsselten Antworten sind angekommen. Die Umfrage ist damit vollständig. Wenn Sie möchten, folgt hier ein zweiter Teil: ein Text von etwa zwei Minuten und zwei Fragen. Wenn Sie diese Seite schließen, können Sie ihn nicht nachholen."], "tooLong": ["Ein Text ist zu lang. Bitte kürzen Sie ihn. Es wurde nichts gesendet."], "pause": ["Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in 60 Sekunden wieder. Ihre Antworten stehen noch auf dieser Seite."], "network": ["Die heutige Grenze für Ihr Netzwerk ist erreicht. Andere können sich diese Grenze mit Ihnen teilen. Ab {time} können Sie es wieder versuchen."], "survey": ["Die Umfrage hat ihre Grenze für heute erreicht. Das liegt nicht an Ihnen. Ab {time} können Sie es wieder versuchen."], "closed": ["Die Umfrage ist geschlossen. Es wurde nichts gespeichert."], "paused": ["Die Umfrage macht gerade eine Pause. Es wurde nichts gespeichert. Bitte versuchen Sie es später wieder."], "again": ["Ihre Antworten konnten gerade nicht gespeichert werden. Bitte senden Sie sie noch einmal."], "unknown": ["Wir wissen nicht, ob Ihre Antworten angekommen sind. Bitte senden Sie sie noch einmal. Sie zählen nur einmal."]}, "second": {"arrived": ["Vielen Dank! Auch der zweite Teil ist angekommen."], "tooLong": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen."], "pause": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen.", "Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in 60 Sekunden wieder. Ihre Antworten stehen noch auf dieser Seite."], "network": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen.", "Die heutige Grenze für Ihr Netzwerk ist erreicht. Andere können sich diese Grenze mit Ihnen teilen. Ab {time} können Sie es wieder versuchen."], "survey": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen.", "Die Umfrage hat ihre Grenze für heute erreicht. Das liegt nicht an Ihnen. Ab {time} können Sie es wieder versuchen."], "closed": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen."], "paused": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen."], "again": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen."], "unknown": ["Wir wissen nicht, ob Ihre Antworten angekommen sind. Bitte senden Sie sie noch einmal. Sie zählen nur einmal."]}}, "withoutTime": "Ihre Antworten konnten gerade nicht gespeichert werden. Bitte senden Sie sie noch einmal.", "empty": {"first": "Bitte beantworten Sie Frage 1 oder eine der Fragen 4 bis 12. Es wurde nichts gesendet.", "second": "Bitte beantworten Sie eine der beiden Fragen, oder überspringen Sie diesen Teil. Es wurde nichts gesendet."}, "tooLong": "Ein Text ist zu lang. Bitte kürzen Sie ihn. Es wurde nichts gesendet.", "sending": "Wird gesendet…", "tried": {"first": "Vorschau: Es wurde nichts gesendet. In der geöffneten Umfrage wären Ihre Antworten jetzt unterwegs, und hier folgt der zweite Teil.", "second": "Vorschau: Es wurde nichts gesendet. Hier endet die Umfrage."}}</script>
+<script type="application/json" data-settings>{"language": "de", "locale": "de-DE", "timeFormat": {"day": "numeric", "month": "long", "hour": "2-digit", "minute": "2-digit"}, "noKind": "none", "enough": ["ai_can_be_conscious", "knowable", "evidence", "wellbeing", "ai_rights", "who_decides", "doubt", "development", "self_conscious", "reason"], "finishes": "arrived", "returns": "tooLong", "unclear": "unknown", "messages": {"first": {"arrived": ["Vielen Dank! Ihre verschlüsselten Antworten sind angekommen. Die Umfrage ist damit vollständig. Wenn Sie möchten, folgt hier ein zweiter Teil: ein Text von etwa zwei Minuten und zwei Fragen. Wenn Sie diese Seite schließen, können Sie ihn nicht nachholen."], "tooLong": ["Ein Text ist zu lang. Bitte kürzen Sie ihn. Es wurde nichts gesendet."], "pause": ["Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in 60 Sekunden wieder. Ihre Antworten stehen noch auf dieser Seite."], "network": ["Die heutige Grenze für Ihr Netzwerk ist erreicht. Andere können sich diese Grenze mit Ihnen teilen. Ab {time} können Sie es wieder versuchen."], "survey": ["Die Umfrage hat ihre Grenze für heute erreicht. Das liegt nicht an Ihnen. Ab {time} können Sie es wieder versuchen."], "closed": ["Die Umfrage ist geschlossen. Es wurde nichts gespeichert."], "paused": ["Die Umfrage macht gerade eine Pause. Es wurde nichts gespeichert. Bitte versuchen Sie es später wieder."], "again": ["Ihre Antworten konnten gerade nicht gespeichert werden. Bitte senden Sie sie noch einmal."], "unknown": ["Wir wissen nicht, ob Ihre Antworten angekommen sind. Bitte senden Sie sie noch einmal. Sie zählen nur einmal."]}, "second": {"arrived": ["Vielen Dank! Auch der zweite Teil ist angekommen."], "tooLong": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen."], "pause": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen.", "Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in 60 Sekunden wieder. Ihre Antworten stehen noch auf dieser Seite."], "network": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen.", "Die heutige Grenze für Ihr Netzwerk ist erreicht. Andere können sich diese Grenze mit Ihnen teilen. Ab {time} können Sie es wieder versuchen."], "survey": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen.", "Die Umfrage hat ihre Grenze für heute erreicht. Das liegt nicht an Ihnen. Ab {time} können Sie es wieder versuchen."], "closed": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen."], "paused": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen."], "again": ["Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen.", "Bitte senden Sie den zweiten Teil noch einmal."], "unknown": ["Wir wissen nicht, ob Ihre Antworten angekommen sind. Bitte senden Sie sie noch einmal. Sie zählen nur einmal."]}}, "withoutTime": {"Die heutige Grenze für Ihr Netzwerk ist erreicht. Andere können sich diese Grenze mit Ihnen teilen. Ab {time} können Sie es wieder versuchen.": "Die heutige Grenze für Ihr Netzwerk ist erreicht. Andere können sich diese Grenze mit Ihnen teilen. Bitte versuchen Sie es später noch einmal.", "Die Umfrage hat ihre Grenze für heute erreicht. Das liegt nicht an Ihnen. Ab {time} können Sie es wieder versuchen.": "Die Umfrage hat ihre Grenze für heute erreicht. Das liegt nicht an Ihnen. Bitte versuchen Sie es später noch einmal."}, "empty": {"first": "Bitte beantworten Sie Frage 1 oder eine der Fragen 4 bis 12. Es wurde nichts gesendet.", "second": "Bitte beantworten Sie eine der beiden Fragen, oder überspringen Sie diesen Teil. Es wurde nichts gesendet."}, "tooLong": "Ein Text ist zu lang. Bitte kürzen Sie ihn. Es wurde nichts gesendet.", "sending": "Wird gesendet…", "tried": {"first": "Vorschau: Es wurde nichts gesendet. In der geöffneten Umfrage wären Ihre Antworten jetzt unterwegs, und hier folgt der zweite Teil.", "second": "Vorschau: Es wurde nichts gesendet. Hier endet die Umfrage."}}</script>
 <script type="module">
 import {start} from "./survey-2027.js"
 start()
