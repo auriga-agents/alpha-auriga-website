@@ -91,6 +91,21 @@ func (w *world) sound(context string) {
 	}
 }
 
+// whole checks, right after an end of the program, that no file has its right name before it is complete.
+func (w *world) whole() {
+	w.t.Helper()
+	for _, name := range w.names("good") {
+		if !strings.HasSuffix(name, ".new") && !json.Valid(must(os.ReadFile(w.state("good/"+name)))) {
+			w.t.Errorf("%s is not complete", name)
+		}
+	}
+	for _, name := range w.names("packages") {
+		if !strings.HasSuffix(name, ".new") && sha(must(os.ReadFile(w.state("packages/"+name))))+".zip" != name {
+			w.t.Errorf("package %s is not complete", name)
+		}
+	}
+}
+
 // confirmed plans a function release and returns the command that sends it.
 func (w *rulesWorld) confirmed(args ...string) []string {
 	w.t.Helper()
@@ -209,6 +224,11 @@ func TestWrongStates(t *testing.T) {
 		"other bytes of a package": func(w *rulesWorld) {
 			check(os.Remove(filepath.Join(w.dir, "packages", w.entries["taker"].Package+".zip")))
 			w.own("packages/"+w.entries["taker"].Package+".zip", []byte("x"))
+		},
+		"another package under its name": func(w *rulesWorld) { // it has the right form, so only the digest can tell
+			another := must(os.ReadFile(filepath.Join(w.dir, "packages", w.again("taker", "another")+".zip")))
+			check(os.Remove(filepath.Join(w.dir, "packages", w.entries["taker"].Package+".zip")))
+			w.own("packages/"+w.entries["taker"].Package+".zip", another)
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -500,9 +520,17 @@ func TestSettleWithStates(t *testing.T) {
 		t.Errorf("journal %+v", last)
 	}
 	pending := func(w *rulesWorld) string { return w.state("good/" + w.lastState().Print + ".pending") }
+	unknown := "nobody knows what was planned"
 	for name, damage := range map[string]func(*rulesWorld){
-		"missing": func(w *rulesWorld) { once(pending(w)) }, "damaged": func(w *rulesWorld) { check(os.Truncate(pending(w), 80)) },
-		"from before": func(w *rulesWorld) {
+		"missing, " + unknown: func(w *rulesWorld) { once(pending(w)) }, "half, " + unknown: func(w *rulesWorld) { check(os.Truncate(pending(w), 80)) },
+		"one more byte, " + unknown: func(w *rulesWorld) { // everything in it is still right
+			w.own("good/"+filepath.Base(pending(w)), append(must(os.ReadFile(pending(w))), '\n'))
+			c := must(loadWorld(w.world))
+			if one, err := c.stateOf(w.lastState()); err == nil || len(one.Functions)+len(one.Files) > 0 {
+				t.Errorf("a state that cannot be trusted is given to the caller: %+v, %v", one, err)
+			}
+		},
+		"from before, " + unknown: func(w *rulesWorld) {
 			_, set := w.journalRecord()
 			once(pending(w))
 			set(func(r *record) { r.Good, r.Settings = "", "" })
@@ -513,7 +541,9 @@ func TestSettleWithStates(t *testing.T) {
 	} {
 		w := begin()
 		damage(w)
-		w.expect(3, "ALARM", watchArgs...)
+		if out := w.expect(3, "ALARM", watchArgs...); strings.Contains(out, unknown) != strings.Contains(name, unknown) {
+			t.Errorf("%s: %s", name, out)
+		}
 		if last := w.lastState(); last.State != unclear || w.stopFile() == "" || slices.Contains(w.names("good"), w.netlify.live+".json") {
 			t.Errorf("%s: journal %+v, stop %q, %v", name, last, w.stopFile(), w.names("good"))
 		}
@@ -980,6 +1010,7 @@ func TestEndAtEachStep(t *testing.T) {
 					if code, out := w.start(pageTool, args, true); code != -1 {
 						t.Fatalf("the program did not end: %d %s", code, out)
 					}
+					w.whole()
 					w.env = nil
 					w.calm()
 					w.recover()

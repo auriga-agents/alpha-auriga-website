@@ -150,6 +150,7 @@ func (c *config) writeOwn(directory, name string, data []byte) error {
 	if err != nil {
 		return err
 	}
+	step("fill " + unfinished)
 	_, err = file.Write(data)
 	if err = cmp.Or(err, file.Sync(), file.Close()); err != nil {
 		return err
@@ -209,7 +210,8 @@ func (c *config) savePackages(packages map[string][]byte) error {
 }
 
 // stateOf reads the state that a line of the journal names: the pending one as long as there is no result. It must have
-// the digest of this line, and its content must be what the line says. A file that is not there is os.ErrNotExist.
+// the digest of this line, and its content must be what the line says. A file that is not there is os.ErrNotExist. With an
+// error the state is empty, so that nobody uses one that cannot be trusted.
 func (c *config) stateOf(line record) (one kept, err error) {
 	what, file, deploy := "the kept state of deploy "+line.Deploy, c.goodFile(line.Deploy), line.Deploy
 	if line.inDoubt() {
@@ -226,10 +228,10 @@ func (c *config) stateOf(line record) (one kept, err error) {
 		return one, fmt.Errorf("%s: %w", what, err)
 	}
 	if sha(data) != line.Good || strict(data, &one) != nil || one.Format != keptFormat {
-		return one, refuse("%s is damaged", what)
+		return kept{}, refuse("%s is damaged", what)
 	}
 	if one.Deploy != deploy || one.inventory().digest() != line.Manifest || settingsDigest(one.Functions) != line.Settings {
-		return one, refuse("%s is not the one that the journal describes", what)
+		return kept{}, refuse("%s is not the one that the journal describes", what)
 	}
 	return one, nil
 }
