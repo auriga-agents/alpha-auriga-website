@@ -14,6 +14,7 @@ type Settings = {
 }
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 type Written = HTMLInputElement | HTMLTextAreaElement
+type Problem = {group: HTMLElement, text: string}
 
 export const start = (send?: Send) => {
   const root = document.querySelector<HTMLElement>('[data-survey]')!
@@ -23,6 +24,7 @@ export const start = (send?: Send) => {
   const second = one('[data-second]'), more = one('[data-links]'), asked = one('[data-first]')
   const kinds = [...root.querySelectorAll<HTMLElement>('[data-for]')]
   const waiting: Partial<Record<Part, Entry>> = {}
+  const refused: Partial<Record<Part, Problem>> = {}
   let kind = page.noKind
   let busy = false
 
@@ -71,6 +73,7 @@ export const start = (send?: Send) => {
   }
 
   const clear = (part: Part) => {
+    delete refused[part]
     one(`[data-said=${part}]`).hidden = true
     for (const error of forms[part].querySelectorAll('.error')) {
       const group = error.closest('fieldset')!
@@ -86,7 +89,9 @@ export const start = (send?: Send) => {
   }
 
   // The error stands at its question, and the message at the button leads there.
-  const refuse = (part: Part, group: HTMLElement, text: string) => {
+  const refuse = (part: Part, problem: Problem) => {
+    const {group, text} = problem
+    refused[part] = problem
     const error = paragraph(text), field = written(group)
     error.className = 'error'
     error.id = `${group.id}-error`
@@ -125,23 +130,38 @@ export const start = (send?: Send) => {
     tell(part, ...texts.map(paragraph), ...(part === 'first' ? [linkTo(title, title.textContent!)] : []))
   }
 
-  // The entry, or nothing if the check refuses it.
-  const make = (part: Part): Entry | undefined => {
-    const form = forms[part], all = groups(form, '[data-answers]'), details = groups(form, '[data-for]:not([hidden])')
-    clear(part)
+  const asks = (part: Part) => ({all: groups(forms[part], '[data-answers]'), details: groups(forms[part], '[data-for]:not([hidden])')})
+
+  // Why the form cannot be sent as it is.
+  const check = (part: Part): Problem | undefined => {
+    const {all, details} = asks(part)
     const long = [...all, ...details].find(group => {
       const field = written(group)
       return field && field.value.length > field.maxLength
     })
-    if (long) {
-      refuse(part, long, page.tooLong)
-      return
-    }
+    if (long) return {group: long, text: page.tooLong}
     const answers = read(all)
-    if (!(part === 'first' ? page.enough : Object.keys(answers)).some(id => id in answers)) {
-      refuse(part, all[0], page.empty[part])
+    if (!(part === 'first' ? page.enough : Object.keys(answers)).some(id => id in answers)) return {group: all[0], text: page.empty[part]}
+    return
+  }
+
+  // An error goes away as soon as its reason is gone. A new one comes only with the next try.
+  const review = (part: Part) => {
+    const shown = refused[part]
+    if (!shown) return
+    const now = check(part)
+    if (now?.group !== shown.group || now.text !== shown.text) clear(part)
+  }
+
+  // The entry, or nothing if the check refuses it.
+  const make = (part: Part): Entry | undefined => {
+    clear(part)
+    const problem = check(part)
+    if (problem) {
+      refuse(part, problem)
       return
     }
+    const {all, details} = asks(part), answers = read(all)
     const id = send ? crypto.randomUUID() : ''
     return part === 'first' ? {id, part: 1, language: page.language, kind, details: read(details), answers} : {id, part: 2, kind, answers}
   }
@@ -223,6 +243,8 @@ export const start = (send?: Send) => {
     field.addEventListener('input', free)
     for (const radio of radios) radio.addEventListener('change', () => { field.value = '' })
   }
+  // After the listeners above, which can change the form themselves
+  for (const part of ['first', 'second'] as const) for (const event of ['input', 'change']) forms[part].addEventListener(event, () => review(part))
   addEventListener('pagehide', forget)
   showDetails()
   for (const button of root.querySelectorAll('button')) button.disabled = false

@@ -14,7 +14,8 @@ try { ({chromium} = createRequire(import.meta.url)('playwright')) } catch { /* r
 const skip = chromium ? false : 'needs Playwright: NODE_PATH=DIR/node_modules'
 
 const ORIGIN = 'https://survey.test'
-const SIZES = [{width: 390, height: 844}, {width: 820, height: 1180}, {width: 1280, height: 900}]
+const SIZES = [{width: 390, height: 844}, {width: 820, height: 1180}, {width: 1280, height: 900}, {width: 1180, height: 820}]
+const LANDSCAPE = SIZES[3]
 const LANGS = ['en', 'de']
 const TOUCH = 44
 const texts = JSON.parse(readFileSync('data/survey-2027/questions.json'))
@@ -113,7 +114,7 @@ each('small screens: no sideways scrolling, large targets, every state', async (
       assert.deepEqual([found.outside, found.cut, found.small], [[], [], []], `${state} ${lang} ${size.width}`)
     }
     const picture = async (name, place) => {
-      if (!shots || state !== 'preview') return
+      if (!shots || state !== 'preview' || size === LANDSCAPE && !/^[12]-/.test(name)) return
       mkdirSync(shots, {recursive: true})
       if (place) await place.evaluate(e => e.scrollIntoView())
       await page.screenshot({path: join(shots, `${lang}-${size.width}-${name}.png`), fullPage: !place})
@@ -139,6 +140,112 @@ each('small screens: no sideways scrolling, large targets, every state', async (
     await picture('8-end', page.locator('[data-links]'))
     await close()
   }
+})
+
+each('each question stands inside its frame, as far from the top as from the sides', async () => {
+  for (const lang of LANGS) for (const size of SIZES) {
+    const {page, close} = await open('preview', lang, {size})
+    const found = await page.locator('fieldset:visible').evaluateAll(all => all.map(group => {
+      const box = e => e.getBoundingClientRect(), frame = box(group), legend = group.querySelector('legend'), question = box(legend), next = box(legend.nextElementSibling)
+      return {id: group.dataset.question, lines: Math.round(question.height / parseFloat(getComputedStyle(legend).lineHeight)), top: question.top - frame.top, left: question.left - frame.left,
+        right: frame.right - question.right, below: next.top - question.bottom}
+    }))
+    assert.ok(found.length > texts.questions.length)
+    if (size === SIZES[0]) assert.ok(found.some(one => one.lines > 1))
+    for (const one of found) {
+      assert.ok(one.top > 0 && Math.abs(one.top - one.left) <= 1 && Math.abs(one.left - one.right) <= 1 && one.below >= 0, `${lang} ${size.width} ${JSON.stringify(one)}`)
+    }
+    await close()
+  }
+})
+
+each('the button that removes an answer takes room only when there is one', async () => {
+  const {page, close} = await open('preview', 'de')
+  const place = group(page, first.id), remove = place.locator('[data-remove]')
+  const height = () => place.evaluate(e => e.getBoundingClientRect().height)
+  const rest = () => place.evaluate(e => e.getBoundingClientRect().bottom - [...e.querySelectorAll('.choice')].at(-1).getBoundingClientRect().bottom)
+  const padding = await place.evaluate(e => parseFloat(getComputedStyle(e).paddingBottom))
+  assert.ok(await rest() < padding + 8, `${await rest()} px below the last answer`)
+  const before = await height()
+  await choose(page, first.id, 'no')
+  assert.ok(await remove.isVisible() && await height() >= before + TOUCH)
+  await remove.click()
+  assert.equal(await remove.isVisible(), false)
+  assert.equal(await height(), before)
+  assert.ok(await focused(place.locator('input').first()))
+  await close()
+})
+
+each('the page uses the width of a tablet', async () => {
+  for (const state of ['preview', 'open']) for (const lang of LANGS) for (const size of [SIZES[1], LANDSCAPE]) {
+    const {page, close} = await open(state, lang, {size})
+    const [width, most] = await page.locator('[data-survey]').evaluate(e => [e.getBoundingClientRect().width, parseFloat(getComputedStyle(e).maxWidth)])
+    assert.ok(width >= Math.min(most, size.width * .88) - 1, `${lang} ${size.width}: ${width} of ${most} px`)
+    await close()
+  }
+})
+
+const noError = async (page, part) => {
+  assert.equal(await page.locator('.error').count(), 0)
+  assert.equal(await said(page, part).isVisible(), false)
+  assert.equal(await page.locator('[aria-invalid]').count(), 0)
+  assert.equal(await page.locator('[aria-describedby*="-error"]').count(), 0)
+}
+
+each('an error goes away as soon as its reason is gone, and the focus stays', async () => {
+  for (const id of texts.enough) {
+    const {page, close} = await open('open', 'de')
+    await sendButton(page, 'first').click()
+    // Not enough: the reason is still there.
+    await choose(page, 'certainty', '4')
+    await choose(page, 'ai_familiarity', '4_very')
+    await group(page, 'reason').locator('textarea').fill('  ')
+    assert.equal(await page.locator('.error').count(), 1)
+    assert.ok(await said(page, 'first').isVisible())
+    const question = texts.questions.find(q => q.id === id)
+    const field = question.choices.length ? group(page, id).locator('input').first() : group(page, id).locator('textarea')
+    await field.focus()
+    await page.keyboard.press(question.choices.length ? 'Space' : 'x')
+    await noError(page, 'first')
+    assert.ok(await focused(field), id)
+    await close()
+  }
+})
+
+each('the error of a text goes away when it is short enough, or when nobody asks for it any more', async () => {
+  const {page, calls, close} = await open('open', 'en', {results: [arrived]})
+  const long = async (id, most) => {
+    const field = group(page, id).locator('input[type=text], textarea')
+    await field.evaluate((element, n) => { element.value = 'x'.repeat(n) }, most + 2)
+    await sendButton(page, 'first').click()
+    assert.equal(await group(page, id).locator('.error').innerText(), own.tooLong.en)
+    await field.focus()
+    await page.keyboard.press('End')
+    return field
+  }
+  const reason = await long('reason', settings.reasonText)
+  const help = (await reason.getAttribute('aria-describedby')).split(' ').filter(id => !id.endsWith('-error')).join(' ')
+  await page.keyboard.press('Backspace')
+  assert.equal(await page.locator('.error').count(), 1)
+  await page.keyboard.press('Backspace')
+  await noError(page, 'first')
+  assert.ok(await focused(reason))
+  assert.equal(await reason.getAttribute('aria-describedby'), help)
+  await choose(page, 'kind', 'ai')
+  await long('provider', settings.shortText)
+  await group(page, 'provider').locator('input[value=unknown]').check()
+  await noError(page, 'first')
+  await long('model', settings.shortText)
+  await choose(page, 'kind', 'human')
+  await noError(page, 'first')
+  await sendButton(page, 'first').click()
+  await page.locator('[data-second]').waitFor()
+  await sendButton(page, 'second').click()
+  assert.equal(await page.locator('.error').count(), 1)
+  await choose(page, 'view_changed', 'no')
+  await noError(page, 'second')
+  assert.equal((await calls()).length, 1)
+  await close()
 })
 
 each('every question left out: refused at its place, nothing handed over', async () => {

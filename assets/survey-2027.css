@@ -3,7 +3,9 @@
 .aa-survey [hidden] { display: none; }
 .aa-survey h2 { margin-top: ${wideGap}; font-size: ${heading}; }
 .aa-survey fieldset { min-width: 0; margin: 0 0 ${wideGap}; padding: ${gap}; background: var(--clr-panel); }
-.aa-survey legend { float: none; width: auto; padding: 0 ${small}; font-size: ${legend}; line-height: ${lines}; }
+/* A floating legend stands inside the frame, not on its line */
+.aa-survey legend { float: left; width: 100%; padding: 0; font-size: ${legend}; line-height: ${lines}; }
+.aa-survey legend + * { clear: both; }
 .aa-survey .help { font-size: ${help}; }
 
 /* A whole row is the target for the finger */
@@ -20,7 +22,7 @@
 .aa-survey .send { border: ${thick} solid var(--clr-link); font-size: ${legend}; font-weight: ${bold}; }
 .aa-survey button:disabled { opacity: ${faint}; }
 .aa-survey .remove { margin-top: ${small}; padding: ${small} ${gap}; font-size: ${help}; }
-.aa-survey fieldset:not(:has(:checked)) > .remove { visibility: hidden; }
+.aa-survey fieldset:not(:has(:checked)) > .remove { display: none; }
 .aa-survey summary { min-height: ${touch}; padding: ${gap} 0; color: var(--clr-text-light); cursor: pointer; }
 
 .aa-survey .preview, .aa-survey .missing, .aa-survey .message { margin: ${gap} 0; padding: ${gap}; border: ${thick} solid var(--clr-link); border-radius: var(--radius); background: var(--clr-panel-solid); }
@@ -42,5 +44,5 @@
 .aa-survey .sources { overflow-wrap: anywhere; hyphens: none; }
 .aa-survey .sources li { margin-bottom: ${gap}; }
 
-@media (min-width: ${wide}) { .aa-survey fieldset { padding: ${gap} ${control}; } }
+@media (min-width: ${wide}) { .aa-survey fieldset { padding: ${control}; } }
 @media (prefers-reduced-motion: no-preference) { .aa-survey .choice { transition: background ${change}, box-shadow ${change}; } }
