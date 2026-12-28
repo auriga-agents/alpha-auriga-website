@@ -176,6 +176,9 @@ func TestKeptState(t *testing.T) {
 	}
 	w.expect(0, "Live again: "+id, "rollback")
 	w.sound("rollback")
+	if last := w.lastState(); last.State != rolledBack || last.Good != "" {
+		t.Errorf("a rollback has no state of its own: %+v", last)
+	}
 }
 
 func jsonOf(value any) (plain any) {
@@ -194,6 +197,10 @@ func TestWrongStates(t *testing.T) {
 			w.own("good/"+w.netlify.live+".json", data)
 			_, set := w.journalRecord()
 			set(func(r *record) { r.Good = sha(data) })
+			c := must(loadWorld(w.world))
+			if got, err := c.stateOf(w.lastState()); err == nil || got.Deploy != "" || len(got.Functions)+len(got.Files) > 0 {
+				t.Errorf("a state that cannot be trusted is given to the caller: %+v, %v", got, err)
+			}
 		}
 	}
 	for name, damage := range map[string]func(*rulesWorld){
@@ -841,6 +848,17 @@ func TestTidy(t *testing.T) {
 	if !slices.Contains(w.names("packages"), waiting+".zip") {
 		t.Error("an approved package is gone")
 	}
+	// A package that only a kept state names stays, too: without it there is no way back.
+	w = newRulesWorld(t)
+	old, next := w.entries["taker"], w.changed("taker", func(e *function) { e.Package = w.again("taker", "next") })
+	w.approves("taker", next, old)
+	w.expect(0, "Live: ", w.confirmed()...)
+	w.approves("taker", next)
+	w.release(w.page()...)
+	w.sound("a package that is not approved any more")
+	if !slices.Contains(w.names("packages"), old.Package+".zip") {
+		t.Error("a package of a kept state is gone")
+	}
 	// The pending state of a release in doubt stays until a person has looked.
 	w = newRulesWorld(t)
 	w.release(w.page()...)
@@ -907,6 +925,7 @@ func TestAcceptedLines(t *testing.T) {
 		"in doubt":            {[]record{line(pageTool, actionPublish, unclear, "a", "old"), yes}, []string{"sitepub|publish|live|a|new|new|new"}},
 		"of the other tool":   {[]record{line(overlayTool, actionPublish, live, "a", ""), yes}, []string{"tools/deploy.py|publish|live|a|new|new|new"}},
 		"the release is gone": {[]record{line(pageTool, actionPublish, unclear, "b", "old"), yes}, []string{"sitepub|resolve|live|a|new|new|new"}},
+		"had no effect then":  {[]record{line(pageTool, actionPublish, abandoned, "a", "old"), yes}, []string{"sitepub|resolve|live|a|new|new|new"}},
 		"twice":               {[]record{line(pageTool, actionResolve, accepted, "a", "old"), yes}, []string{"sitepub|resolve|live|a|new|new|new"}},
 		"another deploy":      {[]record{line(pageTool, actionPublish, live, "b", "old"), yes}, []string{"sitepub|publish|live|b|old|old|old", "sitepub|resolve|live|a|new|new|new"}},
 	} {
