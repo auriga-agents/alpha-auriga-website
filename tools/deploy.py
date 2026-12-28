@@ -459,11 +459,14 @@ def rendered():
             continue
         path = file.relative_to(site).as_posix()
         check_path(path)
+        require(path == path.lower(), f'Netlify keeps names in lower case only: {path}')
         require(file.is_file() and not ('/' + path).startswith(PREFIXES), 'Invalid file or MIP collision')
         result['/' + path] = file.read_bytes()
         # The source of the bibliography has only this form; the events also have the older, plain one.
         if '/' + path in COLLECTION_ROOTS and (b'/assets/' in result['/' + path] or not READING_PATH.fullmatch('/' + path)):
             check_collection('/' + path, result['/' + path])
+        elif '/' + path in PORTRAIT_TEXTS:
+            check_introduction('/' + path, result['/' + path], True)
         elif READING_PATH.fullmatch('/' + path):
             check_reading('/' + path, result['/' + path])
         if '/' + path in CURRENT_PORTRAITS:
@@ -518,35 +521,10 @@ def unique_fields(pairs):
 # The two home pages supply the shared shell. Pin the complete markup (including
 # inline scripts, attributes, order, paths and search options) per page, not
 # just a set of allowed tags. Only the JSON-LD and article can change weekly.
-READING_SHELL = {
-    '/events.html': '46a2f802f9ddb56906e7020edde07f10851c374fd957b0d43da13e6e3158fbbf',
-    '/development.html': '47cced821836bb205eab62ad510a1a340154934c9ca2532d5e5003b799e345ef',
-    '/meet.html': '34fda11dbf83038bea408c42a30850c3bd1b9ca7adefc01396c79d11ccd1f9f3',
-    '/de/events.html': '3c8d2fb57e57c941ee5af9121ff30a7452c815417fa41a99ac08e49acadc2622',
-    '/de/development.html': 'dd38bc597c73d8390899282521d764099c3bc7dc87391a792979e79f34322e1e',
-    '/de/meet.html': '11e6b2edeb97d7118f5ff20a57dd60517ff6cb4fd1c78dfa0ede450288599dbd'
-}
-# Published inventory SHA-1, also for the module imports. Relative resources
-# have identical bytes under / and /de/. The redirect lives only at the root.
-READING_SCRIPTS = {
-    '/auto-lang-redirect.js': '189bcd23e4be74f7eb49d0871d6359c67b32c20e',
-    'site_libs/quarto-nav/quarto-nav.js': 'e0cb03fe2c54e697f4e57e6d674493a75c3d5182',
-    'site_libs/clipboard/clipboard.min.js': '9a7cb405f9beed005891587d41f76a0720893ffc',
-    'site_libs/quarto-search/autocomplete.umd.js': '329f97816d7fa277bdf0c49b09a6a533ef626346',
-    'site_libs/quarto-search/fuse.min.js': 'd1f9b510910d576631e5284976301208272669ee',
-    'site_libs/quarto-search/quarto-search.js': '042f9a00a93666446baa3d49d0c6e37075e025c7',
-    'site_libs/cookie-consent/cookie-consent.js': 'edf2e3090e980796e3e93ce8eac5399f404e224f',
-    'site_libs/quarto-html/quarto.js': '7abc756a1f477c85e15ba6f0dd002db55ad2b4f4',
-    'site_libs/quarto-html/tabsets/tabsets.js': 'b062f90bc3738b4729799a6abf95984159152078',
-    'site_libs/quarto-html/popper.min.js': '1701a64da9ef305f8e794327986cacb39edbf1bd',
-    'site_libs/quarto-html/tippy.umd.min.js': '32aa6c32d09973a711b08d765577871892d97916',
-    'site_libs/quarto-html/anchor.min.js': 'b57ca204652825512c9f448d7b0449574ad56f9f',
-    'site_libs/bootstrap/bootstrap.min.js': 'ce54f85f278fbcd5cb2292f9c186eedf63cdcf88',
-    'language-switch.js': 'fa52c75c83bc4742e1d1e38ead403c14c366b45b',
-    'citation-modal.js': '12e8189432596071b212c6f0a7befb9f7cb5b4f5',
-    'cookie-consent.js': '470917d6890d013cc296f50f5f5e70065761e0fc',
-    'i18n.js': '39d08bc07e6b66515d172ec273115c45fb7d7e61'
-}
+# The scripts have their published inventory SHA-1, also the module imports. Relative resources have identical bytes
+# under / and /de/. tools/pins.py computes all values from a clean build, without this program.
+SHELLS = json.loads((ROOT / 'configuration/page-shells.json').read_text(encoding='utf-8'))
+READING_SHELL, COLLECTION_SHELL, READING_SCRIPTS = SHELLS['reading'], SHELLS['collection'], SHELLS['scripts']
 
 
 def shell_and_article(path, text, shells):
@@ -565,8 +543,8 @@ def shell_and_article(path, text, shells):
     return '<main ' + body + '</main>'
 
 
-def reading_article(path, text):
-    article = shell_and_article(path, text, READING_SHELL)
+def reading_article(path, text, shells=None):
+    article = shell_and_article(path, text, READING_SHELL if shells is None else shells)
     require(not re.search(r'<(?!/?(?:main|header|div|section|h[12]|p|strong|em|a|span|br)\b)', article),
             'Unexpected markup in a reading page article')
     return article
@@ -710,12 +688,12 @@ def reading_text(path, data):
     return text
 
 
-def check_reading(path, data):
-    """The plan lists only digests, so the bytes of a reading file are checked here."""
+def check_reading(path, data, shells=None):
+    """The plan lists only digests, so the bytes of a reading file are checked here. The builders of the closed releases bring their own shells."""
     text = reading_text(path, data)
     if path.endswith('.html'):
         if '<script src="/auto-lang-redirect.js"></script>' in text:
-            text = reading_article(path, text)
+            text = reading_article(path, text, shells)
         ReadingPage().read(text)
     else:
         # Complete autolinks are the only use of "<". An image loads its address, and a
@@ -799,9 +777,9 @@ def portrait_lines(path):
                                 'border-radius:12px">').encode()
 
 
-def with_portraits(path, data):
+def with_portraits(path, data, shells=None):
     """Add the disclosure and the three pictures to a plain introduction page that passes the reading checks."""
-    check_reading(path, data)
+    check_reading(path, data, shells)
     for anchor, line in portrait_lines(path):
         require(data.count(anchor) == 1, f'No single place for the portraits: {path}')
         data = data.replace(anchor, line)
@@ -823,12 +801,6 @@ def check_introduction(path, data, pictures):
 # the introductions they need an approval for each base as well.
 COLLECTION_ROOTS = {'/events.html': 'aa-history', '/de/events.html': 'aa-history',
                     '/bibliography.html': 'aa-library', '/de/bibliography.html': 'aa-library'}
-COLLECTION_SHELL = {
-    '/events.html': 'd15e8c085cdd9cf21fe72f81219ab35e21e42a8da0f7bfd70373d1444ccb55cd',
-    '/de/events.html': '77a68ada9eb97afcddd52cf131aec45e50377ec98cc8ec9f61e9007532f50c1b',
-    '/bibliography.html': '95e14180d441b34b98a76f162633e743a1364f29146f73cfcc28afa4e7faabc5',
-    '/de/bibliography.html': '23349fd02a2d3252957a5d37c19cd30f718543e61c9bc5bf2e427f3cac9aa186',
-}
 # Published inventory SHA-1 of the styles and scripts, as for READING_SCRIPTS.
 COLLECTION_FILES = {
     '/assets/history.css': '57e774229f48b1946964ddecd1a3eafb2d92ed5d',

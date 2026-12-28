@@ -1,0 +1,35 @@
+{
+  "reading": {
+    "/events.html": "46a2f802f9ddb56906e7020edde07f10851c374fd957b0d43da13e6e3158fbbf",
+    "/development.html": "47cced821836bb205eab62ad510a1a340154934c9ca2532d5e5003b799e345ef",
+    "/meet.html": "34fda11dbf83038bea408c42a30850c3bd1b9ca7adefc01396c79d11ccd1f9f3",
+    "/de/events.html": "3c8d2fb57e57c941ee5af9121ff30a7452c815417fa41a99ac08e49acadc2622",
+    "/de/development.html": "dd38bc597c73d8390899282521d764099c3bc7dc87391a792979e79f34322e1e",
+    "/de/meet.html": "11e6b2edeb97d7118f5ff20a57dd60517ff6cb4fd1c78dfa0ede450288599dbd"
+  },
+  "collection": {
+    "/events.html": "d15e8c085cdd9cf21fe72f81219ab35e21e42a8da0f7bfd70373d1444ccb55cd",
+    "/de/events.html": "77a68ada9eb97afcddd52cf131aec45e50377ec98cc8ec9f61e9007532f50c1b",
+    "/bibliography.html": "95e14180d441b34b98a76f162633e743a1364f29146f73cfcc28afa4e7faabc5",
+    "/de/bibliography.html": "23349fd02a2d3252957a5d37c19cd30f718543e61c9bc5bf2e427f3cac9aa186"
+  },
+  "scripts": {
+    "/auto-lang-redirect.js": "189bcd23e4be74f7eb49d0871d6359c67b32c20e",
+    "site_libs/quarto-nav/quarto-nav.js": "e0cb03fe2c54e697f4e57e6d674493a75c3d5182",
+    "site_libs/clipboard/clipboard.min.js": "9a7cb405f9beed005891587d41f76a0720893ffc",
+    "site_libs/quarto-search/autocomplete.umd.js": "329f97816d7fa277bdf0c49b09a6a533ef626346",
+    "site_libs/quarto-search/fuse.min.js": "d1f9b510910d576631e5284976301208272669ee",
+    "site_libs/quarto-search/quarto-search.js": "042f9a00a93666446baa3d49d0c6e37075e025c7",
+    "site_libs/cookie-consent/cookie-consent.js": "edf2e3090e980796e3e93ce8eac5399f404e224f",
+    "site_libs/quarto-html/quarto.js": "7abc756a1f477c85e15ba6f0dd002db55ad2b4f4",
+    "site_libs/quarto-html/tabsets/tabsets.js": "b062f90bc3738b4729799a6abf95984159152078",
+    "site_libs/quarto-html/popper.min.js": "1701a64da9ef305f8e794327986cacb39edbf1bd",
+    "site_libs/quarto-html/tippy.umd.min.js": "32aa6c32d09973a711b08d765577871892d97916",
+    "site_libs/quarto-html/anchor.min.js": "b57ca204652825512c9f448d7b0449574ad56f9f",
+    "site_libs/bootstrap/bootstrap.min.js": "ce54f85f278fbcd5cb2292f9c186eedf63cdcf88",
+    "language-switch.js": "fa52c75c83bc4742e1d1e38ead403c14c366b45b",
+    "citation-modal.js": "12e8189432596071b212c6f0a7befb9f7cb5b4f5",
+    "cookie-consent.js": "470917d6890d013cc296f50f5f5e70065761e0fc",
+    "i18n.js": "39d08bc07e6b66515d172ec273115c45fb7d7e61"
+  }
+}

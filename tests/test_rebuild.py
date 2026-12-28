@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from tests import earlier_words
+from tests.earlier_shells import setUpModule, tearDownModule  # unittest calls them
 from tests.test_foreign import scan
 from tools import deploy as d, navigation as n, reading as r
 

@@ -15,6 +15,7 @@ import unittest
 from unittest.mock import patch
 
 from tests import earlier_words
+from tests.earlier_shells import setUpModule, tearDownModule  # unittest calls them
 from tests.test_collection import inventory as before, tree
 from tests.test_foreign import scan
 from tools import deploy as d, library_page, navigation, results as r

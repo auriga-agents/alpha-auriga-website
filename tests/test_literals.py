@@ -99,6 +99,7 @@ class LiteralTest(unittest.TestCase):
         known = set(values(settings.read(SITE)))
         self.assertEqual(findings('site.py', (ROOT / 'tools/site.py').read_text(), known), [])
         self.assertTrue(findings('site.py', "PAGE = 'survey-concept'", known))
+        self.assertEqual(findings('pins.py', (ROOT / 'tools/pins.py').read_text(), known), [])
 
     def test_a_setting_in_the_code_is_found(self):
         for line in ("BASE = '6b2e7986857b388b35c8a473'", "SMALLEST = 3", "SITE = 'https://example.org/'", "FILE = ROOT / 'data/other.json'",

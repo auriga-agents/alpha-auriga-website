@@ -193,9 +193,9 @@ def document(name, lang, title, info, main):
 '''
 
 
-def with_portraits(path, html):
+def with_portraits(path, html, shells=None):
     """Last step for the published introductions. Search entries and text copies use the plain page."""
-    return deploy.with_portraits(path, html.encode()).decode()
+    return deploy.with_portraits(path, html.encode(), shells).decode()
 
 
 def companion(html, path):

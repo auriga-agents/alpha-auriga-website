@@ -17,6 +17,7 @@ NAVIGATION = ROOT / 'releases/2026-12-24-navigation'
 SCRIPTS = ROOT / 'js'
 IMAGES = ROOT / 'releases/2026-12-24-portraits/images'  # the pictures of that release; images/ has the current ones
 BASE = '6b2cf7c4c985eac52788bc64'
+SHELLS = json.loads((ROOT / 'releases/earlier-shells.json').read_bytes())['reading']  # the shells of the closed releases
 
 
 def replace(pattern, value, html):
@@ -166,7 +167,7 @@ def add_portraits(files):
         deploy.check_portrait(path, data, deploy.PORTRAITS)
         files[path[1:]] = data
     for path in deploy.PORTRAIT_TEXTS:
-        files[path[1:]] = reading.with_portraits(path, files[path[1:]].decode()).encode()
+        files[path[1:]] = reading.with_portraits(path, files[path[1:]].decode(), SHELLS).encode()
     # The concept page has no language script, so the link itself must carry the choice.
     link = '<a class="dropdown-item" href="./de/'
     files['survey-concept.html'] = replace(re.escape(link + '">'), link + '?aaLang=de">',
@@ -186,7 +187,7 @@ def build(out, portraits=True):
             for name in reading.PAGES:
                 file = prefix + name + '.html'
                 files[file] = reading.page(Path(work), name, lang, data).encode()
-                deploy.check_reading('/' + file, files[file])
+                deploy.check_reading('/' + file, files[file], SHELLS)
     spec = json.loads((TEXTS / deploy.OVERLAY_METADATA).read_bytes())
     digests = spec['replace'] | {'/' + p:deploy.file_digest(data) for p, data in prior.items()}
     files['auto-lang-redirect.js'] = (SCRIPTS / 'auto-lang-redirect.js').read_bytes()
@@ -234,7 +235,7 @@ def build(out, portraits=True):
         digests |= {'/' + p:deploy.file_digest(data) for p, data in live.items()}
     for path, content in files.items():
         if deploy.READING_PATH.fullmatch('/' + path):
-            deploy.check_reading('/' + path, content)
+            deploy.check_reading('/' + path, content, SHELLS)
     if portraits:
         add_portraits(files)
     changed = {p:data for p, data in files.items() if prior.get(p) != data}
