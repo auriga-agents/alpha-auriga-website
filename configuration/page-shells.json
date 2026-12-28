@@ -1,6 +1,6 @@
 {
   "$schema": "./page-shells.schema.json",
-  "commit": "ad71a06a1e71d6402f702808fe9da1489e1ddbe98ddd3c72a82fe5ca96aa6e8d",
+  "commit": "26026ca204f6170035ef9f4fcc6f77c938e8e590e444beb5ead54be89a91209e",
   "reading": {
     "/events.html": "2fe011e1bc9bac85c10e224e09031d94acb9b68200c28cdeb9af07fce332e7ac",
     "/development.html": "fe41931e61925c42361c617214cd949ec5d3981b4c7c240e09bef6b9d6d1c29c",

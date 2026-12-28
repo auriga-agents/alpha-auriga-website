@@ -14,7 +14,7 @@
     "/de/site_libs/cookie-consent/cookie-consent.css": "5f006d9135f63963a726094575cb132ec190cb70",
     "/de/site_libs/quarto-html/quarto-syntax-highlighting-dark-ddb31c97eece338db7f1bd621433286c.css": "e8882338306abd17cc2cde38ca7774387b67153f",
     "/de/site_libs/quarto-html/tippy.css": "e012f5144451ed83473ae77db0fb09780e9fe95e",
-    "/de/survey-2027.js": "d2a8e88dfc64ebaa607912a000101b31549197ed",
+    "/de/survey-2027.js": "0b343d907553b8b4527f3b7ae2746e99b22deb06",
     "/de/survey.js": "7385288a35f9db19567a295f659c4a8843dfa2bc",
     "/discussion.js": "7385288a35f9db19567a295f659c4a8843dfa2bc",
     "/helpers.js": "da9eee13a45fc541aa00a2693d818fc11a93211e",
@@ -73,7 +73,7 @@
     "/site_libs/revealjs/plugin/zoom/plugin.js": "d2f8585612bfe59190cc68872e7169a7471546bf",
     "/site_libs/revealjs/plugin/zoom/zoom.esm.js": "b0cd59caccdc0512c6cf31d7e5424703c39aac86",
     "/site_libs/revealjs/plugin/zoom/zoom.js": "abc58f29017366aa98baa37e45743944ac00d5e9",
-    "/survey-2027.js": "d2a8e88dfc64ebaa607912a000101b31549197ed",
+    "/survey-2027.js": "0b343d907553b8b4527f3b7ae2746e99b22deb06",
     "/survey.js": "7385288a35f9db19567a295f659c4a8843dfa2bc"
   },
   "kept": {
