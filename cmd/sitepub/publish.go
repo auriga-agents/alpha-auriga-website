@@ -74,19 +74,65 @@ func (a *app) readState(name string) ([]byte, error) {
 	return io.ReadAll(file)
 }
 
-// writeState writes a file of the state directory to the disk. flags says how it opens the file.
-func (a *app) writeState(name string, flags int, data []byte) error {
-	step("write " + name)
-	file, err := os.OpenFile(a.stateFile(name), os.O_CREATE|os.O_WRONLY|syscall.O_NOFOLLOW|flags, 0o600)
+// writeStop puts the stop file into its place as a whole, so that a full disk never takes the reason from an older one.
+func (a *app) writeStop(data []byte) error {
+	name := a.config.State.Stop
+	unfinished := strings.ReplaceAll(a.config.State.Temporary, "{name}", name)
+	step("write " + unfinished)
+	if err := os.Remove(a.stateFile(unfinished)); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	file, err := os.OpenFile(a.stateFile(unfinished), os.O_CREATE|os.O_EXCL|os.O_WRONLY|syscall.O_NOFOLLOW, 0o600)
+	if err != nil {
+		return err
+	}
+	_, err = file.Write(data)
+	if err = cmp.Or(err, file.Sync(), file.Close()); err != nil {
+		os.Remove(a.stateFile(unfinished))
+		return err
+	}
+	step("rename " + unfinished)
+	if err := os.Rename(a.stateFile(unfinished), a.stateFile(name)); err != nil {
+		return err
+	}
+	top, err := os.OpenRoot(a.config.host.State)
+	if err != nil {
+		return err
+	}
+	defer top.Close()
+	return syncDirectory(top)
+}
+
+// appendLine adds a line to the journal, as a whole or not at all. A last line without its end was never written: every step
+// comes only after its line is on the disk. The caller holds the site lock.
+func (a *app) appendLine(line []byte) error {
+	step("write " + a.config.State.Journal)
+	file, err := os.OpenFile(a.stateFile(a.config.State.Journal), os.O_CREATE|os.O_RDWR|os.O_APPEND|syscall.O_NOFOLLOW, 0o600)
 	if err != nil {
 		return err
 	}
 	defer file.Close()
-	if _, err := file.Write(data); err != nil {
+	data, err := io.ReadAll(file)
+	if err != nil {
 		return err
 	}
-	return file.Sync()
+	size := int64(len(data))
+	if whole := int64(len(wholeLines(data))); whole < size {
+		if err := file.Truncate(whole); err != nil {
+			return err
+		}
+		fmt.Fprintf(a.out, "The journal ended in the middle of a line; these %d bytes were never valid and are gone now\n", size-whole)
+		size = whole
+	}
+	_, err = file.Write(append(line, '\n'))
+	if err = cmp.Or(err, file.Sync()); err != nil {
+		return errors.Join(err, file.Truncate(size), file.Sync())
+	}
+	return nil
 }
+
+// wholeLines leaves out a last line that has no end.
+func wholeLines(data []byte) []byte { return data[:bytes.LastIndexByte(data, '\n')+1] }
 
 func (a *app) journal() ([]record, error) {
 	data, err := a.readState(a.config.State.Journal)
@@ -97,7 +143,7 @@ func (a *app) journal() ([]record, error) {
 		return nil, err
 	}
 	var records []record
-	for n, line := range bytes.Split(bytes.TrimSpace(data), []byte("\n")) {
+	for n, line := range bytes.Split(bytes.TrimSpace(wholeLines(data)), []byte("\n")) {
 		var r record
 		if len(line) == 0 {
 			continue
@@ -116,13 +162,13 @@ func (a *app) note(r record) error {
 	if err != nil {
 		return err
 	}
-	return a.writeState(a.config.State.Journal, os.O_APPEND, append(line, '\n'))
+	return a.appendLine(line)
 }
 
 // stop halts watch until a person has removed the file.
 func (a *app) stop(reason string) error {
 	text := time.Now().UTC().Format(time.RFC3339) + " " + reason + "\n"
-	if err := a.writeState(a.config.State.Stop, os.O_TRUNC, []byte(text)); err != nil {
+	if err := a.writeStop([]byte(text)); err != nil {
 		fmt.Fprintf(a.out, "Cannot write the stop file: %v\n", err)
 		return err
 	}
@@ -516,6 +562,20 @@ func (a *app) mayReturn(journal []record, release record, current string) (stops
 	if err := checkClock(journal, now); err != nil {
 		return false, err
 	}
+	// What this release promised does not protect it from going back, as long as the deploy before keeps the same function
+	// for a time that is still to come. The plan has allowed that already.
+	if back := a.netlify.kept[release.Previous].Functions; release.inDoubt() && release.Deploy == current {
+		for i, s := range a.states {
+			if s.print != release.Print || s.print == "" {
+				continue
+			}
+			a.states[i].Functions = maps.Clone(s.Functions)
+			maps.DeleteFunc(a.states[i].Functions, func(name string, f function) bool {
+				old, there := back[name]
+				return there && old.KeepUntil.After(now) && old.Schedule == f.Schedule
+			})
+		}
+	}
 	lifted := false
 	if a.despite != "" && release.Despite == a.despite && release.inDoubt() && release.Deploy == current {
 		for i, s := range a.states {
@@ -601,9 +661,9 @@ func (a *app) rollback() error {
 }
 
 // resolve closes what is open or in doubt with the word of a person, who names the live deploy after looking at the
-// site. It sends nothing to the hosting service. The live deploy has a kept state afterwards, and states that cannot be
-// trusted are gone.
-func (a *app) resolve(named string) error {
+// site. It is the way out that always works, so it refuses only what is wrong with the live deploy itself. It sends nothing
+// to the hosting service. The live deploy has a kept state afterwards, and files that cannot be trusted are moved away.
+func (a *app) resolve(named string, asServed bool) error {
 	journal, err := a.journal()
 	if err != nil {
 		return err
@@ -615,54 +675,102 @@ func (a *app) resolve(named string) error {
 	if current != named {
 		return refuse("%s is live, not %s", current, named)
 	}
-	own := a.config.State.PageTool
-	open := openEntry(journal, own)
 	line, described := a.lines[current]
 	_, found := a.netlify.kept[current]
-	if open == nil && doubtful(journal, own) == nil {
-		for _, other := range []*record{openEntry(journal, a.config.State.OverlayTool), doubtful(journal, "")} {
-			if other != nil {
-				return refuse("the site is in doubt since a %s of %s; resolve it there", other.Action, other.Tool)
-			}
+	unfinished := func(tool string) *record {
+		if open := openEntry(journal, tool); open != nil {
+			return open
 		}
-		if len(a.wrong) == 0 && found == described {
+		return doubtful(journal, tool)
+	}
+	own, theirs := unfinished(a.config.State.PageTool), unfinished(a.config.State.OverlayTool)
+	// Without a kept state only the program that made the release knows what the live deploy should be.
+	closes := theirs != nil && found
+	if own == nil && !closes {
+		if theirs != nil {
+			return refuse("the site is in doubt since a %s of %s; resolve it there", theirs.Action, theirs.Tool)
+		}
+		if len(a.wrong) == 0 && found == described && !asServed {
 			return refuse("nothing is open or in doubt")
 		}
 	}
-	if open != nil {
-		if err := a.tooEarly(open, current); err != nil {
+	if own != nil && own.open() {
+		if err := a.tooEarly(own, current); err != nil {
 			return err
 		}
-		if err := a.claim(journal, open, current); err != nil {
+		if err := a.claim(journal, own, current); err != nil {
 			return err
 		}
 		if journal, err = a.journal(); err != nil {
 			return err
 		}
 	}
-	if found {
-		err = a.note(record{Action: actionResolve, State: accepted, Deploy: current, Good: line.Good, Manifest: line.Manifest, Settings: line.Settings,
-			Note: "a person looked at the site and accepted this deploy"})
-	} else {
-		one, refused := a.accept(journal, current)
-		if refused != nil {
-			return refused
+	if closes && theirs.open() {
+		if err := a.tooEarly(theirs, current); err != nil {
+			return err
 		}
-		err = a.acceptLine(one)
+	}
+	one, difference, err := a.accept(journal, current, asServed)
+	if err != nil {
+		return err
+	}
+	// The deploy is live, with or without the package. But the next release needs it.
+	for _, name := range slices.Sorted(maps.Keys(one.Functions)) {
+		packages, missing := a.config.packages(map[string]function{name: one.Functions[name]})
+		if missing != nil {
+			fmt.Fprintf(a.out, "Before the next release: %v\n", missing)
+		} else if err := a.config.savePackages(packages); err != nil {
+			return err
+		}
+	}
+	word := acceptedAs(one)
+	if closes {
+		word.Also = theirs.Tool
+		word.Note += "; it also closes the " + theirs.Action + " of " + theirs.Tool
+	}
+	if difference != "" {
+		fmt.Fprintf(a.out, "Accepted as it is served: %s\n", difference)
+		word.Note += " as it is served: " + difference
+		for _, r := range operations(journal) {
+			if r.Deploy == current && r.Action == actionPublish {
+				word.Files = map[string]string{}
+				for name := range r.Files {
+					if digest, there := one.Files[name]; there {
+						word.Files[name] = digest
+					}
+				}
+			}
+		}
+	}
+	for _, w := range a.wrong {
+		if w.tool == a.config.State.OverlayTool && !closes {
+			fmt.Fprintf(a.out, "Not touched, because %s still has to close its release: %v\n", w.tool, w.err)
+			continue
+		}
+		place, err := a.config.setAside(w.file)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(a.out, "Not used any more: %v", w.err)
+		if place != "" {
+			fmt.Fprintf(a.out, "; the file is now %s", a.stateFile(place))
+		}
+		fmt.Fprintln(a.out)
+	}
+	if found && difference == "" {
+		word.Good = line.Good
+		err = a.note(word)
+	} else {
+		err = a.acceptLine(one, word)
 	}
 	if err != nil {
 		return err
 	}
-	for _, w := range a.wrong {
-		if w.file != a.config.goodFile(current) {
-			fmt.Fprintf(a.out, "Not kept any more: %v\n", w.err)
-			if err := a.config.removeOwn(a.config.State.Good, w.file); err != nil {
-				return err
-			}
-		}
-	}
 	a.tidy(current)
 	fmt.Fprintf(a.out, "Accepted: %s\n", current)
+	if theirs != nil && !closes {
+		fmt.Fprintf(a.out, "The last %s of %s is still open or in doubt; use resolve once more\n", theirs.Action, theirs.Tool)
+	}
 	return nil
 }
 

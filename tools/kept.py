@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import sys
 import time
 import zipfile
 
@@ -144,12 +145,56 @@ def owned(mode):
     return lambda info: stat.S_IMODE(info.st_mode) == mode and info.st_uid == os.geteuid()
 
 
+def fill(handle, data):
+    """Write everything: the system may take less at once than it gets."""
+    rest = memoryview(data)
+    while rest:
+        rest = rest[os.write(handle, rest):]
+    sync(handle)
+
+
+def put(place, name, unfinished, data):
+    """Put a file into its place as a whole: a temporary name, the disk, the right name, and the disk again."""
+    step('write ' + unfinished)
+    try:
+        os.unlink(unfinished, dir_fd=place)
+    except FileNotFoundError:
+        pass
+    handle = os.open(unfinished, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, stat.S_IRUSR | stat.S_IWUSR, dir_fd=place)
+    try:
+        step('fill ' + unfinished)
+        fill(handle, data)
+    except OSError:
+        os.unlink(unfinished, dir_fd=place)
+        raise
+    finally:
+        os.close(handle)
+    step('rename ' + unfinished)
+    os.rename(unfinished, name, src_dir_fd=place, dst_dir_fd=place)
+    step('sync ' + name)
+    sync(place)
+
+
 def look(handle, kind, allowed, reason):
     """Looks at what is open and not at a name, so nobody can exchange the file between the look and the reading."""
     info = os.fstat(handle)
     if not kind(info.st_mode) or not allowed(info):
         os.close(handle)
         raise Refusal(reason)
+
+
+def difference_of(planned, served):
+    """What a served deploy has other than planned, in words. Without a plan nobody knows it any more."""
+    if not planned:
+        return 'other files or functions than the journal says'
+    parts = []
+    for kind, equal in (('files', str.__eq__), ('functions', same)):
+        old, new = planned[kind], served[kind]
+        for what, names in (('other', [name for name in new if name in old and not equal(old[name], new[name])]),
+                            ('missing', old.keys() - new.keys()), ('additional', new.keys() - old.keys())):
+            if names:
+                parts.append(f'{len(names)} {what} {kind}, for example {min(names)}')
+    return '; '.join(parts)
 
 
 class Known:
@@ -162,6 +207,7 @@ class Known:
         self.config, self.names, self.functions, self.host = config, config['state'], config['functions'], host
         self.entry = schema['properties']['functions']['properties']['approved']['additionalProperties']['items']
         self.entries, self.changes, self.despite = entries, changes, despite
+        self.unplanned = None  # a deploy that a person takes as it is served
         self.lines, self.kept, self.pending, self.wrong = {}, {}, {}, []
         for entry in entries:
             if entry.get('good') and (entry['action'] == 'publish' and entry['state'] == 'live' or entry['state'] == 'accepted'):
@@ -173,12 +219,12 @@ class Known:
             except FileNotFoundError:
                 pass  # an old one. The live deploy and a way back need theirs, and they say so
             except Refusal as error:
-                self.wrong.append(error)
+                self.wrong.append(('', self.good_file(deploy), error))
         for entry in self.unfinished():
             try:
                 self.pending[entry.get('fingerprint')] = self.state(entry)
             except (FileNotFoundError, Refusal) as error:
-                self.wrong.append(error)
+                self.wrong.append((entry['tool'], self.pending_file(entry.get('fingerprint') or ''), error))
 
     def unfinished(self):
         return [entry for entry in self.changes if entry['action'] == 'publish' and entry['state'] in IN_DOUBT and entry.get('good')]
@@ -220,27 +266,39 @@ class Known:
         return data
 
     def write(self, directory, name, data):
-        """Put a file into its place as a whole: a temporary name, the disk, the right name, and the disk again."""
+        """Put a file into its place in a directory of the program."""
         (Path(self.host['state']) / directory).mkdir(mode=stat.S_IRWXU, exist_ok=True)
-        place, unfinished = self.directory(directory), self.names['temporary'].replace('{name}', name)
+        place = self.directory(directory)
         try:
-            step('write ' + unfinished)
-            try:
-                os.unlink(unfinished, dir_fd=place)
-            except FileNotFoundError:
-                pass
-            handle = os.open(unfinished, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, stat.S_IRUSR | stat.S_IWUSR, dir_fd=place)
-            with os.fdopen(handle, 'wb') as file:
-                step('fill ' + unfinished)
-                file.write(data)
-                file.flush()
-                sync(handle)
-            step('rename ' + unfinished)
-            os.rename(unfinished, name, src_dir_fd=place, dst_dir_fd=place)
-            step('sync ' + name)
-            sync(place)
+            put(place, name, self.names['temporary'].replace('{name}', name), data)
         finally:
             os.close(place)
+
+    def set_aside(self, name):
+        """Move a file that cannot be trusted out of the way, so that a person can still look at it. Returns its new place."""
+        good, aside = self.names['good'], self.names['wrongStates']
+        (Path(self.host['state']) / aside).mkdir(mode=stat.S_IRWXU, exist_ok=True)
+        try:
+            source = self.directory(good)
+        except FileNotFoundError:
+            return None
+        try:
+            target = self.directory(aside)
+            try:
+                if name not in os.listdir(source):
+                    return None
+                there, number = os.listdir(target), 1
+                while (place := self.names['wrongStateFile'].replace('{name}', name).replace('{number}', str(number))) in there:
+                    number += 1  # an older file with this name stays
+                step('move ' + name)
+                os.rename(name, place, src_dir_fd=source, dst_dir_fd=target)
+                sync(target)
+                sync(source)
+            finally:
+                os.close(target)
+        finally:
+            os.close(source)
+        return f'{aside}/{place}'
 
     def good_file(self, deploy):
         return self.names['goodFile'].replace('{deploy}', deploy)
@@ -418,7 +476,7 @@ class Known:
 
     def listed(self, info, deploy):
         """The functions of a finished deploy, as approved entries. Rule 8: the live ones are exactly what was sent last."""
-        site, last, found = self.config['site'], self.kept.get(deploy), {}
+        site, last, found = self.config['site'], None if deploy == self.unplanned else self.kept.get(deploy), {}
         require(info['id'] == deploy and info['site_id'] == site['id'], f'The answer to deploy {deploy} shows another one')
         require(info['state'] == 'ready', f'Deploy {deploy} is not ready: state {info["state"]}')
         require(info['functions_region'] == site['deployRegion'] and not info['functions_region_overrides'] and not info.get('edge_functions_present') and
@@ -446,11 +504,11 @@ class Known:
         return found
 
     def check_files(self, files, deploy):
-        require(deploy not in self.kept or files == self.kept[deploy]['files'], f'deploy {deploy} has other files than its kept state')
+        require(deploy == self.unplanned or deploy not in self.kept or files == self.kept[deploy]['files'], f'deploy {deploy} has other files than its kept state')
 
     def sound(self):
         """A state that cannot be trusted could hide a time that rule 4 needs."""
-        require(not self.wrong, f'{self.wrong and self.wrong[0]}; look at the site, then use resolve of {self.names["pageTool"]}')
+        require(not self.wrong, f'{self.wrong and self.wrong[0][-1]}; look at the site, then use resolve of {self.names["pageTool"]}')
 
     def check_live(self, deploy):
         """Without the state of the live deploy nobody knows whether a function is missing."""
@@ -493,34 +551,50 @@ class Known:
         """The state of a release that is live and good, before the journal says so."""
         return self.save(self.good_file(deploy), {**state, 'deploy': deploy})
 
-    def accept(self, tool, deploy, files, functions):
-        """The state of the live deploy with the word of a person. Returns the fields for the journal.
+    def accept(self, tool, deploy, files, functions, last, as_served, hint):
+        """The state of the live deploy with the word of a person, and in words what is other than planned.
 
-        It is what the journal says about this deploy. keepUntil and probe come from the pending state or, without one, from
-        the configuration. Rule 4 holds, but not for releases that never got a result.
+        What is served must be what its kept state (last) or the journal says about this deploy, if they say anything;
+        as_served lifts this. keepUntil and probe come from the state of the release or, for a function that it does not have
+        like this, from the configuration. Rule 4 holds, but not for releases that never got a result.
         """
         self.check_clock()
         state = {**self.new(tool, '', files, functions), 'deploy': deploy}
-        for entry in self.changes:
+        planned, differs = last, False
+        if last:
+            state |= {'previous': last['previous'], 'commit': last['commit']}
+            differs = (manifest(last), settings_digest(last['functions'])) != (manifest(state), settings_digest(functions))
+        for entry in () if last else self.changes:
             if entry.get('deploy') == deploy and entry['action'] != 'rollback':
-                require(entry.get('manifest') in (None, '', manifest(state)) and entry.get('settings') in (None, '', settings_digest(functions)),
-                        f'{deploy} is not the one that was released: the journal has other files or functions; use rollback')
+                differs = entry.get('manifest') not in (None, '', manifest(state)) or entry.get('settings') not in (None, '', settings_digest(functions))
                 state['previous'] = entry.get('previous') or ''
                 if entry['state'] in IN_DOUBT and entry.get('fingerprint') in self.pending:
-                    state['functions'] = self.pending[entry['fingerprint']]['functions']
+                    planned = self.pending[entry['fingerprint']]
+        difference = difference_of(planned, state) if differs else ''
+        require(as_served or not differs, f'{deploy} is not the one that was released: {difference}; use rollback, or {hint}')
+        old = planned['functions'] if planned else {}
+        state['functions'] = {name: old[name] if name in old and same(old[name], f) else f for name, f in functions.items()}
         self.check_guarded(self.kept.values(), state['functions'])
-        self.save_packages(self.packages(state['functions']))
-        return {'manifest': manifest(state), 'settings': settings_digest(state['functions']), 'good': self.save(self.good_file(deploy), state)}
+        # The deploy is live, with or without the package. But the next release needs it.
+        for name in sorted(state['functions']):
+            try:
+                self.save_packages({name: self.package(name, state['functions'][name])})
+            except Refusal as error:
+                print(f'Before the next release: {error}', file=sys.stderr)
+        return (last if last and not differs else state), difference
 
     def tidy(self, current):
         """Take away what nobody needs any more, after a result, with a fresh view of the journal.
 
         These stay: the newest states, those of the live deploy and of the one before, the pending ones of releases without a
-        result, and every package that one of them or the configuration names. If a state cannot be read, everything stays.
+        result, all with a keepUntil that is still to come, and every package that one of them or the configuration names. If a
+        state cannot be read, everything stays.
         """
         self.sound()
         before = [entry.get('previous') for entry in self.changes if entry.get('deploy') == current and entry['action'] != 'rollback' and entry.get('previous')]
-        deploys = [deploy for i, deploy in enumerate(self.lines) if i >= len(self.lines) - self.names['goodStates'] or deploy in (current, *before[-1:])]
+        protecting = {deploy for deploy, state in self.kept.items() if any(map(coming, state['functions'].values()))}
+        deploys = [deploy for i, deploy in enumerate(self.lines)
+                   if i >= len(self.lines) - self.names['goodStates'] or deploy in (current, *before[-1:]) or deploy in protecting]
         states = [*(self.kept[deploy] for deploy in deploys if deploy in self.kept), *self.pending.values()]
         functions = [*(f for entries in self.functions['approved'].values() for f in entries), *(f for state in states for f in state['functions'].values())]
         self.remove_others(self.names['good'], {*map(self.good_file, deploys), *map(self.pending_file, self.pending)})

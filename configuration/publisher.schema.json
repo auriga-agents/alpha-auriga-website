@@ -482,6 +482,16 @@
           "type": "string",
           "pattern": "^(?:\\{name\\}\\.[a-z]+)$"
         },
+        "wrongStates": {
+          "description": "Directory for states that cannot be trusted. resolve moves them there; nobody deletes them",
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_-]+)$"
+        },
+        "wrongStateFile": {
+          "description": "Name of a file there; {number} is the first free one",
+          "type": "string",
+          "pattern": "^(?:\\{name\\}\\.\\{number\\})$"
+        },
         "goodStates": {
           "description": "So many of the newest states are kept; those of the live deploy, of the one before and of releases without a result always",
           "type": "integer",
@@ -507,6 +517,8 @@
         "pendingFile",
         "packages",
         "temporary",
+        "wrongStates",
+        "wrongStateFile",
         "goodStates",
         "pageTool",
         "overlayTool"

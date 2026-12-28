@@ -59,6 +59,7 @@ type stateWorld struct {
 	overlay int
 	before  map[string]string // for each deploy that neither program made: what was live before it
 	other   string            // the last of them
+	limit   int               // so many bytes fit into a file, as if the disk were full then
 }
 
 // journalLines reads the journal without the code under test, and without the first line, with the state of the first deploy.
@@ -151,6 +152,10 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 		root := must(filepath.Abs("../.."))
 		cmd = exec.Command("python3", append(append([]string{filepath.Join(root, "cmd/sitepub/testdata/overlay_tool.py"), root, w.file("publisher.json")}, args...), "--host", host)...)
 		cmd.Env = append([]string{"PATH=" + os.Getenv("PATH"), "HOME=" + filepath.Join(w.dir, "home")}, w.env...)
+	}
+	if w.limit > 0 {
+		small := exec.Command("python3", append([]string{"-c", "import os, resource, sys; resource.setrlimit(resource.RLIMIT_FSIZE, (int(sys.argv[1]),) * 2); os.execvp(sys.argv[2], sys.argv[2:])", strconv.Itoa(w.limit)}, cmd.Args...)...)
+		small.Env, cmd = cmd.Env, small
 	}
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
@@ -654,13 +659,23 @@ func TestDoubtBlocks(t *testing.T) {
 			w.expects(1, "is in doubt since a "+map[string]string{"release": "publish", "rollback": "rollback"}[name]+" of sitepub", pageTool, "check")
 			w.expects(3, "is in doubt", pageTool, watchArgs...)
 			w.expects(1, "is in doubt", overlayTool, append(w.publishOverlay(), "--despite-stop")...)
-			w.expects(1, "resolve it there", overlayTool, "resolve", "--live", w.netlify.live)
+			if w.netlify.live == w.other { // nobody knows what this deploy should be
+				w.expects(1, "resolve it there", overlayTool, "resolve", "--live", w.netlify.live)
+			}
 			w.netlify.live = w.before[w.other] // the same when the good deploy is back
 		}
 		if len(w.writes()) != count {
 			t.Errorf("%s: a blocked run wrote: %v", name, w.writes()[count:])
 		}
-		w.expects(0, "Accepted", pageTool, "resolve", "--live", w.netlify.live)
+		// The good deploy has a kept state, so each program can close the entry of the other one, and the journal names both.
+		if name == "release" {
+			w.expects(0, "Accepted", pageTool, "resolve", "--live", w.netlify.live)
+		} else {
+			w.expects(0, "accepted", overlayTool, "resolve", "--live", w.netlify.live)
+			if last := w.lastState(); last.Tool != overlayTool || last.Also != pageTool || !strings.Contains(last.Note, "it also closes the rollback of sitepub") {
+				t.Errorf("journal %+v", last)
+			}
+		}
 		w.mustRun(pageTool, watchArgs...)
 	}
 }

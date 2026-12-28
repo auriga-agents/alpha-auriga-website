@@ -270,27 +270,38 @@ def site_lock(state):
 
 
 def note(state, action, result, **fields):
-    """Add one line to the journal of the site."""
+    """Add one line to the journal of the site. The caller holds the site lock."""
     line = {'time': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'tool': SETTINGS['state']['overlayTool'],
             'action': action, 'state': result, **fields}
     kept.step('write ' + SETTINGS['state']['journal'])
-    handle = os.open(state / SETTINGS['state']['journal'], os.O_CREAT | os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+    handle = os.open(state / SETTINGS['state']['journal'], os.O_CREAT | os.O_APPEND | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     try:
-        os.write(handle, encoded(line) + b'\n')
-        kept.sync(handle)
+        with os.fdopen(handle, 'rb', closefd=False) as file:
+            data = file.read()
+        whole = data.rfind(b'\n') + 1
+        if whole < len(data):  # it was never written: every step comes only after its line is on the disk
+            os.ftruncate(handle, whole)
+            print(f'The journal ended in the middle of a line; these {len(data) - whole} bytes were never valid and are gone now', file=sys.stderr)
+        try:
+            kept.fill(handle, encoded(line) + b'\n')
+        except OSError:  # for example a full disk: the line is there as a whole or not at all
+            os.ftruncate(handle, whole)
+            kept.sync(handle)
+            raise
     finally:
         os.close(handle)
 
 
 def stop(state, reason):
     """Halt sitepub and this tool until a person has removed the file."""
-    kept.step('write ' + SETTINGS['state']['stop'])
+    name = SETTINGS['state']['stop']
     try:
-        handle = os.open(state / SETTINGS['state']['stop'], os.O_CREAT | os.O_TRUNC | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
-        with os.fdopen(handle, 'w', encoding='utf-8') as file:
-            file.write(time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()) + f' {reason}\n')
-            file.flush()
-            kept.sync(handle)
+        place = os.open(state, os.O_RDONLY | os.O_DIRECTORY)
+        try:  # as a whole, so that a full disk never takes the reason from an older one
+            kept.put(place, name, SETTINGS['state']['temporary'].replace('{name}', name),
+                     (time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()) + f' {reason}\n').encode())
+        finally:
+            os.close(place)
     except OSError:
         print('Cannot write the stop file', file=sys.stderr)
 
@@ -336,8 +347,9 @@ def journal(state):
         handle = os.open(state / SETTINGS['state']['journal'], os.O_RDONLY | os.O_NOFOLLOW)
     except FileNotFoundError:
         return []
-    with os.fdopen(handle, encoding='utf-8') as file:
-        entries = [json.loads(line) for line in file if line.strip()]
+    with os.fdopen(handle, 'rb') as file:
+        lines = file.read().split(b'\n')[:-1]  # what comes behind the last end of a line was never written
+    entries = [json.loads(line) for line in lines if line.strip()]
     for number, entry in enumerate(entries, 1):
         require(entry['action'] == 'draft' or entry['state'] in STATES.get(entry['action'], ()), f'Line {number} of the journal is damaged')
     return entries
@@ -366,6 +378,7 @@ def operations(entries):
         if entry['action'] == 'draft':
             continue
         if entry['state'] == 'accepted':
+            doubt = [old for old in result if old['tool'] in (entry['tool'], entry.get('also')) and old['state'] in IN_DOUBT]
             for old in doubt:
                 if old['state'] not in IN_DOUBT:
                     continue
@@ -383,6 +396,14 @@ def operations(entries):
                     result.extend(own)
                 if own[-1]['state'] not in IN_DOUBT:  # otherwise it names the pending state, until its own program closes it
                     own[-1].update({field: entry.get(field) for field in ('good', 'manifest', 'settings')})
+                    if entry.get('files'):  # accepted as it is served
+                        own[-1]['files'] = entry['files']
+                    if own[-1]['state'] == 'rolled-back':
+                        own[-1]['state'] = 'live'
+                    at = next(i for i, old in enumerate(result) if old is own[-1])
+                    for old in result[at + 1:]:  # a person went back behind these releases
+                        if old['action'] == 'publish' and old['state'] == 'live':
+                            old['state'] = 'rolled-back'
             continue
         same = [old for old in doubt if old['action'] == entry['action'] and old.get('deploy') in (None, '', deploy)]
         if entry['state'] != 'started' and same:
@@ -474,30 +495,57 @@ def settle_rollback(state, live):
     return result == 'rolled-back'
 
 
-def resolve(api, host, live, named):
+def resolve(api, host, live, named, as_served):
     """Close what is open or in doubt with the word of a person, who names the live deploy after looking at the site.
 
-    The live deploy has a kept state afterwards, and the journal names it. Nothing is sent to the hosting service.
+    It is the way out that always works, so it refuses only what is wrong with the live deploy itself. The live deploy has a
+    kept state afterwards, the journal names it, and files that cannot be trusted are moved away. Nothing is sent to the
+    hosting service.
     """
     require(live == named, f'{live} is live, not {named}')
     state, names = Path(host['state']), SETTINGS['state']
-    own, entries = names['overlayTool'], journal(state)
-    entry = open_entry(entries, own)
-    if not entry and not doubtful(entries, own):
-        other = open_entry(entries, names['pageTool']) or doubtful(entries)
-        require(not other, f'The site is in doubt since a {other and other["action"]} of {other and other["tool"]}; resolve it there')
+    own, other, entries = names['overlayTool'], names['pageTool'], journal(state)
+    mine, theirs = (open_entry(entries, tool) or doubtful(entries, tool) for tool in (own, other))
+    known = knowledge(host)
+    # Without a kept state only the program that made the release knows what the live deploy should be.
+    closes = bool(theirs and live in known.kept)
+    if not mine and not closes:
+        require(not theirs, f'The site is in doubt since a {theirs and theirs["action"]} of {theirs and theirs["tool"]}; resolve it there')
         raise Refusal('Nothing is open or in doubt')
-    if entry and live == entry.get('deploy' if entry['action'] == 'rollback' else 'previous'):
-        wait_for_effect(entry)
+    for entry in (mine, theirs if closes else None):
+        if entry and entry['state'] in OPEN and live == entry.get('deploy' if entry['action'] == 'rollback' else 'previous'):
+            wait_for_effect(entry)
     claim(state, live)
     known = knowledge(host)
-    if live in known.kept:
-        fields = {field: known.lines[live].get(field) for field in ('good', 'manifest', 'settings')}
-    else:
-        fields = known.accept(own, live, *served(api, live, known))
-    note(state, 'resolve', 'accepted', deploy=live, **fields, note='a person looked at the site and accepted this deploy')
+    last = known.kept.get(live)
+    if as_served:
+        known.unplanned = live  # otherwise reading it would refuse the difference
+    hint = f'use resolve --live {live} --as-served if the site is good as it is'
+    try:
+        files, functions = served(api, live, known)
+    except Refusal as error:
+        raise Refusal(f'{error}; {hint}' if last and not as_served else str(error)) from None
+    accepted, difference = known.accept(own, live, files, functions, last, as_served, hint)
+    text, fields = 'a person looked at the site and accepted this deploy', {}
+    if closes:
+        text, fields['also'] = f'{text}; it also closes the {theirs["action"]} of {other}', other
+    if difference:
+        text = f'{text} as it is served: {difference}'
+        made = [entry for entry in known.changes if entry.get('deploy') == live and entry['action'] == 'publish']
+        fields['files'] = {file: files[file] for file in (made[-1].get('files') or {} if made else {}) if file in files}
+    for tool, file, reason in known.wrong:
+        if tool == other and not closes:
+            print(f'Not touched, because {tool} still has to close its release: {reason}', file=sys.stderr)
+            continue
+        place = known.set_aside(file)
+        print(f'Not used any more: {reason}' + (f'; the file is now {state / place}' if place else ''), file=sys.stderr)
+    good = known.lines[live]['good'] if last and not difference else known.save(known.good_file(live), accepted)
+    note(state, 'resolve', 'accepted', deploy=live, good=good, manifest=kept.manifest(accepted),
+         settings=kept.settings_digest(accepted['functions']), **fields, note=text)
     tidy(host, live)
-    return {'live': live, 'status': 'accepted'}
+    if theirs and not closes:
+        print(f'The last {theirs["action"]} of {other} is still open or in doubt; use resolve once more', file=sys.stderr)
+    return {'live': live, 'status': 'accepted', **({'asServed': difference} if difference else {})}
 
 
 def check_journal(state):
@@ -1276,6 +1324,7 @@ def parse_args(argv=None):
     restore.add_argument('--back-despite', metavar='FUNCTION', help='this function may come back although it is not approved any more')
     accept = modes.add_parser('resolve', allow_abbrev=False, help='accept the live deploy after a person has looked at the site')
     accept.add_argument('--live', required=True, metavar='DEPLOY', help='the live deploy')
+    accept.add_argument('--as-served', action='store_true', help='also if it is not what was planned; the site is good as it is')
     accept.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
     for name in ('draft', 'publish', 'rollback'):
         modes.choices[name].add_argument('--despite-stop', action='store_true', help='a person has looked into the cause of the stop file')
@@ -1291,7 +1340,7 @@ def change(api, args, host):
     """Run a command that changes the site. The caller holds the site lock."""
     state, live = Path(host['state']), published(api)
     if args.mode == 'resolve':
-        return resolve(api, host, live, args.live)
+        return resolve(api, host, live, args.live, args.as_served)
     if args.mode == 'rollback':
         if settle_rollback(state, live):
             tidy(host, live)

@@ -990,18 +990,19 @@ func TestUnlock(t *testing.T) {
 	again()
 }
 
-// The program ends before every single change on the disk. The next commands of a person or a schedule lead back, and then
-// the states are complete.
-func TestEndAtEachStep(t *testing.T) {
+// An ending is a run that ends before one of its changes on the disk.
+type ending struct {
+	damage  string
+	prepare func(w *stateWorld) []string
+}
+
+func pageEndings() map[string]ending {
 	good := func(w *stateWorld) []string {
 		w.commit(finished())
 		check(os.RemoveAll(w.state("packages"))) // so that the run has to keep them
 		return watchArgs
 	}
-	for name, one := range map[string]struct {
-		damage  string
-		prepare func(w *stateWorld) []string
-	}{
+	return map[string]ending{
 		"publish": {"", good},
 		"second publish": {"", func(w *stateWorld) []string { // with something to tidy up
 			w.set("state", "goodStates", 1)
@@ -1032,7 +1033,13 @@ func TestEndAtEachStep(t *testing.T) {
 			check(os.RemoveAll(w.state("packages")))
 			return []string{"adopt", "--live", first}
 		}},
-	} {
+	}
+}
+
+// The program ends before every single change on the disk. The next commands of a person or a schedule lead back, and then
+// the states are complete.
+func TestEndAtEachStep(t *testing.T) {
+	for name, one := range pageEndings() {
 		t.Run(name, func(t *testing.T) {
 			s := scenario{name, pageTool, one.damage, false, one.prepare}
 			w, args := newStateWorld(t, s, "steps")

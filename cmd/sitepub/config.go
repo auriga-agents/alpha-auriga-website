@@ -111,6 +111,7 @@ type config struct {
 	State      struct {
 		Lock, Journal, Stop, PageTool, OverlayTool       string
 		Good, GoodFile, PendingFile, Packages, Temporary string
+		WrongStates, WrongStateFile                      string
 		GoodStates                                       int
 	}
 	Languages []language

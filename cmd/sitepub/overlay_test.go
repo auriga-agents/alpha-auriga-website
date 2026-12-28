@@ -433,17 +433,14 @@ func (w *rulesWorld) after() []string {
 	return nil
 }
 
-// tools/deploy.py ends before every single change on the disk. sitepub comes next, then a person leads back.
-func TestOverlayEndsAtEachStep(t *testing.T) {
+// overlayEndings are the ones of tools/deploy.py.
+func overlayEndings() map[string]ending {
 	overlay := func(w *stateWorld) []string {
 		w.commit(finished())
 		check(os.RemoveAll(w.state("packages")))
 		return w.publishOverlay()
 	}
-	for name, one := range map[string]struct {
-		damage  string
-		prepare func(w *stateWorld) []string
-	}{
+	return map[string]ending{
 		"publish": {"", overlay},
 		"second publish": {"", func(w *stateWorld) []string {
 			w.set("state", "goodStates", 1)
@@ -463,7 +460,12 @@ func TestOverlayEndsAtEachStep(t *testing.T) {
 			set(func(r *record) { r.State = unclear })
 			return []string{"resolve", "--live", w.netlify.live}
 		}},
-	} {
+	}
+}
+
+// tools/deploy.py ends before every single change on the disk. sitepub comes next, then a person leads back.
+func TestOverlayEndsAtEachStep(t *testing.T) {
+	for name, one := range overlayEndings() {
 		t.Run(name, func(t *testing.T) {
 			s := scenario{name, overlayTool, one.damage, false, one.prepare}
 			w, args := newStateWorld(t, s, "steps")
@@ -617,7 +619,7 @@ func TestOverlayTidies(t *testing.T) {
 	w.sound("both")
 }
 
-func TestOverlayResolveNeedsPackages(t *testing.T) {
+func TestOverlayResolveWithoutAPackage(t *testing.T) {
 	w := newRulesWorld(t)
 	o := w.asOverlay("packages")
 	o.expects(0, `"published": true`, overlayTool, o.publishOverlay()...)
@@ -626,7 +628,7 @@ func TestOverlayResolveNeedsPackages(t *testing.T) {
 	for _, dir := range []string{"packages", "state/packages"} {
 		check(os.Remove(filepath.Join(w.dir, dir, w.entries["taker"].Package+".zip")))
 	}
-	o.expects(1, "no approved package for function taker", overlayTool, "resolve", "--live", w.netlify.live)
+	o.expects(0, "Before the next release: no approved package for function taker", overlayTool, "resolve", "--live", w.netlify.live)
 }
 
 // Also a plan is refused with the way out of the open entry, and not with one that does not help.

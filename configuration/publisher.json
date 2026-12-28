@@ -185,6 +185,8 @@
     "pendingFile": "{fingerprint}.pending",
     "packages": "packages",
     "temporary": "{name}.new",
+    "wrongStates": "set-aside",
+    "wrongStateFile": "{name}.{number}",
     "goodStates": 5,
     "pageTool": "sitepub",
     "overlayTool": "tools/deploy.py"

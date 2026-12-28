@@ -44,6 +44,7 @@ type record struct {
 	Sources  map[string]string `json:"sources,omitempty"`
 	Files    map[string]string `json:"files,omitempty"`   // new and replaced files
 	Despite  string            `json:"despite,omitempty"` // the function that --back-despite names
+	Also     string            `json:"also,omitempty"`    // the other program, if a person closed its entries with the same word
 	Note     string            `json:"note,omitempty"`
 }
 
@@ -81,7 +82,7 @@ func operations(journal []record) []record {
 		case r.State == accepted:
 			for i := range all {
 				o := &all[i]
-				if o.Tool != r.Tool || !o.inDoubt() {
+				if o.Tool != r.Tool && o.Tool != r.Also || !o.inDoubt() {
 					continue
 				}
 				switch {
@@ -106,6 +107,17 @@ func operations(journal []record) []record {
 			}
 			if !all[at].inDoubt() { // otherwise it names the pending state, until its own program closes it
 				all[at].Good, all[at].Manifest, all[at].Settings = r.Good, r.Manifest, r.Settings
+				if len(r.Files) > 0 { // accepted as it is served
+					all[at].Files = r.Files
+				}
+				if all[at].State == rolledBack {
+					all[at].State = live
+				}
+				for i := at + 1; i < len(all); i++ { // a person went back behind these releases
+					if all[i].Action == actionPublish && all[i].State == live {
+						all[i].State = rolledBack
+					}
+				}
 			}
 		default:
 			at := len(all) - 1

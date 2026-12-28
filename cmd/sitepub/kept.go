@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -164,6 +165,7 @@ func (c *config) writeOwn(directory, name string, data []byte) error {
 	step("fill " + unfinished)
 	_, err = file.Write(data)
 	if err = cmp.Or(err, file.Sync(), file.Close()); err != nil {
+		dir.Remove(unfinished)
 		return err
 	}
 	step("rename " + unfinished)
@@ -272,6 +274,7 @@ func pendingEntries(journal []record) []record {
 // A wrongState is a file that is there and cannot be trusted, or a pending state that is lost.
 type wrongState struct {
 	file string
+	tool string // of the release without a result, if it is a pending state
 	err  error
 }
 
@@ -293,7 +296,7 @@ func (a *app) know() error {
 			continue // an old one. The live deploy and a way back need theirs, and they say so
 		}
 		if err != nil {
-			a.wrong = append(a.wrong, wrongState{a.config.goodFile(line.Deploy), err})
+			a.wrong = append(a.wrong, wrongState{a.config.goodFile(line.Deploy), "", err})
 			continue
 		}
 		a.states, n.kept[one.Deploy] = append(a.states, one), one
@@ -301,7 +304,7 @@ func (a *app) know() error {
 	for _, r := range pendingEntries(journal) {
 		one, err := a.config.stateOf(r)
 		if err != nil {
-			a.wrong = append(a.wrong, wrongState{a.config.pendingFile(r.Print), err})
+			a.wrong = append(a.wrong, wrongState{a.config.pendingFile(r.Print), r.Tool, err})
 			continue
 		}
 		one.print = r.Print
@@ -385,7 +388,8 @@ func (a *app) tidy(current string) {
 }
 
 // tidyUp keeps the newest states, those of the live deploy and of the one before, the pending ones of releases without a
-// result, and every package that one of them or the configuration names. If a state cannot be read, everything stays.
+// result, all with a keepUntil that is still to come, and every package that one of them or the configuration names. If a
+// state cannot be read, everything stays.
 func (a *app) tidyUp(current string) error {
 	journal, err := a.journal()
 	if err != nil {
@@ -403,11 +407,20 @@ func (a *app) tidyUp(current string) error {
 			packages[a.config.packageFile(f.Package)] = true
 		}
 	}
-	lines := goodLines(journal)
+	lines, protects, now := goodLines(journal), map[string]bool{}, time.Now()
+	for _, line := range lines {
+		one, err := a.config.stateOf(line)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		for _, f := range one.Functions {
+			protects[line.Deploy] = protects[line.Deploy] || f.KeepUntil.After(now)
+		}
+	}
 	newest := len(lines) - a.config.State.GoodStates
 	lines = slices.DeleteFunc(slices.Clone(lines), func(line record) bool {
 		at := slices.IndexFunc(lines, func(r record) bool { return r.Deploy == line.Deploy })
-		return at < newest && line.Deploy != current && line.Deploy != before
+		return at < newest && line.Deploy != current && line.Deploy != before && !protects[line.Deploy]
 	})
 	for _, line := range append(lines, pendingEntries(journal)...) {
 		if line.inDoubt() {
@@ -458,63 +471,180 @@ func (c *config) removeOthers(directory string, needed map[string]bool) error {
 	return syncDirectory(dir)
 }
 
-func (c *config) removeOwn(directory, name string) error {
-	dir, err := c.ownDirectory(directory)
+// setAside moves a file that cannot be trusted out of the way, so that a person can still look at it. It says where the
+// file is now, or nothing if there was none.
+func (c *config) setAside(name string) (string, error) {
+	if err := os.Mkdir(filepath.Join(c.host.State, c.State.WrongStates), 0o700); err != nil && !errors.Is(err, os.ErrExist) {
+		return "", err
+	}
+	for _, directory := range []string{c.State.Good, c.State.WrongStates} {
+		dir, err := c.ownDirectory(directory)
+		if errors.Is(err, os.ErrNotExist) {
+			return "", nil
+		}
+		if err != nil {
+			return "", err
+		}
+		dir.Close()
+	}
+	top, err := os.OpenRoot(c.host.State)
 	if err != nil {
-		return err
+		return "", err
 	}
-	defer dir.Close()
-	step("remove " + name)
-	if err := dir.Remove(name); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
+	defer top.Close()
+	from := filepath.Join(c.State.Good, name)
+	if _, err := top.Lstat(from); errors.Is(err, os.ErrNotExist) {
+		return "", nil
 	}
-	return syncDirectory(dir)
+	for number := 1; ; number++ { // an older file with this name stays
+		to := filepath.Join(c.State.WrongStates, strings.NewReplacer("{name}", name, "{number}", strconv.Itoa(number)).Replace(c.State.WrongStateFile))
+		if _, err := top.Lstat(to); err == nil {
+			continue
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return "", err
+		}
+		step("move " + name)
+		if err := top.Rename(from, to); err != nil {
+			return "", err
+		}
+		for _, directory := range []string{c.State.WrongStates, c.State.Good} {
+			dir, err := c.ownDirectory(directory)
+			if err != nil {
+				return "", err
+			}
+			err = syncDirectory(dir)
+			dir.Close()
+			if err != nil {
+				return "", err
+			}
+		}
+		return to, nil
+	}
 }
 
-// accept makes the state of the live deploy with the word of a person, for adopt and for resolve. It is what the journal
-// says about this deploy, if it says anything, and every function is approved. keepUntil and probe come from the pending
-// state or, without one, from the configuration. Rule 4 holds, but not for releases that never got a result.
-func (a *app) accept(journal []record, current string) (one kept, err error) {
+// accept makes the state of the live deploy with the word of a person, for adopt and for resolve. What is served must be
+// what the kept state or the journal says about this deploy, if they say anything; asServed lifts this, and then difference
+// says what is other. Every function is approved. keepUntil and probe come from the state of the release or, for a function
+// that it does not have like this, from the configuration. Rule 4 holds, but not for releases that never got a result.
+func (a *app) accept(journal []record, current string, asServed bool) (one kept, difference string, err error) {
 	now := time.Now()
 	if err := checkClock(journal, now); err != nil {
-		return one, err
+		return one, "", err
+	}
+	last, found := a.netlify.kept[current]
+	if asServed {
+		delete(a.netlify.kept, current) // otherwise reading it would refuse the difference
 	}
 	served, err := a.netlify.inventory(current)
 	if err != nil {
-		return one, err
+		var other unapproved
+		if found && !asServed && errors.As(err, &other) {
+			err = refuse("%v; use %s", err, a.asServed(current))
+		}
+		return one, "", err
 	}
 	one = kept{Format: keptFormat, Deploy: current, Time: now.UTC(), Tool: a.config.State.PageTool, Files: served.Files, Functions: served.Entries}
-	for _, r := range operations(journal) {
-		if r.Deploy != current || r.Action == actionRollback {
-			continue
+	planned, differs := last, false
+	if found {
+		one.Previous, one.Commit = last.Previous, last.Commit
+		differs = served.digest() != last.inventory().digest() || settingsDigest(served.Entries) != settingsDigest(last.Functions)
+	} else {
+		for _, r := range operations(journal) {
+			if r.Deploy != current || r.Action == actionRollback {
+				continue
+			}
+			differs = r.Manifest != "" && r.Manifest != served.digest() || r.Settings != "" && r.Settings != settingsDigest(served.Entries)
+			one.Previous, one.Commit = r.Previous, r.Commit
+			if pending, err := a.config.stateOf(r); err == nil && r.inDoubt() {
+				planned = pending
+			}
 		}
-		if r.Manifest != "" && r.Manifest != served.digest() || r.Settings != "" && r.Settings != settingsDigest(served.Entries) {
-			return one, refuse("%s is not the one that was released: the journal has other files or functions; use rollback", current)
+	}
+	if differs {
+		if difference = differenceOf(planned, one); !asServed {
+			return one, "", refuse("%s is not the one that was released: %s; use rollback, or %s", current, difference, a.asServed(current))
 		}
-		one.Previous, one.Commit = r.Previous, r.Commit
-		if pending, err := a.config.stateOf(r); err == nil && r.inDoubt() {
-			one.Functions = pending.Functions
+	}
+	for name, f := range one.Functions {
+		if old, there := planned.Functions[name]; there && old.same(f) {
+			one.Functions[name] = old
 		}
 	}
 	good := slices.DeleteFunc(slices.Clone(a.states), func(s kept) bool { return s.print != "" })
 	if err := checkGuarded(good, one.Functions, now); err != nil {
-		return one, err
+		return one, "", err
 	}
-	packages, err := a.config.packages(one.Functions)
-	if err != nil {
-		return one, err
+	if found && !differs {
+		one = last
 	}
-	return one, a.config.savePackages(packages)
+	return one, difference, nil
+}
+
+func (a *app) asServed(current string) string {
+	return "resolve --live " + current + " --as-served if the site is good as it is"
+}
+
+// differenceOf says in words what a served deploy has other than planned. An empty plan means that nobody knows it any more.
+func differenceOf(planned, served kept) string {
+	if planned.Files == nil {
+		return "other files or functions than the journal says"
+	}
+	var parts []string
+	count := func(what string, names []string) {
+		if n := len(names); n > 0 {
+			slices.Sort(names)
+			parts = append(parts, fmt.Sprintf("%d %s, for example %s", n, what, names[0]))
+		}
+	}
+	var other, missing, added []string
+	for name, digest := range served.Files {
+		if old, there := planned.Files[name]; !there {
+			added = append(added, name)
+		} else if old != digest {
+			other = append(other, name)
+		}
+	}
+	for name := range planned.Files {
+		if _, there := served.Files[name]; !there {
+			missing = append(missing, name)
+		}
+	}
+	count("other files", other)
+	count("missing files", missing)
+	count("additional files", added)
+	other, missing, added = nil, nil, nil
+	for name, f := range served.Functions {
+		if old, there := planned.Functions[name]; !there {
+			added = append(added, name)
+		} else if !old.same(f) {
+			other = append(other, name)
+		}
+	}
+	for name := range planned.Functions {
+		if _, there := served.Functions[name]; !there {
+			missing = append(missing, name)
+		}
+	}
+	count("other functions", other)
+	count("missing functions", missing)
+	count("additional functions", added)
+	return strings.Join(parts, "; ")
 }
 
 // acceptLine writes the state and the word of the person into the journal, in this order.
-func (a *app) acceptLine(one kept) error {
+func (a *app) acceptLine(one kept, line record) error {
 	good, err := a.config.save(a.config.goodFile(one.Deploy), one)
 	if err != nil {
 		return err
 	}
-	return a.note(record{Action: actionResolve, State: accepted, Deploy: one.Deploy, Good: good, Manifest: one.inventory().digest(), Settings: settingsDigest(one.Functions),
-		Note: "a person looked at the site and accepted this deploy"})
+	line.Good = good
+	return a.note(line)
+}
+
+// acceptedAs is the line for a state that a person has accepted.
+func acceptedAs(one kept) record {
+	return record{Action: actionResolve, State: accepted, Deploy: one.Deploy, Manifest: one.inventory().digest(), Settings: settingsDigest(one.Functions),
+		Note: "a person looked at the site and accepted this deploy"}
 }
 
 // adopt writes the first state of a deploy that is live and that no program has kept, with the word of a person.
@@ -542,11 +672,18 @@ func (a *app) adopt(named string) error {
 	if err := a.sound(); err != nil {
 		return err
 	}
-	one, err := a.accept(journal, current)
+	one, _, err := a.accept(journal, current, false)
 	if err != nil {
 		return err
 	}
-	if err := a.acceptLine(one); err != nil {
+	packages, err := a.config.packages(one.Functions)
+	if err != nil {
+		return err
+	}
+	if err := a.config.savePackages(packages); err != nil {
+		return err
+	}
+	if err := a.acceptLine(one, acceptedAs(one)); err != nil {
 		return err
 	}
 	a.tidy(current)

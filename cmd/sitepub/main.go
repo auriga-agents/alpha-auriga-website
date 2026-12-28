@@ -20,12 +20,12 @@ const usage = `Usage: sitepub COMMAND [options]
   publish  (as plan) --confirm PRINT                                    send exactly that plan
   check    [--all]                                                      open the published files
   rollback                                                              restore the deploy before the last release
-  resolve  --live DEPLOY                                                accept the live deploy after a person looked at it
+  resolve  --live DEPLOY [--as-served]                                  accept the live deploy after a person looked at it
   adopt    --live DEPLOY                                                the same for one that no program has kept a state of
   watch    --scope NAME [--publish]                                     one automatic pass, a dry run by default
 
 plan, draft, publish and rollback take --back-despite FUNCTION: this run may take or keep a way back that is not allowed
-for this function. The journal names it.
+for this function. The journal names it. resolve --as-served accepts the live deploy also if it is not what was planned.
 
 Every command needs --config FILE (the committed settings) and --host FILE (the private file of this computer).
 `
@@ -89,7 +89,7 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 	host := flags.String("host", "", "")
 	var s selection
 	var confirm, named string
-	var all, send, functions bool
+	var all, send, functions, asServed bool
 	var despite string
 	if slices.Contains([]string{"plan", "draft", "publish", "rollback"}, name) {
 		flags.StringVar(&despite, "back-despite", "", "")
@@ -111,6 +111,9 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 	case "rollback":
 	case "resolve", "adopt":
 		flags.StringVar(&named, "live", "", "")
+		if name == "resolve" {
+			flags.BoolVar(&asServed, "as-served", false, "")
+		}
 	default:
 		return flag.ErrHelp
 	}
@@ -184,7 +187,7 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 	case "rollback":
 		return a.rollback()
 	case "resolve":
-		return a.resolve(named)
+		return a.resolve(named, asServed)
 	case "adopt":
 		return a.adopt(named)
 	}
