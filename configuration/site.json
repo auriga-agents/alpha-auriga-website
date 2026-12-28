@@ -4,6 +4,7 @@
   "publisher": "configuration/publisher.json",
   "surveySettings": "configuration/survey-2025.json",
   "projectsSettings": "configuration/projects.json",
+  "surveyPageSettings": "configuration/survey-2027.json",
   "eventsData": "data/reading/events.json",
   "searchIndex": "search.json",
   "listing": "llms.txt",
@@ -122,7 +123,9 @@
       "timeline"
     ],
     "closed": [
-      "discussion",
+      "discussion"
+    ],
+    "newSurvey": [
       "survey"
     ],
     "fiction": [

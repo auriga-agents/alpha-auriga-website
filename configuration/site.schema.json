@@ -25,6 +25,10 @@
       "type": "string",
       "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
     },
+    "surveyPageSettings": {
+      "type": "string",
+      "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
+    },
     "eventsData": {
       "type": "string",
       "pattern": "^(?:[\\w-]+(?:[./][\\w-]+)*)$"
@@ -173,6 +177,15 @@
             "pattern": "^(?:[a-z0-9-]+)$"
           }
         },
+        "newSurvey": {
+          "description": "The page with the survey of 2027. Its text copy and its search entry come from tools/survey_page.py.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9-]+)$"
+          }
+        },
         "fiction": {
           "description": "Pages whose figures have the label of the fiction.",
           "type": "array",
@@ -224,6 +237,7 @@
         "markdownLink",
         "chatNotice",
         "closed",
+        "newSurvey",
         "fiction",
         "emptyMargin",
         "policy",
@@ -521,6 +535,7 @@
     "publisher",
     "surveySettings",
     "projectsSettings",
+    "surveyPageSettings",
     "eventsData",
     "searchIndex",
     "listing",

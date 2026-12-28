@@ -16,6 +16,7 @@ project:
     - i18n.js
     - language-switch.js
     - meta.js
+    - survey-2027.js
 
 citation:
   author: Ingo Giebel

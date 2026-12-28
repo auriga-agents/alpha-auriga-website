@@ -1,9 +1,8 @@
 ---
 title: "Umfrage zum KI-Bewusstsein"
+page-layout: full
 ---
 
-Wir überarbeiten die Umfrage und nehmen zurzeit keine Antworten entgegen. Vielen Dank für Ihr Interesse!
-
-[Zur Zeitlinie](timeline.qmd)
+{{< include _survey-2027.qmd >}}
 
 Der Projektchat pausiert, während wir ihn überarbeiten.
