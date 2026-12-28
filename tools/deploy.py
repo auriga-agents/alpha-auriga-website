@@ -35,6 +35,7 @@ CHECKED.loader.exec_module(settings)
 # "kept": what only stays because an old address must live on. No build writes it.
 SITE_FILES = settings.load(ROOT / 'configuration/site-files.json')
 CODE = ('.js', '.mjs', '.css')
+INDEX = '/search.json'  # in every directory
 SITE = 'e2967374-4cb0-4ef7-beff-349d6878804c'
 CORE = {'/index.html', '/de/index.html', '/results.html', '/de/results.html'}
 OVERLAY_METADATA = '.overlay.json'
@@ -65,6 +66,13 @@ SAFE_ROLLBACKS = frozenset({
     '6b301be902a86bf8d7afede2',  # 2026-12-26-inanna-background
     '6b30f253f6d9115dd3fed688',  # 2026-12-27-projects, published by cmd/sitepub
     '6b3158c8bf560f97d6f9bf12',  # 2026-12-27-literature, published by cmd/sitepub
+})
+# The releases of this tool from before it wrote a journal (merge of 2026-12-26 15:26). For every other deploy the
+# journal must say who made it. This list never grows.
+BEFORE_JOURNAL = frozenset({
+    '6b2c4654d4ab3f86df99a3bb', '6b2c660002a88bde98a37d38', '6b2cf7c4c985eac52788bc64', '6b2d664f830c93c37c254ca3',
+    '6b2e59797e89a3fd5f5d4f02', '6b2e7986857b388b35c8a473', '6b2e991ae88cafd8dd05f511', '6b2f80c9154096886a7b55cf',
+    '6b2f9f5f3ec230330a1b8bc2',
 })
 FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
 RUNTIME = 'provided.al2'
@@ -443,18 +451,26 @@ def resolve(state, live, named):
     return {'live': live, 'status': 'accepted'}
 
 
+def check_journal(state):
+    """Without the shared journal nobody knows whose releases a rollback would remove. This creates nothing."""
+    require(journal(state), 'The journal is missing or empty, so no rollback; does the host file name the state directory of the site?')
+
+
 def check_owner(state, expected, target):
     """Each tool takes back only its own releases, and not across a release of the other one.
 
-    The deploy that comes back can be one of the other tool, if it is the one that the own release replaced.
+    The journal must name the maker of the live release and what it replaced. The deploy that comes back can be one of
+    the other tool, if it is the one that the own release replaced.
     """
     names, entries = SETTINGS['state'], journal(state)
     changes = operations(entries)
-    replaced = any(entry['tool'] == names['overlayTool'] and entry['action'] == 'publish' and entry.get('deploy') == expected and
-                   entry.get('previous') == target for entry in changes)
-    for deploy in (expected, target):
-        tool = maker(entries, deploy) or names['overlayTool']
-        require(tool == names['overlayTool'] or deploy == target and replaced, f'Deploy {deploy} belongs to {tool}; use the rollback of {tool}')
+    before = {entry['previous'] for entry in entries if entry['tool'] == names['overlayTool'] and entry['action'] == 'publish' and
+              entry.get('deploy') == expected and entry.get('previous')}
+    for deploy in (expected, *({target} - before)):
+        tool = maker(entries, deploy) or (names['overlayTool'] if deploy in BEFORE_JOURNAL else None)
+        require(tool, f'The journal does not name the program that made {deploy}, so no rollback')
+        require(tool == names['overlayTool'], f'Deploy {deploy} belongs to {tool}; use the rollback of {tool}')
+        require(before or expected in BEFORE_JOURNAL, f'The journal does not say what {expected} replaced, so no rollback')
     after = max((i for i, entry in enumerate(changes) if entry['action'] == 'publish' and entry.get('deploy') == target), default=-1)
     lost = sorted({entry['deploy'] for entry in changes[after + 1:] if entry['tool'] == names['pageTool'] and
                    entry['action'] == 'publish' and entry.get('deploy') and entry['state'] != 'rolled-back'})
@@ -581,7 +597,7 @@ def check_site_files(files, written):
     reviewed = SITE_FILES['files'].keys() | COLLECTION_FILES.keys() | reading_scripts(READING_SHELL).keys()
     for path in sorted(written):
         require(path not in SITE_FILES['kept'], f'Old address that is written again: {path}')
-        require(path in reviewed or path not in SEARCH_PATHS and not path.endswith(CODE), f'Style, script or search index without a review: {path}')
+        require(path in reviewed or not path.endswith((*CODE, INDEX)), f'Style, script or search index without a review: {path}')
 
 
 def check_build(built, live):
@@ -1071,8 +1087,9 @@ def overlay(directory, previous, live):
     return result, spec
 
 
-def plan(api, source, patch=None, publish=False):
+def plan(api, source, patch=None, publish=False, expect=None):
     previous = published(api)
+    require(expect in (None, previous), f'{previous} is live, not {expect}; review the release again for the site that is live now')
     info = api.request('/deploys/' + previous)
     require(info['id'] == previous, 'Wrong deploy')
     functions, config = function_inventory(info)
@@ -1226,6 +1243,7 @@ def parse_args(argv=None):
         cmd = modes.add_parser(name, allow_abbrev=False)
         cmd.add_argument('--source', choices=['live', 'build'], default='live')
         cmd.add_argument('--overlay', metavar='DIR', help='reviewed replacements and deletions, or reviewed additions')
+        cmd.add_argument('--expect', metavar='DEPLOY', help='the live deploy that the release was reviewed for; required with --source build')
         if name == 'plan':
             cmd.add_argument('--for-publish', action='store_true', help='plan a production deploy')
         else:
@@ -1243,6 +1261,8 @@ def parse_args(argv=None):
     args = parser.parse_args(argv)
     if args.mode in ('plan', 'draft', 'publish') and args.source == 'build' and args.overlay is not None:
         parser.error('Overlay needs --source live')
+    if args.mode in ('plan', 'draft', 'publish') and args.source == 'build' and args.expect is None:
+        parser.error('--source build needs --expect')
     return args
 
 
@@ -1260,7 +1280,7 @@ def change(api, args, state):
         check_owner(state, args.expect, args.to)
         with recorded(state, 'rollback', deploy=args.expect, previous=args.to) as entry:
             return rollback(api, args.to, args.expect, entry)
-    review, assets, zips = plan(api, args.source, args.overlay, args.mode == 'publish')
+    review, assets, zips = plan(api, args.source, args.overlay, args.mode == 'publish', args.expect)
     require(args.confirm_plan == review['planSha256'], 'Plan changed or not confirmed')
     with recorded(state, args.mode, previous=review['previous'], fingerprint=review['planSha256']) as entry:
         return send(api, review, assets, zips, args.confirm_plan, entry)
@@ -1270,9 +1290,11 @@ def main():
     args = parse_args()
     api = Netlify(args.mode)
     if args.mode == 'plan':
-        result = plan(api, args.source, args.overlay, args.for_publish)[0]
+        result = plan(api, args.source, args.overlay, args.for_publish, args.expect)[0]
     else:
         state = state_directory(args.host)
+        if args.mode == 'rollback':
+            check_journal(state)
         with site_lock(state):
             result = change(api, args, state)
     print(json.dumps(result, indent=2, sort_keys=True))

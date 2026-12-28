@@ -467,7 +467,7 @@ class PlanTest(unittest.TestCase):
         for opt in (['--overlay','dir'],['--source','live'],['--for-publish'],confirm):
             bad.append(rollback+opt)
         for args in valid[:3]:
-            bad.extend([args+['--expect',NEW],args+['--to',DEPLOY]])
+            bad.append(args+['--to',DEPLOY])
         bad.extend([args+['--for-publish'] for args in valid[1:3]])
         for args in bad:
             with self.subTest(args=args), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
@@ -544,6 +544,8 @@ class PlanTest(unittest.TestCase):
                 ('a new style', page | own | {'/new.css': b'a {}'}, code, kept, 'without a review: /new.css'),
                 ('a new script', page | own | {'/lib/new.mjs': b'1'}, code, kept, 'without a review: /lib/new.mjs'),
                 ('a new search index', page | own | {'/search.json': b'[]'}, code, kept, 'without a review: /search.json'),
+                ('a search index of a third language', page | own | {'/fr/search.json': b'[]'}, code, kept, 'without a review: /fr/search.json'),
+                ('a search index somewhere else', page | own | {'/data/x/search.json': b'[]'}, code, kept, 'without a review: /data/x/search.json'),
                 ('an old address that is written again', page | own | {'/image.png': b'x'}, code, kept | {'/image.png': d.file_digest(b'x')}, 'written again: /image.png')):
             with self.subTest(name), self.assertRaisesRegex(d.Refusal, reason):
                 build(files, listed, stays)
@@ -588,10 +590,10 @@ class PlanTest(unittest.TestCase):
     def test_rollback_names_the_tool_of_a_deploy(self):
         with tempfile.TemporaryDirectory() as tmp:
             state = Path(tmp)
-            d.check_owner(state, DEPLOY, NEW)
-            d.note(state, 'publish', 'live', deploy=NEW)
-            d.check_owner(state, DEPLOY, NEW)
             other = 'c' * 24
+            d.note(state, 'publish', 'live', deploy=NEW, previous=DEPLOY)
+            d.check_owner(state, NEW, DEPLOY)
+            d.check_owner(state, DEPLOY, NEW)
             self.entry(state, 'pageTool', other, 'live')
             # A person who accepts a deploy does not become its maker.
             self.entry(state, 'overlayTool', other, 'accepted', 'resolve')
@@ -644,9 +646,89 @@ class PlanTest(unittest.TestCase):
                         d.main()
                 self.assertEqual((server.live, len(server.writes)), (NEW, 0) if refused else (target, 1))
 
-    def entry(self, state, tool, deploy, result, action='publish'):
+    def entry(self, state, tool, deploy, result, action='publish', **fields):
         with patch.dict(d.SETTINGS['state'], overlayTool=d.SETTINGS['state'][tool]):
-            d.note(state, action, result, **({'deploy': deploy} if deploy else {}))
+            d.note(state, action, result, **({'deploy': deploy} if deploy else {}), **fields)
+
+    def rollback(self, host, live, target):
+        server = Server(self.plan()[0])
+        server.live, original = live, server.request
+        server.request = lambda path, *rest: dict(server.info, id=target, context='production') if path == '/deploys/' + target else original(path, *rest)
+        with (patch.object(d, 'Netlify', return_value=server), patch.object(d.time, 'sleep'), redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()),
+              patch('sys.argv', ['deploy.py', 'rollback', '--to', target, '--expect', live, '--host', str(host)])):
+            try:
+                d.main()
+            finally:
+                self.assertEqual(len(server.writes), int(server.live == target))
+        return server.live
+
+    def test_no_rollback_without_a_journal_that_names_the_live_release(self):
+        projects, literature = '6b30f253f6d9115dd3fed688', '6b3158c8bf560f97d6f9bf12'  # 2026-12-27, both by sitepub
+        old, older = '6b2f80c9154096886a7b55cf', '6b2e991ae88cafd8dd05f511'  # by this tool, before there was a journal
+        for name, lines, live, target, refused in (
+                ('no directory', None, literature, projects, 'journal is missing or empty'),
+                ('no journal', [], literature, projects, 'journal is missing or empty'),
+                ('an empty journal', [''], literature, projects, 'journal is missing or empty'),
+                ('no directory, old release', None, old, older, 'journal is missing or empty'),
+                ('another journal', [('pageTool', 'e' * 24, {})], literature, projects, f'does not name the program that made {literature}'),
+                ('the maker, but not what it replaced', [('overlayTool', literature, {})], literature, projects, f'does not say what {literature} replaced'),
+                ('a person accepted it', [('overlayTool', literature, {'action': 'resolve', 'result': 'accepted'})], literature, projects, 'does not say what'),
+                ('an unknown target', [('overlayTool', NEW, {'previous': literature})], NEW, projects, f'does not name the program that made {projects}'),
+                ('both lines', [('pageTool', literature, {}), ('overlayTool', NEW, {'previous': literature})], NEW, literature, None),
+                ('old release', [('pageTool', 'e' * 24, {'result': 'failed'})], old, older, None)):
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                state, host = Path(tmp) / 'state', Path(tmp) / 'host.json'
+                host.write_text(json.dumps({'state': str(state)}))
+                host.chmod(0o600)
+                if lines is not None:
+                    state.mkdir()
+                for line in lines or ():
+                    if line:
+                        tool, deploy, fields = line
+                        fields = dict(fields)
+                        self.entry(state, tool, deploy, fields.pop('result', 'live'), fields.pop('action', 'publish'), **fields)
+                    else:
+                        (state / d.SETTINGS['state']['journal']).write_text('\n')
+                if refused:
+                    with self.assertRaisesRegex(d.Refusal, refused):
+                        self.rollback(host, live, target)
+                    self.assertEqual(state.exists(), lines is not None)  # a wrong path stays as it is
+                else:
+                    self.assertEqual(self.rollback(host, live, target), target)
+
+    def test_the_releases_from_before_the_journal_are_recorded_ones_of_this_tool(self):
+        text = (d.ROOT / 'releases/README.md').read_text()
+        self.assertLess(d.BEFORE_JOURNAL, d.SAFE_ROLLBACKS)
+        for deploy in d.BEFORE_JOURNAL:
+            record = text.split(f'as deploy `{deploy}`.')[1].split('\nRelease `')[0]
+            self.assertNotIn('cmd/sitepub', record)
+            self.assertLess(re.search(rf'is live since (\S+ \S+) CET as deploy `{deploy}`', text)[1], '2026-12-26 15:26')  # the merge that brought the journal
+
+    def test_a_release_is_bound_to_the_deploy_that_it_was_reviewed_for(self):
+        confirm = ['--confirm-plan', '0' * 64, '--host', 'file']
+        for args in (['plan'], ['draft', *confirm], ['publish', *confirm]):
+            with self.subTest(args=args[0]), redirect_stderr(io.StringIO()) as out, self.assertRaises(SystemExit):
+                d.parse_args([*args, '--source', 'build'])
+            self.assertIn('--source build needs --expect', out.getvalue())
+            self.assertEqual(d.parse_args([*args, '--source', 'build', '--expect', DEPLOY]).expect, DEPLOY)
+            self.assertIsNone(d.parse_args(args).expect)
+        with tempfile.TemporaryDirectory() as tmp:
+            state, host = Path(tmp) / 'state', Path(tmp) / 'host.json'
+            host.write_text(json.dumps({'state': str(state)}))
+            host.chmod(0o600)
+            for publish, mode in ((False, 'plan'), (False, 'draft'), (True, 'publish')):
+                review = self.plan(publish=publish)[0]
+                given = [] if mode == 'plan' else ['--confirm-plan', review['planSha256'], '--host', str(host)]
+                for expect, refused in ((NEW, True), (DEPLOY, False)):
+                    server = Server(review, context='production' if publish else 'deploy-preview')
+                    with (self.subTest(mode=mode, expect=expect), patch.object(d, 'Netlify', return_value=server), redirect_stderr(io.StringIO()),
+                          redirect_stdout(io.StringIO()), patch('sys.argv', ['deploy.py', mode, *given, '--expect', expect])):
+                        if refused:
+                            with self.assertRaisesRegex(d.Refusal, f'{DEPLOY} is live, not {NEW}'):
+                                d.main()
+                            self.assertEqual(server.writes, [])
+                        else:
+                            d.main()
 
     def test_no_rollback_across_a_release_of_the_other_tool(self):
         other = 'c' * 24
@@ -657,7 +739,7 @@ class PlanTest(unittest.TestCase):
                 self.entry(state, 'overlayTool', DEPLOY, 'live')
                 self.entry(state, 'pageTool', other, 'created' if action == 'publish' else 'live')
                 self.entry(state, 'pageTool', other, result, action)
-                self.entry(state, 'overlayTool', NEW, 'live')
+                self.entry(state, 'overlayTool', NEW, 'live', previous=other)
                 if lost:
                     with self.assertRaisesRegex(d.Refusal, f'would remove releases of sitepub: {other}'):
                         d.check_owner(state, NEW, DEPLOY)
@@ -665,6 +747,7 @@ class PlanTest(unittest.TestCase):
                     d.check_owner(state, NEW, DEPLOY)
         with tempfile.TemporaryDirectory() as tmp:  # a target from before the journal
             self.entry(Path(tmp), 'pageTool', other, 'live')
+            self.entry(Path(tmp), 'overlayTool', NEW, 'live', previous=other)
             with self.assertRaisesRegex(d.Refusal, 'would remove'):
                 d.check_owner(Path(tmp), NEW, DEPLOY)
 
@@ -860,6 +943,9 @@ class PlanTest(unittest.TestCase):
                 journal = state / d.SETTINGS['state']['journal']
                 journal.unlink(missing_ok=True)
                 (state / 'STOP').unlink(missing_ok=True)
+                before = args[0] == 'rollback'
+                if before:
+                    d.note(state, 'publish', 'live', deploy=NEW, previous=DEPLOY)
                 with (self.subTest(args=args[0], states=states), patch.object(d, 'Netlify', return_value=server),
                       patch('sys.argv', ['deploy.py', *args, '--host', str(host)]), redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO())):
                     with d.site_lock(state), self.assertRaisesRegex(d.Refusal, 'site lock'):
@@ -870,7 +956,7 @@ class PlanTest(unittest.TestCase):
                             d.main()
                     else:
                         d.main()
-                    lines = [json.loads(line) for line in journal.read_text().splitlines()]
+                    lines = [json.loads(line) for line in journal.read_text().splitlines()][before:]
                     self.assertEqual([line['state'] for line in lines], states)
                     self.assertEqual({(line['tool'], line['action']) for line in lines}, {('tools/deploy.py', args[0])})
 

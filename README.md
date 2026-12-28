@@ -57,7 +57,7 @@ Ingo Giebel decides every change to a central function of the site **before** it
 Two programs publish to the same site. They share one lock and one journal, and neither changes anything without a confirmed plan.
 
 - `cmd/sitepub` publishes named pages (`--page en/about.qmd`, or a finished file such as `--page releases/NAME/events.html`) and new market reports (`--scope mip`). Every other file stays byte for byte.
-- `python3 -I tools/deploy.py plan --overlay DIR` is for reviewed overlays, `--source build` for a complete website replacement. It keeps the market reports that are live. It will be retired after two real releases with `sitepub`.
+- `python3 -I tools/deploy.py plan --overlay DIR` is for reviewed overlays, `--source build --expect DEPLOY` for a complete website replacement of the deploy that it was reviewed for. It keeps the market reports that are live. It will be retired after two real releases with `sitepub`.
 
 Never publish `_site` alone or deploy a preview. New code has no settings in the source: addresses, IDs, paths, names, times and limits stand in `configuration/publisher.json`, and a test finds them in the source of `cmd/sitepub`.
 
