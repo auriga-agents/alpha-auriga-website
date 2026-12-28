@@ -235,6 +235,25 @@ class ConfigurationTest(unittest.TestCase):
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, reason):
                 changed(change)
 
+    def test_what_does_not_fit_together_is_refused(self):
+        def german_only(name, rows):
+            if name == 'countries.de.json':
+                rows[0][0] = 'XX'
+
+        def enough(texts):
+            texts['enough'].append('age')
+
+        def twice(texts):
+            texts['second'][0]['id'] = 'age'
+        whole = settings.read(CONFIGURATION)
+        tables, results = whole['groupTables'], whole['page']['results']
+        for reason, case in (
+                ('groupTables must cover all', {'change': {'groupTables': {kind: tables[kind] for kind in ('ai', 'human', 'none')}}}),
+                ('differ between the languages', {'lists': german_only}), ('does not exist', {'texts': enough}), ('An ID stands for two', {'texts': twice}),
+                *((f'No messages for the result {name}', {'change': {'page.results': {key: said for key, said in results.items() if key != name}}}) for name in ('arrived', 'tooLong', 'unknown'))):
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                edited(**case)
+
     def test_the_page_opens_only_with_days_and_keys(self):
         for state in ('open', 'closed'):
             changed(DECIDED | {'page.state': state})
