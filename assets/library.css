@@ -1,6 +1,6 @@
 /* The bibliography. Every rule is limited to .aa-wide or .aa-library, so that header, search, cookie notice
    and footer of the site stay as they are. Fonts and sky come from the site. */
-.aa-wide{background:#0009}
+.aa-wide{--soft-area:24px;--soft-color:#0009;border-radius:0}
 .aa-wide>.content>a{display:block;width:fit-content;padding:4px 0;margin-left:max(24px,calc(50% - 561px))}
 .aa-wide .aa-library{width:100%;max-width:1170px;margin:auto;padding:10px 24px 50px}
 .aa-library{color-scheme:dark;color:#dce4eb;font:16px/1.5 Roboto,sans-serif;overflow-wrap:break-word;--a:#99c7ff;--edge:#506073;--surface:#202830ed;--ink:#bdcbd9;--t:var(--a)}
@@ -8,7 +8,10 @@
 .aa-library :is(details,summary,table,td,aside,label,p,li){color:inherit}
 .aa-library [hidden]{display:none!important}
 .aa-library a,.aa-library a:visited{color:var(--a);text-underline-offset:3px}
-.aa-library button:hover,.aa-library summary:hover{background:#303e4d}
+.aa-library button:hover{background:#303e4d}
+/* A box gets its other colour as a whole, so that its edge stays soft. A work is a row and has a hover that fades to the sides. */
+.aa-library :is(.panel,.shelf):has(>summary:hover){--soft-color:#303e4d}
+.aa-library .work>details>summary:hover{background:#303e4d;box-shadow:0 0 6px 6px #303e4d}
 .aa-library button[aria-pressed=true]{color:#fff;border-color:var(--a);background:#173853}
 .aa-library button,.aa-library input,.aa-library select{font:inherit;color:#fff;background:#202830;border:1px solid #7d8c9c;border-radius:6px;padding:8px 12px;min-height:42px}
 .aa-library button{cursor:pointer;font-weight:bold;font-size:15px}
@@ -20,7 +23,8 @@
 .aa-library p{margin:10px 0;max-width:77ch}
 .aa-library .kicker{margin:0 0 8px;font-weight:bold;font-size:14px;color:var(--a);text-transform:uppercase;letter-spacing:2px}
 .aa-library .lead{font-size:18px;font-weight:400;opacity:1;margin:14px 0 14px}
-.aa-library .panel,.aa-library .shelf,.aa-library .works{background:var(--surface);border:1px solid var(--edge);border-radius:10px}
+.aa-library .panel,.aa-library .shelf,.aa-library .works{--soft-color:var(--surface)}
+.aa-library .works tr{--soft:0px;--soft-color:#0000}
 .aa-library .read{margin:0 0 18px}
 .aa-library .read>p{margin:0 0 8px}
 .aa-library .panel>summary{padding:9px 48px 9px 16px;font-weight:bold;color:#fff}.aa-library .panel>summary:after{top:6px}
@@ -94,13 +98,13 @@
 .aa-library .orig,.aa-library .by{color:var(--ink);font-size:15px}
 .aa-library .why{margin-top:5px;max-width:74ch}
 .aa-library .hit{margin-top:4px;color:#ffdc81;font-size:15px}
-.aa-library .work>details[open]>summary{background:#2a3643}
+.aa-library .work>details[open]>summary{background:#2a3643;box-shadow:0 0 6px 6px #2a3643}
 .aa-library .open{padding:4px 14px 20px;scroll-margin-top:60px}
 .aa-library .open p,.aa-library .open ol,.aa-library .open ul{max-width:74ch;margin:5px 0 14px}
 .aa-library .open ol,.aa-library .open ul{padding-left:22px}
 .aa-library .open li{margin:5px 0}
 .aa-library h4{font-size:16px;margin-top:16px}
-.aa-library .basis{display:inline-block;padding:5px 12px;font-weight:bold;color:#fff;border-left:4px solid var(--t);background:#141d26}
+.aa-library .basis{display:inline-block;padding:5px 12px;font-weight:bold;color:#fff;--soft-line:linear-gradient(var(--t),var(--t));--soft-color:#141d26}
 .aa-library .names>summary{display:inline-block;padding:3px 30px 3px 0;color:var(--a);text-decoration:underline;text-underline-offset:3px}
 .aa-library .names>summary:after,.aa-library .work .names>summary:after{top:1px;right:8px}
 .aa-library .rel,.aa-library .src{font-size:15px}
@@ -120,8 +124,8 @@
 .aa-library .shelf td:before{content:attr(data-l);margin:0 4px 0 0;color:var(--ink);font-size:13px;white-space:nowrap}
 .aa-library .m{min-width:28px;height:28px}.aa-library .shelf td .m:last-child{margin-right:10px}
 .aa-library .find{grid-template-columns:1fr 1fr;gap:10px}.aa-library .q,.aa-library .chips{grid-column:1/-1}.aa-library .chips{gap:6px}.aa-library button{padding:8px 11px}
-.aa-library .works,.aa-library .works tbody{display:block;background:none;border:0}.aa-library .works thead{display:none}
-.aa-library .works tr{display:grid;grid-template-columns:auto 1fr;margin-bottom:12px;background:var(--surface);border:1px solid var(--edge);border-left:3px solid var(--t);border-radius:10px}
+.aa-library .works,.aa-library .works tbody{display:block}.aa-library .works{--soft:0px;--soft-color:#0000}.aa-library .works thead{display:none}
+.aa-library .works tr{display:grid;grid-template-columns:auto 1fr;margin-bottom:16px;--soft:12px;--soft-color:var(--surface);--soft-line:linear-gradient(#0000,var(--t) 20% 80%,#0000)}
 .aa-library .works td{border:0}.aa-library .works .year{padding:11px 0 0 14px}.aa-library .works .kt{display:flex;flex-wrap:wrap;gap:0 12px;padding:11px 14px 0 12px;grid-row:1;grid-column:2;white-space:normal}
 .aa-library .works .work{grid-column:1/-1;min-width:0}.aa-library .work>details>summary{padding-top:5px}.aa-library .work details>summary:after{top:4px}
 }

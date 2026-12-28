@@ -18,10 +18,10 @@ ${armRules}
 .aa-projects .hint { font-size: ${smallSize}; color: ${muted}; margin: 0 0 ${spaceSm}; max-width: ${measure}; }
 .aa-projects .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: ${spaceSm}; margin: ${spaceMd} 0 0; padding: 0; list-style: none; }
 .aa-projects .tiles li { display: grid; }
-.aa-projects .tiles a { display: block; padding: ${spaceSm} ${spaceMd}; background: ${card}; border: ${borderPx} solid ${border}; border-left: ${accentPx} solid var(--g); border-radius: ${radiusMd}; color: ${muted}; text-decoration: none; font-size: ${smallSize}; line-height: ${tightLine}; }
-.aa-projects .tiles a:hover { background: ${cardHover}; }
+.aa-projects .tiles a { display: block; padding: ${spaceSm} ${spaceMd}; --soft-color: ${card}; --soft-line: linear-gradient(transparent, var(--g), transparent); color: ${muted}; text-decoration: none; font-size: ${smallSize}; line-height: ${tightLine}; }
+.aa-projects .tiles a:hover { --soft-color: ${cardHover}; }
 .aa-projects .tiles strong { display: block; color: ${bright}; font-size: ${bodySize}; margin: 0 0 ${spaceXs}; }
-.aa-projects .controls { display: flex; flex-wrap: wrap; gap: ${spaceSm}; align-items: center; margin: ${spaceMd} 0 ${spaceSm}; padding: ${spaceSm} ${spaceMd}; background: ${surface}; border: ${borderPx} solid ${border}; border-radius: ${radiusMd}; }
+.aa-projects .controls { display: flex; flex-wrap: wrap; gap: ${spaceSm}; align-items: center; margin: ${spaceMd} 0 ${spaceSm}; padding: ${spaceSm} ${spaceMd}; --soft-color: ${surface}; }
 .aa-projects .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: ${spaceXs}; }
 .aa-projects .control-label { font-size: ${smallSize}; font-weight: ${fontWeightHeavy}; color: ${bright}; margin-right: ${spaceXs}; }
 .aa-projects button { font: inherit; font-size: ${smallSize}; min-height: ${touchMin}; padding: ${spaceXs} ${spaceSm}; color: ${ink}; background: ${btnBg}; border: ${borderPx} solid ${btnBorder}; border-radius: ${radiusSm}; cursor: pointer; }
@@ -40,7 +40,7 @@ ${armRules}
 .aa-projects .c1 { stop-color: ${coreMid}; stop-opacity: ${coreMidOpacity}; }
 .aa-projects .c2 { stop-color: ${coreOuter}; stop-opacity: ${coreOuterOpacity}; }
 .aa-projects .c2.out { stop-opacity: 0; }
-.aa-projects .atlas { position: relative; margin-inline: calc((100% - ${atlasWidth}) / 2); isolation: isolate; background: ${atlasBg}; border: ${borderPx} solid ${atlasBorder}; border-radius: ${radiusMd}; box-shadow: ${atlasShadow}; padding: ${atlasPad}; }
+.aa-projects .atlas { margin-inline: calc((100% - ${atlasWidth}) / 2); --soft-picture: ${atlasBg}; padding: ${atlasPad}; }
 .aa-projects .atlas.active { display: flex; flex-direction: column; }
 .aa-projects .map { display: block; width: 100%; height: auto; }
 .aa-projects .map.phone { display: none; max-width: ${phoneMapMax}; margin: 0 auto; }
@@ -98,15 +98,15 @@ ${edgeDashRules}
 .aa-projects .peek .go { display: flex; flex-wrap: wrap; align-items: center; gap: ${spaceXs}; margin: ${spaceSm} 0; }
 .aa-projects .peek .go-title { font-size: ${smallSize}; font-weight: ${fontWeightHeavy}; color: ${bright}; }
 .aa-projects .peek-links { display: flex; flex-wrap: wrap; gap: ${spaceSm} ${spaceMd}; align-items: center; margin: ${spaceSm} 0 0; }
-.aa-projects .arm-group { margin: ${spaceLg} 0 0; padding: ${spaceMd}; background: ${surface}; border: ${borderPx} solid ${borderSoft}; border-top: ${accentPx} solid var(--g); border-radius: ${radiusMd}; }
+.aa-projects .arm-group { margin: ${spaceLg} 0 0; padding: ${spaceMd}; --soft-color: ${surface}; }
 .aa-projects .arm-group > h3 { font-size: ${h2Size}; color: var(--g); margin: 0 0 ${spaceXs}; }
 .aa-projects .arm-summary { margin: 0 0 ${spaceMd}; color: ${muted}; max-width: ${measure}; font-size: ${smallSize}; }
 .aa-projects .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(${cardMinWidth}, 1fr)); gap: ${spaceMd}; }
-.aa-projects .card { padding: ${spaceMd}; background: ${card}; border: ${borderPx} solid ${border}; border-left: ${accentPx} solid var(--g); border-radius: ${radiusMd}; display: flex; flex-direction: column; gap: ${spaceSm}; }
+.aa-projects .card { padding: ${spaceMd}; --soft-color: ${card}; --soft-line: linear-gradient(transparent, var(--g), transparent); display: flex; flex-direction: column; gap: ${spaceSm}; }
 .aa-projects .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: ${spaceXs} ${spaceSm}; }
 .aa-projects .card-head h4 { margin: 0; font-size: ${h3Size}; color: ${bright}; border: 0; padding: 0; }
 .aa-projects .badges { display: flex; flex-wrap: wrap; gap: ${spaceXs}; }
-.aa-projects .badge { display: inline-block; padding: ${spaceXs} ${spaceSm}; border-radius: ${radiusPill}; font-size: ${tinySize}; line-height: 1; color: ${bright}; border: ${borderPx} solid ${border}; }
+.aa-projects .badge { display: inline-block; padding: ${spaceXs} ${spaceSm}; border-radius: ${radiusPill}; font-size: ${tinySize}; line-height: 1; color: ${bright}; --soft-color: ${badgeBg}; }
 ${badgeRules}
 .aa-projects .card dl { margin: 0; display: grid; gap: ${spaceSm}; }
 .aa-projects .card dt { font-size: ${tinySize}; font-weight: ${fontWeightHeavy}; color: ${muted}; text-transform: uppercase; letter-spacing: ${kickerTrack}; margin: 0 0 ${spaceXs}; }
@@ -115,7 +115,7 @@ ${badgeRules}
 .aa-projects .rel-planned { color: ${muted}; }
 .aa-projects .public-links { display: flex; flex-wrap: wrap; gap: ${spaceSm}; margin: 0; padding: 0; list-style: none; font-size: ${smallSize}; }
 .aa-projects .card-foot { margin-top: auto; padding-top: ${spaceXs}; border-top: ${borderPx} solid ${borderSoft}; font-size: ${tinySize}; }
-.aa-projects .empty-note { padding: ${spaceMd}; background: ${surface}; border: ${borderPx} solid ${border}; border-radius: ${radiusMd}; color: ${bright}; }
+.aa-projects .empty-note { padding: ${spaceMd}; --soft-color: ${surface}; color: ${bright}; }
 .aa-projects .end { margin: ${spaceLg} 0 0; padding-top: ${spaceSm}; border-top: ${borderPx} solid ${border}; font-size: ${smallSize}; color: ${muted}; }
 @media (max-width: ${wideBreak}) {
   .aa-projects .atlas { margin-inline: 0; }
@@ -130,7 +130,7 @@ ${badgeRules}
   .aa-projects .card { padding: ${spaceSm}; }
 }
 @media (forced-colors: active) {
-  .aa-projects .atlas, .aa-projects .peek, .aa-projects .card, .aa-projects .arm-group, .aa-projects .controls, .aa-projects .key { background: Canvas; border-color: CanvasText; }
+  .aa-projects .peek, .aa-projects .key { background: Canvas; border-color: CanvasText; }
   .aa-projects .body-node .name { fill: CanvasText; stroke: Canvas; }
   .aa-projects .body-node:focus-visible .focus-ring, .aa-projects .atlas.active .body-node.on .focus-ring { stroke: Highlight; }
   .aa-projects .spikes, .aa-projects .globe, .aa-projects .arm-title, .aa-projects .core-label { fill: CanvasText; }
