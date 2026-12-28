@@ -113,9 +113,9 @@ Ordinary replacements and deletions still follow `DEPLOYER-DESIGN.md`. A separat
 The plan leaves the market reports as they are. Run both content checks above on the same directory first, then:
 
 ```sh
-python3 tools/deploy.py plan --overlay ../reading-overlay
+python3 tools/deploy.py plan --host HOST_FILE --overlay ../reading-overlay
 python3 tools/deploy.py draft --host HOST_FILE --overlay ../reading-overlay --confirm-plan SHA256
-python3 tools/deploy.py plan --overlay ../reading-overlay --for-publish
+python3 tools/deploy.py plan --host HOST_FILE --overlay ../reading-overlay --for-publish
 python3 tools/deploy.py publish --host HOST_FILE --overlay ../reading-overlay --confirm-plan SHA256
 ```
 
