@@ -1,0 +1,58 @@
+{
+  "DELETE": {
+    "body": "{\"error\":\"GET only\"}",
+    "headers": {
+      "Access-Control-Allow-Origin": "*",
+      "Content-Type": "application/json"
+    },
+    "status": 405
+  },
+  "GET": {
+    "body": "{\"version\":\"v4.1.0\"}",
+    "headers": {
+      "Access-Control-Allow-Origin": "*",
+      "Content-Type": "application/json"
+    },
+    "status": 200
+  },
+  "HEAD": {
+    "body": "{\"error\":\"GET only\"}",
+    "headers": {
+      "Access-Control-Allow-Origin": "*",
+      "Content-Type": "application/json"
+    },
+    "status": 405
+  },
+  "OPTIONS": {
+    "body": "{\"error\":\"GET only\"}",
+    "headers": {
+      "Access-Control-Allow-Origin": "*",
+      "Content-Type": "application/json"
+    },
+    "status": 405
+  },
+  "PATCH": {
+    "body": "{\"error\":\"GET only\"}",
+    "headers": {
+      "Access-Control-Allow-Origin": "*",
+      "Content-Type": "application/json"
+    },
+    "status": 405
+  },
+  "POST": {
+    "body": "{\"error\":\"GET only\"}",
+    "headers": {
+      "Access-Control-Allow-Origin": "*",
+      "Content-Type": "application/json"
+    },
+    "status": 405
+  },
+  "PUT": {
+    "body": "{\"error\":\"GET only\"}",
+    "headers": {
+      "Access-Control-Allow-Origin": "*",
+      "Content-Type": "application/json"
+    },
+    "status": 405
+  }
+}
