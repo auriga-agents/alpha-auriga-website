@@ -102,6 +102,23 @@ class KeptTest(unittest.TestCase):
         self.known.write('good', 'x.json', b'next')
         self.assertEqual((bait.read_text(), (self.good / 'x.json').read_bytes(), os.listdir(self.good)), ('keep', b'next', ['x.json']))
 
+    def test_a_state_is_what_the_journal_says(self):
+        self.computer.keep(FILES)
+        entry = d.journal(self.computer.state)[-1]
+        self.assertEqual(self.known.state(entry)['files'], FILES)
+        file = self.good / f'{DEPLOY}.json'
+        file.rename(self.good / f'{NEW}.json')
+        for change, reason in (({'good': '0' * 64}, 'is damaged'), ({'manifest': '0' * 64}, 'not the one that the journal describes'), ({'settings': '0' * 64}, 'not the one that the journal describes'),
+                               ({}, 'not the one that the journal describes')):  # the last one has only another ID
+            with self.subTest(change=change), self.assertRaisesRegex(kept.Refusal, f'the kept state of deploy {NEW} {reason}|the kept state of deploy {NEW} is {reason}'):
+                self.known.state(entry | {'deploy': NEW} | change)
+        (self.good / f'{NEW}.json').rename(file)
+        for field in ('good', 'manifest', 'settings'):
+            with self.subTest(field=field), self.assertRaises(kept.Refusal):
+                self.known.state(entry | {field: '0' * 64})
+        with self.assertRaises(FileNotFoundError):
+            self.known.state(entry | {'good': ''})
+
     def test_packages(self):
         f = LIVE['chat']
         file = self.computer.root / f'packages/{f["package"]}.zip'

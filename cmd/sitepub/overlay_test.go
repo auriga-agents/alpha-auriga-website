@@ -108,7 +108,7 @@ print(json.dumps(found))`
 func TestOverlayKeepsTheFunctions(t *testing.T) {
 	w := newRulesWorld(t)
 	w.entries["cleaner"] = w.changed("cleaner", func(e *function) { e.KeepUntil = future })
-	w.approves("cleaner", w.entries["cleaner"])
+	w.approves("cleaner", w.changed("cleaner", func(e *function) { e.KeepUntil = later })) // the time comes from the state, and not from here
 	w.keep(first, w.entries)
 	check(os.RemoveAll(w.state("packages")))
 	o := w.asOverlay("overlay")
@@ -217,6 +217,10 @@ func TestOverlayRules(t *testing.T) {
 			check(os.Remove(filepath.Join(w.dir, "packages", w.entries["taker"].Package+".zip")))
 			check(os.RemoveAll(w.state("packages")))
 		}, "no approved package for function taker"},
+		"damaged older state": {func(w *rulesWorld) {
+			w.keep(other, w.entries)
+			check(os.Truncate(w.state("good/"+other+".json"), 60))
+		}, "the kept state of deploy " + other + " is damaged; look at the site, then use resolve of sitepub"},
 		"unknown deploy": {func(w *rulesWorld) {
 			d := *w.netlify.deploys[first]
 			w.netlify.deploys[other], w.netlify.live = &d, other
@@ -415,6 +419,7 @@ func TestOverlayResolve(t *testing.T) {
 	own := w.netlify.live
 	_, set := w.journalRecord()
 	set(func(r *record) { r.State, r.Deploy = started, "" })
+	w.approves("cleaner", w.changed("cleaner", func(e *function) { e.KeepUntil = later }))
 	o.expects(0, "accepted", overlayTool, "resolve", "--live", own)
 	w.sound("lost ID")
 	if one := w.good(own); one.Previous != first || !one.Functions["cleaner"].KeepUntil.Equal(future.Time) {

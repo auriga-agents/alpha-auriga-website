@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -20,7 +21,12 @@ import (
 // The kept states of good releases: section 3 of the design. The tests read and write them without the code under test.
 
 func (w *world) records() (all []record) {
-	for _, line := range strings.Split(strings.TrimSpace(string(must(os.ReadFile(w.state(settings.State.Journal))))), "\n") {
+	data, err := os.ReadFile(w.state(settings.State.Journal))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	check(err)
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		var r record
 		check(json.Unmarshal([]byte(line), &r))
 		all = append(all, r)
@@ -91,9 +97,17 @@ func (w *world) sound(context string) {
 	}
 }
 
-// whole checks, right after an end of the program, that no file has its right name before it is complete.
+// whole checks, right after an end of the program, that no file has its right name before it is complete, and that the
+// journal never names a state that is not there yet.
 func (w *world) whole() {
 	w.t.Helper()
+	if records := w.records(); len(records) > 0 {
+		if last := records[len(records)-1]; last.Good != "" && (last.State == live || last.State == accepted) {
+			if data, err := os.ReadFile(w.state("good/" + last.Deploy + ".json")); err != nil || sha(data) != last.Good {
+				w.t.Errorf("the journal names the state of %s before it is there: %v", last.Deploy, err)
+			}
+		}
+	}
 	for _, name := range w.names("good") {
 		if !strings.HasSuffix(name, ".new") && !json.Valid(must(os.ReadFile(w.state("good/"+name)))) {
 			w.t.Errorf("%s is not complete", name)
