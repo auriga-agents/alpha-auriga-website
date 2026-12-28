@@ -57,7 +57,7 @@
   "repository": {
     "remote": "origin",
     "branch": "main",
-    "shellCommit": "4891bea3645f71ec7d226af89253f6fcfc912cf8dab53e870f24733f0c228336"
+    "shellCommit": "6aeb94aefc73ace5b6eb06437dfa35a083ca899b61e7e6529e09075a3b3633c6"
   },
   "state": {
     "lock": "site.lock",
@@ -184,7 +184,8 @@
       "images",
       "ts",
       "ts-types",
-      "styles.css",
+      "_brand.yml",
+      "quarto-look.scss",
       "theme.scss",
       "apa.csl",
       "bibliography.bib",
@@ -239,7 +240,11 @@
         "to": "./"
       },
       {
-        "from": "styles.css",
+        "from": "_brand.yml",
+        "to": "./"
+      },
+      {
+        "from": "quarto-look.scss",
         "to": "./"
       },
       {

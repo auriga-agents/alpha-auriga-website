@@ -57,3 +57,7 @@ It was published with `cmd/sitepub` from commit `a1a86108f443`. The way back is 
 Release `2026-12-27-literature` is live since 2026-12-27 19:28 CET as deploy `6b3158c8bf560f97d6f9bf12`.
 
 It was published with `cmd/sitepub` from commit `182edf19bb29`, after the design authority had approved the texts.
+
+Release `2026-12-28-complete` is live since 2026-12-28 03:28 CET as deploy `6b31c957ef7f593c0e8043af`.
+
+It is the first complete release: all pages come from the sources in this repository (commit `0b0ec7a3cd08`), with the design in `_brand.yml` and `theme.scss`. 27 files are new, 71 changed, none is gone. It was published with `tools/deploy.py --source build`; the way back is `tools/deploy.py rollback`, as long as `cmd/sitepub` has not published on top.
