@@ -1,0 +1,77 @@
+{
+  "counterTries": 40,
+  "dayLimit": 80,
+  "dayTotal": 24000,
+  "blockNetworks": 256,
+  "burstLimit": 60,
+  "unsealed": "outdated",
+  "answersPath": "answers",
+  "answersMethod": "POST",
+  "messageType": "application/json",
+  "messageMore": 512,
+  "sealedMore": 1136,
+  "randomBytes": 32,
+  "cleanCounterHours": 28,
+  "cleanEntryDays": 29,
+  "statusMethod": "GET",
+  "collector": {
+    "entriesPath": "entries",
+    "permitPath": "permit",
+    "timeHeader": "x-survey-time",
+    "signatureHeader": "x-survey-signature",
+    "signatureBytes": 64,
+    "most": 1024,
+    "listMost": 2000,
+    "replies": {
+      "denied": {"status": 401, "body": {"result": "denied"}},
+      "nothing": {"status": 404, "body": {"result": "nothing"}},
+      "missing": {"status": 404, "body": {"result": "gone"}},
+      "gone": {"status": 200, "body": {"result": "gone"}},
+      "other": {"status": 409, "body": {"result": "other"}},
+      "kept": {"status": 200, "body": {"result": "kept"}},
+      "old": {"status": 409, "body": {"result": "old"}},
+      "found": {"status": 200, "body": {}}
+    }
+  },
+  "names": {
+    "permit": "permit",
+    "random": "random",
+    "network": "network",
+    "total": "total",
+    "entry": "entry"
+  },
+  "replyHeaders": {
+    "content-type": "application/json",
+    "cache-control": "no-store"
+  },
+  "replies": {
+    "arrived": {"status": 202, "body": {"result": "arrived"}, "page": "arrived"},
+    "form": {"status": 400, "body": {"result": "form"}, "page": "outdated"},
+    "method": {"status": 405, "body": {"result": "method"}, "page": "outdated"},
+    "size": {"status": 413, "body": {"result": "size"}, "page": "outdated"},
+    "network": {"status": 429, "body": {"limit": "network"}, "page": "network"},
+    "survey": {"status": 429, "body": {"limit": "survey"}, "page": "survey"},
+    "pause": {"status": 429, "body": {}, "page": "pause"},
+    "closed": {"status": 503, "body": {"result": "closed"}, "page": "closed"},
+    "paused": {"status": 503, "body": {"result": "paused"}, "page": "paused"},
+    "again": {"status": 503, "body": {"result": "again"}, "page": "again"}
+  },
+  "sealScript": {
+    "source": "functions/page/seal.ts",
+    "output": "assets/seal.js",
+    "bundler": "functions/node_modules/.bin/esbuild",
+    "arguments": [
+      "--bundle",
+      "--format=esm",
+      "--minify",
+      "--target=es2022",
+      "--legal-comments=eof",
+      "--log-level=warning"
+    ],
+    "name": "SURVEY",
+    "notice": "hpke and @panva/hpke-noble - MIT License (c) 2025 Filip Skokan; noble-hashes - MIT License (c) 2022 Paul Miller (paulmillr.com)",
+    "needs": [
+      "sealingKey"
+    ]
+  }
+}

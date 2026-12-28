@@ -121,7 +121,7 @@ func TestReviewMetadata(t *testing.T) {
 		}
 	}
 	// Every present page keeps its way: only these need their finished file.
-	refused := map[string]bool{"_discussion-open": true, "survey-concept": true, "events": true, "meet": true, "bibliography": true}
+	refused := map[string]bool{"_discussion-open": true, "_survey-2027": true, "survey": true, "survey-concept": true, "events": true, "meet": true, "bibliography": true}
 	for _, file := range append(must(filepath.Glob("../../en/*.qmd")), must(filepath.Glob("../../de/*.qmd"))...) {
 		err := settings.checkPlainPage(must(os.ReadFile(file)))
 		if name := strings.TrimSuffix(filepath.Base(file), ".qmd"); (err != nil) != refused[name] {

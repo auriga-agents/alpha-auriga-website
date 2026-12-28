@@ -37,6 +37,7 @@ REMOVED_URLS = (
     'arxiv.org/html/2505.05108',
     'proveai.com/news/blockchain-and-generative-ai',
 )
+CITES_SMIRNOVA = ('data/survey-2027/questions.json', 'en/_survey-2027.qmd', 'de/_survey-2027.qmd')
 NON_SMIRNOVA_TITLES_CI = tuple(t for t in REMOVED_TITLES_CI if 'Organoid intelligence' not in t)
 NON_SMIRNOVA_URLS = tuple(u for u in REMOVED_URLS if '1017235' not in u)
 
@@ -121,7 +122,8 @@ class ReferencesTest(unittest.TestCase):
                 ]
                 self.assertEqual(len(entries) - len(kept), 1, 'Expected exactly one Smirnova entry in data/library/works.json')
                 text = json.dumps(kept, ensure_ascii=False)
-            hits = find_removed_mentions(text, include_smirnova=True)
+            # The second part of the survey of 2027 cites Smirnova et al. (2023) for one of its statements.
+            hits = find_removed_mentions(text, include_smirnova=rel_path not in CITES_SMIRNOVA)
             if hits:
                 findings.append((rel_path, hits))
         self.assertEqual(findings, [])

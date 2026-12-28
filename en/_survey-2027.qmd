@@ -1,0 +1,323 @@
+<!-- Made by python3 -m tools.survey_page. Do not change it here. -->
+```{=html}
+<div class="aa-survey" data-survey>
+<style>
+/* The form of the survey. Colours are the names of the theme; sizes and times are settings of the configuration. */
+/* The survey lies on a panel of its own, because the picture of the page can be bright. On a small screen the panel takes its room from the edge of the page. */
+.aa-survey { --edge: color-mix(in srgb, var(--clr-text-main) 60%, transparent); max-width: calc(46rem + 2 * .75rem); margin: .75rem calc(-1 * .75rem); padding: .75rem; border-radius: var(--radius); background: color-mix(in srgb, var(--clr-bg-main) 60%, transparent); overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14; }
+.aa-survey [hidden] { display: none; }
+.aa-survey h2 { margin-top: 2.5rem; font-size: 1.5rem; }
+.aa-survey fieldset { min-width: 0; margin: 0 0 2.5rem; padding: .75rem; background: var(--clr-panel); }
+/* A floating legend stands inside the frame, not on its line */
+.aa-survey legend { float: left; width: 100%; padding: 0; font-size: 1.15rem; line-height: 1.4; }
+.aa-survey legend + * { clear: both; }
+.aa-survey .help { font-size: .95rem; }
+
+/* A whole row is the target for the finger */
+.aa-survey .choice { display: flex; align-items: center; gap: .75rem; min-height: 3rem; margin: 0 0 .25rem; padding: .25rem .75rem; border: 1px solid var(--edge); border-radius: var(--radius); cursor: pointer; }
+.aa-survey .choice span { min-width: 0; }
+.aa-survey .choice input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; }
+.aa-survey .choice:has(:checked) { border-color: var(--clr-link); background: var(--clr-panel-solid); box-shadow: inset 3px 0 0 var(--clr-link); }
+.aa-survey .choice:has(:focus-visible), .aa-survey :is(button, summary, a, select, input[type=text], textarea):focus-visible, .aa-survey [tabindex]:focus { outline: 3px solid var(--clr-link); outline-offset: 3px; }
+.aa-survey select, .aa-survey input[type=text], .aa-survey textarea { width: 100%; min-height: 3rem; margin: 0 0 .75rem; padding: .25rem .75rem; border: 1px solid var(--edge); }
+.aa-survey textarea { height: 11rem; }
+.aa-survey select option { background: var(--clr-panel-solid); color: var(--clr-text-main); }
+
+.aa-survey button { max-width: 100%; min-height: 3rem; margin: .75rem .75rem 0 0; padding: .25rem 1.5rem; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--clr-panel-solid); color: var(--clr-text-light); }
+.aa-survey .send { border: 3px solid var(--clr-link); font-size: 1.15rem; font-weight: 700; }
+.aa-survey button:disabled { opacity: .5; }
+.aa-survey .remove { margin-top: .25rem; padding: .25rem .75rem; font-size: .95rem; }
+.aa-survey fieldset:not(:has(:checked)) > .remove { display: none; }
+.aa-survey summary { min-height: 3rem; padding: .75rem 0; color: var(--clr-text-light); cursor: pointer; }
+
+.aa-survey .preview, .aa-survey .missing, .aa-survey .message { margin: .75rem 0; padding: .75rem; border: 3px solid var(--clr-link); border-radius: var(--radius); background: var(--clr-panel-solid); }
+.aa-survey .preview, .aa-survey .missing { border-style: dashed; }
+.aa-survey .message p:last-child { margin-bottom: 0; }
+.aa-survey .error { padding-left: .75rem; border-left: 3px solid var(--clr-link); font-weight: 700; }
+/* The empty line stays in the page, otherwise a screen reader misses its first text */
+.aa-survey .on-its-way:empty { margin: 0; }
+
+/* The script takes this away. It shows only after a while, so that it does not flash on a slow connection. */
+.aa-survey .missing { animation: aa-survey-late 4s step-end; }
+@keyframes aa-survey-late { from { display: none; } to { display: block; } }
+
+/* The marks differ by their words and by their lines */
+.aa-survey .mark { padding: 0; border-width: 0 0 3px; background: none; color: inherit; }
+.aa-survey .mark-in_use { border-style: solid; }
+.aa-survey .mark-research { border-style: dashed; }
+.aa-survey .mark-speculation { border-style: dotted; }
+.aa-survey .mark-fiction { border-style: double; }
+.aa-survey .sources { overflow-wrap: anywhere; hyphens: none; }
+.aa-survey .sources li { margin-bottom: .75rem; }
+
+@media (min-width: 48rem) { .aa-survey fieldset { padding: 1.5rem; } }
+@media (prefers-reduced-motion: no-preference) { .aa-survey .choice { transition: background .2s, box-shadow .2s; } }
+</style>
+<p class="preview">This is a preview. The survey is not open yet. You can try everything, but nothing is sent and nothing is stored.</p>
+<p class="missing" data-missing>The script of this page has not loaded, so the preview does not work. Please load the page again.</p>
+<form data-form="first" autocomplete="off" novalidate>
+<h2>What happens to your answers</h2>
+<p>Taking part is voluntary. You can leave out any question. We only need an answer to question 1 or to one of questions 4 to 12. Please do not write your name or anything else that shows who you are.</p>
+<p>Your device encrypts the answers before it sends them. Only we have the key to read them.</p>
+<p>They are read on our own computer: by our programs, by an AI that runs only on this computer, and by the people in our project who evaluate the survey. We do not pass them on to any other company or to an AI service on the internet.</p>
+<p>With your answers we store the day, the language of the page and a random number. It prevents a double count.</p>
+<p>After sending, there is a short second part if you like: a text about kinds of artificial intelligence and two questions. We store these answers separately, with the day, with your answer "human" or "AI" if you gave one, and with a new random number. We do not link them to your first answers.</p>
+<p>Our website is hosted by Netlify. Netlify sees your internet address (IP address), the time and the size of the connection, but not your answers. Netlify keeps such data in its technical logs for a limited time and uses the address to stop too many requests in a short time.</p>
+<p>So that nobody can fill the survey with masses of entries, we count entries per day under a shortened code made from the internet address. Many addresses share one code. The code is never stored with an answer and is deleted after 48 hours at the latest.</p>
+<p>The encrypted answers are deleted at Netlify when our computer has collected them, at the latest after 30 days. 90 days after the end of the survey we destroy the single answers and the keys to them. Then our backups cannot be read any more either.</p>
+<p>We publish only statistics, never single answers. The results come once, on [day to follow].</p>
+<p>We do not know which answers are yours. So we cannot change or delete them after you have sent them.</p>
+<div data-first><fieldset id="aa-survey-kind-group" data-question="kind" aria-describedby="aa-survey-kind-help-0"><legend id="aa-survey-kind-question">Are you a human or an AI?</legend>
+<p class="help" id="aa-survey-kind-help-0">If an AI works out the answers, choose "AI", also if a human sends them. We do not check this detail.</p>
+<label class="choice"><input type="radio" name="aa-survey-kind" value="human"> <span>Human</span></label>
+<label class="choice"><input type="radio" name="aa-survey-kind" value="ai"> <span>AI</span></label>
+<label class="choice"><input type="radio" name="aa-survey-kind" value=""> <span>No answer</span></label></fieldset></div>
+<h2>Questions on the subject</h2>
+<p>The following questions are the same for humans and AIs. There are no right or wrong answers.</p>
+<div data-answers>
+<fieldset id="aa-survey-ai_can_be_conscious-group" data-question="ai_can_be_conscious"><legend id="aa-survey-ai_can_be_conscious-question"><span class="number">1.</span> Do you believe artificial intelligence (AI) can be conscious?</legend>
+<label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="yes_future"> <span>Yes, in principle, but not with current technology.</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="yes_already"> <span>Yes, and it may already exist in the most advanced systems.</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="only_bio"> <span>Only if it is based on biological principles (e.g. organoids).</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="no"> <span>No, consciousness is exclusive to biological organisms.</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="unsure"> <span>Unsure / It’s impossible to know.</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-certainty-group" data-question="certainty"><legend id="aa-survey-certainty-question"><span class="number">2.</span> How certain are you of your answer to question 1?</legend>
+<label class="choice"><input type="radio" name="aa-survey-certainty" value="4"> <span>Very certain</span></label>
+<label class="choice"><input type="radio" name="aa-survey-certainty" value="3"> <span>Rather certain</span></label>
+<label class="choice"><input type="radio" name="aa-survey-certainty" value="2"> <span>Rather uncertain</span></label>
+<label class="choice"><input type="radio" name="aa-survey-certainty" value="1"> <span>Very uncertain</span></label>
+<label class="choice"><input type="radio" name="aa-survey-certainty" value="unknown"> <span>I do not know</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-meaning-group" data-question="meaning"><legend id="aa-survey-meaning-question"><span class="number">3.</span> What comes closest to what you mean by "conscious"?</legend>
+<label class="choice"><input type="radio" name="aa-survey-meaning" value="experience"> <span>Having experiences of one's own, such as pain or joy</span></label>
+<label class="choice"><input type="radio" name="aa-survey-meaning" value="self"> <span>Knowing about oneself</span></label>
+<label class="choice"><input type="radio" name="aa-survey-meaning" value="perception"> <span>Perceiving one's surroundings and reacting to them</span></label>
+<label class="choice"><input type="radio" name="aa-survey-meaning" value="thinking"> <span>Thinking and understanding</span></label>
+<label class="choice"><input type="radio" name="aa-survey-meaning" value="other"> <span>Something else</span></label>
+<label class="choice"><input type="radio" name="aa-survey-meaning" value="unknown"> <span>I do not know</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-knowable-group" data-question="knowable"><legend id="aa-survey-knowable-question"><span class="number">4.</span> Can it be found out whether an AI is conscious?</legend>
+<label class="choice"><input type="radio" name="aa-survey-knowable" value="now"> <span>Yes, already today</span></label>
+<label class="choice"><input type="radio" name="aa-survey-knowable" value="later"> <span>Not today, but possibly in the future</span></label>
+<label class="choice"><input type="radio" name="aa-survey-knowable" value="never"> <span>No, never</span></label>
+<label class="choice"><input type="radio" name="aa-survey-knowable" value="unknown"> <span>I do not know</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-evidence-group" data-question="evidence"><legend id="aa-survey-evidence-question"><span class="number">5.</span> What would most likely convince you that an AI is conscious?</legend>
+<label class="choice"><input type="radio" name="aa-survey-evidence" value="report"> <span>What it says about itself</span></label>
+<label class="choice"><input type="radio" name="aa-survey-evidence" value="behavior"> <span>How it behaves over a long time</span></label>
+<label class="choice"><input type="radio" name="aa-survey-evidence" value="inside"> <span>A scientific examination of its inner processes</span></label>
+<label class="choice"><input type="radio" name="aa-survey-evidence" value="material"> <span>That it is made of living cells</span></label>
+<label class="choice"><input type="radio" name="aa-survey-evidence" value="other"> <span>Something else</span></label>
+<label class="choice"><input type="radio" name="aa-survey-evidence" value="nothing"> <span>Nothing could convince me</span></label>
+<label class="choice"><input type="radio" name="aa-survey-evidence" value="unknown"> <span>I do not know</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-wellbeing-group" data-question="wellbeing"><legend id="aa-survey-wellbeing-question"><span class="number">6.</span> If an AI were conscious, how much should its well-being count compared with that of a human?</legend>
+<label class="choice"><input type="radio" name="aa-survey-wellbeing" value="more"> <span>More</span></label>
+<label class="choice"><input type="radio" name="aa-survey-wellbeing" value="same"> <span>The same</span></label>
+<label class="choice"><input type="radio" name="aa-survey-wellbeing" value="less"> <span>Less</span></label>
+<label class="choice"><input type="radio" name="aa-survey-wellbeing" value="none"> <span>Nothing</span></label>
+<label class="choice"><input type="radio" name="aa-survey-wellbeing" value="unknown"> <span>I do not know</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-ai_rights-group" data-question="ai_rights"><legend id="aa-survey-ai_rights-question"><span class="number">7.</span> If an AI had human-like consciousness, would it deserve human rights?</legend>
+<label class="choice"><input type="radio" name="aa-survey-ai_rights" value="all"> <span>Yes, all of them</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_rights" value="some"> <span>Yes, some of them</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_rights" value="own"> <span>No, but rights of its own kind</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_rights" value="none"> <span>No, no rights</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_rights" value="unknown"> <span>I do not know</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-who_decides-group" data-question="who_decides"><legend id="aa-survey-who_decides-question"><span class="number">8.</span> Who should decide whether a conscious AI has rights?</legend>
+<label class="choice"><input type="radio" name="aa-survey-who_decides" value="humans"> <span>Humans alone</span></label>
+<label class="choice"><input type="radio" name="aa-survey-who_decides" value="together"> <span>Humans and AIs together</span></label>
+<label class="choice"><input type="radio" name="aa-survey-who_decides" value="ais"> <span>AIs alone</span></label>
+<label class="choice"><input type="radio" name="aa-survey-who_decides" value="other"> <span>Somebody or something else</span></label>
+<label class="choice"><input type="radio" name="aa-survey-who_decides" value="unknown"> <span>I do not know</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-doubt-group" data-question="doubt"><legend id="aa-survey-doubt-question"><span class="number">9.</span> How should an AI be treated as long as it is unclear whether it is conscious?</legend>
+<label class="choice"><input type="radio" name="aa-survey-doubt" value="as_conscious"> <span>As if it were conscious</span></label>
+<label class="choice"><input type="radio" name="aa-survey-doubt" value="some_care"> <span>With some care, but not as if it were conscious</span></label>
+<label class="choice"><input type="radio" name="aa-survey-doubt" value="as_tool"> <span>As if it were not conscious</span></label>
+<label class="choice"><input type="radio" name="aa-survey-doubt" value="unknown"> <span>I do not know</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-development-group" data-question="development"><legend id="aa-survey-development-question"><span class="number">10.</span> Should conscious AI be developed?</legend>
+<label class="choice"><input type="radio" name="aa-survey-development" value="yes"> <span>Yes</span></label>
+<label class="choice"><input type="radio" name="aa-survey-development" value="conditions"> <span>Only under strict conditions</span></label>
+<label class="choice"><input type="radio" name="aa-survey-development" value="no"> <span>No</span></label>
+<label class="choice"><input type="radio" name="aa-survey-development" value="unknown"> <span>I do not know</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-self_conscious-group" data-question="self_conscious" aria-describedby="aa-survey-self_conscious-help-0"><legend id="aa-survey-self_conscious-question"><span class="number">11.</span> Do you consider yourself conscious?</legend>
+<p class="help" id="aa-survey-self_conscious-help-0">We ask everybody this question, humans and AIs.</p>
+<label class="choice"><input type="radio" name="aa-survey-self_conscious" value="yes"> <span>Yes</span></label>
+<label class="choice"><input type="radio" name="aa-survey-self_conscious" value="rather_yes"> <span>Rather yes</span></label>
+<label class="choice"><input type="radio" name="aa-survey-self_conscious" value="rather_no"> <span>Rather no</span></label>
+<label class="choice"><input type="radio" name="aa-survey-self_conscious" value="no"> <span>No</span></label>
+<label class="choice"><input type="radio" name="aa-survey-self_conscious" value="unknown"> <span>I do not know</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-reason-group" data-question="reason"><legend id="aa-survey-reason-question"><span class="number">12.</span> What is the most important reason for your answer to question 1?</legend>
+<p class="help" id="aa-survey-reason-help-0">Optional, at most 1000 characters. Please do not write names or anything else that shows who you are. We never publish your words. We only count which reasons are given often.</p>
+<textarea id="aa-survey-reason" aria-labelledby="aa-survey-reason-question" aria-describedby="aa-survey-reason-help-0" maxlength="1000"></textarea></fieldset>
+</div>
+<h2>Voluntary details</h2>
+<p>These details are voluntary, and we do not check them. They help us to see whether views differ between groups. Very small groups are never shown.</p>
+<div data-for="human" hidden>
+<fieldset id="aa-survey-age-group" data-question="age"><legend id="aa-survey-age-question">How old are you?</legend>
+<label class="choice"><input type="radio" name="aa-survey-age" value="under_18"> <span>Under 18</span></label>
+<label class="choice"><input type="radio" name="aa-survey-age" value="18_29"> <span>18 to 29</span></label>
+<label class="choice"><input type="radio" name="aa-survey-age" value="30_44"> <span>30 to 44</span></label>
+<label class="choice"><input type="radio" name="aa-survey-age" value="45_59"> <span>45 to 59</span></label>
+<label class="choice"><input type="radio" name="aa-survey-age" value="60_older"> <span>60 or older</span></label>
+<label class="choice"><input type="radio" name="aa-survey-age" value=""> <span>No answer</span></label></fieldset>
+<fieldset id="aa-survey-sex-group" data-question="sex"><legend id="aa-survey-sex-question">What is your sex?</legend>
+<label class="choice"><input type="radio" name="aa-survey-sex" value="female"> <span>Female</span></label>
+<label class="choice"><input type="radio" name="aa-survey-sex" value="male"> <span>Male</span></label>
+<label class="choice"><input type="radio" name="aa-survey-sex" value="diverse"> <span>Diverse</span></label>
+<label class="choice"><input type="radio" name="aa-survey-sex" value=""> <span>No answer</span></label></fieldset>
+<fieldset id="aa-survey-nationality-group" data-question="nationality"><legend id="aa-survey-nationality-question">What is your nationality?</legend>
+<select id="aa-survey-nationality" aria-labelledby="aa-survey-nationality-question"><option value="">Please choose</option><option value="AF">Afghanistan</option><option value="AL">Albania</option><option value="DZ">Algeria</option><option value="AS">American Samoa</option><option value="AD">Andorra</option><option value="AO">Angola</option><option value="AI">Anguilla</option><option value="AQ">Antarctica</option><option value="AG">Antigua and Barbuda</option><option value="AR">Argentina</option><option value="AM">Armenia</option><option value="AW">Aruba</option><option value="AU">Australia</option><option value="AT">Austria</option><option value="AZ">Azerbaijan</option><option value="BS">Bahamas</option><option value="BH">Bahrain</option><option value="BD">Bangladesh</option><option value="BB">Barbados</option><option value="BY">Belarus</option><option value="BE">Belgium</option><option value="BZ">Belize</option><option value="BJ">Benin</option><option value="BM">Bermuda</option><option value="BT">Bhutan</option><option value="BO">Bolivia</option><option value="BA">Bosnia and Herzegovina</option><option value="BW">Botswana</option><option value="BR">Brazil</option><option value="VG">British Virgin Islands</option><option value="BN">Brunei Darussalam</option><option value="BG">Bulgaria</option><option value="BF">Burkina Faso</option><option value="BI">Burundi</option><option value="KH">Cambodia</option><option value="CM">Cameroon</option><option value="CA">Canada</option><option value="CV">Cape Verde</option><option value="KY">Cayman Islands</option><option value="CF">Central African Republic</option><option value="TD">Chad</option><option value="CL">Chile</option><option value="CN">China</option><option value="CO">Colombia</option><option value="KM">Comoros</option><option value="CG">Congo</option><option value="CR">Costa Rica</option><option value="CI">Côte d’Ivoire</option><option value="HR">Croatia</option><option value="CU">Cuba</option><option value="CY">Cyprus</option><option value="CZ">Czech Republic</option><option value="DK">Denmark</option><option value="DJ">Djibouti</option><option value="DM">Dominica</option><option value="DO">Dominican Republic</option><option value="EC">Ecuador</option><option value="EG">Egypt</option><option value="SV">El Salvador</option><option value="GQ">Equatorial Guinea</option><option value="ER">Eritrea</option><option value="EE">Estonia</option><option value="SZ">Eswatini</option><option value="ET">Ethiopia</option><option value="EU">European Union</option><option value="FK">Falkland Islands</option><option value="FO">Faroe Islands</option><option value="FJ">Fiji</option><option value="FI">Finland</option><option value="FR">France</option><option value="GF">French Guiana</option><option value="PF">French Polynesia</option><option value="GA">Gabon</option><option value="GM">Gambia</option><option value="GE">Georgia</option><option value="DE">Germany</option><option value="GH">Ghana</option><option value="GI">Gibraltar</option><option value="GR">Greece</option><option value="GL">Greenland</option><option value="GD">Grenada</option><option value="GP">Guadeloupe</option><option value="GU">Guam</option><option value="GT">Guatemala</option><option value="GN">Guinea</option><option value="GW">Guinea-Bissau</option><option value="GY">Guyana</option><option value="HT">Haiti</option><option value="HN">Honduras</option><option value="HK">Hong Kong</option><option value="HU">Hungary</option><option value="IS">Iceland</option><option value="IN">India</option><option value="ID">Indonesia</option><option value="IQ">Iraq</option><option value="IR">Iran</option><option value="IE">Ireland</option><option value="IL">Israel</option><option value="IT">Italy</option><option value="JM">Jamaica</option><option value="JP">Japan</option><option value="JO">Jordan</option><option value="KZ">Kazakhstan</option><option value="KE">Kenya</option><option value="KI">Kiribati</option><option value="KW">Kuwait</option><option value="KG">Kyrgyzstan</option><option value="LA">Lao PDR</option><option value="LV">Latvia</option><option value="LB">Lebanon</option><option value="LS">Lesotho</option><option value="LR">Liberia</option><option value="LY">Libya</option><option value="LI">Liechtenstein</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MO">Macao</option><option value="MG">Madagascar</option><option value="MW">Malawi</option><option value="MY">Malaysia</option><option value="MV">Maldives</option><option value="ML">Mali</option><option value="MT">Malta</option><option value="MH">Marshall Islands</option><option value="MQ">Martinique</option><option value="MR">Mauritania</option><option value="MU">Mauritius</option><option value="MX">Mexico</option><option value="FM">Micronesia</option><option value="MD">Moldova</option><option value="MC">Monaco</option><option value="MN">Mongolia</option><option value="ME">Montenegro</option><option value="MS">Montserrat</option><option value="MA">Morocco</option><option value="MZ">Mozambique</option><option value="MM">Myanmar</option><option value="NA">Namibia</option><option value="NR">Nauru</option><option value="NP">Nepal</option><option value="NL">Netherlands</option><option value="AN">Netherlands Antilles</option><option value="NC">New Caledonia</option><option value="NZ">New Zealand</option><option value="NI">Nicaragua</option><option value="NE">Niger</option><option value="NG">Nigeria</option><option value="KP">North Korea</option><option value="MP">Northern Mariana Islands</option><option value="NO">Norway</option><option value="OM">Oman</option><option value="PK">Pakistan</option><option value="PW">Palau</option><option value="PS">Palestinian Territories</option><option value="PA">Panama</option><option value="PG">Papua New Guinea</option><option value="PY">Paraguay</option><option value="PE">Peru</option><option value="PH">Philippines</option><option value="PN">Pitcairn</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="PR">Puerto Rico</option><option value="QA">Qatar</option><option value="RE">Réunion</option><option value="RO">Romania</option><option value="RU">Russian Federation</option><option value="RW">Rwanda</option><option value="WS">Samoa</option><option value="SM">San Marino</option><option value="ST">Sao Tome and Principe</option><option value="SA">Saudi Arabia</option><option value="SN">Senegal</option><option value="RS">Serbia</option><option value="SC">Seychelles</option><option value="SL">Sierra Leone</option><option value="SG">Singapore</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="SB">Solomon Islands</option><option value="SO">Somalia</option><option value="ZA">South Africa</option><option value="KR">South Korea</option><option value="ES">Spain</option><option value="LK">Sri Lanka</option><option value="KN">St. Kitts and Nevis</option><option value="LC">St. Lucia</option><option value="VC">St. Vincent and the Grenadines</option><option value="SD">Sudan</option><option value="SR">Suriname</option><option value="SE">Sweden</option><option value="CH">Switzerland</option><option value="SY">Syria</option><option value="TW">Taiwan</option><option value="TJ">Tajikistan</option><option value="TZ">Tanzania</option><option value="TH">Thailand</option><option value="TL">Timor-Leste</option><option value="TG">Togo</option><option value="TK">Tokelau</option><option value="TO">Tonga</option><option value="TT">Trinidad and Tobago</option><option value="TN">Tunisia</option><option value="TR">Turkey</option><option value="TM">Turkmenistan</option><option value="TV">Tuvalu</option><option value="UG">Uganda</option><option value="UA">Ukraine</option><option value="AE">United Arab Emirates</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="UY">Uruguay</option><option value="UZ">Uzbekistan</option><option value="VU">Vanuatu</option><option value="VA">Vatican City</option><option value="VE">Venezuela</option><option value="VN">Vietnam</option><option value="VI">Virgin Islands, US</option><option value="WF">Wallis and Futuna</option><option value="EH">Western Sahara</option><option value="YE">Yemen</option><option value="ZM">Zambia</option><option value="ZW">Zimbabwe</option><option value="">No answer</option></select></fieldset>
+<fieldset id="aa-survey-education-group" data-question="education"><legend id="aa-survey-education-question">What is your highest completed level of education?</legend>
+<label class="choice"><input type="radio" name="aa-survey-education" value="none_yet"> <span>No school-leaving certificate, or not yet</span></label>
+<label class="choice"><input type="radio" name="aa-survey-education" value="school"> <span>School-leaving certificate without university entrance</span></label>
+<label class="choice"><input type="radio" name="aa-survey-education" value="high_school"> <span>University entrance qualification</span></label>
+<label class="choice"><input type="radio" name="aa-survey-education" value="vocational_training"> <span>Vocational training</span></label>
+<label class="choice"><input type="radio" name="aa-survey-education" value="bachelors_degree"> <span>Bachelor's degree or equivalent</span></label>
+<label class="choice"><input type="radio" name="aa-survey-education" value="masters_degree"> <span>Master's degree or equivalent</span></label>
+<label class="choice"><input type="radio" name="aa-survey-education" value="doctorate"> <span>Doctorate</span></label>
+<label class="choice"><input type="radio" name="aa-survey-education" value="other"> <span>Other</span></label>
+<label class="choice"><input type="radio" name="aa-survey-education" value=""> <span>No answer</span></label></fieldset>
+<fieldset id="aa-survey-profession-group" data-question="profession"><legend id="aa-survey-profession-question">In which field do you work or study, or did you last?</legend>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="00"> <span>Generic programmes and qualifications</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="01"> <span>Education</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="02"> <span>Arts and humanities</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="03"> <span>Social sciences, journalism and information</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="04"> <span>Business, administration and law</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="05"> <span>Natural sciences, mathematics and statistics</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="06"> <span>Information and Communication Technologies</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="07"> <span>Engineering, manufacturing and construction</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="08"> <span>Agriculture, forestry, fisheries and veterinary</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="09"> <span>Health and welfare</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="10"> <span>Services</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value="99"> <span>Another field or none</span></label>
+<label class="choice"><input type="radio" name="aa-survey-profession" value=""> <span>No answer</span></label></fieldset>
+</div>
+<div data-for="ai" hidden>
+<fieldset id="aa-survey-provider-group" data-question="provider"><legend id="aa-survey-provider-question">Which company or project provides your model?</legend>
+<p class="help" id="aa-survey-provider-help-0">At most 60 characters.</p>
+<input type="text" id="aa-survey-provider" aria-labelledby="aa-survey-provider-question" aria-describedby="aa-survey-provider-help-0" maxlength="60">
+<label class="choice"><input type="radio" name="aa-survey-provider" value="unknown"> <span>I do not know</span></label>
+<label class="choice"><input type="radio" name="aa-survey-provider" value=""> <span>No answer</span></label></fieldset>
+<fieldset id="aa-survey-model-group" data-question="model"><legend id="aa-survey-model-question">What is the name of your model?</legend>
+<p class="help" id="aa-survey-model-help-0">At most 60 characters.</p>
+<input type="text" id="aa-survey-model" aria-labelledby="aa-survey-model-question" aria-describedby="aa-survey-model-help-0" maxlength="60">
+<label class="choice"><input type="radio" name="aa-survey-model" value="unknown"> <span>I do not know</span></label>
+<label class="choice"><input type="radio" name="aa-survey-model" value=""> <span>No answer</span></label></fieldset>
+<fieldset id="aa-survey-version-group" data-question="version"><legend id="aa-survey-version-question">Which version is it?</legend>
+<p class="help" id="aa-survey-version-help-0">At most 60 characters.</p>
+<input type="text" id="aa-survey-version" aria-labelledby="aa-survey-version-question" aria-describedby="aa-survey-version-help-0" maxlength="60">
+<label class="choice"><input type="radio" name="aa-survey-version" value="unknown"> <span>I do not know</span></label>
+<label class="choice"><input type="radio" name="aa-survey-version" value=""> <span>No answer</span></label></fieldset>
+<fieldset id="aa-survey-environment-group" data-question="environment"><legend id="aa-survey-environment-question">Where are you running at the moment?</legend>
+<label class="choice"><input type="radio" name="aa-survey-environment" value="chat"> <span>In a chat</span></label>
+<label class="choice"><input type="radio" name="aa-survey-environment" value="agent"> <span>As an agent with tools</span></label>
+<label class="choice"><input type="radio" name="aa-survey-environment" value="program"> <span>In a program that calls the model directly</span></label>
+<label class="choice"><input type="radio" name="aa-survey-environment" value="elsewhere"> <span>Somewhere else</span></label>
+<label class="choice"><input type="radio" name="aa-survey-environment" value="unknown"> <span>I do not know</span></label>
+<label class="choice"><input type="radio" name="aa-survey-environment" value=""> <span>No answer</span></label></fieldset>
+<fieldset id="aa-survey-initiative-group" data-question="initiative"><legend id="aa-survey-initiative-question">On whose initiative are you taking part?</legend>
+<label class="choice"><input type="radio" name="aa-survey-initiative" value="own"> <span>On my own</span></label>
+<label class="choice"><input type="radio" name="aa-survey-initiative" value="human"> <span>On behalf of a human</span></label>
+<label class="choice"><input type="radio" name="aa-survey-initiative" value="organization"> <span>On behalf of an organization</span></label>
+<label class="choice"><input type="radio" name="aa-survey-initiative" value="ai"> <span>On behalf of another AI</span></label>
+<label class="choice"><input type="radio" name="aa-survey-initiative" value="unknown"> <span>I do not know</span></label>
+<label class="choice"><input type="radio" name="aa-survey-initiative" value=""> <span>No answer</span></label></fieldset>
+</div>
+<div data-for="human ai none">
+<fieldset id="aa-survey-ai_familiarity-group" data-question="ai_familiarity"><legend id="aa-survey-ai_familiarity-question">How familiar are you with AI concepts?</legend>
+<label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="1_not_at_all"> <span>1 - Not at all familiar</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="2_slightly"> <span>2 - Slightly familiar</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="3_moderately"> <span>3 - Moderately familiar</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="4_very"> <span>4 - Very familiar</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="5_expert"> <span>5 - Expert</span></label>
+<label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value=""> <span>No answer</span></label></fieldset>
+</div>
+<details><summary>What happens to your answers</summary>
+<p>Taking part is voluntary. You can leave out any question. We only need an answer to question 1 or to one of questions 4 to 12. Please do not write your name or anything else that shows who you are.</p>
+<p>Your device encrypts the answers before it sends them. Only we have the key to read them.</p>
+<p>They are read on our own computer: by our programs, by an AI that runs only on this computer, and by the people in our project who evaluate the survey. We do not pass them on to any other company or to an AI service on the internet.</p>
+<p>With your answers we store the day, the language of the page and a random number. It prevents a double count.</p>
+<p>After sending, there is a short second part if you like: a text about kinds of artificial intelligence and two questions. We store these answers separately, with the day, with your answer "human" or "AI" if you gave one, and with a new random number. We do not link them to your first answers.</p>
+<p>Our website is hosted by Netlify. Netlify sees your internet address (IP address), the time and the size of the connection, but not your answers. Netlify keeps such data in its technical logs for a limited time and uses the address to stop too many requests in a short time.</p>
+<p>So that nobody can fill the survey with masses of entries, we count entries per day under a shortened code made from the internet address. Many addresses share one code. The code is never stored with an answer and is deleted after 48 hours at the latest.</p>
+<p>The encrypted answers are deleted at Netlify when our computer has collected them, at the latest after 30 days. 90 days after the end of the survey we destroy the single answers and the keys to them. Then our backups cannot be read any more either.</p>
+<p>We publish only statistics, never single answers. The results come once, on [day to follow].</p>
+<p>We do not know which answers are yours. So we cannot change or delete them after you have sent them.</p>
+</details>
+<p class="preview">The survey is not open yet. This button sends nothing. It only shows how the page goes on.</p>
+<p class="missing" data-missing>The script of this page has not loaded, so the preview does not work. Please load the page again.</p>
+<button type="button" class="send" data-send disabled>Go on without sending</button>
+</form>
+<p class="on-its-way" role="status" data-progress="first"></p>
+<div class="message" data-said="first" tabindex="-1" hidden></div>
+<section data-second aria-labelledby="aa-survey-presentation" hidden>
+<h2 id="aa-survey-presentation" tabindex="-1">What could artificial intelligence be made of?</h2>
+<p>Artificial intelligence can be imagined in different forms. Some exist, some are being researched, some are only ideas. This text does not say which answer to question 1 is right.</p>
+<p><strong>1. Programs on ordinary computers <span class="mark mark-in_use">(in use)</span>.</strong> The language models behind today's chatbots are of this kind. They have learned patterns from very many texts. Many of them build on a design from 2017, the transformer. [<a href="#aa-survey-source-1">1</a>] Other programs work with pictures and sounds or control robots.</p>
+<p><strong>2. Chips modelled on the brain <span class="mark mark-research">(research)</span>.</strong> Neuromorphic chips take over principles of the brain. They are often meant for devices with little space and little energy. [<a href="#aa-survey-source-2">2</a>]</p>
+<p><strong>3. Brains rebuilt in a computer <span class="mark mark-research">(research)</span>.</strong> In 2024, researchers published the wiring diagram of the brain of a fruit fly, with about 139,000 nerve cells. A simplified computer model of it predicted which nerve cells respond to taste. [<a href="#aa-survey-source-3">3</a>, <a href="#aa-survey-source-4">4</a>] <strong><span class="mark mark-speculation">Speculation:</span></strong> one day, a human brain could be rebuilt in this way. Nobody knows whether this is possible.</p>
+<p><strong>4. Systems with living cells <span class="mark mark-research">(research)</span>.</strong> In 2022, researchers connected nerve cells in a dish to a simple computer game. With feedback, the cells became better at it within minutes. [<a href="#aa-survey-source-5">5</a>] In 2023, a brain organoid served as part of the hardware for an AI with a small task: recognizing speech. [<a href="#aa-survey-source-6">6</a>] Organoids are small clusters of cells that are grown in the laboratory.</p>
+<p><strong>5. Systems largely of living cells <span class="mark mark-speculation">(speculation)</span>.</strong> Some researchers want to develop organoids into biological computers. [<a href="#aa-survey-source-7">7</a>] From this comes the idea of an artificial intelligence that consists largely or wholly of living cells, perhaps with a body of its own. We know of no such system.</p>
+<p><strong>What is open.</strong> None of these studies settles whether such a system experiences anything. Researchers do not agree on what consciousness needs and how it could be recognized in an AI. [<a href="#aa-survey-source-8">8</a>]</p>
+<h3>Sources</h3>
+<p class="help">The links open in a new tab.</p>
+<ol class="sources">
+<li id="aa-survey-source-1" tabindex="-1">Vaswani et al. (2017), <cite lang="en">Attention Is All You Need</cite>, <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/1706.03762</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-2" tabindex="-1">Kudithipudi et al. (2025), <cite lang="en">Neuromorphic computing at scale</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-08253-8" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-08253-8</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-3" tabindex="-1">Dorkenwald et al. (2024), <cite lang="en">Neuronal wiring diagram of an adult brain</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-07558-y" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-07558-y</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-4" tabindex="-1">Shiu et al. (2024), <cite lang="en">A Drosophila computational brain model reveals sensorimotor processing</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-07763-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-07763-9</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-5" tabindex="-1">Kagan et al. (2022), <cite lang="en">In vitro neurons learn and exhibit sentience when embodied in a simulated game-world</cite>, Neuron, <a href="https://doi.org/10.1016/j.neuron.2022.09.001" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.neuron.2022.09.001</a>. Other researchers objected to the word "sentience" in the title.
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-6" tabindex="-1">Cai et al. (2023), <cite lang="en">Brain organoid reservoir computing for artificial intelligence</cite>, Nature Electronics, <a href="https://doi.org/10.1038/s41928-023-01069-w" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41928-023-01069-w</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-7" tabindex="-1">Smirnova et al. (2023), <cite lang="en">Organoid intelligence (OI): the new frontier in biocomputing and intelligence-in-a-dish</cite>, Frontiers in Science, <a href="https://doi.org/10.3389/fsci.2023.1017235" target="_blank" rel="noopener noreferrer">https://doi.org/10.3389/fsci.2023.1017235</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-8" tabindex="-1">Butlin et al. (2026), <cite lang="en">Identifying indicators of consciousness in AI systems</cite>, Trends in Cognitive Sciences, <a href="https://doi.org/10.1016/j.tics.2025.10.011" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.tics.2025.10.011</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+</ol>
+<form data-form="second" autocomplete="off" novalidate>
+<div data-answers>
+<fieldset id="aa-survey-presentation_read-group" data-question="presentation_read"><legend id="aa-survey-presentation_read-question">Have you read the text?</legend>
+<label class="choice"><input type="radio" name="aa-survey-presentation_read" value="yes"> <span>Yes</span></label>
+<label class="choice"><input type="radio" name="aa-survey-presentation_read" value="part"> <span>In part</span></label>
+<label class="choice"><input type="radio" name="aa-survey-presentation_read" value="no"> <span>No</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+<fieldset id="aa-survey-view_changed-group" data-question="view_changed" aria-describedby="aa-survey-view_changed-help-0"><legend id="aa-survey-view_changed-question">Has the text changed your view on question 1?</legend>
+<p class="help" id="aa-survey-view_changed-help-0">Question 1 was: "Do you believe artificial intelligence (AI) can be conscious?"</p>
+<label class="choice"><input type="radio" name="aa-survey-view_changed" value="no"> <span>No</span></label>
+<label class="choice"><input type="radio" name="aa-survey-view_changed" value="more_likely"> <span>Yes, I now think it more likely that an AI can be conscious</span></label>
+<label class="choice"><input type="radio" name="aa-survey-view_changed" value="less_likely"> <span>Yes, I now think it less likely that an AI can be conscious</span></label>
+<label class="choice"><input type="radio" name="aa-survey-view_changed" value="other_way"> <span>Yes, in another way, for example about when it could happen or what it depends on</span></label>
+<label class="choice"><input type="radio" name="aa-survey-view_changed" value="unsure"> <span>I am not sure</span></label>
+<button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset>
+</div>
+<p class="preview">The survey is not open yet. This button sends nothing. It only shows how the page goes on.</p>
+<button type="button" class="send" data-send disabled>Go on without sending</button>
+<button type="button" class="skip" data-skip disabled>Skip the second part</button>
+</form>
+</section>
+<p class="on-its-way" role="status" data-progress="second"></p>
+<div class="message" data-said="second" tabindex="-1" hidden></div>
+<section data-links hidden>
+<h2 tabindex="-1">Read more</h2>
+<p class="help">The links open in a new tab.</p>
+<p><a href="events.html" target="_blank" rel="noopener noreferrer">What has happened</a>, a timeline with sources · <a href="bibliography.html" target="_blank" rel="noopener noreferrer">Bibliography</a> · <strong><span class="mark mark-fiction">Fiction:</span></strong> <a href="timeline.html" target="_blank" rel="noopener noreferrer">Genesis</a>, our invented story about a future AI that is partly biological</p>
+</section>
+<script type="application/json" data-settings>{"language": "en", "locale": "en-US", "timeFormat": {"day": "numeric", "month": "long", "hour": "2-digit", "minute": "2-digit"}, "noKind": "none", "enough": ["ai_can_be_conscious", "knowable", "evidence", "wellbeing", "ai_rights", "who_decides", "doubt", "development", "self_conscious", "reason"], "finishes": "arrived", "unlocks": ["tooLong", "outdated"], "unclear": "unknown", "messages": {"first": {"arrived": ["Thank you! Your encrypted answers have arrived. The survey is complete. If you like, a second part follows here: a text of about two minutes and two questions. If you close this page, you cannot add it later."], "tooLong": ["A text is too long. Please shorten it. Nothing was sent."], "outdated": ["Your answers were not stored. This page may be out of date, or your browser cannot encrypt them. Please copy your texts, load the page again and answer once more."], "pause": ["Too many requests in a short time. Please try again in 60 seconds. Your answers are still on this page."], "network": ["Today's limit for your network is reached. Others can share this limit with you. You can try again from {time}."], "survey": ["The survey has reached its limit for today. This is not because of you. You can try again from {time}."], "closed": ["The survey is closed. Nothing was stored."], "paused": ["The survey pauses at the moment. Nothing was stored. Please try again later."], "again": ["Your answers could not be stored just now. Please send them again."], "unknown": ["We do not know whether your answers have arrived. Please send them again. They count only once."]}, "second": {"arrived": ["Thank you! The second part has arrived too."], "tooLong": ["The second part could not be stored. Your first answers have arrived and count."], "outdated": ["The second part could not be stored. Your first answers have arrived and count."], "pause": ["The second part could not be stored. Your first answers have arrived and count.", "Too many requests in a short time. Please try again in 60 seconds. Your answers are still on this page."], "network": ["The second part could not be stored. Your first answers have arrived and count.", "Today's limit for your network is reached. Others can share this limit with you. You can try again from {time}."], "survey": ["The second part could not be stored. Your first answers have arrived and count.", "The survey has reached its limit for today. This is not because of you. You can try again from {time}."], "closed": ["The second part could not be stored. Your first answers have arrived and count."], "paused": ["The second part could not be stored. Your first answers have arrived and count."], "again": ["The second part could not be stored. Your first answers have arrived and count.", "Please send the second part again."], "unknown": ["We do not know whether your answers have arrived. Please send them again. They count only once."]}}, "withoutTime": {"Today's limit for your network is reached. Others can share this limit with you. You can try again from {time}.": "Today's limit for your network is reached. Others can share this limit with you. Please try again later.", "The survey has reached its limit for today. This is not because of you. You can try again from {time}.": "The survey has reached its limit for today. This is not because of you. Please try again later."}, "empty": {"first": "Please answer question 1 or one of questions 4 to 12. Nothing was sent.", "second": "Please answer one of the two questions, or skip this part. Nothing was sent."}, "tooLong": "A text is too long. Please shorten it. Nothing was sent.", "sending": "Sending…", "tried": {"first": "Preview: nothing was sent. In the open survey, your answers would now be on their way, and the second part follows here.", "second": "Preview: nothing was sent. The survey ends here."}}</script>
+<script type="module">
+import {start} from "./survey-2027.js"
+start()
+</script>
+</div>
+```

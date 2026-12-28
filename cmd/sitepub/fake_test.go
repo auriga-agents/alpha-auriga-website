@@ -675,6 +675,8 @@ func newWorld(t *testing.T) *world {
 	w.set("service", "publicAddress", w.netlify.URL)
 	w.set("service", "draftAddress", w.netlify.URL+"/draft/{deploy}")
 	w.set("repository", "shellCommit", w.shell)
+	// The tests keep their reports on the branch of the pages; branch_test.go gives the scope a branch of its own.
+	w.scope("mip")["branch"] = w.config["repository"].(map[string]any)["branch"]
 	for name, value := range map[string]string{"deployWait": "300ms", "deployPause": "10ms", "readBackWait": "100ms", "readBackPause": "10ms"} {
 		w.set("times", name, value)
 	}

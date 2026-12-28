@@ -119,7 +119,7 @@
       ],
       "version": [
         {
-          "package": "ccdcbc85fcb339e40b565ec8c37ce2bba5c7005bc529acf75daffd1ed272184e",
+          "package": "4328844e84b9bc3f5081d60c7b538065489b0df3239aa11fede4c6a9c567ca1b",
           "runtime": "nodejs24.x",
           "invocationMode": "stream",
           "bootstrapVersion": "2.33.0",
@@ -174,7 +174,7 @@
   "repository": {
     "remote": "origin",
     "branch": "main",
-    "shellCommit": "6aeb94aefc73ace5b6eb06437dfa35a083ca899b61e7e6529e09075a3b3633c6"
+    "shellCommit": "10ee5a901fea1ab5993729135a7f54afdcfda4fc504712fba126e8397ba0a1b6"
   },
   "state": {
     "lock": "site.lock",
@@ -440,7 +440,7 @@
   },
   "scopes": {
     "mip": {
-      "branch": "main",
+      "branch": "market-reports",
       "source": "en/labs/market-intelligence-pulse/",
       "prefix": "/labs/market-intelligence-pulse/",
       "formats": [

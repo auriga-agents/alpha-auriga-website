@@ -13,7 +13,8 @@ from unittest.mock import patch
 from urllib.parse import unquote, urljoin, urlsplit
 
 from tests import built
-from tools import deploy as d, projects_page, reading, settings, site as s
+from tests.test_survey_page import SENDS
+from tools import deploy as d, projects_page, reading, settings, site as s, survey_page
 
 CONFIGURATION = d.ROOT / 'configuration/site.json'
 RELEASES = d.ROOT / 'releases'
@@ -31,6 +32,9 @@ def line_order():
     text = (RELEASES / 'README.md').read_text()
     listed = re.findall(r'^\| `([\w-]+)` \|', text, re.M)
     return listed
+
+
+SURVEY = survey_page.Survey(d.ROOT / settings.read(CONFIGURATION)['surveyPageSettings'])
 
 
 class SiteTest(unittest.TestCase):
@@ -66,7 +70,7 @@ class SiteTest(unittest.TestCase):
     def test_notices(self):
         notice = self.config['languages']['en']['chatNotice']
         page = f'<main class="content">\n{HEAD}<p>Closed.</p>\n<p>{notice}</p>\n<!-- -->\n</main>'
-        html = self.site.notices(page, 'survey', 'en')
+        html = self.site.notices(page, 'discussion', 'en')
         self.assertIn(self.config['chat']['closedNotice'] + 'Closed.</p>', html)
         self.assertEqual(html.count(notice), 1)
         self.assertIn(self.config['chat']['notice'].format(text=notice) + '\n</main>', html)
@@ -306,9 +310,23 @@ class BuildTest(unittest.TestCase):
         for file in [*BUILD.glob('*.md'), *BUILD.glob('de/*.md'), BUILD / 'llms.txt']:
             path = file.relative_to(BUILD)
             with self.subTest(path=str(path)):
-                self.assertEqual(file.read_text().rstrip(), released(path).read_text().rstrip())
+                self.assertEqual(file.read_text().rstrip(), self.reference(path).rstrip())
                 found += 1
         self.assertEqual(found, 26)
+
+    def reference(self, path):
+        """The released text. Only the survey page is new: its copy comes from its texts, and the list no longer calls it closed."""
+        pages = (('en', '', 'AI consciousness survey', 'Closed'), ('de', 'de/', 'Umfrage zum KI-Bewusstsein', 'Geschlossen'))
+        for lang, prefix, title, _ in pages:
+            if str(path) == f'{prefix}survey.md':
+                return f'# [{title}](https://alpha-auriga.com/{prefix}survey.html)\n\n{SURVEY.markdown(lang)}'
+        text = released(path).read_text()
+        if path.name == 'llms.txt':
+            for _, prefix, title, closed in pages:
+                before, after = (f'- [{label}{title}](https://alpha-auriga.com/{prefix}survey.md)' for label in (closed + ': ', ''))
+                self.assertEqual(text.count(before), 1)
+                text = text.replace(before, after)
+        return text
 
     def test_search_entries(self):
         words = lambda rows: [{key: ' '.join(value.split()) for key, value in row.items()} for row in rows]
@@ -316,6 +334,9 @@ class BuildTest(unittest.TestCase):
             data = (BUILD / path).read_bytes()
             d.check_search('/' + path, data, {'/' + f.relative_to(BUILD).as_posix() for f in BUILD.rglob('*.html')})
             before = words(json.loads(released(path).read_bytes()))
+            survey = [row for row in before if row['href'].startswith('survey.html')]
+            self.assertEqual(len(survey), 1)  # the only new entry
+            survey[0]['text'] = ' '.join(SURVEY.search_text('de' if path.startswith('de/') else 'en').split())
             for row in before:
                 if 'survey-presentation' not in row['href']:  # the slides speak about the former address
                     row['text'] = row['text'].replace('https://alpha-auriga.netlify.app', self.address())
@@ -501,6 +522,52 @@ class PipelineTest(unittest.TestCase):
                 return len(result.skipped), len(result.failures) + len(result.errors)
         self.assertEqual(run(), (1, 0))
         self.assertEqual(run(**{built.PIPELINE: 'true'}), (0, 1))
+
+
+@built.build()
+class PreviewTest(unittest.TestCase):
+    """The survey is only a preview: the built website has nothing that could send an answer."""
+
+    def pages(self):
+        return {'en': (BUILD / 'survey.html').read_text(), 'de': (BUILD / 'de/survey.html').read_text()}
+
+    def test_there_is_no_key_and_no_code_that_sends(self):
+        self.assertEqual(SURVEY.page['state'], 'preview')
+        self.assertEqual(SURVEY.config['sealingKey'], '')
+        scripts = {name: (BUILD / name).read_text() for name in ('survey-2027.js', 'de/survey-2027.js')}
+        for name, text in {**self.pages(), **scripts}.items():
+            with self.subTest(name=name):
+                self.assertNotRegex(text, r'sealingKey|publicKey|seal\.js|\.netlify/functions|/api/|openapi')
+        for text in scripts.values():
+            self.assertNotRegex(text, SENDS)
+            self.assertNotRegex(text, r'(?m)^import|\bfrom ["\']')
+        for text in self.pages().values():
+            module = re.search(r'<script type="module">(?:(?!</script>).)*survey-2027.*?</script>', text, re.S)[0]
+            self.assertEqual(re.findall(r'start\((.*?)\)', module), [''])
+        self.assertEqual([file for name in ('seal*', 'openapi*') for file in BUILD.rglob(name)], [])
+
+    def test_the_page_says_so_at_the_top_and_at_each_button(self):
+        for lang, text in self.pages().items():
+            article = re.search('<main .*</main>', text, re.S)[0]
+            top, button = (f'<p class="preview">{SURVEY.own[name][lang]}</p>' for name in ('previewTop', 'previewButton'))
+            self.assertEqual(article.count(top), 1)
+            self.assertLess(article.index(top), article.index('<form'))
+            sends = [m.start() for m in re.finditer('<button[^>]*data-send', article)]
+            self.assertEqual([len(sends), article.count(button)], [2, 2])
+            for place, notice in zip(sends, (m.start() for m in re.finditer(re.escape(button), article))):
+                self.assertTrue(0 < place - notice < 700)
+
+    def test_quarto_adds_no_links_to_the_titles(self):
+        for lang, text in self.pages().items():
+            with self.subTest(lang=lang):
+                self.assertNotRegex(text, r'anchor\.min\.js|new window\.AnchorJS')
+                other = (BUILD / ('' if lang == 'en' else lang) / 'about.html').read_text()
+                self.assertRegex(other, r'anchor\.min\.js|new window\.AnchorJS', 'the other pages keep them')
+
+    def test_the_address_stays_and_is_not_new(self):
+        addresses = re.findall('<loc>(.*?)</loc>', (BUILD / 'sitemap.xml').read_text())
+        self.assertEqual([a for a in addresses if 'survey' in a and 'survey-' not in a], ['https://alpha-auriga.com/survey.html'])
+        self.assertFalse([file for file in BUILD.rglob('*survey*') if file.suffix in ('.html', '.md') and '2027' in file.name])
 
 
 if __name__ == '__main__':
