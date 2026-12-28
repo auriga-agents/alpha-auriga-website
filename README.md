@@ -33,6 +33,15 @@ python3 -m http.server --bind 127.0.0.1 --directory _site
 
 The build starts with `npm ci`, compiles TypeScript, renders both languages and completes the pages with `tools/site.py`. It needs Pandoc too. The result has the texts, text copies and search entries of the last releases; `tests/test_site.py` compares them if `_site` is there. In a pipeline (environment variable `CI`) a missing build is an error. No page runs code or reads a database. On Windows use `build-all.ps1` with PowerShell 7. The static server does not run functions: stub `/.netlify/functions/*` locally when testing chat, discussion, and survey submissions. Check both locales in a browser; third-party browser libraries load from CDNs.
 
+`functions/` has the functions in TypeScript, with packages of its own that are only for building. `configuration/functions.json` says what they answer. `tests/test_functions.py` packs and calls them. To pack a commit:
+
+```sh
+npm ci --ignore-scripts --prefix functions   # once for each lock file: fills the cache of npm
+python3 -m tools.pack_functions configuration/functions.json --host HOST_FILE --commit SHA --output DIRECTORY
+```
+
+The packer needs macOS, because it works in the sandbox of `cmd/sitepub`. A new version of a package in `functions/` gives every function a new digest, so it is a release of the functions.
+
 Never commit credentials. Run `bash tools/make-site-dump.sh` and review the chat context before packaging functions.
 
 ## Central functions
