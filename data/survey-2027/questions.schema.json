@@ -1,0 +1,1559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Texts of the survey of 2027",
+  "description": "Every text in both languages. The wording is approved, except the texts below \"proposed\". ** marks bold text, * a title, [1] a source. A name in braces is a setting; {time} is filled in by the page.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "notice",
+    "first",
+    "introduction",
+    "questions",
+    "enough",
+    "details",
+    "presentation",
+    "marks",
+    "second",
+    "readMore",
+    "messages",
+    "proposed"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^(?:\\S+)$"
+    },
+    "notice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "paragraphs"
+      ],
+      "properties": {
+        "title": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "de"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "pattern": "^(?:\\S(?:.*\\S)?)$"
+              },
+              "de": {
+                "type": "string",
+                "pattern": "^(?:\\S(?:.*\\S)?)$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "first": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "control",
+        "text",
+        "help",
+        "lists",
+        "choices",
+        "none"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+        },
+        "control": {
+          "type": "string",
+          "pattern": "^(?:radio|select|short|long)$"
+        },
+        "text": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "help": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "de"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "pattern": "^(?:\\S(?:.*\\S)?)$"
+              },
+              "de": {
+                "type": "string",
+                "pattern": "^(?:\\S(?:.*\\S)?)$"
+              }
+            }
+          }
+        },
+        "lists": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+          }
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+              },
+              "text": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "en",
+                  "de"
+                ],
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "pattern": "^(?:\\S(?:.*\\S)?)$"
+                  },
+                  "de": {
+                    "type": "string",
+                    "pattern": "^(?:\\S(?:.*\\S)?)$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "none": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "de"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "pattern": "^(?:\\S(?:.*\\S)?)$"
+              },
+              "de": {
+                "type": "string",
+                "pattern": "^(?:\\S(?:.*\\S)?)$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "introduction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "en",
+        "de"
+      ],
+      "properties": {
+        "en": {
+          "type": "string",
+          "pattern": "^(?:\\S(?:.*\\S)?)$"
+        },
+        "de": {
+          "type": "string",
+          "pattern": "^(?:\\S(?:.*\\S)?)$"
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "control",
+          "text",
+          "help",
+          "lists",
+          "choices",
+          "none"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+          },
+          "control": {
+            "type": "string",
+            "pattern": "^(?:radio|select|short|long)$"
+          },
+          "text": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "de"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "pattern": "^(?:\\S(?:.*\\S)?)$"
+              },
+              "de": {
+                "type": "string",
+                "pattern": "^(?:\\S(?:.*\\S)?)$"
+              }
+            }
+          },
+          "help": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "en",
+                "de"
+              ],
+              "properties": {
+                "en": {
+                  "type": "string",
+                  "pattern": "^(?:\\S(?:.*\\S)?)$"
+                },
+                "de": {
+                  "type": "string",
+                  "pattern": "^(?:\\S(?:.*\\S)?)$"
+                }
+              }
+            }
+          },
+          "lists": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+            }
+          },
+          "choices": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+                },
+                "text": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "en",
+                    "de"
+                  ],
+                  "properties": {
+                    "en": {
+                      "type": "string",
+                      "pattern": "^(?:\\S(?:.*\\S)?)$"
+                    },
+                    "de": {
+                      "type": "string",
+                      "pattern": "^(?:\\S(?:.*\\S)?)$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "none": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "en",
+                "de"
+              ],
+              "properties": {
+                "en": {
+                  "type": "string",
+                  "pattern": "^(?:\\S(?:.*\\S)?)$"
+                },
+                "de": {
+                  "type": "string",
+                  "pattern": "^(?:\\S(?:.*\\S)?)$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "enough": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+      }
+    },
+    "details": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "note",
+        "groups"
+      ],
+      "properties": {
+        "note": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "of",
+              "questions"
+            ],
+            "properties": {
+              "of": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+                }
+              },
+              "questions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "control",
+                    "text",
+                    "help",
+                    "lists",
+                    "choices",
+                    "none"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+                    },
+                    "control": {
+                      "type": "string",
+                      "pattern": "^(?:radio|select|short|long)$"
+                    },
+                    "text": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "en",
+                        "de"
+                      ],
+                      "properties": {
+                        "en": {
+                          "type": "string",
+                          "pattern": "^(?:\\S(?:.*\\S)?)$"
+                        },
+                        "de": {
+                          "type": "string",
+                          "pattern": "^(?:\\S(?:.*\\S)?)$"
+                        }
+                      }
+                    },
+                    "help": {
+                      "type": "array",
+                      "minItems": 0,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "en",
+                          "de"
+                        ],
+                        "properties": {
+                          "en": {
+                            "type": "string",
+                            "pattern": "^(?:\\S(?:.*\\S)?)$"
+                          },
+                          "de": {
+                            "type": "string",
+                            "pattern": "^(?:\\S(?:.*\\S)?)$"
+                          }
+                        }
+                      }
+                    },
+                    "lists": {
+                      "type": "array",
+                      "minItems": 0,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+                      }
+                    },
+                    "choices": {
+                      "type": "array",
+                      "minItems": 0,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "text"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+                          },
+                          "text": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "en",
+                              "de"
+                            ],
+                            "properties": {
+                              "en": {
+                                "type": "string",
+                                "pattern": "^(?:\\S(?:.*\\S)?)$"
+                              },
+                              "de": {
+                                "type": "string",
+                                "pattern": "^(?:\\S(?:.*\\S)?)$"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "minItems": 0,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "en",
+                          "de"
+                        ],
+                        "properties": {
+                          "en": {
+                            "type": "string",
+                            "pattern": "^(?:\\S(?:.*\\S)?)$"
+                          },
+                          "de": {
+                            "type": "string",
+                            "pattern": "^(?:\\S(?:.*\\S)?)$"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "introduction",
+        "parts",
+        "sources"
+      ],
+      "properties": {
+        "title": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "introduction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "marks",
+              "text"
+            ],
+            "properties": {
+              "marks": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+                }
+              },
+              "text": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "en",
+                  "de"
+                ],
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "pattern": "^(?:\\S(?:.*\\S)?)$"
+                  },
+                  "de": {
+                    "type": "string",
+                    "pattern": "^(?:\\S(?:.*\\S)?)$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "address",
+              "note"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "address": {
+                "type": "string",
+                "pattern": "^(?:https://\\S+)$"
+              },
+              "note": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "en",
+                    "de"
+                  ],
+                  "properties": {
+                    "en": {
+                      "type": "string",
+                      "pattern": "^(?:\\S(?:.*\\S)?)$"
+                    },
+                    "de": {
+                      "type": "string",
+                      "pattern": "^(?:\\S(?:.*\\S)?)$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "marks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "in_use",
+        "research",
+        "speculation",
+        "fiction"
+      ],
+      "properties": {
+        "in_use": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "research": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "speculation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "fiction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        }
+      }
+    },
+    "second": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "control",
+          "text",
+          "help",
+          "lists",
+          "choices",
+          "none"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+          },
+          "control": {
+            "type": "string",
+            "pattern": "^(?:radio|select|short|long)$"
+          },
+          "text": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "de"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "pattern": "^(?:\\S(?:.*\\S)?)$"
+              },
+              "de": {
+                "type": "string",
+                "pattern": "^(?:\\S(?:.*\\S)?)$"
+              }
+            }
+          },
+          "help": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "en",
+                "de"
+              ],
+              "properties": {
+                "en": {
+                  "type": "string",
+                  "pattern": "^(?:\\S(?:.*\\S)?)$"
+                },
+                "de": {
+                  "type": "string",
+                  "pattern": "^(?:\\S(?:.*\\S)?)$"
+                }
+              }
+            }
+          },
+          "lists": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+            }
+          },
+          "choices": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+                },
+                "text": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "en",
+                    "de"
+                  ],
+                  "properties": {
+                    "en": {
+                      "type": "string",
+                      "pattern": "^(?:\\S(?:.*\\S)?)$"
+                    },
+                    "de": {
+                      "type": "string",
+                      "pattern": "^(?:\\S(?:.*\\S)?)$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "none": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "en",
+                "de"
+              ],
+              "properties": {
+                "en": {
+                  "type": "string",
+                  "pattern": "^(?:\\S(?:.*\\S)?)$"
+                },
+                "de": {
+                  "type": "string",
+                  "pattern": "^(?:\\S(?:.*\\S)?)$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "readMore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "marks",
+        "text"
+      ],
+      "properties": {
+        "marks": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+          }
+        },
+        "text": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        }
+      }
+    },
+    "messages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "firstArrived",
+        "secondArrived",
+        "secondNotStored",
+        "nothingChosen",
+        "shortPause",
+        "limitNetwork",
+        "limitSurvey",
+        "surveyPaused",
+        "sendAgain",
+        "surveyClosed",
+        "notSure"
+      ],
+      "properties": {
+        "firstArrived": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "secondArrived": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "secondNotStored": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "nothingChosen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "shortPause": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "limitNetwork": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "limitSurvey": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "surveyPaused": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "sendAgain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "surveyClosed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "notSure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        }
+      }
+    },
+    "proposed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "previewTop",
+        "previewButton",
+        "previewSend",
+        "previewFirst",
+        "previewSecond",
+        "closedPage",
+        "scriptMissing",
+        "questionsTitle",
+        "detailsTitle",
+        "remove",
+        "choose",
+        "send",
+        "sending",
+        "tooLong",
+        "sourcesTitle",
+        "sendSecond",
+        "skip",
+        "secondEmpty",
+        "readMoreTitle",
+        "newTab",
+        "dayOpen"
+      ],
+      "properties": {
+        "previewTop": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "previewButton": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "previewSend": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "previewFirst": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "previewSecond": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "closedPage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "scriptMissing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "questionsTitle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "detailsTitle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "remove": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "choose": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "send": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "sending": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "tooLong": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "sourcesTitle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "sendSecond": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "skip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "secondEmpty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "readMoreTitle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "newTab": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "dayOpen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        }
+      }
+    }
+  }
+}
