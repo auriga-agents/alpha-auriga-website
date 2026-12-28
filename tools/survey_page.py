@@ -102,7 +102,7 @@ class Survey:
         for name, said in page['results'].items():
             for message in (*said['first'], *said['second']):
                 require(message in self.texts['messages'] or message in self.own, f'Unknown message for {name}: {message}')
-        for name in (page['finishes'], page['returns'], page['unclear']):
+        for name in (page['finishes'], page['returns'], *page['unlocks'], page['unclear']):
             require(name in page['results'], f'No messages for the result {name}')
         longest = self.longest_entry()
         require(longest <= c['paddedBytes'], f'paddedBytes is too small: an entry can have {longest} bytes')
@@ -274,7 +274,7 @@ class Survey:
         parts = ('first', 'second')
         return {
             'language': lang, 'locale': self.languages[lang]['locale'], 'timeFormat': page['timeFormat'], 'noKind': page['noKind'], 'enough': self.texts['enough'],
-            'finishes': page['finishes'], 'returns': page['returns'], 'unclear': page['unclear'],
+            'finishes': page['finishes'], 'unlocks': page['unlocks'], 'unclear': page['unclear'],
             'messages': {part: {result: [text(name) for name in said[part]] for result, said in page['results'].items()} for part in parts},
             'withoutTime': {text(name): self.without_time(text(name), lang) for name in self.texts['messages'] if TIME in text(name)}, 'empty': {'first': text('nothingChosen'), 'second': text('secondEmpty')}, 'tooLong': text('tooLong'),
             'sending': text('sending'), 'tried': {'first': text('previewFirst'), 'second': text('previewSecond')}}

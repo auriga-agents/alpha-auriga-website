@@ -24,13 +24,18 @@
           "400": {"description": "The message has the wrong form."},
           "413": {"description": "The message has the wrong size."},
           "429": {"description": "A limit is reached. Retry-After says when to try again. \"limit\" is \"network\" for the limit of a network and \"survey\" for the limit of the whole survey. Without \"limit\" there were too many requests in a short time."},
-          "503": {"description": "The survey is closed or pauses, or the message could not be stored just now. In the last case send the same message again."}
+          "503": {"description": "The survey is closed or pauses, or the message could not be stored just now. In the last case send the same message again. An answer without this body comes from the server itself; then send the same message again too.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Refusal"}}}}
         }
       }
     }
   },
   "components": {
     "schemas": {
+      "Refusal": {
+        "type": "object",
+        "required": ["result"],
+        "properties": {"result": {"enum": ["closed", "paused", "again"], "description": "closed: the survey is not open. paused: it takes no entries now, try again later. again: this message could not be stored just now."}}
+      },
       "Status": {
         "type": "object",
         "required": ["open", "survey", "key"],

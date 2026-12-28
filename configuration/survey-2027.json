@@ -101,6 +101,7 @@
     "noKind": "none",
     "finishes": "arrived",
     "returns": "tooLong",
+    "unlocks": ["tooLong", "outdated"],
     "unclear": "unknown",
     "results": {
       "arrived": {
@@ -109,6 +110,10 @@
       },
       "tooLong": {
         "first": ["tooLong"],
+        "second": ["secondNotStored"]
+      },
+      "outdated": {
+        "first": ["outdated"],
         "second": ["secondNotStored"]
       },
       "pause": {

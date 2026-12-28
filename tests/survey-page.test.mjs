@@ -105,7 +105,7 @@ const spoken = async (page, part) => (await said(page, part).locator('p').allInn
 const focused = place => place.evaluate(element => element === document.activeElement)
 const stored = page => page.evaluate(async () => [{...localStorage}, {...sessionStorage}, document.cookie.split('; ').sort(), (await indexedDB.databases()).length, JSON.stringify(history.state)])
 const first = texts.questions[0]
-const inWords = (name, lang) => messages[name][lang].replace('{burstSeconds}', settings.burstSeconds)
+const inWords = (name, lang) => (messages[name] ?? own[name])[lang].replace('{burstSeconds}', settings.burstSeconds)
 // A message about a limit without its sentence about the time
 const withoutTime = (name, lang) => [...inWords(name, lang).split(/(?<=\.) /).filter(sentence => !sentence.includes('{time}')), own.later[lang]].join(' ')
 const arrived = {result: 'arrived', retryAt: null}
@@ -348,7 +348,7 @@ each('the details follow the kind, and only those of this kind are handed over',
 })
 
 each('each result of send has its message, the focus, and the same entry again', async () => {
-  const names = {pause: 'shortPause', network: 'limitNetwork', survey: 'limitSurvey', closed: 'surveyClosed', paused: 'surveyPaused', again: 'sendAgain', unknown: 'notSure'}
+  const names = {pause: 'shortPause', network: 'limitNetwork', survey: 'limitSurvey', closed: 'surveyClosed', paused: 'surveyPaused', again: 'sendAgain', outdated: 'outdated', unknown: 'notSure'}
   for (const lang of LANGS) {
     const results = [...Object.keys(names).map(result => ({result, retryAt: RETRY})), {result: 'something new'}, 'throw', null, undefined, {}, {result: 'toString'}, {result: '__proto__'}, {result: 'network'}, {result: 'survey', retryAt: 'soon'}, arrived]
     const want = [...Object.values(names), ...Array(7).fill('notSure'), 'limitNetwork', 'limitSurvey', 'firstArrived'], timed = Object.keys(names).length
@@ -367,10 +367,11 @@ each('each result of send has its message, the focus, and the same entry again',
       }
       assert.ok(await focused(said(page, 'first')), name)
       assert.equal(await page.locator('[data-second]').isVisible(), name === 'firstArrived')
-      if (name !== 'firstArrived') assert.ok(await group(page, first.id).locator('input').first().isDisabled())
+      if (name !== 'firstArrived') assert.equal(await group(page, first.id).locator('input').first().isDisabled(), name !== 'outdated')
     }
     const all = await calls()
-    assert.deepEqual(all.map(call => call.again), [false, ...all.slice(1).map(() => true)])
+    // The same entry each time, except after the result that lets the answers be changed.
+    assert.deepEqual(all.map(call => call.again), [false, ...all.slice(1).map((_, i) => i !== Object.keys(names).indexOf('outdated'))])
     await close()
   }
 })
@@ -395,6 +396,50 @@ each('too long: refused before sending; after send says so, the answers can be c
   const [one, two] = await calls()
   assert.notEqual(one.entry.id, two.entry.id)
   assert.equal(two.entry.answers.reason, 'shorter')
+  await close()
+})
+
+each('out of date: the texts can be copied, and sending again without a change says the same', async () => {
+  for (const lang of LANGS) {
+    const {page, calls, close} = await open('open', lang, {results: [{result: 'outdated'}, {result: 'outdated'}]})
+    const field = group(page, 'reason').locator('textarea')
+    await field.fill('My own text')
+    await choose(page, first.id, 'no')
+    for (const count of [1, 2]) {
+      await sendButton(page, 'first').click()
+      await page.waitForFunction(n => globalThis.surveyStandIn.calls.length === n && !document.querySelector('[data-said=first]').hidden, count)
+      assert.deepEqual(await spoken(page, 'first'), [own.outdated[lang]])
+      assert.ok(await field.isEnabled())
+      await field.press('ControlOrMeta+a')
+      assert.equal(await field.evaluate(e => e.value.slice(e.selectionStart, e.selectionEnd)), 'My own text')
+      assert.equal(await group(page, first.id).locator('input[value=no]').isChecked(), true)
+    }
+    const [one, two] = await calls()
+    assert.deepEqual(one.entry.answers, two.entry.answers)
+    assert.equal(await page.locator('[data-second]').isVisible(), false)
+    await close()
+  }
+})
+
+each('out of date: who changes a text and sends again hands over the new text as a new entry, in both parts', async () => {
+  const {page, calls, close} = await open('open', 'en', {results: [{result: 'outdated'}, arrived, {result: 'outdated'}, arrived]})
+  const field = group(page, 'reason').locator('textarea')
+  await field.fill('Old text')
+  await sendButton(page, 'first').click()
+  await said(page, 'first').waitFor()
+  await field.fill('New text')
+  await sendButton(page, 'first').click()
+  await page.locator('[data-second]').waitFor()
+  await choose(page, 'view_changed', 'no')
+  await sendButton(page, 'second').click()
+  await said(page, 'second').waitFor()
+  await choose(page, 'view_changed', 'unsure')
+  await sendButton(page, 'second').click()
+  await page.locator('[data-links]').waitFor()
+  const all = await calls()
+  assert.deepEqual(all.map(call => call.entry.answers), [{reason: 'Old text'}, {reason: 'New text'}, {view_changed: 'no'}, {view_changed: 'unsure'}])
+  assert.deepEqual(all.map(call => call.again), [false, false, false, false])
+  assert.equal(new Set(all.map(call => call.entry.id)).size, 4)
   await close()
 })
 
@@ -461,7 +506,7 @@ each('second part: empty is refused, half filled and full are sent, with a new I
 })
 
 each('second part: each result has its message, and none speaks of the first answers as if they were lost', async () => {
-  const wanted = lang => ({tooLong: [], pause: [inWords('shortPause', lang)], closed: [], paused: [], again: [own.secondAgain[lang]],
+  const wanted = lang => ({tooLong: [], outdated: [], pause: [inWords('shortPause', lang)], closed: [], paused: [], again: [own.secondAgain[lang]],
     network: [withoutTime('limitNetwork', lang)], survey: [withoutTime('limitSurvey', lang)]})
   for (const lang of LANGS) for (const [result, more] of Object.entries(wanted(lang))) {
     const {page, close} = await toSecond('open', lang, [{result}])
@@ -664,7 +709,7 @@ each('the preview says that it is one, asks for no code that sends, and sends no
     assert.deepEqual(await notes.allInnerTexts(), [own.previewTop[lang], own.previewButton[lang]])
     assert.equal(await sendButton(page, 'first').innerText(), own.previewSend[lang])
     const loaded = requests.length
-    assert.equal(requests.filter(url => url.includes('seal')).length, 0)
+    assert.deepEqual(requests.filter(line => !line.startsWith(`GET ${ORIGIN}/`) || /seal|functions|\/api\//.test(line)), [])
     await choose(page, first.id, 'no')
     await sendButton(page, 'first').click()
     assert.equal((await spoken(page, 'first'))[0], own.previewFirst[lang])

@@ -391,6 +391,7 @@
         "noKind",
         "finishes",
         "returns",
+        "unlocks",
         "unclear",
         "results",
         "timeFormat",
@@ -505,6 +506,15 @@
         "returns": {
           "type": "string",
           "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+        },
+        "unlocks": {
+          "description": "After these results the answers can be changed and copied, and the next try is a new entry. Only results that say for certain that nothing was stored",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+          }
         },
         "unclear": {
           "type": "string",

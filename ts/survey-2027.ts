@@ -9,7 +9,7 @@ export type Send = (entry: Entry) => Promise<Sent>
 
 type Settings = {
   language: string, locale: string, timeFormat: Intl.DateTimeFormatOptions, noKind: string, enough: string[],
-  finishes: string, returns: string, unclear: string, messages: Record<Part, Record<string, string[]>>, withoutTime: Record<string, string>,
+  finishes: string, unlocks: string[], unclear: string, messages: Record<Part, Record<string, string[]>>, withoutTime: Record<string, string>,
   empty: Record<Part, string>, tooLong: string, sending: string, tried: Record<Part, string>
 }
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
@@ -211,7 +211,7 @@ export const start = (send?: Send) => {
       goOn(part, texts)
       return
     }
-    if (result === page.returns) {
+    if (page.unlocks.includes(result)) {
       delete waiting[part]
       lock(part, false)
     }

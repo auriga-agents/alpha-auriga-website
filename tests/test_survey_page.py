@@ -497,7 +497,7 @@ class PageTest(unittest.TestCase):
             said = json.dumps(handed, ensure_ascii=False)
             for key, text in texts['messages'].items():
                 self.assertIn(json.dumps(self.open.fill(text[lang], lang, 'time'), ensure_ascii=False)[1:-1], said, key)
-            results = {'arrived', 'tooLong', 'pause', 'network', 'survey', 'closed', 'paused', 'again', 'unknown'}
+            results = {'arrived', 'tooLong', 'outdated', 'pause', 'network', 'survey', 'closed', 'paused', 'again', 'unknown'}
             self.assertEqual({name: set(messages) for name, messages in handed['messages'].items()}, {'first': results, 'second': results})
             first = [' '.join(m) for m in handed['messages']['first'].values()]
             self.assertEqual(len(set(first)), len(results), 'one message for each result')

@@ -1166,6 +1166,7 @@
         "send",
         "sending",
         "tooLong",
+        "outdated",
         "shortHelp",
         "secondAgain",
         "later",
@@ -1413,6 +1414,24 @@
           }
         },
         "tooLong": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "de"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            },
+            "de": {
+              "type": "string",
+              "pattern": "^(?:\\S(?:.*\\S)?)$"
+            }
+          }
+        },
+        "outdated": {
           "type": "object",
           "additionalProperties": false,
           "required": [

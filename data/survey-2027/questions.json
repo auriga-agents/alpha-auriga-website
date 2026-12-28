@@ -843,6 +843,7 @@
     "send": {"en": "Send answers", "de": "Antworten absenden"},
     "sending": {"en": "Sending…", "de": "Wird gesendet…"},
     "tooLong": {"en": "A text is too long. Please shorten it. Nothing was sent.", "de": "Ein Text ist zu lang. Bitte kürzen Sie ihn. Es wurde nichts gesendet."},
+    "outdated": {"en": "Your answers were not stored. This page may be out of date, or your browser cannot encrypt them. Please copy your texts, load the page again and answer once more.", "de": "Ihre Antworten wurden nicht gespeichert. Vielleicht ist diese Seite nicht mehr aktuell, oder Ihr Browser kann sie nicht verschlüsseln. Bitte kopieren Sie Ihre Texte, laden Sie die Seite neu und antworten Sie noch einmal."},
     "shortHelp": {"en": "At most {shortText} characters.", "de": "Höchstens {shortText} Zeichen."},
     "secondAgain": {"en": "Please send the second part again.", "de": "Bitte senden Sie den zweiten Teil noch einmal."},
     "later": {"en": "Please try again later.", "de": "Bitte versuchen Sie es später noch einmal."},
