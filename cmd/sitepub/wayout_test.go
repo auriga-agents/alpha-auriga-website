@@ -311,3 +311,32 @@ func TestHalfALine(t *testing.T) {
 		}
 	})
 }
+
+// The good deploy is live again, and the other program has the entry: one command of either program closes it, also with a
+// damaged pending state, and the line names both.
+func TestResolveClosesForBoth(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		theirs := map[string]string{pageTool: overlayTool, overlayTool: pageTool}[tool]
+		w := newRulesWorld(t)
+		o := w.asOverlay("for both")
+		if theirs == overlayTool {
+			o.mustRun(theirs, o.publishOverlay()...)
+		} else {
+			w.release(w.page()...)
+		}
+		_, set := w.journalRecord()
+		set(func(r *record) { r.State = unclear })
+		o.truncate(".pending")
+		w.netlify.live = first
+		o.expects(0, "Not used any more: ", tool, "resolve", "--live", first)
+		if last := w.lastState(); last.Tool != tool || last.Also != theirs || !strings.Contains(last.Note, "it also closes the publish of "+theirs) {
+			t.Errorf("journal %+v", last)
+		}
+		if moved := w.names(settings.State.WrongStates); len(moved) != 1 || !strings.HasSuffix(moved[0], ".pending.1") {
+			t.Errorf("moved: %v", moved)
+		}
+		w.sound("for both")
+		w.expect(0, "Fingerprint", general...)
+		o.expects(0, "planSha256", overlayTool, "plan", "--source", "live")
+	})
+}
