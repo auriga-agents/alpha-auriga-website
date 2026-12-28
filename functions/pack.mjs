@@ -7,8 +7,8 @@ const {sources, nodeVersion, output, report} = JSON.parse(process.argv[2])
 const found = {}
 for (const [name, source] of Object.entries(sources)) {
   // Only these fields: the others have paths of this computer.
-  const {config, runtimeVersion, invocationMode, priority, buildData, nativeNodeModules} =
+  const {config, runtimeVersion, invocationMode, priority, buildData, nativeNodeModules, eventSubscriptions} =
     await zipFunction(source, output, {basePath: process.cwd(), config: {"*": {nodeVersion}}})
-  found[name] = {config, runtimeVersion, invocationMode, priority, buildData, native: nativeNodeModules}
+  found[name] = {config, runtimeVersion, invocationMode, priority, buildData, native: nativeNodeModules, events: eventSubscriptions}
 }
 await writeFile(report, JSON.stringify(found))

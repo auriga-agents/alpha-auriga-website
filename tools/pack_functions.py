@@ -56,12 +56,13 @@ def archive(files):
     return output.getvalue()
 
 
-def contents(data, names):
-    """The files of a zip, which must have exactly these names."""
+def contents(data, names, stored):
+    """The files of a zip, which must have exactly these names. stored: refuse a compressed one before anything is unpacked."""
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as bundle:
             entries = bundle.infolist()
             require(sorted(e.filename for e in entries) == sorted(names), 'Other files than expected in a package')
+            require(not stored or all(e.compress_type == zipfile.ZIP_STORED and e.file_size <= len(data) for e in entries), 'A file in a package is compressed or larger than the package')
             return {e.filename: bundle.read(e) for e in entries}
     except (zipfile.BadZipFile, NotImplementedError, EOFError, ValueError) as error:
         raise Refusal(f'Unreadable package: {error}') from None
@@ -69,7 +70,7 @@ def contents(data, names):
 
 def strict(data, names):
     """The files of a finished package. Written again they must give the same bytes, so there is no second way to read it."""
-    files = contents(data, names)
+    files = contents(data, names, True)
     require(archive(files) == data, 'A package has another form than the one of this program')
     return files
 
@@ -91,6 +92,7 @@ def changed(files, rules):
 
 
 def check_lock(package, lock, registry):
+    require(package.keys() <= {'name', 'private', 'type', 'devDependencies'}, 'The list of packages may have only the packages for building')
     direct = package['devDependencies']
     require(lock['packages']['']['devDependencies'] == direct, 'The lock file does not belong to the list of packages')
     for name, version in direct.items():
@@ -107,6 +109,9 @@ def check_report(report, names, rules):
     for name, entry in report.items():
         require(entry['config'] == {'nodeVersion': rules['nodeVersion']}, f'{name} has settings in its source')
         require(entry['runtimeVersion'] == rules['runtime'], f'{name} has another runtime')
+        require(entry['invocationMode'] == rules['invocationMode'] and entry['buildData'].get('runtimeAPIVersion') == rules['apiVersion'],
+                f'{name} is another kind of function')
+        require(not entry.get('events'), f'{name} takes events of Netlify')
         require(not entry.get('native'), f'{name} needs a binary package')
 
 
@@ -122,11 +127,16 @@ def read_host(file, configuration):
     with os.fdopen(handle, encoding='utf-8') as opened:
         info = os.fstat(handle)
         require(stat.S_ISREG(info.st_mode) and not info.st_mode & 0o077, 'The host file must be a regular file that only its owner can read')
-        host = json.load(opened)
-    settings.check(host, settings.read(configuration / host['$schema']), 'host')
-    private = [Path(p).resolve() for p in (host['state'], host['packages'], host['secret']['file'], host['repository'], file, Path.home())]
-    for directory in [*host['sandbox']['read'], host['npmCache']]:
-        require(not any(within(Path(directory).resolve(), p) for p in private), f'The sandbox may not read {directory}: private files are below it')
+        host = json.load(opened, object_pairs_hook=settings.unique)
+    schema = (configuration / host['$schema']).resolve()
+    require(schema.parent == configuration.resolve(), 'The schema must be next to the configuration')
+    settings.check(host, settings.read(schema), 'host')
+    closed = [Path(host[name]).resolve() for name in ('state', 'packages', 'repository')]  # also no directory in them
+    private = [*closed, *(Path(p).resolve() for p in (host['secret']['file'], file, Path.home()))]
+    for name in [*host['sandbox']['read'], host['npmCache']]:
+        directory = Path(name).resolve()
+        require(not any(within(directory, p) for p in private) and not any(within(p, directory) for p in closed),
+                f'The sandbox may not read {name}: it has private files')
     return host
 
 
@@ -217,7 +227,7 @@ def build(configuration, commit, host, kind):
         packages, receipt = {}, {}
         for name in names:
             expected = [file.replace('{name}', name) for file in rules['files']]
-            files = changed(contents((output / rules['raw'].replace('{name}', name)).read_bytes(), expected), rules)
+            files = changed(contents((output / rules['raw'].replace('{name}', name)).read_bytes(), expected, False), rules)
             packages[name] = archive(files)
             require(strict(packages[name], expected) == files, 'The package cannot be read back')
             entry = found[name]
@@ -231,6 +241,7 @@ def pack(configuration, commit, host, kind):
     commit = git('rev-parse', '--verify', f'{commit}^{{commit}}').decode().strip()
     check_program(commit)
     packages, receipt = build(configuration, commit, host, kind)
+    require(len(set(packages.values())) == len(packages), 'Two functions have the same package')
     require(build(configuration, commit, host, kind)[0] == packages, 'The second run gave other bytes')
     return packages, {'commit': commit, 'for': kind, **receipt}
 

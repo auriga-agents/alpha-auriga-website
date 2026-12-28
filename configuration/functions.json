@@ -77,6 +77,8 @@
     ],
     "nodeVersion": "24",
     "runtime": "nodejs24.x",
+    "invocationMode": "stream",
+    "apiVersion": 2,
     "seconds": 300,
     "files": [
       "___netlify-bootstrap.mjs",

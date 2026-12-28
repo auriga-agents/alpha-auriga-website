@@ -281,6 +281,16 @@
           "type": "string",
           "pattern": "^(?:nodejs[0-9]+\\.x)$"
         },
+        "invocationMode": {
+          "description": "How Netlify calls a function: it answers one request",
+          "type": "string",
+          "pattern": "^(?:stream)$"
+        },
+        "apiVersion": {
+          "description": "The present kind of functions of Netlify",
+          "type": "integer",
+          "minimum": 2
+        },
         "seconds": {
           "description": "Longest time of one command",
           "type": "integer",
@@ -354,6 +364,8 @@
         "pack",
         "nodeVersion",
         "runtime",
+        "invocationMode",
+        "apiVersion",
         "seconds",
         "files",
         "empty",

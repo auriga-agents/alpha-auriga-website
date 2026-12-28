@@ -98,6 +98,13 @@ class ArchiveTest(unittest.TestCase):
                 packer.strict(data, NAMES)
         self.assertEqual(raw(entries), good)  # so every case above differs in one thing only
 
+    def test_nothing_is_unpacked_before_the_form_is_known(self):
+        large = [('a.mjs', b''), ('src/b.mjs', bytes(10_000_000))]
+        for name, data in {'compressed': raw(large, compress_type=zipfile.ZIP_DEFLATED), 'wrong size': packer.archive(FILES).replace(b'\x11\0\0\0\x11\0\0\0', b'\x11\0\0\0\xff\xff\xff\0')}.items():
+            with self.subTest(name=name), patch.object(zipfile.ZipFile, 'read') as read, self.assertRaisesRegex(packer.Refusal, 'compressed or larger'):
+                packer.strict(data, NAMES)
+            read.assert_not_called()
+
 
 class ChangeTest(unittest.TestCase):
     rules = {'empty': ['t.mjs'], 'changes': [{'file': 'b.mjs', 'sha256': hashlib.sha256(b'if(x)y()').hexdigest(), 'find': 'if(x)', 'replace': 'if(!1)'}]}
@@ -146,6 +153,11 @@ class LockTest(unittest.TestCase):
         del package['devDependencies']['typescript']
         with self.assertRaisesRegex(packer.Refusal, 'does not belong'):
             packer.check_lock(package, self.lock, PACKER['registry'])
+
+    def test_no_other_list_of_packages(self):
+        for name in ('dependencies', 'optionalDependencies', 'overrides', 'scripts'):
+            with self.subTest(name=name), self.assertRaisesRegex(packer.Refusal, 'only the packages for building'):
+                packer.check_lock(self.package | {name: {}}, self.lock, PACKER['registry'])
 
     def test_npm_gets_no_network_and_starts_no_script(self):
         self.assertLessEqual({'ci', '--offline', '--ignore-scripts'}, set(PACKER['install']))
@@ -196,6 +208,18 @@ class SettingsTest(unittest.TestCase):
                                  'secret': {'secret': EXAMPLE['secret'] | {'file': '/usr/lib/secrets.json'}}}.items():
                 with self.subTest(name=name), self.assertRaisesRegex(packer.Refusal, 'sandbox may not read'):
                     packer.read_host(host(tmp, **change), CONFIGURATION.parent)
+            for name in ('state', 'packages', 'repository'):
+                below = EXAMPLE['sandbox'] | {'read': [f'{tmp}/private/part']}
+                with self.subTest(below=name), self.assertRaisesRegex(packer.Refusal, 'sandbox may not read'):
+                    packer.read_host(host(tmp, **{name: f'{tmp}/private', 'sandbox': below}), CONFIGURATION.parent)
+            shutil.copy(ROOT / 'configuration/host.schema.json', tmp)
+            for schema in (f'{tmp}/host.schema.json', '../configuration/../tests/functions-answers.json'):
+                with self.subTest(schema=schema), self.assertRaisesRegex(packer.Refusal, 'schema must be next to'):
+                    packer.read_host(host(tmp, **{'$schema': schema}), CONFIGURATION.parent)
+            file = host(tmp)
+            file.write_text(file.read_text().replace('{', '{"npmCache": "/usr/lib", ', 1))
+            with self.assertRaisesRegex(settings.ConfigurationError, 'Repeated key: npmCache'):
+                packer.read_host(file, CONFIGURATION.parent)
 
     def test_the_sandbox_has_the_rules_of_the_publisher(self):
         go = (ROOT / 'cmd/sitepub/render.go').read_text()
@@ -368,12 +392,13 @@ class ResultTest(unittest.TestCase):
 
     def report(self, **changes):
         return {'x': {'config': {'nodeVersion': PACKER['nodeVersion']}, 'runtimeVersion': PACKER['runtime'], 'invocationMode': 'stream', 'priority': 10,
-                      'buildData': {}, 'native': {}} | changes}
+                      'buildData': {'runtimeAPIVersion': 2}, 'native': {}, 'events': []} | changes}
 
     def test_a_function_brings_no_settings_and_no_binary(self):
         packer.check_report(self.report(), ['x'], PACKER)
         for change in ({'config': {'nodeVersion': PACKER['nodeVersion'], 'path': ['/x']}}, {'config': {'nodeVersion': PACKER['nodeVersion'], 'schedule': '@hourly'}},
-                       {'runtimeVersion': 'nodejs22.x'}, {'native': {'sharp': {}}}):
+                       {'runtimeVersion': 'nodejs22.x'}, {'native': {'sharp': {}}},
+                       {'events': ['deploySucceeded']}, {'invocationMode': 'background'}, {'buildData': {'runtimeAPIVersion': 1}}, {'buildData': {}}):
             with self.subTest(change=change), self.assertRaises(packer.Refusal):
                 packer.check_report(self.report(**change), ['x'], PACKER)
         with self.assertRaises(packer.Refusal):
@@ -383,6 +408,10 @@ class ResultTest(unittest.TestCase):
         runs = iter([({'x': b'1'}, {}), ({'x': b'2'}, {})])
         self.enterContext(patch.object(packer, 'build', lambda *_: next(runs)))
         with self.assertRaisesRegex(packer.Refusal, 'other bytes'):
+            packer.pack(CONFIGURATION, 'HEAD', {}, 'live')
+
+    def test_two_functions_never_have_the_same_package(self):
+        with patch.object(packer, 'build', lambda *_: ({'x': b'1', 'y': b'1'}, {})), self.assertRaisesRegex(packer.Refusal, 'the same package'):
             packer.pack(CONFIGURATION, 'HEAD', {}, 'live')
 
     def test_the_program_is_the_one_of_the_commit(self):
