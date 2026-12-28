@@ -109,6 +109,15 @@
       "type": "string",
       "pattern": "^(?:.+)$"
     },
+    "unused": {
+      "description": "Directories that Quarto copies into the output of each language and that no page uses. The build stops if a file names one.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:[\\w-]+)$"
+      }
+    },
     "assets": {
       "description": "Files of assets/ that the history page and the bibliography load.",
       "type": "array",
@@ -218,35 +227,8 @@
             "pattern": "^(?:[a-z0-9-]+)$"
           }
         },
-        "ownAddress": {
-          "description": "Pages that name the current address of the site in the citation.",
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "pattern": "^(?:[a-z0-9-]+)$"
-          }
-        },
-        "ownMenu": {
-          "description": "Pages whose menu stays as Quarto writes it.",
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "pattern": "^(?:[a-z0-9-]+)$"
-          }
-        },
         "emptyMargin": {
           "description": "Pages without a contents list whose text stays on the left.",
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "pattern": "^(?:[a-z0-9-]+)$"
-          }
-        },
-        "skipLink": {
-          "description": "Pages with the link that leads the keyboard to the text. The other released pages do not have it yet.",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -272,10 +254,7 @@
         "closed",
         "fiction",
         "ownLanguageLink",
-        "ownAddress",
-        "ownMenu",
         "emptyMargin",
-        "skipLink",
         "policy"
       ],
       "additionalProperties": false
@@ -324,15 +303,6 @@
               "description": "Second sentence of the home page in the search.",
               "type": "string",
               "pattern": "^(?:.+)$"
-            },
-            "switch": {
-              "description": "Pages with the switch that has no function.",
-              "type": "array",
-              "minItems": 0,
-              "items": {
-                "type": "string",
-                "pattern": "^(?:[a-z0-9-]+)$"
-              }
             }
           },
           "required": [
@@ -341,8 +311,7 @@
             "fiction",
             "sourceLink",
             "homeTitle",
-            "homeSearch",
-            "switch"
+            "homeSearch"
           ],
           "additionalProperties": false
         },
@@ -378,15 +347,6 @@
               "description": "Second sentence of the home page in the search.",
               "type": "string",
               "pattern": "^(?:.+)$"
-            },
-            "switch": {
-              "description": "Pages with the switch that has no function.",
-              "type": "array",
-              "minItems": 0,
-              "items": {
-                "type": "string",
-                "pattern": "^(?:[a-z0-9-]+)$"
-              }
             }
           },
           "required": [
@@ -395,8 +355,7 @@
             "fiction",
             "sourceLink",
             "homeTitle",
-            "homeSearch",
-            "switch"
+            "homeSearch"
           ],
           "additionalProperties": false
         }
@@ -406,11 +365,6 @@
         "de"
       ],
       "additionalProperties": false
-    },
-    "switch": {
-      "description": "Markup of the switch for a second colour scheme. The released pages under languages.*.switch still have it, and it has no function.",
-      "type": "string",
-      "pattern": "^(?:.+)$"
     },
     "historical": {
       "description": "The label of the historical documents in their text copies, as tools/reading.py writes it and as it is published.",
@@ -430,34 +384,6 @@
         "after"
       ],
       "additionalProperties": false
-    },
-    "sourceDialog": {
-      "description": "Lines of a source that the dialog with the source of the released page shows in another form, or not at all (one space).",
-      "type": "array",
-      "minItems": 0,
-      "items": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "string",
-            "pattern": "^(?:[a-z0-9-]+)$"
-          },
-          "source": {
-            "type": "string",
-            "pattern": "^(?:.+)$"
-          },
-          "shown": {
-            "type": "string",
-            "pattern": "^(?:.+)$"
-          }
-        },
-        "required": [
-          "page",
-          "source",
-          "shown"
-        ],
-        "additionalProperties": false
-      }
     },
     "markup": {
       "description": "Places that Quarto 1.11 writes in another form than the released page. Each one must be there exactly once.",
@@ -486,29 +412,6 @@
         ],
         "additionalProperties": false
       }
-    },
-    "plainSource": {
-      "description": "Lines (a pattern) that the dialog shows without colours, because an earlier release changed them by hand.",
-      "type": "array",
-      "minItems": 0,
-      "items": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "string",
-            "pattern": "^(?:[a-z0-9-]+)$"
-          },
-          "lines": {
-            "type": "string",
-            "pattern": "^(?:.+)$"
-          }
-        },
-        "required": [
-          "page",
-          "lines"
-        ],
-        "additionalProperties": false
-      }
     }
   },
   "required": [
@@ -529,17 +432,15 @@
     "chat",
     "retiredScripts",
     "retiredText",
+    "unused",
     "assets",
     "historyStyle",
     "menus",
     "pages",
     "searchOrder",
     "languages",
-    "switch",
     "historical",
-    "sourceDialog",
-    "markup",
-    "plainSource"
+    "markup"
   ],
   "additionalProperties": false
 }

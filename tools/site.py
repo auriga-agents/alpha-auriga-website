@@ -80,6 +80,12 @@ class Site:
         search = re.search(r'\s*<div id="quarto-search"[^>]*></div>', html)[0]
         return once(r'(?=<button class="navbar-toggler")', lambda m: search.strip() + '\n', html.replace(search, '', 1))
 
+    def without_idle_switch(self, html):
+        """After a page with two colour schemes Quarto gives its switch to every page of the same run, also without a second one."""
+        if 'window.quartoToggleColorScheme = ' in html:
+            return html
+        return re.sub(r'\s*<(a|button) [^>]*class="quarto-color-scheme-toggle.*?</\1>', '', html, flags=re.S)
+
     def copy_button(self, html):
         """The button that copies code sits in the corner of the code. Quarto can put it into the corner of a whole dialog."""
         frame = '<div class="code-copy-outer-scaffold">'
@@ -102,33 +108,14 @@ class Site:
             return m['start'] + body.rstrip().removesuffix('<!-- -->').rstrip() + '\n' + chat['notice'].format(text=text) + '\n' + appendix + rest + m['end']
         return once(MAIN, article, html)
 
-    def source_dialog(self, html, name):
-        """The dialog with the source of the page shows what the released page shows."""
-        c, words = self.config, lambda line: unescape(re.sub('<[^>]*>', '', line))
-        hidden = {x['source']: x['shown'] for x in c['sourceDialog'] if x['page'] == name}
-        plain = [x['lines'] for x in c['plainSource'] if x['page'] == name]
-        before, code, after = re.split(r'(?<=<code class="sourceCode markdown">)(.*?)(?=</code>)', html, maxsplit=1, flags=re.S)
-        lines = []
-        for line in re.split(r'\n(?=<span id="cb1-)', code):
-            text = words(line)
-            if text in hidden:
-                shown = hidden.pop(text)
-                if not shown.strip():
-                    continue
-                line = line.replace(escape(text.split(': ')[-1]), escape(shown.split(': ')[-1]))
-            if any(re.search(pattern, text) for pattern in plain):
-                line = re.match(r'<span id="[^"]*"><a [^>]*></a>', line)[0] + escape(text, quote=False) + '</span>'
-            lines.append(line)
-        if hidden:
-            raise ValueError(f'Not in the source of {name}: ' + ', '.join(hidden))
-        return before + '\n'.join(lines) + after
-
     # The pages that Quarto renders without their article.
 
     def shell(self, document, lang):
         """The head, header, citation dialog and footer of the new home page around a reading page."""
         document = document.replace(collection.STYLE + '\n', '')
-        return navigation.shared(document, self.home[lang], lang != self.languages[0][0], self.config['headEnd'])
+        html = navigation.shared(document, self.home[lang], lang != self.languages[0][0], self.config['headEnd'])
+        skip = re.search(r'<a id="quarto-skip-link".*?</a>', self.home[lang])[0]
+        return once(r'<body [^>]*>', lambda m: f'{m[0]}\n{skip}', html)
 
     def article(self, name, lang, work, events):
         """A reading page: page, text copy and search entries."""
@@ -187,10 +174,6 @@ class Site:
             html = once(r'(<body class="[^"]*)\bfullcontent ', r'\1', html)
         if name == self.survey.release['pages']['results']:
             html = results.Pages(self.survey).results_page(html, lang)  # the article with its published anchor
-        if self.has(name, 'ownAddress'):
-            for former in self.publisher['site']['formerAddresses']:
-                for form in (str, lambda x: re.escape(x).replace('/', r'\/')):
-                    html = html.replace(form(former), form(self.publisher['site']['address']))
         return html, copy, rows
 
     def entries(self, name, lang, html, found):
@@ -237,19 +220,13 @@ class Site:
                 html, copy, rows[name] = self.collection(name, lang)
             else:
                 html, copy, rows[name] = self.ordinary(name, lang, html, found)
-            if 'dropdown-toggle' in html and not self.has(name, 'ownMenu'):
-                html = self.copy_button(self.mark_menu(html, name))
+            if 'dropdown-toggle' in html:
+                html = self.without_idle_switch(self.copy_button(self.mark_menu(html, name)))
             if not self.has(name, 'ownLanguageLink'):
                 html = self.language_link(html, name, prefix)
-            if not self.has(name, 'skipLink'):
-                html = re.sub(r'<a id="quarto-skip-link".*?</a>\s*', '', html)
-            if name in c['languages'][lang]['switch']:
-                html = once(r'(<div class="quarto-navbar-tools">)\s*(</div>)', lambda m: f'{m[1]}\n{c["switch"]}\n{m[2]}', html)
             for place in c['markup']:
                 if place['page'] == name:
                     html = once(re.escape(place['rendered']), lambda m: place['shown'], html)
-            if name in {x['page'] for x in c['sourceDialog'] + c['plainSource']}:
-                html = self.source_dialog(html, name)
             (folder / f'{name}.html').write_text(html, encoding='utf-8')
             (folder / f'{name}.md').write_text(copy[1], encoding='utf-8')
             lines.append(f'- [{copy[0]}]({reading.SITE}{prefix[1:]}{name}.md)')
@@ -262,6 +239,17 @@ class Site:
                 (folder / name).write_text(c['retiredText'], encoding='utf-8')
         return ['', '## ' + c['languages'][lang]['section'], '', *lines]
 
+    def tidy(self):
+        """Leave out directories that no file of the website names, and write every file name as Netlify stores it."""
+        for name in self.config['unused']:
+            for _, _, prefix in self.languages:
+                shutil.rmtree(self.root / prefix[1:] / name)
+            users = [file for file in self.root.rglob('*') if file.is_file() and f'{name}/'.encode() in file.read_bytes()]
+            if users:
+                raise ValueError(f'{name} is in use: ' + ', '.join(str(file.relative_to(self.root)) for file in users))
+        for file in [file for file in self.root.rglob('*') if file.is_file()]:
+            file.rename(file.with_name(file.name.lower()))
+
     def complete(self):
         c, listing = self.config, [self.config['listingHead'].rstrip('\n')]
         events = json.loads((ROOT / c['eventsData']).read_bytes())
@@ -270,6 +258,7 @@ class Site:
             for lang, _, _ in self.languages:
                 listing += self.language(lang, Path(work), events)
         (self.root / c['listing']).write_text('\n'.join([*listing, '']), encoding='utf-8')
+        self.tidy()
         style = self.root / c['historyStyle']
         style.parent.mkdir(exist_ok=True)
         style.write_text(history_page.stylesheet(), encoding='utf-8')

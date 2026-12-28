@@ -20,14 +20,14 @@ project:
 citation:
   author: Ingo Giebel
   title: "Alpha Auriga: Genesis der künstlichen Superintelligenz (KSI)"
-  url: "https://alpha-auriga.netlify.app/de/"
+  url: "https://alpha-auriga.com/de/"
 
 default-image-extension: webp
 
 website:
   description: "Projekt Alpha Auriga untersucht eine spekulative Zeitlinie für die Entstehung von künstlicher Superintelligenz (KSI), ihre potenziellen Formen und gesellschaftlichen Auswirkungen."
   favicon: images/logo.webp
-  site-url: https://alpha-auriga.netlify.app/de/
+  site-url: https://alpha-auriga.com/de/
   repo-url: https://github.com/auriga-agents/alpha-auriga-website
   repo-subdir: de
   repo-branch: main

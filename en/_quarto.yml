@@ -23,14 +23,14 @@ project:
 citation:
   author: Ingo Giebel
   title: "Alpha Auriga: The genesis of Artificial Superintelligence (ASI)"
-  url: "https://alpha-auriga.netlify.app/"
+  url: "https://alpha-auriga.com/"
 
 default-image-extension: webp
 
 website:
   description: "Project Alpha Auriga explores a speculative timeline for the emergence of Artificial Superintelligence (ASI), its potential forms, and societal implications."
   favicon: images/logo.webp
-  site-url: https://alpha-auriga.netlify.app/
+  site-url: https://alpha-auriga.com/
   repo-url: https://github.com/auriga-agents/alpha-auriga-website
   repo-subdir: en
   repo-branch: main

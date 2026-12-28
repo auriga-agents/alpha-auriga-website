@@ -10,12 +10,12 @@ The bilingual website explores artificial superintelligence and machine consciou
 |---|---|
 | `_brand.yml` | All colours by name, and the font files of Roboto. `theme.scss` uses a colour as `$brand-NAME`. |
 | `theme.scss` | The style of the website on top of the Cyborg theme. Quarto compiles both into one Bootstrap style. |
-| `quarto-look.scss` | Places that Quarto 1.11 changed and that keep their earlier look. The survey concept uses the same file. |
+| `quarto-look.scss` | Places that Quarto 1.11 changed and that keep their earlier look, also in the survey concept. The ring that shows the keyboard its place is that of Quarto 1.11, and every page starts with a link that skips the menu. |
 | `tools/site.py`, `configuration/site.json` | The step after the render: what a page has beyond its Quarto source. |
 
 The website is dark only, with one style and no switch. That is why both `_quarto.yml` say `brand: { light: _brand.yml }`: "light" is only Quarto's name for the first style. The names `primary`, `link`, `foreground` and `background` in `_brand.yml` would recolour the menu and the dialogs. The survey concept and the presentation have their own themes and say `brand: false`.
 
-While the survey and the discussion are closed, `survey.qmd` and `discussion.qmd` hold the notice; the forms are kept in `_survey-open.qmd` and `_discussion-open.qmd`. `chat.state` in `configuration/publisher.json` is the switch for the chat. To open a part again, bring its form back into the page and take its names out of `pages.closed`, `retiredScripts` and `sourceDialog` in `configuration/site.json`.
+While the survey and the discussion are closed, `survey.qmd` and `discussion.qmd` hold the notice; the forms are kept in `_survey-open.qmd` and `_discussion-open.qmd`. `chat.state` in `configuration/publisher.json` is the switch for the chat. To open a part again, bring its form back into the page and take its names out of `pages.closed` and `retiredScripts` in `configuration/site.json`.
 
 ## Build and test
 

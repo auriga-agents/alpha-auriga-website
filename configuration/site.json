@@ -26,7 +26,6 @@
     "survey.js"
   ],
   "retiredText": "// Retired: no collection, storage or network requests.\n",
-  "switch": "  <a href=\"\" class=\"quarto-color-scheme-toggle quarto-navigation-tool  px-1\" onclick=\"window.quartoToggleColorScheme(); return false;\" title=\"Toggle dark mode\"><i class=\"bi\"></i></a>",
   "historical": {
     "before": "Survey and discussion closed; results withdrawn",
     "after": "Survey and discussion closed"
@@ -48,52 +47,8 @@
       "shown": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui\">"
     }
   ],
-  "sourceDialog": [
-    {
-      "page": "404",
-      "source": "include-in-header:",
-      "shown": " "
-    },
-    {
-      "page": "404",
-      "source": "  - text: |",
-      "shown": " "
-    },
-    {
-      "page": "404",
-      "source": "      <meta name=\"aa-error-page\" content=\"true\">",
-      "shown": " "
-    },
-    {
-      "page": "survey-concept",
-      "source": "date: 2025-07-16",
-      "shown": "date: today"
-    },
-    {
-      "page": "survey-concept",
-      "source": "brand: false",
-      "shown": " "
-    },
-    {
-      "page": "survey-concept",
-      "source": "    include-after-body: _stored-settings.html",
-      "shown": " "
-    },
-    {
-      "page": "survey-concept",
-      "source": "    css: quarto-look.css",
-      "shown": " "
-    }
-  ],
-  "plainSource": [
-    {
-      "page": "index",
-      "lines": "^1\\. "
-    },
-    {
-      "page": "timeline",
-      "lines": "Fiction|Fiktion|fiction\\.|erfunden\\."
-    }
+  "unused": [
+    "_extensions"
   ],
   "assets": [
     "history.js",
@@ -113,6 +68,7 @@
       "opens": "about",
       "marks": [
         "about",
+        "projects",
         "development",
         "meet"
       ]
@@ -133,6 +89,7 @@
       "discussion",
       "index",
       "results",
+      "projects",
       "survey",
       "survey-concept",
       "survey-presentation",
@@ -158,17 +115,8 @@
       "survey-concept",
       "survey-presentation"
     ],
-    "ownAddress": [
-      "projects"
-    ],
-    "ownMenu": [
-      "projects"
-    ],
     "emptyMargin": [
       "results"
-    ],
-    "skipLink": [
-      "projects"
     ],
     "policy": [
       "404",
@@ -202,11 +150,7 @@
       "fiction": "Fiction",
       "sourceLink": "View source",
       "homeTitle": "Alpha Auriga",
-      "homeSearch": "Explore the project timeline and bibliography. The survey, discussion and chat are being rebuilt.",
-      "switch": [
-        "discussion",
-        "results"
-      ]
+      "homeSearch": "Explore the project timeline and bibliography. The survey, discussion and chat are being rebuilt."
     },
     "de": {
       "section": "Deutsch",
@@ -214,8 +158,7 @@
       "fiction": "Fiktion",
       "sourceLink": "Quellcode anzeigen",
       "homeTitle": "Alpha Auriga",
-      "homeSearch": "Erkunden Sie die Zeitlinie und das Literaturverzeichnis. Wir überarbeiten die Umfrage, die Diskussion und den Chat.",
-      "switch": []
+      "homeSearch": "Erkunden Sie die Zeitlinie und das Literaturverzeichnis. Wir überarbeiten die Umfrage, die Diskussion und den Chat."
     }
   }
 }
