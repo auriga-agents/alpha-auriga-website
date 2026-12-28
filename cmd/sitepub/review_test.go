@@ -178,7 +178,8 @@ func (w *world) journalRecord() (record, func(func(*record))) {
 	check(json.Unmarshal([]byte(lines[len(lines)-1]), &last))
 	from := len(lines) - 1
 	for i := range lines {
-		if strings.Contains(lines[i], `"action":"`+last.Action+`","state":"started"`) {
+		var r record // both programs write the fields in their own order
+		if check(json.Unmarshal([]byte(lines[i]), &r)); r.Action == last.Action && r.State == started && r.Tool == last.Tool {
 			from = i
 		}
 	}
