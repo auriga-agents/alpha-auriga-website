@@ -61,10 +61,10 @@
 <p class="missing" data-missing>The script of this page has not loaded, so the preview does not work. Please load the page again.</p>
 <form data-form="first" autocomplete="off" novalidate>
 <h2>What happens to your answers</h2>
-<p>Taking part is voluntary. You can leave out any question. We only need an answer to question 1 or to one of questions 4 to 12. Please do not write your name or anything else that shows who you are.</p>
+<p>Taking part is voluntary. You can leave out any question. We only need an answer to question 1 or to one of questions 4 to 12.</p>
 <p>Your device encrypts the answers before it sends them. Only we have the key to read them.</p>
 <p>They are read on our own computer: by our programs, by an AI that runs only on this computer, and by the people in our project who evaluate the survey. We do not pass them on to any other company or to an AI service on the internet.</p>
-<p>With your answers we store the day, the language of the page and a random number. It prevents a double count.</p>
+<p>With your answers we store the day, the language of the page and a random number. The number prevents us from counting twice if you send once more after an error on this page.</p>
 <p>After sending, there is a short second part if you like: a text about kinds of artificial intelligence and two questions. We store these answers separately, with the day, with your answer "human" or "AI" if you gave one, and with a new random number. We do not link them to your first answers.</p>
 <p>Our website is hosted by Netlify. Netlify sees your internet address (IP address), the time and the size of the connection, but not your answers. Netlify keeps such data in its technical logs for a limited time and uses the address to stop too many requests in a short time.</p>
 <p>So that nobody can fill the survey with masses of entries, we count entries per day under a shortened code made from the internet address. Many addresses share one code. The code is never stored with an answer and is deleted after 48 hours at the latest.</p>
@@ -171,7 +171,7 @@
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
 <div class="question"><img src="images/survey-2027-reason.webp" width="384" height="384" alt="" loading="lazy">
 <fieldset id="aa-survey-reason-group" data-question="reason"><legend id="aa-survey-reason-question"><span class="number">12.</span> What is the most important reason for your answer to question 1?</legend>
-<p class="help" id="aa-survey-reason-help-0">Optional, at most 1000 characters. Please do not write names or anything else that shows who you are. We never publish your words. We only count which reasons are given often.</p>
+<p class="help" id="aa-survey-reason-help-0">Optional, at most 1000 characters. We never publish your words. We only count which reasons are given often.</p>
 <textarea id="aa-survey-reason" aria-labelledby="aa-survey-reason-question" aria-describedby="aa-survey-reason-help-0" maxlength="1000"></textarea></fieldset></div>
 </div>
 <h2>Voluntary details</h2>
@@ -268,10 +268,10 @@
 <label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value=""> <span>No answer</span></label></fieldset></div>
 </div>
 <details><summary>What happens to your answers</summary>
-<p>Taking part is voluntary. You can leave out any question. We only need an answer to question 1 or to one of questions 4 to 12. Please do not write your name or anything else that shows who you are.</p>
+<p>Taking part is voluntary. You can leave out any question. We only need an answer to question 1 or to one of questions 4 to 12.</p>
 <p>Your device encrypts the answers before it sends them. Only we have the key to read them.</p>
 <p>They are read on our own computer: by our programs, by an AI that runs only on this computer, and by the people in our project who evaluate the survey. We do not pass them on to any other company or to an AI service on the internet.</p>
-<p>With your answers we store the day, the language of the page and a random number. It prevents a double count.</p>
+<p>With your answers we store the day, the language of the page and a random number. The number prevents us from counting twice if you send once more after an error on this page.</p>
 <p>After sending, there is a short second part if you like: a text about kinds of artificial intelligence and two questions. We store these answers separately, with the day, with your answer "human" or "AI" if you gave one, and with a new random number. We do not link them to your first answers.</p>
 <p>Our website is hosted by Netlify. Netlify sees your internet address (IP address), the time and the size of the connection, but not your answers. Netlify keeps such data in its technical logs for a limited time and uses the address to stop too many requests in a short time.</p>
 <p>So that nobody can fill the survey with masses of entries, we count entries per day under a shortened code made from the internet address. Many addresses share one code. The code is never stored with an answer and is deleted after 48 hours at the latest.</p>

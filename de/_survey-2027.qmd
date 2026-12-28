@@ -61,10 +61,10 @@
 <p class="missing" data-missing>Das Skript dieser Seite wurde nicht geladen. Deshalb funktioniert die Vorschau nicht. Bitte laden Sie die Seite neu.</p>
 <form data-form="first" autocomplete="off" novalidate>
 <h2>Was mit Ihren Antworten geschieht</h2>
-<p>Die Teilnahme ist freiwillig. Sie können jede Frage auslassen. Wir brauchen nur eine Antwort auf Frage 1 oder auf eine der Fragen 4 bis 12. Bitte schreiben Sie nirgends Ihren Namen oder etwas anderes, woran man Sie erkennt.</p>
+<p>Die Teilnahme ist freiwillig. Sie können jede Frage auslassen. Wir brauchen nur eine Antwort auf Frage 1 oder auf eine der Fragen 4 bis 12.</p>
 <p>Ihr Gerät verschlüsselt die Antworten, bevor es sie sendet. Nur wir haben den Schlüssel, um sie zu lesen.</p>
 <p>Gelesen werden sie auf unserem eigenen Computer: von unseren Programmen, von einer KI, die nur auf diesem Computer läuft, und von den Menschen in unserem Projekt, die die Umfrage auswerten. Wir geben sie an kein anderes Unternehmen und an keinen KI-Dienst im Internet weiter.</p>
-<p>Zu Ihren Antworten speichern wir den Tag, die Sprache der Seite und eine Zufallszahl. Sie verhindert, dass wir doppelt zählen.</p>
+<p>Zu Ihren Antworten speichern wir den Tag, die Sprache der Seite und eine Zufallszahl. Sie verhindert, dass wir doppelt zählen, wenn Sie nach einem Fehler auf dieser Seite noch einmal senden.</p>
 <p>Nach dem Absenden gibt es einen kurzen zweiten Teil, wenn Sie möchten: einen Text über Arten künstlicher Intelligenz und zwei Fragen. Diese Antworten speichern wir getrennt, mit dem Tag, mit Ihrer Angabe „Mensch“ oder „KI“, falls Sie eine gemacht haben, und mit einer neuen Zufallszahl. Wir verbinden sie nicht mit Ihren ersten Antworten.</p>
 <p>Unsere Website liegt bei Netlify. Netlify sieht Ihre Internetadresse (IP-Adresse), die Uhrzeit und die Größe der Verbindung, aber nicht Ihre Antworten. Netlify bewahrt solche Daten für begrenzte Zeit in technischen Protokollen auf und bremst anhand der Adresse zu viele Anfragen in kurzer Zeit.</p>
 <p>Damit niemand die Umfrage mit massenhaft Einträgen füllt, zählen wir die Einträge pro Tag unter einem verkürzten Code aus der Internetadresse. Viele Adressen teilen sich einen Code. Er wird nie zusammen mit einer Antwort gespeichert und spätestens nach 48 Stunden gelöscht.</p>
@@ -171,7 +171,7 @@
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
 <div class="question"><img src="images/survey-2027-reason.webp" width="384" height="384" alt="" loading="lazy">
 <fieldset id="aa-survey-reason-group" data-question="reason"><legend id="aa-survey-reason-question"><span class="number">12.</span> Was ist der wichtigste Grund für Ihre Antwort auf Frage 1?</legend>
-<p class="help" id="aa-survey-reason-help-0">Freiwillig, höchstens 1000 Zeichen. Bitte schreiben Sie keine Namen und nichts anderes, woran man Sie erkennt. Wir veröffentlichen Ihren Text nie. Wir zählen nur, welche Gründe oft genannt werden.</p>
+<p class="help" id="aa-survey-reason-help-0">Freiwillig, höchstens 1000 Zeichen. Wir veröffentlichen Ihren Text nie. Wir zählen nur, welche Gründe oft genannt werden.</p>
 <textarea id="aa-survey-reason" aria-labelledby="aa-survey-reason-question" aria-describedby="aa-survey-reason-help-0" maxlength="1000"></textarea></fieldset></div>
 </div>
 <h2>Freiwillige Angaben</h2>
@@ -268,10 +268,10 @@
 <label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value=""> <span>Keine Angabe</span></label></fieldset></div>
 </div>
 <details><summary>Was mit Ihren Antworten geschieht</summary>
-<p>Die Teilnahme ist freiwillig. Sie können jede Frage auslassen. Wir brauchen nur eine Antwort auf Frage 1 oder auf eine der Fragen 4 bis 12. Bitte schreiben Sie nirgends Ihren Namen oder etwas anderes, woran man Sie erkennt.</p>
+<p>Die Teilnahme ist freiwillig. Sie können jede Frage auslassen. Wir brauchen nur eine Antwort auf Frage 1 oder auf eine der Fragen 4 bis 12.</p>
 <p>Ihr Gerät verschlüsselt die Antworten, bevor es sie sendet. Nur wir haben den Schlüssel, um sie zu lesen.</p>
 <p>Gelesen werden sie auf unserem eigenen Computer: von unseren Programmen, von einer KI, die nur auf diesem Computer läuft, und von den Menschen in unserem Projekt, die die Umfrage auswerten. Wir geben sie an kein anderes Unternehmen und an keinen KI-Dienst im Internet weiter.</p>
-<p>Zu Ihren Antworten speichern wir den Tag, die Sprache der Seite und eine Zufallszahl. Sie verhindert, dass wir doppelt zählen.</p>
+<p>Zu Ihren Antworten speichern wir den Tag, die Sprache der Seite und eine Zufallszahl. Sie verhindert, dass wir doppelt zählen, wenn Sie nach einem Fehler auf dieser Seite noch einmal senden.</p>
 <p>Nach dem Absenden gibt es einen kurzen zweiten Teil, wenn Sie möchten: einen Text über Arten künstlicher Intelligenz und zwei Fragen. Diese Antworten speichern wir getrennt, mit dem Tag, mit Ihrer Angabe „Mensch“ oder „KI“, falls Sie eine gemacht haben, und mit einer neuen Zufallszahl. Wir verbinden sie nicht mit Ihren ersten Antworten.</p>
 <p>Unsere Website liegt bei Netlify. Netlify sieht Ihre Internetadresse (IP-Adresse), die Uhrzeit und die Größe der Verbindung, aber nicht Ihre Antworten. Netlify bewahrt solche Daten für begrenzte Zeit in technischen Protokollen auf und bremst anhand der Adresse zu viele Anfragen in kurzer Zeit.</p>
 <p>Damit niemand die Umfrage mit massenhaft Einträgen füllt, zählen wir die Einträge pro Tag unter einem verkürzten Code aus der Internetadresse. Viele Adressen teilen sich einen Code. Er wird nie zusammen mit einer Antwort gespeichert und spätestens nach 48 Stunden gelöscht.</p>

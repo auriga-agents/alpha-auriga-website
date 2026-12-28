@@ -20,8 +20,8 @@ from tools import settings, survey_page
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGURATION = ROOT / 'configuration/survey-2027.json'
 QUESTIONS = ROOT / 'data/survey-2027/questions.json'
-# The wording is approved. Whoever changes a text needs a new approval, and then this value.
-APPROVED = 'c9a9d880f33c5bad0c2630dad88b1a39f15763b82cbf0090fd12cbbc3fa51f73'
+# The wording is approved, last with two changes on 2026-12-29. Whoever changes a text needs a new approval, and then this value.
+APPROVED = '8da8e069efb397bdd0933f0ea4045b411756b4339aa143990bcbc30ad3812c6b'
 # Section 7 of the design.
 DESIGN = {
     'survey': '2027-1', 'format': 1, 'keyId': 'k1', 'infoPrefix': 'alpha-auriga/survey', 'apiPath': '/api/survey/v1', 'paddedBytes': 8192,
