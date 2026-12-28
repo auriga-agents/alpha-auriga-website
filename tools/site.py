@@ -293,8 +293,27 @@ class Site:
             users = [file for file in self.root.rglob('*') if file.is_file() and f'{name}/'.encode() in file.read_bytes()]
             if users:
                 raise ValueError(f'{name} is in use: ' + ', '.join(str(file.relative_to(self.root)) for file in users))
-        for file in [file for file in self.root.rglob('*') if file.is_file()]:
-            file.rename(file.with_name(file.name.lower()))
+        files = [file for file in self.root.rglob('*') if file.is_file()]
+        renamed = self.lower(files)
+        for old, new in renamed.items():
+            old.rename(new)
+        for file in files:
+            if file.suffix in ('.html', '.css', '.js', '.mjs'):
+                self.no_old_name((renamed[file] if file in renamed else file).read_text(encoding='utf-8'), {old.name for old in renamed}, file.relative_to(self.root))
+
+    @staticmethod
+    def lower(files):
+        """The files whose names have capitals, with their new names. Two names that differ only in capitals stop the build."""
+        names = [file.with_name(file.name.lower()) for file in files]
+        double = sorted({str(name) for name in names if names.count(name) > 1})
+        require(not double, 'Names that differ only in capitals: ' + ', '.join(double))
+        return {old: new for old, new in zip(files, names) if old != new}
+
+    def no_old_name(self, text, names, file):
+        """An address in quotes, in brackets or after "=" must not end in the old form of a name. Addresses of other sites do not count."""
+        for name in sorted(names):
+            own = rf'(?:{re.escape(reading.SITE)})?'
+            require(not re.search(rf'["\'(=]\s*{own}(?!//)[^"\'()\s:<>]*(?<![\w.-]){re.escape(name)}(?=["\')?#\s>])', text), f'{file} names {name}, which is now in lower case')
 
     def finished(self):
         """Read the finished pages and scripts once more: what a later change of Quarto, a source or the configuration could let slip."""

@@ -123,6 +123,34 @@ class SiteTest(unittest.TestCase):
                     self.site.tidy()
                     self.assertEqual(sorted(file.name for file in Path(tmp).iterdir()), ['de', 'index.html', 'license'])
 
+    def test_names_that_differ_only_in_capitals_stop_the_build(self):
+        # Not every file system can hold both names, so this test only needs the paths.
+        folder = Path('site_libs')
+        self.assertEqual(self.site.lower([folder / 'LICENSE', folder / 'a.css', folder / 'x/license']), {folder / 'LICENSE': folder / 'license'})
+        with self.assertRaisesRegex(ValueError, 'Names that differ only in capitals: site_libs/license$'):
+            self.site.lower([folder / 'LICENSE', folder / 'a.css', folder / 'license'])
+
+    def test_a_renamed_file_is_not_named_in_its_old_form(self):
+        outside = ('<a href="https://example.org/LICENSE">', '/* https://example.org/LICENSE) */', '<a href="//example.org/LICENSE">', '<a href="fonts/license">',
+                   '<a href="LICENSE-MIT">', '<p>The LICENSE</p>')
+        inside = ('<a href="fonts/LICENSE">', "url('../LICENSE')", 'url(LICENSE)', 'import("./LICENSE")', '<a href=/LICENSE>', '<a href="LICENSE#a">',
+                  f'<a href="{self.site.publisher["site"]["address"]}/fonts/LICENSE">')
+        names = {name: {text for text in (*outside, *inside)} for name in ('index.html', 'a.css', 'a.js')}
+        for file, texts in names.items():
+            for text in sorted(texts):
+                with self.subTest(file=file, text=text), tempfile.TemporaryDirectory() as tmp, patch.object(self.site, 'root', Path(tmp)):
+                    for name in self.config['unused']:
+                        for folder in ('', 'de'):
+                            (Path(tmp) / folder / name).mkdir(parents=True)
+                    (Path(tmp) / 'fonts').mkdir()
+                    (Path(tmp) / 'fonts/LICENSE').write_text('x')
+                    (Path(tmp) / file).write_text(text)
+                    if text in inside:
+                        with self.assertRaisesRegex(ValueError, f'{file} names LICENSE, which is now in lower case'):
+                            self.site.tidy()
+                    else:
+                        self.site.tidy()
+
     def test_the_former_address_is_only_in_the_text_of_the_slides(self):
         former = [address.split('//')[1] for address in self.site.publisher['site']['formerAddresses']]
         users = {file.name for lang in ('en', 'de') for file in (d.ROOT / lang).glob('*') if file.suffix in ('.qmd', '.html', '.yml')
