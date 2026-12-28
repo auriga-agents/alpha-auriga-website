@@ -317,7 +317,7 @@
   },
   "scopes": {
     "mip": {
-      "branch": "main",
+      "branch": "market-reports",
       "source": "en/labs/market-intelligence-pulse/",
       "prefix": "/labs/market-intelligence-pulse/",
       "formats": [

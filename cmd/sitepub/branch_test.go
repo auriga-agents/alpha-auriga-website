@@ -140,6 +140,13 @@ func TestClassesOfTheContents(t *testing.T) {
 	}
 }
 
+// The user that writes the reports may not write to the branch of the pages, so the real settings keep the two apart.
+func TestReportsHaveTheirOwnBranch(t *testing.T) {
+	if settings.Scopes["mip"].Branch == settings.Repository.Branch {
+		t.Errorf("the scope mip reads the reports from %s, the branch of the pages", settings.Repository.Branch)
+	}
+}
+
 // Invalid names of branches and overlapping scopes stop every command, also those that read no branch.
 func TestScopeSettings(t *testing.T) {
 	w := newWorld(t)
