@@ -1,7 +1,8 @@
 """Start tools/deploy.py against the server of the Go tests, on the loopback interface.
 
 Arguments: repository, address of the server, waiting time, then the command line of tools/deploy.py. The caller sets
-HOME to a directory with an invented token. The checks of the contents of an overlay have their own tests.
+HOME to a directory with an invented token. The checks of the contents of an overlay and of the reviewed files of the
+site have their own tests.
 """
 
 import http.client
@@ -25,6 +26,7 @@ deploy.SETTINGS['times']['unclearWait'] = wait
 deploy.SAFE_ROLLBACKS = frozenset(['a' * 24, *(f'{number:024x}' for number in range(1, 50))])
 deploy.build_functions = lambda: ('c' * 40, {name: b'zip ' + name.encode() for name in deploy.FUNCTIONS})
 deploy.check_contents = lambda files, published: {}
+deploy.SITE_FILES = {'files': {}, 'kept': {}}  # this small site has none of the reviewed files
 sys.argv = ['deploy.py', *command]
 try:
     deploy.main()

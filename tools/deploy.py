@@ -8,6 +8,7 @@ import hashlib
 from html import unescape
 from html.parser import HTMLParser
 import http.client
+import importlib.util
 import io
 import json
 import os
@@ -26,8 +27,14 @@ ROOT = Path(__file__).resolve().parents[1]
 # The settings of cmd/sitepub. Its scopes, for example the market reports, stay here as they are live.
 SETTINGS = json.loads((ROOT / 'configuration/publisher.json').read_text(encoding='utf-8'))
 PREFIXES = tuple(scope['prefix'] for scope in SETTINGS['scopes'].values())
-# The reviewed styles, search indexes and scripts of the site, except those in READING_SCRIPTS and COLLECTION_FILES.
-SITE_FILES = json.loads((ROOT / 'configuration/site-files.json').read_text(encoding='utf-8'))
+# This program runs with -I, so Python does not find the package of the tools.
+CHECKED = importlib.util.spec_from_file_location('checked_settings', ROOT / 'tools/settings.py')
+settings = importlib.util.module_from_spec(CHECKED)
+CHECKED.loader.exec_module(settings)
+# "files": the reviewed styles, search indexes and scripts of the build, except those in READING_SCRIPTS and COLLECTION_FILES.
+# "kept": what only stays because an old address must live on. No build writes it.
+SITE_FILES = settings.load(ROOT / 'configuration/site-files.json')
+CODE = ('.js', '.mjs', '.css')
 SITE = 'e2967374-4cb0-4ef7-beff-349d6878804c'
 CORE = {'/index.html', '/de/index.html', '/results.html', '/de/results.html'}
 OVERLAY_METADATA = '.overlay.json'
@@ -523,7 +530,7 @@ def unique_fields(pairs):
 # just a set of allowed tags. Only the JSON-LD and article can change weekly.
 # The scripts have their published inventory SHA-1, also the module imports. Relative resources have identical bytes
 # under / and /de/. tools/pins.py computes all values from a clean build, without this program.
-SHELLS = json.loads((ROOT / 'configuration/page-shells.json').read_text(encoding='utf-8'))
+SHELLS = settings.load(ROOT / 'configuration/page-shells.json')
 READING_SHELL, COLLECTION_SHELL, READING_SCRIPTS = SHELLS['reading'], SHELLS['collection'], SHELLS['scripts']
 
 
@@ -550,20 +557,40 @@ def reading_article(path, text, shells=None):
     return article
 
 
+def reading_scripts(pages):
+    """The scripts of these reading pages. A name without a slash at the start counts in the directory of each language."""
+    prefixes = {path.rsplit('/', 1)[0] + '/' for path in pages}
+    return {name if name.startswith('/') else prefix + name: digest for prefix in sorted(prefixes) for name, digest in READING_SCRIPTS.items()}
+
+
 def check_reading_scripts(files):
-    prefixes = {path.rsplit('/', 1)[0] + '/' for path in READING_SHELL if path in files}
-    for prefix in sorted(prefixes):
-        for name, digest in READING_SCRIPTS.items():
-            path = name if name.startswith('/') else prefix + name
-            require(files.get(path) == digest, f'Missing or unreviewed reading script: {path}')
+    for path, digest in reading_scripts(READING_SHELL.keys() & files.keys()).items():
+        require(files.get(path) == digest, f'Missing or unreviewed reading script: {path}')
 
 
-def check_site_files(files):
-    """The styles, both search indexes and all other scripts are in every plan, with the reviewed bytes."""
-    if SITE_FILES['since'] in files:
-        for path, digest in SITE_FILES['files'].items():
-            require(path in files, f'Missing site file: {path}')
-            require(files[path] == digest, f'Changed site file without a review in configuration/site-files.json: {path}')
+def check_site_files(files, written):
+    """Every plan has the reviewed styles, scripts and search indexes, and writes no other ones. No page and no deploy is an exception."""
+    for path, digest in (SITE_FILES['files'] | SITE_FILES['kept']).items():
+        require(path in files, f'Missing site file: {path}')
+        require(files[path] == digest, f'Changed site file without a review in configuration/site-files.json: {path}')
+    reviewed = SITE_FILES['files'].keys() | COLLECTION_FILES.keys() | reading_scripts(READING_SHELL).keys()
+    for path in sorted(written):
+        require(path not in SITE_FILES['kept'], f'Old address that is written again: {path}')
+        require(path in reviewed or path not in SEARCH_PATHS and not path.endswith(CODE), f'Style, script or search index without a review: {path}')
+
+
+def check_build(built, live):
+    """What the website uses comes from the build. A live file must not stand in for a missing one, unless "kept" names it."""
+    for path in SITE_FILES['files']:
+        require(path in built, f'Missing site file in the build: {path}')
+    for path in sorted(READING_SHELL.keys() | COLLECTION_ROOTS.keys()):
+        require(path in built, f'Missing reading page, history page or bibliography in the build: {path}')
+    check_reading_scripts(built)
+    for path, digest in COLLECTION_FILES.items():
+        require(built.get(path) == digest, f'Missing or unreviewed file of the history page or bibliography in the build: {path}')
+    # The market reports and their shared files are not part of the build and stay as they are.
+    others = {path for path in live.keys() - built.keys() - SITE_FILES['kept'].keys() if not path.startswith((*PREFIXES, SETTINGS['shared']['prefix']))}
+    require(not others, 'Missing live paths in the build: ' + ', '.join(sorted(others)))
 
 
 class StrictPage(HTMLParser):
@@ -1066,13 +1093,10 @@ def plan(api, source, patch=None, publish=False):
     files.update({path: file_digest(data) for path, data in assets.items()})
     for path in spec['delete']:
         del files[path]
-    check_site_files(files)
-    if source == 'build' and files.keys() & READING_SHELL.keys():
-        check_reading_scripts(files)
-    if source == 'build' and live.keys() & COLLECTION_FILES.keys():
-        check_collection_files(files)
+    check_site_files(files, assets)
+    if source == 'build':
+        check_build({path: file_digest(data) for path, data in local.items()}, live)
         for path in sorted(COLLECTION_ROOTS):
-            require(path in local, f'Missing history page or bibliography in the build: {path}')
             check_collection(path, local[path])
     preserve(live, files, functions, spec['delete'])
     payload = {'draft': not publish, 'async': False, 'files': files, 'functions': functions,

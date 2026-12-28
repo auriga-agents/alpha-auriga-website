@@ -1,6 +1,5 @@
 {
   "$schema": "./site-files.schema.json",
-  "since": "/projects.html",
   "files": {
     "/chatbot.js": "7385288a35f9db19567a295f659c4a8843dfa2bc",
     "/choices-utils.js": "491722871db35a1bf6d6b2fe8a1be73fb2b66315",
@@ -93,5 +92,6 @@
     "/site_libs/revealjs/plugin/zoom/zoom.js": "abc58f29017366aa98baa37e45743944ac00d5e9",
     "/styles.css": "5f8df6c2160e704ed8e841fd7ce3bb1fbd65db5e",
     "/survey.js": "7385288a35f9db19567a295f659c4a8843dfa2bc"
-  }
+  },
+  "kept": {}
 }

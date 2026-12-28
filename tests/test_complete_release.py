@@ -7,11 +7,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from tests import built
 from tests.test_deploy import NEW, Server, ZIPS
 from tools import deploy as d, pins
 
-BUILD = d.ROOT / '_site'
-LIVE = json.loads((d.ROOT / 'tests/live-files.json').read_bytes())
+BUILD = built.BUILD
+LIVE = json.loads((d.ROOT / 'releases/live-files.json').read_bytes())
 MARKUP = ('.html', '.md')
 
 
@@ -60,16 +61,20 @@ class ComputedTest(unittest.TestCase):
         (root / 'top.js').write_text('1')
         return root
 
-    def values(self, root):
+    def values(self, root, **more):
         shells = {'commit': 'none', 'reading': {'/one.html': '', '/de/one.html': ''}, 'collection': {}, 'scripts': {}}
-        return pins.compute(root, 'c' * 64, shells, {'files': {'/old.css': 'e' * 40, '/own.css': 'f' * 40}})
+        live = {'files': {'/old.css': 'e' * 40, '/own.css': 'f' * 40, '/one.html': 'f' * 40, d.PREFIXES[0] + 'index.html': 'f' * 40, **more}}
+        return pins.compute(root, 'c' * 64, live, d.SETTINGS, shells, {'files': {'/gone.css': 'f' * 40}, 'kept': {}})
 
     def test_values(self):
         root = self.site()
         shells, files = self.values(root)
         self.assertEqual(list(shells['scripts']), ['/top.js', 'a.js', 'lib/b.js'])
         self.assertEqual(shells['commit'], 'c' * 64)
-        self.assertEqual(files['files'], {'/old.css': 'e' * 40, '/own.css': d.file_digest(b'a {}'), '/de/own.css': d.file_digest(b'a {}')})
+        self.assertEqual(files, {'files': {'/own.css': d.file_digest(b'a {}'), '/de/own.css': d.file_digest(b'a {}')}, 'kept': {'/old.css': 'e' * 40}})
+        for page in ('/two.html', '/two.md'):
+            with self.assertRaisesRegex(ValueError, f'Live pages that the build does not have: {page}'):
+                self.values(root, **{page: 'f' * 40})
         with patch.object(d, 'READING_SHELL', shells['reading']):  # the planner reads a page in the same way
             d.shell_and_article('/one.html', (root / 'one.html').read_text().replace('{}', '{"name": "x"}').replace('Text', 'News'), shells['reading'])
             with self.assertRaisesRegex(d.Refusal, 'Unreviewed shell'):
@@ -86,8 +91,8 @@ class ComputedTest(unittest.TestCase):
             self.values(root)
 
 
-@unittest.skipUnless((BUILD / 'llms.txt').is_file(), 'needs the website build: bash build-all.sh')
-@unittest.skipIf(d.SHELLS['commit'] == 'none', 'the values are those of the finished files that are live')
+@built.build()
+@built.needs(d.SHELLS['commit'] != 'none', 'the values are those of the finished files that are live')
 class CompleteReleaseTest(unittest.TestCase):
     def setUp(self):
         build = patch.object(d, 'build_functions', return_value=('c' * 40, ZIPS.copy()))
@@ -105,7 +110,7 @@ class CompleteReleaseTest(unittest.TestCase):
         return Path(tmp.name)
 
     def test_the_values_are_those_of_this_build(self):
-        shells, files = pins.compute(BUILD, d.SHELLS['commit'], d.SHELLS, d.SITE_FILES)
+        shells, files = pins.compute(BUILD, d.SHELLS['commit'], LIVE, d.SETTINGS, d.SHELLS, d.SITE_FILES)
         self.assertEqual(shells, d.SHELLS)
         self.assertEqual(files, d.SITE_FILES)
 
@@ -148,7 +153,10 @@ class CompleteReleaseTest(unittest.TestCase):
 
     def test_a_missing_page_stops_it(self):
         for path, reason in (('about.html', 'Missing live paths.*about.html'), ('de/projects.html', 'Missing live paths.*de/projects.html'),
-                             ('bibliography.html', 'Missing history page or bibliography')):
+                             ('bibliography.html', 'history page or bibliography in the build: /bibliography.html'), ('meet.html', 'Missing reading page.*/meet.html'),
+                             ('survey.js', 'site file in the build: /survey.js'), ('de/search.json', 'site file .*: /de/search.json'),
+                             ('language-switch.js', 'reading script: /language-switch.js'), ('assets/library.css', 'in the build: /assets/library.css'),
+                             ('images/dione.webp', 'Missing live paths in the build: /images/dione.webp'), ('llms.txt', 'Missing live paths in the build: /llms.txt')):
             root = self.copy()
             (root / '_site' / path).unlink()
             with self.subTest(path=path), self.assertRaisesRegex(d.Refusal, reason):

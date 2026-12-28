@@ -20,7 +20,8 @@
       "additionalProperties": {
         "type": "string",
         "pattern": "^(?:[0-9a-f]{64})$"
-      }
+      },
+      "minProperties": 1
     },
     "collection": {
       "description": "The same for the history page and the bibliography.",
@@ -30,7 +31,8 @@
       "additionalProperties": {
         "type": "string",
         "pattern": "^(?:[0-9a-f]{64})$"
-      }
+      },
+      "minProperties": 1
     },
     "scripts": {
       "description": "SHA-1 of every script that the reading pages load, also by an import. A name without a slash at the start counts in the directory of each language.",
@@ -40,7 +42,8 @@
       "additionalProperties": {
         "type": "string",
         "pattern": "^(?:[0-9a-f]{40})$"
-      }
+      },
+      "minProperties": 1
     }
   },
   "required": [

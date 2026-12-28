@@ -1,19 +1,25 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Reviewed styles, scripts and search indexes of the live site",
+  "title": "Reviewed styles, scripts and search indexes of the website, and the old files that stay, computed by tools/pins.py",
   "type": "object",
   "properties": {
     "$schema": {
       "type": "string",
       "pattern": "^(?:.+)$"
     },
-    "since": {
-      "description": "The check counts for every site that has this page.",
-      "type": "string",
-      "pattern": "^(?:/[\\w./-]+)$"
-    },
     "files": {
-      "description": "Address of a file and the SHA-1 of its bytes, as Netlify lists it. A release that changes one of them names the new value in the same commit, after a review.",
+      "description": "Address of a style, script or search index of the build and the SHA-1 of its bytes, as Netlify lists it. The build itself must have it. A release that changes one of them names the new value in the same commit, after a review.",
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[0-9a-f]{40})$"
+      },
+      "minProperties": 1
+    },
+    "kept": {
+      "description": "Live files that no build writes any more. They stay unchanged, because an open window or a saved copy can still ask for the address. A later release can remove them.",
       "type": "object",
       "properties": {},
       "required": [],
@@ -25,8 +31,8 @@
   },
   "required": [
     "$schema",
-    "since",
-    "files"
+    "files",
+    "kept"
   ],
   "additionalProperties": false
 }

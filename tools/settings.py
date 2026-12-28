@@ -13,7 +13,7 @@ import re
 
 TYPES = {'object': dict, 'array': list, 'string': str, 'integer': int, 'number': (int, float)}
 NOTES = {'$schema', 'title', 'description'}
-KEYWORDS = NOTES | {'type', 'properties', 'required', 'additionalProperties', 'items', 'minItems', 'minimum', 'pattern'}
+KEYWORDS = NOTES | {'type', 'properties', 'required', 'additionalProperties', 'items', 'minItems', 'minProperties', 'minimum', 'pattern'}
 
 
 class ConfigurationError(ValueError):
@@ -41,6 +41,7 @@ def check(value, schema, where):
     require(isinstance(value, TYPES[schema['type']]) and not isinstance(value, bool), f'{where} must be of type {schema["type"]}')
     if isinstance(value, dict):
         known, others = schema['properties'], schema['additionalProperties']
+        require('minProperties' not in schema or len(value) >= schema['minProperties'], f'Too few entries: {where}')
         for key in schema['required']:
             require(key in value, f'Missing key: {where}.{key}')
         for key, item in value.items():
