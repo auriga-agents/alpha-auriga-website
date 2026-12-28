@@ -30,6 +30,7 @@
       "status": 202,
       "text": "The function has answered."
     },
+    "file": "/api/probe/openapi.json",
     "refusal": {
       "status": 405,
       "text": "The function has refused the method."

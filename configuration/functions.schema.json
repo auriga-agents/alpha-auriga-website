@@ -142,13 +142,19 @@
             "text"
           ],
           "additionalProperties": false
+        },
+        "file": {
+          "description": "File of the draft that the function asks for, at the address of the request",
+          "type": "string",
+          "pattern": "^(?:/[a-z0-9]+(?:[/._-][a-z0-9]+)*)$"
         }
       },
       "required": [
         "method",
         "headers",
         "answer",
-        "refusal"
+        "refusal",
+        "file"
       ],
       "additionalProperties": false
     },

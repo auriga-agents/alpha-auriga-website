@@ -19,6 +19,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 import zipfile
 
 from tests import test_literals as literals
@@ -279,7 +280,8 @@ class PackedTest(unittest.TestCase):
         if file.exists():
             self.assertEqual(SETTINGS['version']['answer']['body']['version'], file.read_text().strip())
 
-    def test_no_header_starts_a_record_of_the_requests(self):
+    def server(self):
+        """The address of a server on this computer, and the paths that it was asked for."""
         hits = []
 
         class Server(http.server.BaseHTTPRequestHandler):
@@ -296,7 +298,10 @@ class PackedTest(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        address = f'127.0.0.1:{server.server_port}'
+        return f'127.0.0.1:{server.server_port}', hits
+
+    def test_no_header_starts_a_record_of_the_requests(self):
+        address, hits = self.server()
         request = {'method': 'GET', 'url': 'https://example.org/', 'headers': {'x-nf-enable-otel': '1', 'X-NF-Enable-Otel': '1'}}
 
         def run(directory):
@@ -319,10 +324,18 @@ class PackedTest(unittest.TestCase):
         packages, receipt = self.pack('draft', self.host)
         self.assertEqual(set(packages), set(PACKER['draft']))
         self.assertEqual(len({*packages.values(), *self.packages.values()}), 3)
-        requests = [{'method': m, 'url': 'https://example.org/api/probe', 'headers': {}} for m in ('POST', 'GET')]
-        for name, status in (('probe_route', [202, 405]), ('probe_schedule', [200, 200])):
+        address, hits = self.server()
+        requests = [{'method': m, 'url': f'http://{address}/api/probe', 'headers': {}} for m in ('POST', 'GET')]
+        # Only the accepted method asks for the file. A route that also took the file would otherwise call itself for ever.
+        for name, status, asked in (('probe_route', [202, 405], [SETTINGS['probeRoute']['file']]), ('probe_schedule', [200, 200], [])):
+            hits.clear()
             found, written = self.call(self.unpacked(name, packages[name]), requests)
-            self.assertEqual(([a['status'] for a in found['answers']], written), (status, b''))
+            self.assertEqual(([a['status'] for a in found['answers']], written, hits), (status, b'', asked))
+            timing = [a['headers'].get('x-nf-fetch-timing') for a in found['answers']]
+            self.assertEqual([bool(t) for t in timing], [bool(asked), False])
+            if asked:
+                self.assertEqual(json.loads(found['answers'][0]['body'])['file'], 200)
+                self.assertTrue(timing[0][0].startswith(f'{address};'), timing)
 
     def test_the_sandbox(self):
         """The same small program reads, writes and connects outside, and can do nothing of it inside."""
@@ -368,10 +381,20 @@ class ResultTest(unittest.TestCase):
 
     def test_two_runs_must_be_equal(self):
         runs = iter([({'x': b'1'}, {}), ({'x': b'2'}, {})])
-        before, packer.build = packer.build, lambda *_: next(runs)
-        self.addCleanup(setattr, packer, 'build', before)
+        self.enterContext(patch.object(packer, 'build', lambda *_: next(runs)))
         with self.assertRaisesRegex(packer.Refusal, 'other bytes'):
             packer.pack(CONFIGURATION, 'HEAD', {}, 'live')
+
+    def test_the_program_is_the_one_of_the_commit(self):
+        """The receipt names the commit, so a changed packer must not write one."""
+        git = packer.git
+        for name in ('tools/pack_functions.py', 'tools/settings.py'):
+            def other(*args, name=name):
+                return git(*args) + (b'# changed' if args[0] == 'show' and args[1].endswith(':' + name) else b'')
+            with self.subTest(name=name), patch.object(packer, 'git', other), patch.object(packer, 'build') as build:
+                with self.assertRaisesRegex(packer.Refusal, f'{name} is not the one of the commit'):
+                    packer.pack(CONFIGURATION, 'HEAD', {}, 'live')
+                build.assert_not_called()
 
 
 if __name__ == '__main__':

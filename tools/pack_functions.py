@@ -184,6 +184,13 @@ def git(*args):
     return subprocess.run(['git', '-C', ROOT, *args], check=True, capture_output=True).stdout
 
 
+def check_program(commit):
+    """The receipt names the commit, so the files that decide about the bytes must be those of the commit."""
+    for file in (Path(__file__).resolve(), Path(settings.__file__).resolve()):
+        name = file.relative_to(ROOT)
+        require(git('show', f'{commit}:{name}') == file.read_bytes(), f'{name} is not the one of the commit')
+
+
 def build(configuration, commit, host, kind):
     """Install and pack in a new directory with the files of the commit."""
     place = configuration.resolve().relative_to(ROOT)
@@ -222,6 +229,7 @@ def build(configuration, commit, host, kind):
 def pack(configuration, commit, host, kind):
     """The packages of the functions for the live site ('live') or only for a draft ('draft'), and their receipt."""
     commit = git('rev-parse', '--verify', f'{commit}^{{commit}}').decode().strip()
+    check_program(commit)
     packages, receipt = build(configuration, commit, host, kind)
     require(build(configuration, commit, host, kind)[0] == packages, 'The second run gave other bytes')
     return packages, {'commit': commit, 'for': kind, **receipt}
