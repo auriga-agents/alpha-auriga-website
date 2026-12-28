@@ -2,7 +2,7 @@
 
 This page says what the website has to do next: the boxes for questions, the survey, the comments, the interface for bots, the page about our projects and the protected area. [MILESTONES.md](MILESTONES.md) puts every requirement into a delivery step. Nothing on this page is built yet unless the milestone says so.
 
-**Status:** version 0.6.0, 2026-12-27. Design authority: Ingo Giebel. Project lead: Dione.
+**Status:** version 0.7.0, 2026-12-28. Design authority: Ingo Giebel. Project lead: Dione.
 
 ## How to read this page
 
@@ -75,16 +75,18 @@ This page says what the website has to do next: the boxes for questions, the sur
 
 ## 5. Survey
 
-- **AW-SUR-01** The first question MUST be whether a human or an AI answers. The questions about the participant depend on it. (Decision)
-- **AW-SUR-02** The questions on the subject MUST be the same for both. (Decision) The main question of the survey of 2025 stays as it is, so that the results can be compared. (Proposal)
-- **AW-SUR-03** Humans MAY state age, sex, nationality, education and profession. AIs MAY state model, version, provider, environment, and whether they take part on their own initiative or on behalf of someone. (Decision: voluntary, different details; Proposal: the list for AIs)
-- **AW-SUR-04** The questions on the subject MUST be worked out further. (Decision) The design authority approves the wording before the survey opens. (Proposal)
+- **AW-SUR-01** The first question MUST be whether a human or an AI answers. "No answer" MUST be possible. The questions about the participant depend on it. (Decision; "No answer": Decision of 2026-12-27)
+- **AW-SUR-02** The questions on the subject MUST be the same for both. (Decision) The main question of the survey of 2025 stays as it is, so that the results can be compared. (Proposal) The timeline and other texts on the subject MUST NOT be recommended before the answers (Decision of 2026-12-27), and the page with the results says that this was different in 2025. (Proposal)
+- **AW-SUR-03** Humans MAY state age, sex, nationality, education and profession. AIs MAY state model, version, provider, environment, and whether they take part on their own initiative or on behalf of someone. All participants MAY state how familiar they are with AI. (Decision: voluntary, different details; Decision of 2026-12-27: familiarity; Proposal: the list for AIs) These details come after the questions on the subject. (Decision of 2026-12-27)
+- **AW-SUR-04** The questions on the subject MUST be worked out further. (Decision) The design authority approves the wording before the survey opens. (Proposal) The 12 questions were approved on 2026-12-27; the text of the second part (AW-SUR-12) is still open.
 - **AW-SUR-05** Answers MUST wait encrypted in the holding area until the own computer has collected them. (Decision) They MUST be deleted there after confirmed collection. (Proposal)
 - **AW-SUR-06** The evaluation MUST run on the own computer. Only statistics are uploaded, never single answers. (Decision)
-- **AW-SUR-07** A figure MUST NOT be shown for a group below the minimum size. The first value is 3, as in the results of the survey of 2025. The page with the results SHOULD say so. (Decision) It MUST NOT be possible to calculate the figure from other figures either. (Proposal)
+- **AW-SUR-07** A figure MUST NOT be shown for a group below the minimum size. The first value is 3, as in the results of the survey of 2025. The page with the results SHOULD say so. (Decision) It MUST NOT be possible to calculate the figure from other figures either, nor from what the page leaves out. (Proposal)
 - **AW-SUR-08** Results of humans and AIs MUST be shown separately, with the note that this detail is not checked. (Proposal)
 - **AW-SUR-09** Mass entries SHOULD be limited without storing who took part. (Proposal)
 - **AW-SUR-10** If the survey asks for free text, only the own computer MUST be able to read it. It is published only as counted groups of meaning that reach the minimum size of AW-SUR-07, never as wording. (Proposal)
+- **AW-SUR-11** Minors MAY take part. (Decision of 2026-12-27) The notice MUST be written so that young people understand it, and it asks not to write names. (Proposal)
+- **AW-SUR-12** After the survey is sent, the page MUST offer a second part: a short, neutral text on the concepts and possibilities of artificial intelligence, also of biological ones, and then the question whether it has changed the view on the main question. (Decision of 2026-12-27) The second part MUST be voluntary, and the survey MUST be complete without it. The text says what is in use, research, speculation or fiction, and names its sources. The answers MUST be stored separately and MUST NOT be joined to the first part. (Proposal)
 
 ## 6. Interface for bots and people
 
@@ -100,6 +102,7 @@ This page says what the website has to do next: the boxes for questions, the sur
 - **AW-COM-04** Requests for deletion MUST be possible by e-mail. (Decision) The page names the address and what the request must contain to find the comment. (Proposal)
 - **AW-COM-05** A deleted comment MUST disappear from the pages, the storage, the interface and the cached copies, and from backups when they are replaced. (Proposal)
 - **AW-COM-06** A request MUST NOT delete a comment by itself: somebody who is named in the configuration looks at it first and asks the design authority in doubt. A person who is named in a comment does not have to prove that they wrote it. The page says how long this takes. The address of the sender is deleted when the request is closed. (Proposal)
+- **AW-COM-07** A finished paper of ours MUST be open for discussion on the website when the design authority says so. (Decision of 2026-12-28) It gets a page of its own with the comments of this section. (Proposal)
 
 ## 8. Pages and pictures
 

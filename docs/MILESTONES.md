@@ -32,7 +32,8 @@ W1 is done: the portrait is live since 2026-12-26, the page about our projects a
 **W2**
 
 - A test answer from the page and one from the interface arrive on the own computer. The holding area never had readable contents and is empty afterwards.
-- A group below the minimum size does not appear and cannot be calculated from other figures.
+- A group below the minimum size does not appear and cannot be calculated from everything that is published, also not from what is missing. Nor does an answer become certain for somebody who knows only their own.
+- The second part of the survey arrives as a message of its own, and nothing that is stored joins it to the first part.
 - The survey asks first whether a human or an AI answers, and the questions about the participant follow the answer. Results of humans and of AIs are shown separately, with the note that this detail is not checked.
 - Nothing but statistics leaves the own computer.
 - A changed page is noticed within the configured time, the inputs close, and the alarm reaches the design authority and the project lead.
