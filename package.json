@@ -11,10 +11,6 @@
   "author": "",
   "license": "ISC",
   "type": "module",
-  "dependencies": {
-    "@panva/hpke-noble": "1.1.9",
-    "hpke": "1.1.10"
-  },
   "devDependencies": {
     "easymde": "^2.20.0",
     "marked": "^15.0.0",

@@ -1,9 +1,9 @@
-"""Make the script that seals and sends an entry of the survey: ts/seal.ts, its libraries and the settings in one file.
+"""Make the script that seals and sends an entry of the survey: its source, its libraries and the settings in one file.
 
-python3 -m tools.seal_script CONFIGURATION OUTPUT
+python3 -m tools.seal_script CONFIGURATION
 
-It needs npm ci in the main directory (the libraries) and in functions/ (the program that puts them together), both with
---ignore-scripts. The same sources give the same bytes.
+The finished script lies in the repository, because the publisher cannot make it. A test makes it again and compares.
+This needs npm ci --ignore-scripts in functions/. The same sources give the same bytes.
 """
 
 import argparse
@@ -15,7 +15,7 @@ import sys
 from tools import settings
 
 ROOT = Path(__file__).resolve().parents[1]
-KEYS = ('survey', 'format', 'keyId', 'infoPrefix', 'sealingKey', 'paddedBytes', 'apiPath', 'answersPath', 'requestSeconds', 'replies')
+KEYS = ('survey', 'format', 'keyId', 'infoPrefix', 'sealingKey', 'paddedBytes', 'apiPath', 'answersPath', 'requestSeconds', 'replies', 'unsealed')
 
 
 def script(configuration):
@@ -31,9 +31,9 @@ def script(configuration):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('configuration', type=Path)
-    parser.add_argument('output', type=Path)
     given = parser.parse_args()
     try:
-        given.output.write_bytes(script(given.configuration))
+        data = script(given.configuration)
+        (ROOT / settings.read(given.configuration)['sealScript']['output']).write_bytes(data)
     except (settings.ConfigurationError, OSError, subprocess.CalledProcessError) as error:
         sys.exit(f'Refused: {error}')

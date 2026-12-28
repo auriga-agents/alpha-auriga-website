@@ -38,7 +38,10 @@ const codeOf = async (settings: Settings, store: Store, day: string, ip: string)
   return firstBits(new Uint8Array(await crypto.subtle.sign("HMAC", key, encode(network))), settings.codeBits)
 }
 
-/** Counts a message for its network and for the whole survey. Gives the limit that is reached, or "busy". */
+/**
+ * Counts a message for its network and for the whole survey. Gives the limit that is reached, or "busy".
+ * If the counters of the whole survey are busy, the message still counts for its network, also at each further try.
+ */
 export const countMessage = async (settings: Settings, store: Store, day: string, ip: string) => {
   const {names, dayLimit, dayTotal, totalParts} = settings
   const network = await count(settings, store, `${names.network}/${day}/${await codeOf(settings, store, day, ip)}`, dayLimit)

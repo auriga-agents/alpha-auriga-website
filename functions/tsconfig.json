@@ -12,5 +12,5 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src/**/*.ts", "survey/**/*.ts"]
+  "include": ["src/**/*.ts", "survey/**/*.ts", "page/**/*.ts"]
 }

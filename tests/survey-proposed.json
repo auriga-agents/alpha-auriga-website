@@ -1,4 +1,8 @@
 {
+  "counterTries": 20,
+  "dayLimit": 120,
+  "burstLimit": 60,
+  "unsealed": "outdated",
   "answersPath": "answers",
   "answersMethod": "POST",
   "messageType": "application/json",
@@ -18,9 +22,9 @@
   },
   "replies": {
     "arrived": {"status": 202, "body": {"result": "arrived"}, "page": "arrived"},
-    "form": {"status": 400, "body": {"result": "form"}, "page": "again"},
-    "method": {"status": 405, "body": {"result": "method"}, "page": "again"},
-    "size": {"status": 413, "body": {"result": "size"}, "page": "again"},
+    "form": {"status": 400, "body": {"result": "form"}, "page": "outdated"},
+    "method": {"status": 405, "body": {"result": "method"}, "page": "outdated"},
+    "size": {"status": 413, "body": {"result": "size"}, "page": "outdated"},
     "network": {"status": 429, "body": {"limit": "network"}, "page": "network"},
     "survey": {"status": 429, "body": {"limit": "survey"}, "page": "survey"},
     "pause": {"status": 429, "body": {}, "page": "pause"},
@@ -29,7 +33,8 @@
     "again": {"status": 503, "body": {"result": "again"}, "page": "again"}
   },
   "sealScript": {
-    "source": "ts/seal.ts",
+    "source": "functions/page/seal.ts",
+    "output": "assets/seal.js",
     "bundler": "functions/node_modules/.bin/esbuild",
     "arguments": [
       "--bundle",

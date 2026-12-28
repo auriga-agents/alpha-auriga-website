@@ -8,23 +8,24 @@ import {createRequire} from 'node:module'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {AEAD_AES_256_GCM, CipherSuite, KDF_HKDF_SHA256} from 'hpke'
-import {KEM_MLKEM768_X25519} from '@panva/hpke-noble'
 import {takeAnswers} from '../functions/survey/answers.ts'
 
 let chromium
 try { ({chromium} = createRequire(import.meta.url)('playwright')) } catch { /* reported as skipped below */ }
-const skip = existsSync('functions/node_modules/.bin/esbuild') ? false : 'needs npm ci in functions/'
+const skip = existsSync('functions/node_modules/hpke') ? false : 'needs npm ci in functions/'
+// The libraries belong to functions/, not to the website.
+const library = name => import(pathToFileURL(createRequire(new URL('../functions/package.json', import.meta.url)).resolve(name)))
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url)))
-const SETTINGS = {...read('./survey-proposed.json'), ...read('../configuration/survey-2027.json')}
-const {replies, page: {results}} = SETTINGS
-const suite = new CipherSuite(KEM_MLKEM768_X25519, KDF_HKDF_SHA256, AEAD_AES_256_GCM)
+const SETTINGS = {...read('../configuration/survey-2027.json'), ...read('./survey-proposed.json')}
+const {replies} = SETTINGS, results = {...SETTINGS.page.results, outdated: {}}  // the page learns it with outdated.patch
 const ENTRY = {id: '75de4092-0000-4000-8000-000000000000', part: 1, language: 'de', kind: 'human', details: {}, answers: {reason: 'Ünïcode ✓ 🙂'}}
-let dir, pair, send
+let dir, pair, send, suite
 
 before(async () => {
   if (skip) return
   dir = mkdtempSync(join(tmpdir(), 'seal-'))
+  const {AEAD_AES_256_GCM, CipherSuite, KDF_HKDF_SHA256} = await library('hpke'), {KEM_MLKEM768_X25519} = await library('@panva/hpke-noble')
+  suite = new CipherSuite(KEM_MLKEM768_X25519, KDF_HKDF_SHA256, AEAD_AES_256_GCM)
   pair = await suite.GenerateKeyPair(true)
   const key = Buffer.from(await suite.SerializePublicKey(pair.publicKey)).toString('base64url')
   execFileSync('python3', ['-c', 'import sys\nfrom pathlib import Path\nfrom tests.test_survey_functions import configuration\nfrom tools import seal_script\n' +
@@ -82,6 +83,25 @@ test('the same entry is sealed once, another one again', {skip}, async t => {
   assert.equal(new Set(asked.map(({options}) => options.body)).size, 1)
   await send({...ENTRY})
   assert.notEqual(asked[3].options.body, asked[0].options.body)
+})
+
+test('two sends of one entry at once are one message', {skip}, async t => {
+  const asked = network(t, reply('arrived')), entry = {...ENTRY}
+  await Promise.all([send(entry), send(entry), send(entry)])
+  assert.equal(asked.length, 3)
+  assert.equal(new Set(asked.map(({options}) => options.body)).size, 1)
+})
+
+test('what cannot be sealed is not sent, and can be tried again', {skip}, async t => {
+  const asked = network(t, reply('arrived')), entry = {...ENTRY}
+  const subtle = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(crypto), 'subtle')
+  Object.defineProperty(crypto, 'subtle', {value: undefined, configurable: true})
+  try {
+    assert.deepEqual(await Promise.all([send(entry), send(entry)]), [{result: 'outdated'}, {result: 'outdated'}])
+  } finally { delete crypto.subtle }
+  assert.equal(crypto.subtle, subtle.get.call(crypto))
+  assert.equal(asked.length, 0)
+  assert.equal((await send(entry)).result, 'arrived')
 })
 
 test('each answer of the function and of Netlify has its result', {skip}, async t => {

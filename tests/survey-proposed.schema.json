@@ -1,6 +1,23 @@
 {
   "type": "object",
   "properties": {
+    "counterTries": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "dayLimit": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "burstLimit": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "unsealed": {
+      "description": "Result for the page when an entry cannot be sealed; one of page.results",
+      "type": "string",
+      "pattern": "^(?:[A-Za-z]+)$"
+    },
     "answersPath": {
       "description": "Below apiPath: the address that takes entries",
       "type": "string",
@@ -419,6 +436,11 @@
             "type": "string",
             "pattern": "^(?:[A-Za-z]+)$"
           }
+        },
+        "output": {
+          "description": "The finished script, in the repository as soon as there is a key",
+          "type": "string",
+          "pattern": "^(?:[a-z/.-]+)$"
         }
       },
       "required": [
@@ -427,12 +449,17 @@
         "arguments",
         "name",
         "notice",
-        "needs"
+        "needs",
+        "output"
       ],
       "additionalProperties": false
     }
   },
   "required": [
+    "counterTries",
+    "dayLimit",
+    "burstLimit",
+    "unsealed",
     "answersPath",
     "answersMethod",
     "messageType",

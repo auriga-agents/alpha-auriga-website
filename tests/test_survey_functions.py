@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIGURATION = ROOT / 'configuration/survey-2027.json'
 PROPOSED = ROOT / 'tests/survey-proposed.json'  # until these settings are in the configuration
 KEY = 'A' * 1621 + 'Q'
-CODE = ('tools/seal_script.py', 'ts/seal.ts', *(str(p.relative_to(ROOT)) for p in sorted((ROOT / 'functions/survey').glob('*.ts'))))
-PACKED = (ROOT / 'functions/node_modules/.bin/esbuild').exists() and (ROOT / 'node_modules/hpke').exists()
+CODE = ('tools/seal_script.py', 'functions/page/seal.ts', *(str(p.relative_to(ROOT)) for p in sorted((ROOT / 'functions/survey').glob('*.ts'))))
+PACKED = (ROOT / 'functions/node_modules/.bin/esbuild').exists() and (ROOT / 'functions/node_modules/hpke').exists()
 
 
 def configuration(directory, **changes):
@@ -28,7 +28,7 @@ def configuration(directory, **changes):
     schema['required'] = list(schema['properties'])
     (Path(directory) / 'schema.json').write_text(json.dumps(schema))
     file = Path(directory) / 'survey.json'
-    file.write_text(json.dumps(more | config | {'$schema': 'schema.json', 'sealingKey': KEY} | changes))
+    file.write_text(json.dumps(config | more | {'$schema': 'schema.json', 'sealingKey': KEY} | changes))
     return file
 
 
@@ -48,25 +48,25 @@ class SettingsTest(unittest.TestCase):
 
     def test_the_types(self):
         if not PACKED:
-            self.skipTest('needs npm ci here and in functions/')
-        for command in (['node_modules/.bin/tsc', '-p', 'tsconfig.json', '--noEmit'], ['functions/node_modules/.bin/tsc', '-p', 'functions']):
-            done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-            self.assertEqual((done.returncode, done.stdout), (0, ''))
+            self.skipTest('needs npm ci in functions/')
+        done = subprocess.run(['functions/node_modules/.bin/tsc', '-p', 'functions'], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual((done.returncode, done.stdout), (0, ''))
 
     def test_exactly_the_libraries_of_the_design(self):
-        package, lock = settings.read(ROOT / 'package.json'), settings.read(ROOT / 'package-lock.json')['packages']
-        self.assertEqual(package['dependencies'], {'@panva/hpke-noble': '1.1.9', 'hpke': '1.1.10'})
+        package, lock = settings.read(ROOT / 'functions/package.json')['devDependencies'], settings.read(ROOT / 'functions/package-lock.json')['packages']
+        self.assertEqual({name: package.get(name) for name in ('@panva/hpke-noble', 'hpke')}, {'@panva/hpke-noble': '1.1.9', 'hpke': '1.1.10'})
         self.assertEqual(lock['node_modules/@noble/post-quantum']['version'], '0.7.1')
-        self.assertEqual({name.split('node_modules/')[-1] for name, entry in lock.items() if name and not entry.get('dev')},
-                         {'hpke', '@panva/hpke-noble', '@noble/post-quantum', '@noble/curves', '@noble/hashes', '@noble/ciphers'})
+        self.assertEqual({name.split('node_modules/')[-1] for name in lock if '/@noble/' in name}, {f'@noble/{name}' for name in ('post-quantum', 'curves', 'hashes', 'ciphers')})
+        # The publisher of the pages installs the packages of the website without a network. It needs none of these.
+        self.assertNotIn('hpke', (ROOT / 'package-lock.json').read_text())
 
     def test_the_results_are_those_of_the_page(self):
         page, more = settings.read(CONFIGURATION)['page'], settings.read(PROPOSED)
-        results = {reply['page'] for reply in more['replies'].values()} | {page['returns'], page['unclear']}
-        self.assertEqual(results, set(page['results']))
+        results = {reply['page'] for reply in more['replies'].values()} | {page['returns'], page['unclear'], more['unsealed']}
+        self.assertEqual(results, set(page['results']) | {'outdated'})  # the page learns it with outdated.patch
 
 
-@unittest.skipUnless(PACKED, 'needs npm ci here and in functions/')
+@unittest.skipUnless(PACKED, 'needs npm ci in functions/')
 class ScriptTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -79,6 +79,25 @@ class ScriptTest(unittest.TestCase):
         self.assertIn(settings.read(PROPOSED)['sealScript']['notice'], script)
         self.assertIn('Paul Miller', script)
         self.assertLess(len(script), 80_000)
+
+    def test_the_finished_script_is_the_one_of_its_sources(self):
+        """With the key in the configuration the script lies in the repository. Without a key there must be none."""
+        config, more = settings.read(CONFIGURATION), settings.read(PROPOSED)
+        self.check_finished(ROOT / more['sealScript']['output'], config['sealingKey'])
+
+    def check_finished(self, file, key):
+        self.assertEqual(file.exists(), bool(key), 'python3 -m tools.seal_script makes it')
+        if key:
+            self.assertEqual(file.read_bytes(), seal_script.script(configuration(self.tmp, sealingKey=key)))
+
+    def test_an_old_script_is_noticed(self):
+        file = self.tmp / 'seal.js'
+        self.check_finished(file, '')
+        file.write_bytes(seal_script.script(configuration(self.tmp)))
+        self.check_finished(file, KEY)
+        for key in ('', KEY.replace('A', 'B', 1)):
+            with self.subTest(key=key[:1]), self.assertRaises(AssertionError):
+                self.check_finished(file, key)
 
     def test_without_a_key_there_is_no_script(self):
         with self.assertRaisesRegex(settings.ConfigurationError, 'needs the setting sealingKey'):

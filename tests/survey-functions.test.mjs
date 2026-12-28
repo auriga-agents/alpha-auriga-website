@@ -193,14 +193,14 @@ test('the same message many times at once is stored once', async () => {
 })
 
 test('50 parallel requests at the limit of a network', async () => {
-  for (const counterTries of [SETTINGS.counterTries, 200]) {
-    const {store, send} = await world({counterTries})
+  for (const counterTries of [5, SETTINGS.counterTries, 200]) {
+    const {store, send, settings: {dayLimit}} = await world({counterTries, dayLimit: 40})
     const answers = await Promise.all(Array.from({length: 50}, () => send()))
     const found = counts(answers), arrived = found['202 arrived'] ?? 0
     assert.equal(arrived, store.under('entry').length)
-    assert.ok(arrived <= SETTINGS.dayLimit && store.sum('network') <= SETTINGS.dayLimit, JSON.stringify(found))
+    assert.ok(arrived <= dayLimit && store.sum('network') <= dayLimit, JSON.stringify(found))
     assert.equal(arrived + (found['429 network'] ?? 0) + (found['503 again'] ?? 0), 50, JSON.stringify(found))
-    if (counterTries === 200) assert.deepEqual(found, {'202 arrived': SETTINGS.dayLimit, '429 network': 50 - SETTINGS.dayLimit})
+    if (counterTries === 200) assert.deepEqual(found, {'202 arrived': dayLimit, '429 network': 50 - dayLimit})
   }
 })
 

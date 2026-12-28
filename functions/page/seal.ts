@@ -1,15 +1,17 @@
 // Seals an entry of the survey on the device of the visitor and sends it. Only the own computer can open it.
-// tools/seal_script.py puts this file, its libraries and the settings into one script.
+// tools/seal_script.py puts this file, its libraries and the settings into one script. It is not in ts/, because the
+// compiler of the website cannot do that and would write a second script of this name.
 
 import {AEAD_AES_256_GCM, CipherSuite, KDF_HKDF_SHA256} from "hpke"
 import {KEM_MLKEM768_X25519} from "@panva/hpke-noble"
-import type {Entry, Send, Sent} from "./survey-2027.js"
 
+/** What the page gets: one of its results, and for a limit the time of the next try. */
+type Sent = {result: string, retryAt?: number | null}
 type Reply = {status: number, body: Record<string, string>, page: string}
 declare const SURVEY: Readonly<{
   survey: string, format: number, keyId: string, infoPrefix: string, sealingKey: string, paddedBytes: number,
   apiPath: string, answersPath: string, requestSeconds: number, replies: Record<string, Reply>,
-  tooLong: string, unclear: string
+  tooLong: string, unclear: string, unsealed: string
 }>
 
 const {survey, format, keyId} = SURVEY
@@ -28,7 +30,7 @@ const seal = async (text: Uint8Array) => {
 }
 
 // One message for each entry: whoever sends again sends the same bytes. It is gone when the page forgets the entry.
-const messages = new WeakMap<Entry, string>()
+const messages = new WeakMap<object, Promise<string>>()
 
 const read = async (answer: Response): Promise<Sent> => {
   let body: Record<string, unknown> = {}
@@ -39,21 +41,28 @@ const read = async (answer: Response): Promise<Sent> => {
     reply.status === answer.status && Object.entries(reply.body).every(([name, value]) => body[name] === value))
   if (!known) return {result: SURVEY.unclear}
   const wait = answer.headers.get("retry-after")
-  return {result: known.page, retryAt: wait && Date.now() + Number(wait) * 1000}
+  return {result: known.page, retryAt: wait === null ? wait : Date.now() + Number(wait) * 1000}
 }
 
-export const send: Send = async entry => {
+export const send = async (entry: object): Promise<Sent> => {
   let message = messages.get(entry)
   if (!message) {
     const text = encode(JSON.stringify(entry))
     if (text.length > SURVEY.paddedBytes) return {result: SURVEY.tooLong}
-    message = await seal(text)
-    messages.set(entry, message)
+    message = seal(text)
+    messages.set(entry, message)  // the promise, so that a second call at the same time does not seal again
+  }
+  let body
+  try {
+    body = await message
+  } catch {
+    messages.delete(entry)
+    return {result: SURVEY.unsealed}
   }
   let answer
   try {
     answer = await fetch(`${SURVEY.apiPath}/${SURVEY.answersPath}`, {
-      method: "POST", headers: {"content-type": "application/json"}, body: message,
+      method: "POST", headers: {"content-type": "application/json"}, body,
       credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", redirect: "error",
       signal: AbortSignal.timeout(SURVEY.requestSeconds * 1000),
     })
