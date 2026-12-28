@@ -36,9 +36,7 @@ func TestSameStates(t *testing.T) {
 			case "resolve":
 				r.State = "accepted"
 			}
-			if r.Action != "resolve" { // tools/deploy.py does not know these fields yet, and they change nothing
-				r.Good, r.Settings, r.Despite = pick("", "x"), pick("", "x"), pick("", "x")
-			}
+			r.Print, r.Good, r.Manifest, r.Settings, r.Despite = pick("", "p", "q"), pick("", "x", "y"), pick("", "m"), pick("", "s"), pick("", "f")
 			journal = append(journal, r)
 		}
 		journals = append(journals, journal)
@@ -46,7 +44,7 @@ func TestSameStates(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "journals.json")
 	check(os.WriteFile(file, must(json.Marshal(journals)), 0o600))
 	python := exec.Command("python3", "-B", "-c", `import json, sys; sys.path.insert(0, sys.argv[1]); from tools import deploy
-names = 'tool', 'action', 'state', 'deploy', 'previous'
+names = 'tool', 'action', 'state', 'deploy', 'previous', 'fingerprint', 'good', 'manifest', 'settings', 'despite'
 print(json.dumps([['|'.join(entry.get(name) or '' for name in names) for entry in deploy.operations(journal)] for journal in json.load(open(sys.argv[2]))]))`, must(filepath.Abs("../..")), file)
 	python.Stderr = os.Stderr
 	var theirs [][]string
@@ -54,7 +52,7 @@ print(json.dumps([['|'.join(entry.get(name) or '' for name in names) for entry i
 	for i, journal := range journals {
 		ours := []string{}
 		for _, r := range operations(journal) {
-			ours = append(ours, strings.Join([]string{r.Tool, r.Action, r.State, r.Deploy, r.Previous}, "|"))
+			ours = append(ours, strings.Join([]string{r.Tool, r.Action, r.State, r.Deploy, r.Previous, r.Print, r.Good, r.Manifest, r.Settings, r.Despite}, "|"))
 		}
 		if !slices.Equal(ours, theirs[i]) {
 			t.Fatalf("%+v\nsitepub:         %q\ntools/deploy.py: %q", journal, ours, theirs[i])
@@ -65,7 +63,6 @@ print(json.dumps([['|'.join(entry.get(name) or '' for name in names) for entry i
 // A line with a state that the table does not have stops both programs.
 func TestUnknownState(t *testing.T) {
 	w := &stateWorld{world: newWorld(t), wait: "1h", name: "unknown state"}
-	private(filepath.Join(w.dir, "home/.openclaw/secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
 	w.commit(finished())
 	for _, line := range []string{`{"tool":"sitepub","action":"publish","state":"done"}`, `{"tool":"tools/deploy.py","action":"move","state":"live"}`} {
 		private(filepath.Join(w.dir, "state", settings.State.Journal), line+"\n")
@@ -86,7 +83,6 @@ func TestRefusedAnswer(t *testing.T) {
 			"no form of an ID": {"id": "../x", "site_id": siteID, "state": "ready", "context": "production"},
 		} {
 			w := &stateWorld{world: newWorld(t), wait: "0s", name: tool + ", " + name}
-			private(filepath.Join(w.dir, "home/.openclaw/secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
 			w.commit(finished())
 			args, creates := watchArgs, 0
 			if tool == overlayTool {

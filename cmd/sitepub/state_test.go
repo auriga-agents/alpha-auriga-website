@@ -138,8 +138,8 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 	}()
 	var cmd *exec.Cmd
 	host := w.file("host.json")
+	w.set("times", "unclearWait", w.wait)
 	if tool == settings.State.PageTool {
-		w.set("times", "unclearWait", w.wait)
 		if !child {
 			return w.run(args...)
 		}
@@ -149,11 +149,8 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 	} else {
 		w.write()
 		root := must(filepath.Abs("../.."))
-		if args[0] != "plan" {
-			args = append(slices.Clone(args), "--host", host)
-		}
-		cmd = exec.Command("python3", append([]string{filepath.Join(root, "cmd/sitepub/testdata/overlay_tool.py"), root, strings.TrimPrefix(w.netlify.URL, "http://"), w.wait}, args...)...)
-		cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + filepath.Join(w.dir, "home"), "TEST_PACKAGES=" + filepath.Join(w.dir, "packages")}
+		cmd = exec.Command("python3", append(append([]string{filepath.Join(root, "cmd/sitepub/testdata/overlay_tool.py"), root, w.file("publisher.json")}, args...), "--host", host)...)
+		cmd.Env = append([]string{"PATH=" + os.Getenv("PATH"), "HOME=" + filepath.Join(w.dir, "home")}, w.env...)
 	}
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
@@ -195,6 +192,9 @@ func (w *stateWorld) checked(tool string, args []string, run func() (later func(
 	if elsewhere && slices.ContainsFunc(sent, func(r string) bool { return strings.HasSuffix(r, "/restore") }) {
 		complain("took back a release while another one is in doubt")
 	}
+	if slices.Contains(args, unplanned) && strings.Contains(out, "Plan changed or not confirmed") {
+		complain("only the fingerprint stopped a release that has no plan")
+	}
 	if wrong && slices.ContainsFunc(sent, func(r string) bool { return strings.HasSuffix(r, "/deploys") }) {
 		complain("built on a wrong site")
 	}
@@ -209,6 +209,9 @@ const (
 	overlayTool = "tools/deploy.py"
 )
 
+// unplanned stands for the fingerprint of a plan that was refused.
+var unplanned = strings.Repeat("0", 64)
+
 // publishOverlay prepares a small overlay for the live deploy and publishes it.
 func (w *stateWorld) publishOverlay() []string {
 	w.overlay++
@@ -220,8 +223,8 @@ func (w *stateWorld) publishOverlay() []string {
 	}
 	put(filepath.Join(dir, ".overlay.json"), string(must(json.Marshal(map[string]any{"baseDeploy": w.netlify.live, "replace": map[string]string{"/about.html": w.liveFiles()["/about.html"]}, "delete": map[string]string{}}))))
 	code, out := w.start(overlayTool, []string{"plan", "--overlay", dir, "--for-publish"}, false)
-	if code != 0 {
-		w.t.Fatalf("%s: no plan: %s", w.name, out)
+	if code != 0 { // for example in doubt, or without a kept state: then publish has to refuse for the same reason
+		return []string{"publish", "--overlay", dir, "--confirm-plan", unplanned}
 	}
 	return []string{"publish", "--overlay", dir, "--confirm-plan", regexp.MustCompile(`"planSha256": "([0-9a-f]{64})"`).FindStringSubmatch(out)[1]}
 }
@@ -262,8 +265,8 @@ func (w *stateWorld) recover() {
 		theirs := strings.Contains(out, "of "+overlayTool)
 		tool, args := pageTool, []string{"rollback"}
 		switch {
-		case !w.wrong() && strings.Contains(out, "adopt --live "+live): // neither program has kept a state of it
-			args = []string{"adopt", "--live", live}
+		case !w.wrong() && strings.Contains(out, "adopt --live "+live) && (w.before[live] != "" || w.scenario.name == "adopt"):
+			args = []string{"adopt", "--live", live} // neither program made it. For an own release this would be a mistake
 		case !w.wrong() && (theirs || strings.Contains(out, "doubt")):
 			args = []string{"resolve", "--live", live}
 			if theirs {
@@ -375,7 +378,6 @@ func (w *stateWorld) mustRun(tool string, args ...string) {
 
 func newStateWorld(t *testing.T, s scenario, name string) (*stateWorld, []string) {
 	w := &stateWorld{world: newWorld(t), scenario: s, name: s.tool + " " + s.name + ", " + name, wait: "1h"}
-	private(filepath.Join(w.dir, "home/.openclaw/secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
 	w.set("times", "readBackWait", "0s") // one try, so that the number of requests does not depend on the clock
 	args := s.prepare(w)
 	w.netlify.damage, w.netlify.complete = s.damage, s.complete
@@ -454,8 +456,14 @@ func (w *stateWorld) strike(tool string, args []string, at int, f fault, counts 
 	return hit, later, code, out
 }
 
-// calm ends the damage of the hosting service: new deploys are good, the damaged ones stay wrong. Time has passed.
+// calm ends the damage of the hosting service, and time has passed.
 func (w *stateWorld) calm() {
+	w.heal()
+	w.wait = "0s"
+}
+
+// heal ends the damage: new deploys are good, the damaged ones stay wrong.
+func (w *stateWorld) heal() {
 	if w.netlify.damage == "pages" {
 		bad := w.netlify.bad
 		w.netlify.public = func(_ string, data []byte) []byte {
@@ -465,7 +473,7 @@ func (w *stateWorld) calm() {
 			return data
 		}
 	}
-	w.netlify.damage, w.netlify.complete, w.wait = "", false, "0s"
+	w.netlify.damage, w.netlify.complete = "", false
 }
 
 func (w *stateWorld) hit(s scenario, args []string, at int, f fault) {
@@ -667,8 +675,6 @@ func TestLostID(t *testing.T) {
 	w.calm()
 	w.wait = "1h" // nothing is left to wait for
 	w.expects(0, "", overlayTool, w.publishOverlay()...)
-	w.expects(3, "then use adopt --live "+w.netlify.live, pageTool, watchArgs...) // tools/deploy.py keeps no states yet
-	w.expects(0, "Accepted", pageTool, "adopt", "--live", w.netlify.live)
 	w.expects(0, "Live: ", pageTool, watchArgs...)
 
 	w, _ = newStateWorld(t, bad, "lost way back")

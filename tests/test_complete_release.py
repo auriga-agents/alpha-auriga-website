@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from tests import built
-from tests.test_deploy import NEW, Server, ZIPS
+from tests.test_deploy import Computer, LIVE as FUNCTIONS, NEW, Server
 from tools import deploy as d, pins
 
 BUILD = built.BUILD
@@ -95,13 +95,14 @@ class ComputedTest(unittest.TestCase):
 @built.needs(d.SHELLS['commit'] != 'none', 'the values are those of the finished files that are live')
 class CompleteReleaseTest(unittest.TestCase):
     def setUp(self):
-        build = patch.object(d, 'build_functions', return_value=('c' * 40, ZIPS.copy()))
-        build.start()
-        self.addCleanup(build.stop)
+        approved = patch.dict(d.SETTINGS['functions'], approved={name: [f] for name, f in FUNCTIONS.items()})
+        approved.start()
+        self.addCleanup(approved.stop)
+        self.known = Computer(self).known(LIVE['files'], LIVE['deploy'])
 
     def plan(self, root=None):
         with patch.object(d, 'ROOT', root or d.ROOT):
-            return d.plan(Host(), 'build', publish=True)
+            return d.plan(Host(), self.known, 'build', publish=True)
 
     def copy(self):
         tmp = tempfile.TemporaryDirectory()
@@ -132,7 +133,7 @@ class CompleteReleaseTest(unittest.TestCase):
         review, assets, zips = self.plan()
         host = Host(review)
         with patch.object(d.time, 'sleep'):
-            result = d.send(host, review, assets, zips, review['planSha256'])
+            result = d.send(host, self.known, review, assets, zips, review['planSha256'])
         self.assertEqual((result['deploy'], result['previous']), (NEW, LIVE['deploy']))
         self.assertEqual(host.live, NEW)
 

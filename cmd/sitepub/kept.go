@@ -5,6 +5,7 @@
 package main
 
 import (
+	"bytes"
 	"cmp"
 	"encoding/json"
 	"errors"
@@ -43,6 +44,16 @@ func (k kept) inventory() inventory {
 		all.Functions[name] = f.Package
 	}
 	return all
+}
+
+// complete says that no list of the state is null: written again, null stays null.
+func (k kept) complete() bool {
+	for _, f := range k.Functions {
+		if f.Routes == nil || f.Limit == nil || f.Probe == nil || slices.ContainsFunc(f.Probe, func(p probe) bool { return p.Headers == nil }) {
+			return false
+		}
+	}
+	return k.Files != nil && k.Functions != nil
 }
 
 // settingsDigest covers package and settings of all functions, as the journal has it.
@@ -227,8 +238,13 @@ func (c *config) stateOf(line record) (one kept, err error) {
 	if err != nil {
 		return one, fmt.Errorf("%s: %w", what, err)
 	}
-	if sha(data) != line.Good || strict(data, &one) != nil || one.Format != keptFormat {
+	// Written again it must give the same bytes. So tools/deploy.py cannot have a field that this program does not know, or
+	// leave one out.
+	if sha(data) != line.Good || json.Unmarshal(data, &one) != nil || one.Format != keptFormat {
 		return kept{}, refuse("%s is damaged", what)
+	}
+	if again, err := json.Marshal(one); err != nil || !bytes.Equal(again, data) || !one.complete() {
+		return kept{}, refuse("%s has another form than the one of this program", what)
 	}
 	if one.Deploy != deploy || one.inventory().digest() != line.Manifest || settingsDigest(one.Functions) != line.Settings {
 		return kept{}, refuse("%s is not the one that the journal describes", what)

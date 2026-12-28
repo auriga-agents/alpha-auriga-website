@@ -245,7 +245,15 @@ func TestWrongStates(t *testing.T) {
 			w.expect(0, "Live: ", watchArgs...)
 			own := w.netlify.live
 			page := w.page()
+			overlay := &stateWorld{world: w.world, name: name, wait: "0s"}
+			good := overlay.publishOverlay()
 			damage(w)
+			for _, args := range [][]string{good, {"plan", "--source", "live"}, {"rollback", "--expect", own, "--to", first}} { // the other program refuses the same
+				before := len(w.writes())
+				if code, out := overlay.start(overlayTool, args, false); code != 1 || len(w.writes()) != before || !strings.Contains(out, "Refused: ") || strings.Contains(out, "Plan changed") || strings.Contains(out, "check build") {
+					t.Errorf("tools/deploy.py %v: %d %s", args[0], code, out)
+				}
+			}
 			count := len(w.writes())
 			w.expect(1, "Refused", append([]string{"plan"}, page...)...)
 			w.expect(1, "Refused", general...)
@@ -927,6 +935,7 @@ func TestAcceptedLines(t *testing.T) {
 		"the release is gone": {[]record{line(pageTool, actionPublish, unclear, "b", "old"), yes}, []string{"sitepub|resolve|live|a|new|new|new"}},
 		"had no effect then":  {[]record{line(pageTool, actionPublish, abandoned, "a", "old"), yes}, []string{"sitepub|resolve|live|a|new|new|new"}},
 		"twice":               {[]record{line(pageTool, actionResolve, accepted, "a", "old"), yes}, []string{"sitepub|resolve|live|a|new|new|new"}},
+		"in doubt elsewhere":  {[]record{line(overlayTool, actionPublish, unclear, "a", "old"), yes}, []string{"tools/deploy.py|publish|unclear|a|old|old|old"}},
 		"another deploy":      {[]record{line(pageTool, actionPublish, live, "b", "old"), yes}, []string{"sitepub|publish|live|b|old|old|old", "sitepub|resolve|live|a|new|new|new"}},
 	} {
 		if got := show(one.journal); !slices.Equal(got, one.want) {
@@ -1031,6 +1040,7 @@ func TestEndAtEachStep(t *testing.T) {
 					}
 					w.whole()
 					w.env = nil
+					w.neighbour(overlayTool)
 					w.calm()
 					w.recover()
 				})

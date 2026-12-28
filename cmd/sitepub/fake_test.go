@@ -228,6 +228,7 @@ type fakeNetlify struct {
 	slow     int                         // so many times a new deploy is not ready yet
 	alter    func(deploy map[string]any) // changes what a deploy shows
 	replies  map[string]reply            // what a function answers, by its name; otherwise its name
+	edge     bool                        // every deploy has edge functions
 	asked    []string                    // every request that reached the address of a function: draft or live, method, path
 }
 
@@ -475,6 +476,9 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		answer["available_functions"] = functions
+		if f.edge {
+			answer["edge_functions_present"] = true
+		}
 		if f.alter != nil && part[1] != first {
 			f.alter(answer)
 		}

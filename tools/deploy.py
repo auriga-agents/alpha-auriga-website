@@ -8,36 +8,36 @@ import hashlib
 from html import unescape
 from html.parser import HTMLParser
 import http.client
-import importlib.util
-import io
 import json
 import os
 from pathlib import Path
 import re
 import stat
-import subprocess
 import sys
-import tempfile
 import time
+import types
 import unicodedata
-from urllib.parse import unquote, urlsplit
-import zipfile
+from urllib.parse import unquote, urlencode, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+if 'tools' not in sys.modules:  # this program runs with -I, so Python does not find the package of the tools
+    sys.modules['tools'] = types.ModuleType('tools')
+    sys.modules['tools'].__path__ = [str(ROOT / 'tools')]
+from tools import kept, settings  # noqa: E402
+
 # The settings of cmd/sitepub. Its scopes, for example the market reports, stay here as they are live.
-SETTINGS = json.loads((ROOT / 'configuration/publisher.json').read_text(encoding='utf-8'))
+SETTINGS = settings.load(ROOT / 'configuration/publisher.json')
+SCHEMA = settings.read(ROOT / 'configuration' / SETTINGS['$schema'])
+HOST_SCHEMA = settings.read(ROOT / 'configuration' / SETTINGS['hostSchema'])
 PREFIXES = tuple(scope['prefix'] for scope in SETTINGS['scopes'].values())
-# This program runs with -I, so Python does not find the package of the tools.
-CHECKED = importlib.util.spec_from_file_location('checked_settings', ROOT / 'tools/settings.py')
-settings = importlib.util.module_from_spec(CHECKED)
-CHECKED.loader.exec_module(settings)
 # "files": the reviewed styles, search indexes and scripts of the build, except those in READING_SCRIPTS and COLLECTION_FILES.
 # "kept": what only stays because an old address must live on. No build writes it.
 SITE_FILES = settings.load(ROOT / 'configuration/site-files.json')
 CODE = ('.js', '.mjs', '.css')
 INDEX = '/search.json'  # in every directory
-SITE = 'e2967374-4cb0-4ef7-beff-349d6878804c'
-CORE = {'/index.html', '/de/index.html', '/results.html', '/de/results.html'}
+SITE = SETTINGS['site']['id']
+CORE = set(SETTINGS['site']['requiredFiles'])
+PAGE_SIZE = SETTINGS['limits']['listPage']
 OVERLAY_METADATA = '.overlay.json'
 # No new scripts, configuration, interactive HTML, or paths in other projects.
 READING_PATH = re.compile(r'/(?:llms\.txt|(?:de/)?(?:events|development|meet)\.(?:html|md)|'
@@ -75,31 +75,11 @@ BEFORE_JOURNAL = frozenset({
     '6b2e59797e89a3fd5f5d4f02', '6b2e7986857b388b35c8a473', '6b2e991ae88cafd8dd05f511', '6b2f80c9154096886a7b55cf',
     '6b2f9f5f3ec230330a1b8bc2',
 })
-FUNCTIONS = {'chat', 'submit_post', 'submit_survey', 'version'}
-RUNTIME = 'provided.al2'
-REGION = 'us-east-2'  # site default
-DEFAULT_MEMORY = 1024  # MB, Netlify default
-KNOWN_FUNCTION_FIELDS = set('n d dn g bd id a c m obl oblv oid r rg s'.split())
-POLLS, POLL_SECONDS = 60, 5  # wait at most 5 minutes for a deploy
-PAGE_SIZE = 100  # Netlify file-list page size
-TIMEOUT = int(os.getenv('DEPLOY_TIMEOUT_SECONDS', '300'))
-
-
-class Refusal(Exception):
-    pass
-
-
-def require(condition, reason):
-    if not condition:
-        raise Refusal(reason)
+Refusal, require, sha256 = kept.Refusal, kept.require, kept.sha256
 
 
 def encoded(data):
     return json.dumps(data, sort_keys=True, separators=(',', ':')).encode()
-
-
-def sha256(data):
-    return hashlib.sha256(data).hexdigest()
 
 
 def file_digest(data):
@@ -108,14 +88,19 @@ def file_digest(data):
 
 
 class Netlify:
-    def __init__(self, mode):
+    def __init__(self, mode, secret):
         self.mode = mode
         self.draft = None  # the only deploy that may receive uploads
+        # The private file of the host names the address that may receive the token. A change of the public configuration
+        # alone cannot send it anywhere else.
+        require(secret['address'] == SETTINGS['service']['api'], 'the host file does not allow the token for this service address')
         try:
-            self.token = json.loads(private_file(Path.home() / '.openclaw/secrets.json'))['netlify']['pat']
-            require(isinstance(self.token, str) and self.token.strip(), 'Missing Netlify PAT')
+            self.token = json.loads(private_file(secret['file']))
+            for name in secret['field']:
+                self.token = self.token[name]
+            require(isinstance(self.token, str) and self.token.strip(), 'Missing token')
         except (OSError, ValueError, TypeError, KeyError):
-            raise Refusal('Cannot read netlify.pat') from None
+            raise Refusal('Cannot read the token') from None
 
     def request(self, path, method='GET', body=None):
         require(method == 'GET' or self.mode in ('draft', 'publish', 'rollback'), 'Read-only mode')
@@ -130,16 +115,17 @@ class Netlify:
                     'Invalid upload')
         else:
             require(method == 'GET', 'Unsupported operation')
-        headers = {'Authorization': 'Bearer ' + self.token, 'User-Agent': 'alpha-auriga-deployer'}
+        headers = {'Authorization': 'Bearer ' + self.token, 'User-Agent': SETTINGS['service']['agent']}
         if isinstance(body, dict):
             headers['Content-Type'] = 'application/json'
             body = encoded(body)
         elif body is not None:
             headers['Content-Type'] = 'application/octet-stream'
         # Fixed origin, no redirects, no server bodies or exception details in logs.
-        conn = http.client.HTTPSConnection('api.netlify.com', timeout=TIMEOUT)
+        service = urlsplit(SETTINGS['service']['api'])
+        conn = http.client.HTTPSConnection(service.netloc, timeout=wait('request'))
         try:
-            conn.request(method, '/api/v1' + path, body=body, headers=headers)
+            conn.request(method, service.path + path, body=body, headers=headers)
             response = conn.getresponse()
             require(200 <= response.status < 300, f'Netlify {method} HTTP {response.status}')
             data = response.read()
@@ -149,10 +135,10 @@ class Netlify:
 
 
 def published(api):
-    site = api.request(f'/sites/{SITE}')
-    require(site['id'] == SITE and site['name'] == 'alpha-auriga' and
-            site['custom_domain'] == 'alpha-auriga.com', 'Unexpected site')
-    require(site['functions_region'] == REGION and site['use_functions'] and
+    site, want = api.request(f'/sites/{SITE}'), SETTINGS['site']
+    require(site['id'] == SITE and site['name'] == want['name'] and
+            site['custom_domain'] == want['domain'], 'Unexpected site')
+    require(site['functions_region'] == want['region'] and site['use_functions'] and
             site['processing_settings']['html']['pretty_urls'] is False,
             'Site settings changed; review required')
     deploy = site['published_deploy']['id']
@@ -179,27 +165,44 @@ def inventory(api, deploy):
     return files
 
 
-def function_inventory(info):
-    require(info['site_id'] == SITE and info['state'] == 'ready' and
-            info['functions_region'] == 'cmh' and not info['functions_region_overrides'] and
-            not info['function_schedules'] and not info.get('edge_functions_present') and
-            not info.get('functions_config'), 'Unsupported deploy settings')
-    digests, config = {}, {}
-    for fn in info['available_functions']:
-        name = fn['n']
-        require(name not in digests and fn['r'] == RUNTIME and
-                re.fullmatch('[a-f0-9]{64}', fn['d']), 'Function metadata mismatch')
-        digests[name] = fn['d']
-        require(fn.keys() <= KNOWN_FUNCTION_FIELDS, f'Unknown setting of function {name}; review required')
-        # The deploy lists effective values. Region and memory were never set for this site:
-        # Netlify refuses an explicit region on this plan. Send neither, refuse any other value.
-        require(fn.get('rg') in (None, REGION) and fn.get('m') in (None, DEFAULT_MEMORY),
-                f'Function {name} has its own region or memory; review required')
-        config[name] = {key: fn[field] for key, field in (
-            ('display_name', 'dn'), ('generator', 'g'), ('build_data', 'bd'))
-            if fn.get(field) is not None}
-    require(digests.keys() == FUNCTIONS, 'Live function set changed; review required')
-    return digests, config
+def served(api, deploy, known):
+    """All files and functions of a finished deploy. A deploy with a kept state must be what the state says."""
+    functions = known.listed(api.request('/deploys/' + deploy), deploy)
+    files = inventory(api, deploy)
+    known.check_files(files, deploy)
+    return files, functions
+
+
+def ask(base, probe):
+    """Send one probe, without the token, and compare the answer."""
+    address = urlsplit(base)
+    conn = http.client.HTTPSConnection(address.netloc, timeout=wait('request'))
+    try:
+        conn.request('GET', address.path.rstrip('/') + probe['address'])
+        response = conn.getresponse()
+        body = response.read(SETTINGS['limits']['file'])
+    except (OSError, http.client.HTTPException):
+        raise Refusal('no answer') from None
+    finally:
+        conn.close()
+    require(response.status == probe['status'], f'HTTP {response.status}')
+    for name, value in probe['headers'].items():
+        require(response.headers.get(name) == value, f'header {name} is {response.headers.get(name)!r}')
+    require(body == probe['body'].encode(), 'another body')
+
+
+def verify(base, functions):
+    """Ask the functions of a deploy what the configuration says about their answers. One can need a moment."""
+    end = time.monotonic() + wait('readBackWait')
+    for name in sorted(functions):
+        for probe in functions[name]['probe']:
+            while True:
+                try:
+                    ask(base, probe)
+                    break
+                except Refusal as error:
+                    require(time.monotonic() < end, f'function {name}: {probe["address"]}: {error}')
+                    time.sleep(wait('readBackPause'))
 
 
 def check_path(path):
@@ -221,12 +224,35 @@ def private_file(path):
         return file.read()
 
 
-def state_directory(host):
-    """The private directory with the lock and the journal of the site, from the host file of cmd/sitepub."""
-    require(not Path(host).resolve().is_relative_to(ROOT.resolve()), 'The host file must be outside the repository')
-    state = Path(json.loads(private_file(host))['state'])
-    require(state.is_absolute() and not state.resolve().is_relative_to(ROOT.resolve()), 'The state must be outside the repository')
-    return state
+def host_file(path):
+    """The private file of this computer, the same as for cmd/sitepub: state directory, approved packages, and the token."""
+    require(not Path(path).resolve().is_relative_to(ROOT.resolve()), 'The host file must be outside the repository')
+    try:
+        host = json.loads(private_file(path), object_pairs_hook=settings.unique)
+        settings.check(host, HOST_SCHEMA, 'host')
+    except ValueError as error:
+        raise Refusal(f'The host file: {error}') from None
+    state, approved = Path(host['state']), Path(host['packages']).resolve()
+    for place in (state, approved):
+        require(not place.resolve().is_relative_to(ROOT.resolve()), 'The state and the packages must be outside the repository')
+    own = (state / SETTINGS['state']['packages']).resolve()  # tidying up takes files away there
+    require(not own.is_relative_to(approved) and not approved.is_relative_to(own),
+            'the approved packages need a directory of their own, not the one of the program in the state directory')
+    return host
+
+
+def knowledge(host, despite=None):
+    """What this computer knows now: the kept states and the journal."""
+    entries = journal(Path(host['state']))
+    return kept.Known(SETTINGS, SCHEMA, host, entries, operations(entries), despite)
+
+
+def tidy(host, current):
+    """Take away what nobody needs any more. The result is good without it, so a failure is only a line."""
+    try:
+        knowledge(host).tidy(current)
+    except (Refusal, OSError) as error:
+        print(f'Cannot tidy up the kept states: {error}', file=sys.stderr)
 
 
 @contextmanager
@@ -239,7 +265,11 @@ def site_lock(state):
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise Refusal('Another release holds the site lock') from None
-        yield
+        try:
+            yield
+        finally:
+            # Closing alone frees the lock only when nobody has a copy of the file, for example a process that starts now.
+            fcntl.flock(handle, fcntl.LOCK_UN)
     finally:
         os.close(handle)
 
@@ -248,22 +278,24 @@ def note(state, action, result, **fields):
     """Add one line to the journal of the site."""
     line = {'time': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'tool': SETTINGS['state']['overlayTool'],
             'action': action, 'state': result, **fields}
+    kept.step('write ' + SETTINGS['state']['journal'])
     handle = os.open(state / SETTINGS['state']['journal'], os.O_CREAT | os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
     try:
         os.write(handle, encoded(line) + b'\n')
-        os.fsync(handle)
+        kept.sync(handle)
     finally:
         os.close(handle)
 
 
 def stop(state, reason):
     """Halt sitepub and this tool until a person has removed the file."""
+    kept.step('write ' + SETTINGS['state']['stop'])
     try:
         handle = os.open(state / SETTINGS['state']['stop'], os.O_CREAT | os.O_TRUNC | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
         with os.fdopen(handle, 'w', encoding='utf-8') as file:
             file.write(time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()) + f' {reason}\n')
             file.flush()
-            os.fsync(handle)
+            kept.sync(handle)
     except OSError:
         print('Cannot write the stop file', file=sys.stderr)
 
@@ -349,9 +381,17 @@ def operations(entries):
                     take_back(old)
                 else:
                     old['state'] = 'abandoned'
+            if entry.get('good'):  # not from before the kept states
+                own = [old for old in result if old.get('deploy') == deploy and old['action'] != 'rollback' and old['state'] not in ('abandoned', 'failed')]
+                if not own:  # live, but no release: a rollback never takes it back
+                    own = [{'time': entry.get('time'), 'tool': entry['tool'], 'action': 'resolve', 'state': 'live', 'deploy': deploy}]
+                    result.extend(own)
+                if own[-1]['state'] not in IN_DOUBT:  # otherwise it names the pending state, until its own program closes it
+                    own[-1].update({field: entry.get(field) for field in ('good', 'manifest', 'settings')})
             continue
-        same = [old for old in doubt if old['action'] == entry['action'] and old.get('deploy') in (None, deploy)]
+        same = [old for old in doubt if old['action'] == entry['action'] and old.get('deploy') in (None, '', deploy)]
         if entry['state'] != 'started' and same:
+            same[-1].clear()
             same[-1].update(entry)
         else:
             result.append(entry)
@@ -382,7 +422,8 @@ def claim(state, live):
     entries = journal(state)
     entry = open_entry(entries, SETTINGS['state']['overlayTool'])
     if entry and entry['action'] == 'publish' and not entry.get('deploy') and live != entry['previous'] and not maker(entries, live):
-        note(state, 'publish', 'created', previous=entry['previous'], deploy=live, note='found live; the answer with the ID was lost')
+        own = {field: value for field, value in entry.items() if field not in ('time', 'tool', 'action', 'state')}
+        note(state, 'publish', 'created', **{**own, 'deploy': live, 'note': 'found live; the answer with the ID was lost'})
 
 
 def way_out(entry, commands, resolve):
@@ -410,16 +451,16 @@ def check_state(state, despite_stop, live, mode):
             f'{names["stop"]} is set; look into the cause first, then remove it or add --despite-stop')
 
 
-def seconds(text):
-    """A time of the shared configuration, for example 30m."""
-    number, unit = re.fullmatch(r'(\d+)(ms|s|m|h)', text).groups()
+def wait(name):
+    """A time of the shared configuration in seconds, for example 30m."""
+    number, unit = re.fullmatch(r'(\d+)(ms|s|m|h)', SETTINGS['times'][name]).groups()
     return int(number) * {'ms': 0.001, 's': 1, 'm': 60, 'h': 3600}[unit]
 
 
 def wait_for_effect(entry):
     """Refuse while a request without an effect can still have one."""
     age = time.time() - calendar.timegm(time.strptime(entry['time'], '%Y-%m-%dT%H:%M:%SZ'))
-    require(age >= seconds(SETTINGS['times']['unclearWait']), 'The last request can still have an effect; try again later')
+    require(age >= wait('unclearWait'), 'The last request can still have an effect; try again later')
 
 
 def settle_rollback(state, live):
@@ -432,23 +473,35 @@ def settle_rollback(state, live):
     result = {entry['deploy']: 'abandoned', entry['previous']: 'rolled-back'}.get(live, 'unclear')
     if result == 'unclear':
         stop(state, f'{entry["tool"]}: {live} is live after a rollback without a clear result')
-    note(state, 'rollback', result, deploy=entry['deploy'], previous=entry['previous'], note=f'found {live} live')
+    despite = {'despite': entry['despite']} if entry.get('despite') else {}
+    note(state, 'rollback', result, deploy=entry['deploy'], previous=entry['previous'], **despite, note=f'found {live} live')
     require(result != 'unclear', f'The last rollback has no good result: {live} is live; look at the site, then run resolve')
     return result == 'rolled-back'
 
 
-def resolve(state, live, named):
-    """Close what is open or in doubt with the word of a person, who names the live deploy after looking at the site."""
+def resolve(api, host, live, named):
+    """Close what is open or in doubt with the word of a person, who names the live deploy after looking at the site.
+
+    The live deploy has a kept state afterwards, and the journal names it. Nothing is sent to the hosting service.
+    """
     require(live == named, f'{live} is live, not {named}')
-    own, entries = SETTINGS['state']['overlayTool'], journal(state)
-    entry, other = open_entry(entries, own), doubtful(entries)
+    state, names = Path(host['state']), SETTINGS['state']
+    own, entries = names['overlayTool'], journal(state)
+    entry = open_entry(entries, own)
     if not entry and not doubtful(entries, own):
+        other = open_entry(entries, names['pageTool']) or doubtful(entries)
         require(not other, f'The site is in doubt since a {other and other["action"]} of {other and other["tool"]}; resolve it there')
         raise Refusal('Nothing is open or in doubt')
     if entry and live == entry.get('deploy' if entry['action'] == 'rollback' else 'previous'):
         wait_for_effect(entry)
     claim(state, live)
-    note(state, 'resolve', 'accepted', deploy=live, note='a person looked at the site and accepted this deploy')
+    known = knowledge(host)
+    if live in known.kept:
+        fields = {field: known.lines[live].get(field) for field in ('good', 'manifest', 'settings')}
+    else:
+        fields = known.accept(own, live, *served(api, live, known))
+    note(state, 'resolve', 'accepted', deploy=live, **fields, note='a person looked at the site and accepted this deploy')
+    tidy(host, live)
     return {'live': live, 'status': 'accepted'}
 
 
@@ -503,43 +556,13 @@ def rendered():
     return result
 
 
-def build_functions():
-    def git(*args):
-        return subprocess.run(['git', '-C', ROOT, *args], check=True, capture_output=True).stdout.decode()
-
-    require(not git('status', '--porcelain', '--', 'netlify', 'go.mod', 'go.sum'),
-            'Uncommitted function source')
-    commit = git('rev-parse', 'HEAD').strip()
-    result = {}
-    env = dict(os.environ, GOOS='linux', GOARCH='amd64', CGO_ENABLED='0',
-               GOTOOLCHAIN='local', GOPROXY='off', GOMAXPROCS='2')
-    with tempfile.TemporaryDirectory() as tmp:
-        for name in sorted(FUNCTIONS):
-            executable = Path(tmp) / 'bootstrap'
-            subprocess.run(['go', 'build', '-mod=readonly', '-trimpath', '-buildvcs=false',
-                            '-ldflags=-s -w', '-o', executable, './netlify/functions/' + name],
-                           cwd=ROOT, env=env, check=True, capture_output=True)
-            binary = executable.read_bytes()
-            require(binary.startswith(b'\x7fELF'), 'Non-executable function')
-            output = io.BytesIO()
-            with zipfile.ZipFile(output, 'w') as bundle:
-                entry = zipfile.ZipInfo('bootstrap')  # fixed timestamp for repeatable digests
-                entry.create_system = 3
-                entry.external_attr = 0o100755 << 16
-                bundle.writestr(entry, binary, compress_type=zipfile.ZIP_DEFLATED)
-            result[name] = output.getvalue()
-    return commit, result
-
-
-def preserve(live, files, functions, deletions=None):
-    deletions = {} if deletions is None else deletions
+def preserve(live, files, deletions):
     missing = live.keys() - files.keys()
     require(missing == deletions.keys(), 'Missing live paths or unused deletions: ' +
             ', '.join(sorted(missing ^ deletions.keys())))
     for path, digest in deletions.items():
         require(path not in CORE and not path.startswith(PREFIXES) and live[path] == digest,
                 f'Protected path or incorrect deletion digest: {path}')
-    require(functions.keys() == FUNCTIONS, 'Missing or unexpected function')
 
 
 def unique_fields(pairs):
@@ -1088,13 +1111,13 @@ def overlay(directory, previous, live):
     return result, spec
 
 
-def plan(api, source, patch=None, publish=False, expect=None):
+def plan(api, known, source, patch=None, publish=False, expect=None):
     previous = published(api)
     require(expect in (None, previous), f'{previous} is live, not {expect}; review the release again for the site that is live now')
-    info = api.request('/deploys/' + previous)
-    require(info['id'] == previous, 'Wrong deploy')
-    functions, config = function_inventory(info)
-    live = inventory(api, previous)
+    known.check_live(previous)
+    live, functions = served(api, previous, known)
+    # Netlify can ask for the bytes of every function again (seen on 2026-12-23), so all of them must be there.
+    packages = known.packages(functions)
     require(source == 'live' or patch is None, 'Overlay needs --source live')
     assets = {}
     spec = {'replace': {}, 'delete': {}}
@@ -1102,17 +1125,12 @@ def plan(api, source, patch=None, publish=False, expect=None):
         replacements, spec = overlay(patch, previous, live)
         assets.update(replacements)
     files = dict(live)
-    # Netlify asks for the bytes of every function again (seen on 2026-12-23), so the digests
-    # of the published packages cannot be reused. Build all four from one clean commit.
-    commit, zips = build_functions()
     if source == 'build':
         local = rendered()
         # Keep older asset URLs alive, but every HTML page must really be present.
         # The market reports are not part of the build and stay as they are.
         files = {p: d for p, d in files.items() if p.startswith(PREFIXES) or not p.lower().endswith(('.htm', '.html'))}
         assets.update(local)
-    published_functions = functions
-    functions = {name: sha256(data) for name, data in zips.items()}
     files.update({path: file_digest(data) for path, data in assets.items()})
     for path in spec['delete']:
         del files[path]
@@ -1121,13 +1139,14 @@ def plan(api, source, patch=None, publish=False, expect=None):
         check_build({path: file_digest(data) for path, data in local.items()}, live)
         for path in sorted(COLLECTION_ROOTS):
             check_collection(path, local[path])
-    preserve(live, files, functions, spec['delete'])
-    payload = {'draft': not publish, 'async': False, 'files': files, 'functions': functions,
-               'functions_config': config, 'function_schedules': []}
+    preserve(live, files, spec['delete'])
+    known.check_release(files, functions)
+    payload = {'draft': not publish, 'async': False, 'files': files, 'functions': {name: f['package'] for name, f in functions.items()},
+               'functions_config': {name: kept.sent(f) for name, f in functions.items()},
+               'function_schedules': [{'name': name, 'cron': f['schedule']} for name, f in sorted(functions.items()) if f['schedule']]}
     review = {'site': SITE, 'source': source, 'publish': publish, 'overlay': patch is not None, 'previous': previous,
               'replacements': spec['replace'], 'deletions': spec['delete'],
-              'runtime': RUNTIME, 'functionsCommit': commit,
-              'publishedFunctions': published_functions, 'manifest': payload}
+              'functions': functions, 'manifest': payload}
     if 'add' in spec:
         review['additions'] = spec['add']
     review['planSha256'] = sha256(encoded(review))
@@ -1135,7 +1154,7 @@ def plan(api, source, patch=None, publish=False, expect=None):
                         'mipFiles': sum(p.startswith(PREFIXES) for p in files),
                         'functions': len(functions),
                         'newVsLiveDigests': len(set(files.values()) - set(live.values()))}
-    return review, assets, zips
+    return review, assets, packages
 
 
 def uploads(required, digests, data):
@@ -1161,16 +1180,14 @@ def report_live_on_failure(api):
 
 
 def wait_for_publication(api, target, previous):
-    for _ in range(POLLS):
-        current = published(api)
-        if current == target:
-            return
+    end = time.monotonic() + wait('deployWait')
+    while (current := published(api)) != target:
         require(current == previous, f'Unexpected production deploy {current}')
-        time.sleep(POLL_SECONDS)
-    raise Refusal('Publication not confirmed')
+        require(time.monotonic() < end, 'Publication not confirmed')
+        time.sleep(wait('deployPause'))
 
 
-def send(api, review, assets, zips, approval, entry=None):
+def send(api, known, review, assets, packages, approval, entry=None):
     """Create the deploy of a confirmed plan. A production deploy goes live when all uploads are done."""
     entry = entry or Entry()
     payload = review['manifest']
@@ -1192,39 +1209,46 @@ def send(api, review, assets, zips, approval, entry=None):
         entry.created(deploy)
         api.draft = deploy
         files = uploads(response['required'], payload['files'], assets)
-        functions = uploads(response['required_functions'], payload['functions'], zips)
+        functions = uploads(response['required_functions'], payload['functions'], packages)
         print(f'Uploads: {len(files)} files, {len(functions)} functions', file=sys.stderr)
         for path in files:
             api.request(f'/deploys/{deploy}/files{path}', 'PUT', assets[path])
         for name in functions:
-            api.request(f'/deploys/{deploy}/functions/{name}?runtime={RUNTIME}', 'PUT', zips[name])
-        check(api, review, deploy)
+            f = review['functions'][name]
+            query = {'runtime': f['runtime']} | ({'invocation_mode': f['invocationMode']} if f['invocationMode'] else {})
+            api.request(f'/deploys/{deploy}/functions/{name}?{urlencode(query)}', 'PUT', packages[name])
+        check(api, known, review, deploy)
         if publish:
             wait_for_publication(api, deploy, review['previous'])
-        else:
-            require(published(api) == review['previous'], 'Production moved during draft')
+        service = SETTINGS['service']
+        verify(service['publicAddress'] if publish else service['draftAddress'].replace('{deploy}', deploy), review['functions'])
+        # Once more: the answers could be those of a deploy that came in between.
+        require(published(api) == (deploy if publish else review['previous']), 'Production moved during the release')
     return {'deploy': deploy, 'previous': review['previous'], 'published': publish,
             'status': 'awaiting read-back'}
 
 
-def check(api, review, deploy):
+def check(api, known, review, deploy):
     """Wait for the deploy and compare its complete inventory with the plan."""
-    for _ in range(POLLS):
-        info = api.request('/deploys/' + deploy)
-        if info['state'] in ('ready', 'error'):
-            break
-        time.sleep(POLL_SECONDS)
-    require(info['state'] == 'ready', f'Deploy state {info["state"]}')
-    digests, _ = function_inventory(info)
-    require(digests == review['manifest']['functions'], 'Function digests differ from the plan')
-    require(inventory(api, deploy) == review['manifest']['files'], 'File digests differ from the plan')
+    end = time.monotonic() + wait('deployWait')
+    while (state := api.request('/deploys/' + deploy)['state']) not in ('ready', 'error') and time.monotonic() < end:
+        time.sleep(wait('deployPause'))
+    require(state == 'ready', f'Deploy state {state}')
+    files, functions = served(api, deploy, known)
+    want = review['functions']
+    require(functions.keys() == want.keys() and all(kept.same(functions[name], want[name]) for name in want), 'Functions differ from the plan')
+    require(files == review['manifest']['files'], 'File digests differ from the plan')
+
+
+def check_target(target, expected):
+    require(re.fullmatch('[a-f0-9]{24}', target) and target != expected, 'Invalid rollback target')
+    require(target in SAFE_ROLLBACKS,
+            'Unsafe rollback: not a listed deploy, could expose survey answers. Redeploy reviewed files instead.')
 
 
 def rollback(api, target, expected, entry=None):
     """Restore an earlier production deploy, only if the expected deploy is live now."""
-    require(re.fullmatch('[a-f0-9]{24}', target) and target != expected, 'Invalid rollback target')
-    require(target in SAFE_ROLLBACKS,
-            'Unsafe rollback: not a listed deploy, could expose survey answers. Redeploy reviewed files instead.')
+    check_target(target, expected)
     require(published(api) == expected, 'Another deploy is live; stop')
     info = api.request('/deploys/' + target)
     require(info.get('id') == target and info['site_id'] == SITE and
@@ -1245,15 +1269,16 @@ def parse_args(argv=None):
         cmd.add_argument('--source', choices=['live', 'build'], default='live')
         cmd.add_argument('--overlay', metavar='DIR', help='reviewed replacements and deletions, or reviewed additions')
         cmd.add_argument('--expect', metavar='DEPLOY', help='the live deploy that the release was reviewed for; required with --source build')
+        cmd.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
         if name == 'plan':
             cmd.add_argument('--for-publish', action='store_true', help='plan a production deploy')
         else:
             cmd.add_argument('--confirm-plan', required=True, metavar='SHA256')
-            cmd.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
     restore = modes.add_parser('rollback', allow_abbrev=False)
     restore.add_argument('--to', required=True, metavar='DEPLOY', help='rollback target')
     restore.add_argument('--expect', required=True, metavar='DEPLOY', help='expected live deploy')
     restore.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
+    restore.add_argument('--back-despite', metavar='FUNCTION', help='this function may come back although it is not approved any more')
     accept = modes.add_parser('resolve', allow_abbrev=False, help='accept the live deploy after a person has looked at the site')
     accept.add_argument('--live', required=True, metavar='DEPLOY', help='the live deploy')
     accept.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
@@ -1267,45 +1292,75 @@ def parse_args(argv=None):
     return args
 
 
-def change(api, args, state):
+def change(api, args, host):
     """Run a command that changes the site. The caller holds the site lock."""
-    live = published(api)
+    state, live = Path(host['state']), published(api)
     if args.mode == 'resolve':
-        return resolve(state, live, args.live)
+        return resolve(api, host, live, args.live)
     if args.mode == 'rollback':
         if settle_rollback(state, live):
+            tidy(host, live)
             return {'deploy': live, 'status': 'the earlier rollback worked; nothing was sent now'}
         claim(state, live)
     check_state(state, args.despite_stop, live, args.mode)
     if args.mode == 'rollback':
-        check_owner(state, args.expect, args.to)
-        with recorded(state, 'rollback', deploy=args.expect, previous=args.to) as entry:
-            return rollback(api, args.to, args.expect, entry)
-    review, assets, zips = plan(api, args.source, args.overlay, args.mode == 'publish', args.expect)
+        return take_back(api, args, host, live)
+    known = knowledge(host)
+    review, assets, packages = plan(api, known, args.source, args.overlay, args.mode == 'publish', args.expect)
     require(args.confirm_plan == review['planSha256'], 'Plan changed or not confirmed')
-    with recorded(state, args.mode, previous=review['previous'], fingerprint=review['planSha256']) as entry:
-        return send(api, review, assets, zips, args.confirm_plan, entry)
+    made = known.new(SETTINGS['state']['overlayTool'], review['previous'], review['manifest']['files'], review['functions'])
+    fields = {'manifest': kept.manifest(made), 'settings': kept.settings_digest(made['functions'])}
+    if review['publish']:
+        fields = known.prepare(made, packages, review['planSha256'])
+    with recorded(state, args.mode, previous=review['previous'], fingerprint=review['planSha256'], **fields) as entry:
+        result = send(api, known, review, assets, packages, args.confirm_plan, entry)
+        if review['publish']:  # the state is on the disk before the journal says `live`
+            entry.fields['good'] = known.keep(made, result['deploy'])
+    if review['publish']:
+        tidy(host, result['deploy'])
+    return result
+
+
+def take_back(api, args, host, live):
+    """The rollback of an own release, if the kept state of the target allows it."""
+    state = Path(host['state'])
+    check_target(args.to, args.expect)
+    check_owner(state, args.expect, args.to)
+    require(live == args.expect, 'Another deploy is live; stop')
+    known = knowledge(host, args.back_despite)
+    known.check_way_back(args.to)
+    served(api, args.to, known)
+    despite = {'despite': args.back_despite} if args.back_despite else {}
+    with recorded(state, 'rollback', deploy=args.expect, previous=args.to, **despite) as entry:
+        result = rollback(api, args.to, args.expect, entry)
+    tidy(host, args.to)
+    return result
 
 
 def main():
     args = parse_args()
-    api = Netlify(args.mode)
+    host = host_file(args.host)
+    state = Path(host['state'])
+    api = Netlify(args.mode, host['secret'])
     if args.mode == 'plan':
-        result = plan(api, args.source, args.overlay, args.for_publish, args.expect)[0]
+        check_state(state, True, published(api), args.mode)
+        result = plan(api, knowledge(host), args.source, args.overlay, args.for_publish, args.expect)[0]
     else:
-        state = state_directory(args.host)
         if args.mode == 'rollback':
             check_journal(state)
         with site_lock(state):
-            result = change(api, args, state)
+            result = change(api, args, host)
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
-if __name__ == '__main__':
+def start():
     try:
         main()
     except Refusal as error:
         sys.exit(f'Refused: {error}')
-    except (OSError, subprocess.SubprocessError, http.client.HTTPException, LookupError,
-            ValueError, TypeError) as error:
+    except (OSError, http.client.HTTPException, LookupError, ValueError, TypeError) as error:
         sys.exit(f'Refused: {type(error).__name__}; check build and API metadata')
+
+
+if __name__ == '__main__':
+    start()

@@ -104,7 +104,9 @@ func operations(journal []record) []record {
 			if at < 0 { // live, but no release: a rollback never takes it back
 				at, all = len(all), append(all, record{Time: r.Time, Tool: r.Tool, Action: actionResolve, State: live, Deploy: r.Deploy})
 			}
-			all[at].Good, all[at].Manifest, all[at].Settings = r.Good, r.Manifest, r.Settings
+			if !all[at].inDoubt() { // otherwise it names the pending state, until its own program closes it
+				all[at].Good, all[at].Manifest, all[at].Settings = r.Good, r.Manifest, r.Settings
+			}
 		default:
 			at := len(all) - 1
 			for at >= 0 && !(all[at].Tool == r.Tool && all[at].Action == r.Action && all[at].inDoubt() && (all[at].Deploy == "" || all[at].Deploy == r.Deploy)) {

@@ -619,11 +619,15 @@ func (a *app) resolve(named string) error {
 	open := openEntry(journal, own)
 	line, described := a.lines[current]
 	_, found := a.netlify.kept[current]
-	if open == nil && doubtful(journal, own) == nil && len(a.wrong) == 0 && found == described {
-		if other := doubtful(journal, ""); other != nil {
-			return refuse("the site is in doubt since a %s of %s; resolve it there", other.Action, other.Tool)
+	if open == nil && doubtful(journal, own) == nil {
+		for _, other := range []*record{openEntry(journal, a.config.State.OverlayTool), doubtful(journal, "")} {
+			if other != nil {
+				return refuse("the site is in doubt since a %s of %s; resolve it there", other.Action, other.Tool)
+			}
 		}
-		return refuse("nothing is open or in doubt")
+		if len(a.wrong) == 0 && found == described {
+			return refuse("nothing is open or in doubt")
+		}
 	}
 	if open != nil {
 		if err := a.tooEarly(open, current); err != nil {
