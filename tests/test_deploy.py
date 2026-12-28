@@ -18,6 +18,9 @@ from tools import deploy as d, kept
 
 DEPLOY = '6b2c4654d4ab3f86df99a3bb'  # the live deploy, and a listed rollback target
 NEW = 'b' * 24
+# The releases of this tool from before there was a journal, as recorded in releases/README.md.
+BEFORE_JOURNAL = ('6b2c4654d4ab3f86df99a3bb', '6b2c660002a88bde98a37d38', '6b2cf7c4c985eac52788bc64', '6b2d664f830c93c37c254ca3', '6b2e59797e89a3fd5f5d4f02',
+                  '6b2e7986857b388b35c8a473', '6b2e991ae88cafd8dd05f511', '6b2f80c9154096886a7b55cf', '6b2f9f5f3ec230330a1b8bc2')
 EXPOSED = ('6877b611cf3e9333a431d8c4', '6b2c3663dc57e89e77762e3d')  # published single survey answers
 LEGACY = ['/index.html', '/de/index.html', '/results.html', '/de/results.html',
           '/results_fixed.html', '/timeline.html', '/styles.css']
@@ -646,12 +649,13 @@ class PlanTest(unittest.TestCase):
             other = 'c' * 24
             d.note(state, 'publish', 'live', deploy=NEW, previous=DEPLOY)
             d.check_owner(state, NEW, DEPLOY)
-            d.check_owner(state, DEPLOY, NEW)
+            with self.assertRaisesRegex(d.Refusal, f'does not name the program that made {DEPLOY}'):
+                d.check_owner(state, DEPLOY, NEW)
             self.entry(state, 'pageTool', other, 'live')
             # A person who accepts a deploy does not become its maker.
             self.entry(state, 'overlayTool', other, 'accepted', 'resolve')
             with self.assertRaisesRegex(d.Refusal, f'{other} belongs to sitepub; use the rollback of sitepub'):
-                d.check_owner(state, DEPLOY, other)
+                d.check_owner(state, NEW, other)
 
     def test_an_own_release_on_one_of_the_other_tool_can_be_taken_back(self):
         other = 'c' * 24
@@ -728,7 +732,7 @@ class PlanTest(unittest.TestCase):
 
     def test_no_rollback_without_a_journal_that_names_the_live_release(self):
         projects, literature = '6b30f253f6d9115dd3fed688', '6b3158c8bf560f97d6f9bf12'  # 2026-12-27, both by sitepub
-        old, older = '6b2f80c9154096886a7b55cf', '6b2e991ae88cafd8dd05f511'  # by this tool, before there was a journal
+        old, older = BEFORE_JOURNAL[-2], BEFORE_JOURNAL[-3]
         for name, lines, live, target, refused in (
                 ('no directory', None, literature, projects, 'journal is missing or empty'),
                 ('no journal', [], literature, projects, 'journal is missing or empty'),
@@ -739,7 +743,9 @@ class PlanTest(unittest.TestCase):
                 ('a person accepted it', [('overlayTool', literature, {'action': 'resolve', 'result': 'accepted'})], literature, projects, 'does not say what'),
                 ('an unknown target', [('overlayTool', NEW, {'previous': literature})], NEW, projects, f'does not name the program that made {projects}'),
                 ('both lines', [('pageTool', literature, {}), ('overlayTool', NEW, {'previous': literature})], NEW, literature, None),
-                ('old release', [('pageTool', 'e' * 24, {'result': 'failed'})], old, older, None)):
+                # The journal began on 2026-12-26. Nobody has kept a state of an older release, so none of them is a way back.
+                *((f'a release from before the journal: {deploy}', [('pageTool', 'e' * 24, {'result': 'failed'})], deploy, older if deploy != older else old, f'does not name the program that made {deploy}')
+                  for deploy in BEFORE_JOURNAL)):
             with self.subTest(name):
                 computer = Computer(self)
                 state, host = computer.state, computer.file
@@ -764,8 +770,8 @@ class PlanTest(unittest.TestCase):
 
     def test_the_releases_from_before_the_journal_are_recorded_ones_of_this_tool(self):
         text = (d.ROOT / 'releases/README.md').read_text()
-        self.assertLess(d.BEFORE_JOURNAL, d.SAFE_ROLLBACKS)
-        for deploy in d.BEFORE_JOURNAL:
+        self.assertLess(set(BEFORE_JOURNAL), d.SAFE_ROLLBACKS)
+        for deploy in BEFORE_JOURNAL:
             record = text.split(f'as deploy `{deploy}`.')[1].split('\nRelease `')[0]
             self.assertNotIn('cmd/sitepub', record)
             self.assertLess(re.search(rf'is live since (\S+ \S+) CET as deploy `{deploy}`', text)[1], '2026-12-26 15:26')  # the merge that brought the journal
@@ -813,7 +819,7 @@ class PlanTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:  # a target from before the journal
             self.entry(Path(tmp), 'pageTool', other, 'live')
             self.entry(Path(tmp), 'overlayTool', NEW, 'live', previous=other)
-            with self.assertRaisesRegex(d.Refusal, 'would remove'):
+            with self.assertRaisesRegex(d.Refusal, f'does not name the program that made {DEPLOY}'):
                 d.check_owner(Path(tmp), NEW, DEPLOY)
 
     def test_an_open_entry_or_the_stop_file_blocks_every_change(self):

@@ -69,13 +69,7 @@ SAFE_ROLLBACKS = frozenset({
     '6b31c957ef7f593c0e8043af',  # 2026-12-28-complete
     '6b321d580fabb2020f22013e',  # 2026-12-28-survey-preview
 })
-# The releases of this tool from before it wrote a journal (merge of 2026-12-26 15:26). For every other deploy the
-# journal must say who made it. This list never grows.
-BEFORE_JOURNAL = frozenset({
-    '6b2c4654d4ab3f86df99a3bb', '6b2c660002a88bde98a37d38', '6b2cf7c4c985eac52788bc64', '6b2d664f830c93c37c254ca3',
-    '6b2e59797e89a3fd5f5d4f02', '6b2e7986857b388b35c8a473', '6b2e991ae88cafd8dd05f511', '6b2f80c9154096886a7b55cf',
-    '6b2f9f5f3ec230330a1b8bc2',
-})
+
 Refusal, require, sha256 = kept.Refusal, kept.require, kept.sha256
 
 
@@ -522,10 +516,10 @@ def check_owner(state, expected, target):
     before = {entry['previous'] for entry in entries if entry['tool'] == names['overlayTool'] and entry['action'] == 'publish' and
               entry.get('deploy') == expected and entry.get('previous')}
     for deploy in (expected, *({target} - before)):
-        tool = maker(entries, deploy) or (names['overlayTool'] if deploy in BEFORE_JOURNAL else None)
+        tool = maker(entries, deploy)
         require(tool, f'The journal does not name the program that made {deploy}, so no rollback')
         require(tool == names['overlayTool'], f'Deploy {deploy} belongs to {tool}; use the rollback of {tool}')
-        require(before or expected in BEFORE_JOURNAL, f'The journal does not say what {expected} replaced, so no rollback')
+        require(before, f'The journal does not say what {expected} replaced, so no rollback')
     after = max((i for i, entry in enumerate(changes) if entry['action'] == 'publish' and entry.get('deploy') == target), default=-1)
     lost = sorted({entry['deploy'] for entry in changes[after + 1:] if entry['tool'] == names['pageTool'] and
                    entry['action'] == 'publish' and entry.get('deploy') and entry['state'] != 'rolled-back'})

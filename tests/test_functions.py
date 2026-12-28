@@ -292,6 +292,12 @@ class PackedTest(unittest.TestCase):
         self.assertRegex(self.receipt['commit'], r'^[0-9a-f]{40,64}$')
         self.assertTrue(self.receipt['for'] == 'live' and self.receipt['node'] and self.receipt['system'] and self.receipt['architecture'])
 
+    def test_the_package_of_this_commit_is_approved(self):
+        """A change of functions/ gives every function another digest. Without this, a release would send the one before."""
+        approved = settings.read(ROOT / 'configuration/publisher.json')['functions']['approved']
+        for name, data in self.packages.items():
+            self.assertIn(hashlib.sha256(data).hexdigest(), [entry['package'] for entry in approved[name]], name)
+
     def test_no_place_of_this_computer(self):
         whole = json.dumps(self.receipt).encode() + b''.join(self.packages.values())
         for part in (str(Path.home()), tempfile.gettempdir(), os.path.realpath(tempfile.gettempdir()), str(ROOT)):
