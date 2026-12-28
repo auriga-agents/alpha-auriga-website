@@ -14,7 +14,7 @@ import random
 import re
 from string import Template
 
-from tools import settings
+from tools import reading, settings
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -563,7 +563,7 @@ class Catalog:
     def markdown(self, lang):
         t = self.config['languages'][lang]
         ov = self.data['overview'][lang]
-        url = self.config['siteUrl'] + t['directory'] + self.config['pageSlug'] + '.html'
+        url = reading.SITE + t['directory'] + self.config['pageSlug'] + '.html'
         summary = t['countSummary'].format(total=len(self.items), arms=len(self.arms), **self.status_counts(lang))
         lines = [f'# [{t["title"]}]({url})', '', ov['lead'], '', ov['whole'], '', ov['howToRead'], '', summary]
         for g in self.arms:

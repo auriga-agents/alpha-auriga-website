@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data/reading'
 RELEASE = ROOT / 'releases/2026-12-24-settings'
 BASE = '6b2c660002a88bde98a37d38'
-SITE = 'https://alpha-auriga.com/'
+SITE = deploy.SETTINGS['site']['address'] + '/'
 PAGES = ('events', 'development', 'meet')
 KINDS = {'research': ('Research', 'Forschung'), 'product': ('Product', 'Produkt'),
          'policy': ('Policy', 'Politik'), 'survey': ('Survey', 'Umfrage')}

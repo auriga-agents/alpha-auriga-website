@@ -3,17 +3,21 @@
 import copy
 from html import unescape
 import json
+import os
 from pathlib import Path
 import re
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.parse import unquote, urljoin, urlsplit
 
-from tools import deploy as d, settings, site as s
+from tests import built
+from tools import deploy as d, projects_page, reading, settings, site as s
 
 CONFIGURATION = d.ROOT / 'configuration/site.json'
 RELEASES = d.ROOT / 'releases'
-BUILD = d.ROOT / '_site'
+BUILD = built.BUILD
 HEAD = '<header id="title-block-header" class="quarto-title-block default"><h1 class="title">Title</h1></header>\n'
 
 
@@ -47,7 +51,7 @@ class SiteTest(unittest.TestCase):
 
     def test_every_name_is_a_page(self):
         pages = {file.stem for lang in ('en', 'de') for file in (d.ROOT / lang).glob('*.qmd')}
-        names = {name for group in self.config['pages'].values() for name in group} | set(self.config['searchOrder'])
+        names = {name for group in self.config['pages'].values() for name in group} | set().union(*(self.site.expected(lang) for lang in self.config['languages']))
         names |= {x['page'] for key in ('markup',) for x in self.config[key]}
         self.assertLessEqual(names, pages)
 
@@ -142,7 +146,127 @@ class SiteTest(unittest.TestCase):
         self.assertFalse((d.ROOT / 'styles.css').exists())
 
 
-@unittest.skipUnless((BUILD / 'llms.txt').is_file(), 'needs the website build: bash build-all.sh')
+class ExpectedTest(unittest.TestCase):
+    """What Quarto wrote is what the configuration expects, before the first file is written, and the finished files say it too."""
+
+    def setUp(self):
+        self.site = s.Site(CONFIGURATION)
+        self.config = self.site.config
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.site.root = Path(tmp.name)
+        chat = self.config['chat']
+        self.window = f'<div id="{chat["container"]}"></div><script src="{chat["script"]}"></script>'
+        for lang in self.config['languages']:
+            self.site.folder(lang).mkdir(exist_ok=True)
+            for name in self.site.expected(lang):
+                (self.site.folder(lang) / f'{name}.html').write_text(f'<main>{"" if self.site.has(name, "documents") else self.window}</main>')
+            rows = [{'href': f'{name}.html#x'} for name in self.config['languages'][lang]['searchOrder']]
+            (self.site.folder(lang) / self.config['searchIndex']).write_text(json.dumps(rows))
+
+    def test_exactly_the_expected_pages_with_one_chat_window_each(self):
+        for lang in self.config['languages']:
+            pages, _ = self.site.rendered(lang)
+            self.assertEqual(set(pages), self.site.expected(lang))
+            self.assertEqual({html for html in pages.values()}, {'<main></main>'})
+        about, folder = self.site.folder('de') / 'about.html', self.site.folder('de')
+        for text, reason in (('<main></main>', 'Expected 1 chat window on the page about .de., found 0'), (self.window * 2, 'found 2'),
+                             (self.window.replace('chatbot-container', 'chat-box'), 'found 0'), (None, "missing .'about'.")):
+            before = about.read_text()
+            about.write_text(text) if text is not None else about.unlink()
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, reason):
+                self.site.rendered('de')
+            about.write_text(before)
+        document = self.site.folder('en') / f'{self.config["pages"]["documents"][0]}.html'
+        document.write_text(self.window)
+        with self.assertRaisesRegex(ValueError, 'Expected 0 chat window'):
+            self.site.rendered('en')
+        (folder / 'other.html').write_text(self.window)
+        with self.assertRaisesRegex(ValueError, "unexpected .'other'."):
+            self.site.rendered('de')
+
+    def test_search_entries_of_an_unknown_page_stop_it(self):
+        file = self.site.folder('de') / self.config['searchIndex']
+        file.write_text(json.dumps([*json.loads(file.read_text()), {'href': 'other.html'}]))
+        with self.assertRaisesRegex(ValueError, 'Search entries of unexpected pages .de.: other.html'):
+            self.site.rendered('de')
+
+    def whole(self):
+        """Complete the made-up pages. The articles and the shells are not the subject here."""
+        plain = lambda name, lang, *rest: (f'<main>{name}</main>', (name, name), [{'href': f'{name}.html'}] if name in self.config['languages'][lang]['searchOrder'] else [])
+        same = lambda html, *rest: html
+        return (patch.multiple(self.site, article=plain, collection=plain, ordinary=plain, mark_menu=same, copy_button=same, language_link=same, tidy=lambda: None),
+                patch.object(reading, 'render'), patch.dict(self.config, markup=[]))
+
+    def test_nothing_is_written_before_everything_is_checked(self):
+        files = lambda: {file: file.read_bytes() for file in self.site.root.rglob('*') if file.is_file()}
+        before = files()
+        parts = self.whole()
+        with parts[0], parts[1], parts[2]:
+            for code in self.config['languages']:
+                rows = lambda name, lang, *rest: ('', (name, name), [] if name == '404' or (name, lang) == ('about', code) else [{'href': name}])
+                with self.subTest(lang=code), patch.object(self.site, 'ordinary', rows), self.assertRaisesRegex(ValueError, f'without a search entry .{code}.: about'):
+                    self.site.complete()
+                self.assertEqual(files(), before)
+            rows = lambda name, lang, *rest: ('', (name, name), [{'href': name}])
+            with patch.object(self.site, 'ordinary', rows), self.assertRaisesRegex(ValueError, 'with a search entry that should have none .en.: 404'):
+                self.site.complete()
+            self.assertEqual(files(), before)
+            (self.site.folder('de') / 'about.html').unlink()  # the second language stops the first one too
+            before = files()
+            with self.assertRaisesRegex(ValueError, 'Pages of the language de: missing'):
+                self.site.complete()
+            self.assertEqual(files(), before)
+
+    def test_the_retired_scripts_are_those_of_the_closed_sources(self):
+        """The scripts that only the chat, the survey and the discussion load, and the IDs that stand in their sources."""
+        def imports(names):
+            found = {match for name in names for match in re.findall(r'from "\./([\w-]+\.js)"', (d.ROOT / 'ts' / name).with_suffix('.ts').read_text())}
+            return names if found <= names else imports(names | found)
+        closed, used = set(), set()
+        for lang in ('en', 'de'):
+            for file in (d.ROOT / lang).iterdir():
+                if file.suffix in ('.html', '.qmd', '.yml'):
+                    scripts = {name for name in re.findall(r'src="(?:[./]*)([\w-]+\.js)"', file.read_text()) if (d.ROOT / 'ts' / name).with_suffix('.ts').is_file()}
+                    if file.name.endswith('-open.qmd') or file.name == self.site.publisher['chat']['file']:
+                        closed |= scripts
+                    else:
+                        used |= scripts
+        retired = set(self.config['closed']['scripts'])
+        self.assertLessEqual(closed | {self.config['chat']['script']}, retired)
+        self.assertLessEqual(retired, imports(closed))
+        self.assertFalse(retired & imports(used))
+        for lang in ('en', 'de'):
+            text = ''.join((d.ROOT / lang / name).read_text() for name in (self.site.publisher['chat']['file'], '_survey-open.qmd', '_discussion-open.qmd'))
+            for control in self.config['closed']['controls']:
+                self.assertIn(f'id="{control}"', text)
+        self.assertTrue(any(self.config['closed']['address'] in file.read_text() for file in (d.ROOT / 'ts').glob('*.ts')))
+
+
+class SourceTest(unittest.TestCase):
+    """One address of the site and one of the repository. Quarto needs both in its own files."""
+
+    def test_addresses(self):
+        site = s.Site(CONFIGURATION)
+        address, repository = site.publisher['site']['address'], site.config['repositoryAddress']
+        self.assertEqual(reading.SITE, address + '/')
+        self.assertNotIn('siteUrl', projects_page.Catalog(d.ROOT / 'configuration/projects.json').config)
+        for lang, _, prefix in site.languages:
+            text = (d.ROOT / lang / '_quarto.yml').read_text()
+            self.assertEqual(re.findall(r'site-url: (.*)', text), [address + prefix])
+            self.assertEqual(re.findall(r'repo-url: (.*)', text), [repository])
+            self.assertEqual(set(re.findall(r'https://[^\s"<}]+', (d.ROOT / lang / '_citation-modal.html').read_text())), {address + prefix})
+
+    def test_the_policy_finds_a_head_with_attributes(self):
+        site = s.Site(CONFIGURATION)
+        for head in ('<head>', '<head data-x="1">'):
+            self.assertEqual(site.policy(f'<html>{head}<title>a</title></head>'), f'<html>{head}\n{site.config["policy"]}<title>a</title></head>')
+        for text in ('<html><header></header>', ''):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                site.policy(text)
+
+
+@built.build()
 class BuildTest(unittest.TestCase):
     """The build says what the newest releases say."""
 
@@ -167,10 +291,11 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(words(json.loads(data)), before)
 
     def test_nothing_of_the_closed_parts_is_built(self):
+        closed = settings.load(CONFIGURATION)['closed']
         for file in [*BUILD.glob('*.html'), *BUILD.glob('de/*.html')]:
             with self.subTest(path=file.name):
-                self.assertNotRegex(file.read_text(), 'chatbot-container|ai-consciousness-survey|discussion-post-form')
-        for name in ('chatbot.js', 'discussion.js', 'meta.js', 'survey.js'):
+                self.assertNotRegex(file.read_text(), '|'.join(map(re.escape, [*closed['controls'], *closed['scripts'], closed['address']])))
+        for name in closed['scripts']:
             for folder in (BUILD, BUILD / 'de'):
                 self.assertEqual((folder / name).read_bytes().strip(), (d.ROOT / 'releases/2026-12-24-interim' / name).read_bytes().strip())
 
@@ -253,6 +378,72 @@ class BuildTest(unittest.TestCase):
                     self.assertEqual(unescape(re.sub('<[^>]*>', '', shown[1])).strip().split('\n'), source.read_text().strip().split('\n'))
         self.assertEqual(found, 12)
 
+    def test_the_language_menu_leads_to_the_same_page_without_scripts(self):
+        config, menu, found = settings.load(CONFIGURATION), d.SETTINGS['languageMenu'], 0
+        for lang, other in (('en', 'de'), ('de', 'en')):
+            folder, target = ('', '/de/') if lang == 'en' else ('de/', '/')
+            for file in (BUILD / folder).glob('*.html'):
+                if file.stem in config['pages']['documents']:
+                    continue
+                html, home = file.read_text(), file.stem in ('index', '404')
+                link = menu['replacement'].format(code=other, address=target + ('' if home else file.name))
+                with self.subTest(path=folder + file.name):
+                    self.assertEqual(html.count(link), 1)
+                    self.assertEqual(html.count('?aaLang='), 1)
+                    self.assertTrue((BUILD / target[1:] / ('index.html' if home else file.name)).is_file())
+                    found += 1
+        self.assertEqual(found, 23)
+
+    def test_every_page_is_marked_in_its_menu(self):
+        config = settings.load(CONFIGURATION)
+        for file, html in self.pages():
+            name, header = file.stem, html[html.index('<header id="quarto-header"'):html.index('</header>')]
+            with self.subTest(path=str(file)):
+                groups = re.findall(r'<a class="nav-link dropdown-toggle( active)?" href="\.?/([\w-]+)\.html"', header)
+                self.assertEqual(groups, [(' active' if name in menu['marks'] else '', menu['opens']) for menu in config['menus']])
+                current = re.findall(r'<a class="[^"]*" href="\.?/([\w-]+)\.html" aria-current="page"|<a class="[^"]*" aria-current="page" href="\.?/([\w-]+)\.html"', header)
+                expected = [name] if any(name in menu['marks'] for menu in config['menus']) or f'href="./{name}.html"' in header else []
+                self.assertEqual([a or b for a, b in current], expected)
+
+    def test_every_local_address_has_a_file(self):
+        found = set()
+        for file in [*BUILD.glob('*.html'), *BUILD.glob('de/*.html')]:
+            page = '/' + file.relative_to(BUILD).as_posix()
+            text = re.sub(r'(?s)<pre.*?</pre>|(<script[^>]*>).*?(</script>)', r'\1\2', file.read_text())
+            for address in re.findall(r'<[a-z][^>]*?\s(?:href|src)="([^"]+)"', text):
+                parts = urlsplit(urljoin(d.SETTINGS['site']['address'] + page, unescape(address)))
+                if parts.netloc != d.SETTINGS['site']['domain'] or parts.scheme != 'https' or not parts.path:
+                    continue
+                path = unquote(parts.path)
+                target = BUILD / path[1:] / ('index.html' if path.endswith('/') else '')
+                with self.subTest(page=page, address=address):
+                    self.assertTrue(target.is_file(), path)
+                found.add(path)
+        config = settings.load(CONFIGURATION)
+        self.assertLessEqual({'/' + path for files in config['collections'].values() for path in files.values()}, found)
+
+    def test_the_finished_files_are_read_once_more(self):
+        site = s.Site(CONFIGURATION)
+        with tempfile.TemporaryDirectory() as tmp:
+            site.root = Path(tmp) / '_site'
+            shutil.copytree(BUILD, site.root)
+            site.finished()
+            for path, change, reason in (
+                    ('about.html', lambda t: t.replace('</main>', '<form id="ai-consciousness-survey"></form></main>'), 'Closed control on the page about .en.: ai-con'),
+                    ('de/meet.html', lambda t: t.replace('</main>', '<script src="./survey.js"></script></main>'), 'Closed script on the page meet .de.: survey.js'),
+                    ('de/survey.js', lambda t: t + 'run()', 'Closed script with contents: survey.js .de.'),
+                    ('i18n.js', lambda t: t + '/.netlify/functions/chat', 'Address of a closed function in i18n.js'),
+                    ('about.html', lambda t: t.replace('http-equiv="Content-Security-Policy"', 'name="x"'), 'Not one policy on the page about'),
+                    ('de/events.html', lambda t: t.replace('</head>', '<meta http-equiv="Content-Security-Policy" content="x"></head>'), 'Not one policy on the page events .de.'),
+                    ('meet.html', lambda t: t.replace('id="quarto-search"', 'id="search"'), 'Not one search field on the page meet')):
+                file = site.root / path
+                before = file.read_text()
+                self.assertNotEqual(change(before), before, path)
+                file.write_text(change(before))
+                with self.subTest(path=path, reason=reason), self.assertRaisesRegex(ValueError, reason):
+                    site.finished()
+                file.write_text(before)
+
     def test_every_name_is_one_that_the_host_keeps(self):
         self.assertEqual([file.name for file in BUILD.rglob('*') if file.name != file.name.lower() or file.name == '_extensions'], [])
 
@@ -264,6 +455,21 @@ class BuildTest(unittest.TestCase):
             with self.subTest(path=str(file)):
                 self.assertEqual(len(styles), 1)
                 self.assertIn('data-mode="dark"', styles[0])
+
+
+class PipelineTest(unittest.TestCase):
+    def test_a_missing_build_is_an_error_in_the_pipeline(self):
+        def run(**variables):
+            with patch.dict(os.environ, variables, clear=True):
+                @built.needs(False, 'no build')
+                class Example(unittest.TestCase):
+                    def test_nothing(self):
+                        pass
+                result = unittest.TestResult()
+                unittest.defaultTestLoader.loadTestsFromTestCase(Example).run(result)
+                return len(result.skipped), len(result.failures) + len(result.errors)
+        self.assertEqual(run(), (1, 0))
+        self.assertEqual(run(**{built.PIPELINE: 'true'}), (0, 1))
 
 
 if __name__ == '__main__':

@@ -11,6 +11,7 @@ import tempfile
 import unittest
 
 from tests import test_foreign as foreign, test_literals as literals
+from tests import built
 from tools import projects_page as pp, settings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -572,12 +573,13 @@ class ProjectsPageTest(unittest.TestCase):
             lang: ROOT / '_site' / t['directory'] / (self.catalog.config['pageSlug'] + '.html')
             for lang, t in self.catalog.config['languages'].items()
         }
-        if not all(path.exists() for path in site_pages.values()):
-            # A single page cannot be rendered alone: build-all.sh first copies the theme and the images.
-            self.skipTest('No built site: run build-all.sh first')
-        for lang, path in site_pages.items():
-            with self.subTest(lang=lang, path=path.name):
-                self.assertEqual(rendered_page_findings(path.read_text(encoding='utf-8'), self.catalog.html_body(lang)), [])
+        # A single page cannot be rendered alone: build-all.sh first copies the theme and the images.
+        @built.build()
+        def check():
+            for lang, path in site_pages.items():
+                with self.subTest(lang=lang, path=path.name):
+                    self.assertEqual(rendered_page_findings(path.read_text(encoding='utf-8'), self.catalog.html_body(lang)), [])
+        check()
 
     def test_ring_styles_reach_the_legend_and_the_panel_is_opaque(self):
         # A ring without a style of its own would be a filled black disc in the legend.

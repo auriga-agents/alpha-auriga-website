@@ -537,9 +537,12 @@ class Page:
         return max(x['checkedOn'] for x in [*self.events, *self.said.values(), self.growth, *self.growth['series'], *self.growth['languages']])
 
 
-def stylesheet():
+PAGE = 'events'  # the page that these functions make
+
+
+def stylesheet(file=ROOT / 'assets/history.css'):
     """Stripes of ten years behind every track make the stretched axis visible."""
-    css = (ROOT / 'assets/history.css').read_text(encoding='utf-8')
+    css = file.read_text(encoding='utf-8')
     stops, years = [], [1843] + list(range(1850, 2051, 10))
     for n, (a, b) in enumerate(zip(years, years[1:])):
         tone = 'var(--stripe)' if n % 2 else 'transparent'

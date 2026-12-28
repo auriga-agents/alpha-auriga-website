@@ -17,6 +17,7 @@ NAVIGATION = ROOT / 'releases/2026-12-24-navigation'
 SCRIPTS = ROOT / 'js'
 IMAGES = ROOT / 'releases/2026-12-24-portraits/images'  # the pictures of that release; images/ has the current ones
 BASE = '6b2cf7c4c985eac52788bc64'
+REPOSITORY = 'https://github.com/auriga-agents/alpha-auriga-website'  # in the closed releases
 SHELLS = json.loads((ROOT / 'releases/earlier-shells.json').read_bytes())['reading']  # the shells of the closed releases
 
 
@@ -62,7 +63,7 @@ def menu(html, name, de):
                    f'<a class="dropdown-item" hreflang="{lang}" href="{target}?aaLang={lang}">', html)
 
 
-def shared(html, home, de, end='<link rel="stylesheet" href="styles.css">'):
+def shared(html, home, de, end='<link rel="stylesheet" href="styles.css">', source=None):
     # The reviewed home header, search options, citation dialog and footer. No
     # home article, code viewer or page-specific social metadata on these pages.
     start = home.index('<script src="site_libs/')
@@ -74,17 +75,16 @@ def shared(html, home, de, end='<link rel="stylesheet" href="styles.css">'):
     scripts = home[home.index('<script type="module" src="language-switch.js">'):
                    home.index('<div class="modal fade" id="quarto-embedded-source-code-modal"')]
     footer = home[home.index('<footer class="footer">'):]
-    repo = 'https://github.com/auriga-agents/alpha-auriga-website'
-    source = 'Quellcode anzeigen' if de else 'View source'
+    address, text = source or (REPOSITORY, 'Quellcode anzeigen' if de else 'View source')
     footer = replace(r'<div class="toc-actions .*?</div>',
-                     f'<a href="{repo}" class="toc-action"><i class="bi bi-github"></i> {source}</a>', footer)
+                     lambda _: f'<a href="{escape(address)}" class="toc-action"><i class="bi bi-github"></i> {escape(text)}</a>', footer)
     html = replace(r'<link rel="stylesheet" href="site_libs/.*?">', lambda _: head.strip(), html)
-    html = html.replace('<head>', '<head>\n<meta http-equiv="Content-Security-Policy" content="form-action \'none\'">')
-    html = html.replace('</head>', '<noscript><style>#quarto-header{display:none}</style></noscript>\n</head>')
-    html = html.replace('<body class="quarto-light">', '<body class="nav-fixed quarto-light">\n' + header)
-    html = html.replace('page-layout-article"', 'page-layout-article page-navbar"')
+    html = replace('<head>', '<head>\n<meta http-equiv="Content-Security-Policy" content="form-action \'none\'">', html)
+    html = replace('</head>', '<noscript><style>#quarto-header{display:none}</style></noscript>\n</head>', html)
+    html = replace('<body class="quarto-light">', lambda _: '<body class="nav-fixed quarto-light">\n' + header, html)
+    html = replace('page-layout-article"', 'page-layout-article page-navbar"', html)
     # Without Bootstrap keep direct language and home links, and the article in normal flow.
-    html = html.replace('<header class="py-3 d-flex flex-wrap gap-3">', '<noscript><header class="py-3 d-flex flex-wrap gap-3">')
+    html = replace('<header class="py-3 d-flex flex-wrap gap-3">', '<noscript><header class="py-3 d-flex flex-wrap gap-3">', html)
     html = replace(r'(<a href="/[^\"]+\.md">Markdown</a>)\n</header>', r'</header></noscript>\n\1', html)
     return html.split('</body>')[0] + scripts + '\n' + footer
 

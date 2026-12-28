@@ -15,7 +15,9 @@ The bilingual website explores artificial superintelligence and machine consciou
 
 The website is dark only, with one style and no switch. That is why both `_quarto.yml` say `brand: { light: _brand.yml }`: "light" is only Quarto's name for the first style. The names `primary`, `link`, `foreground` and `background` in `_brand.yml` would recolour the menu and the dialogs. The survey concept and the presentation have their own themes and say `brand: false`.
 
-While the survey and the discussion are closed, `survey.qmd` and `discussion.qmd` hold the notice; the forms are kept in `_survey-open.qmd` and `_discussion-open.qmd`. `chat.state` in `configuration/publisher.json` is the switch for the chat. To open a part again, bring its form back into the page and take its names out of `pages.closed` and `retiredScripts` in `configuration/site.json`.
+While the survey and the discussion are closed, `survey.qmd` and `discussion.qmd` hold the notice; the forms are kept in `_survey-open.qmd` and `_discussion-open.qmd`. `chat.state` in `configuration/publisher.json` is the switch for the chat. To open a part again, bring its form back into the page and take its names out of `pages.closed` and `closed` in `configuration/site.json`. `closed` names the parts that must not come back by accident: their IDs, their scripts and the address of the functions. The build stops if a finished page or script has one of them.
+
+`searchOrder` and `withoutSearch` in `configuration/site.json` name every page of each language. A new page needs its entry there; the build stops at a page that is missing or not named, before it writes anything.
 
 ## Build and test
 
@@ -29,7 +31,7 @@ python3 -m unittest discover -s tests
 python3 -m http.server --bind 127.0.0.1 --directory _site
 ```
 
-The build starts with `npm ci`, compiles TypeScript, renders both languages and completes the pages with `tools/site.py`. It needs Pandoc too. The result has the texts, text copies and search entries of the last releases; `tests/test_site.py` compares them if `_site` is there. No page runs code or reads a database. On Windows use `build-all.ps1` with PowerShell 7. The static server does not run functions: stub `/.netlify/functions/*` locally when testing chat, discussion, and survey submissions. Check both locales in a browser; third-party browser libraries load from CDNs.
+The build starts with `npm ci`, compiles TypeScript, renders both languages and completes the pages with `tools/site.py`. It needs Pandoc too. The result has the texts, text copies and search entries of the last releases; `tests/test_site.py` compares them if `_site` is there. In a pipeline (environment variable `CI`) a missing build is an error. No page runs code or reads a database. On Windows use `build-all.ps1` with PowerShell 7. The static server does not run functions: stub `/.netlify/functions/*` locally when testing chat, discussion, and survey submissions. Check both locales in a browser; third-party browser libraries load from CDNs.
 
 Never commit credentials. Run `bash tools/make-site-dump.sh` and review the chat context before packaging functions.
 

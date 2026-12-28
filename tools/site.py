@@ -6,7 +6,9 @@ python3 -m tools.site configuration/site.json complete   # after the render, in 
 Quarto renders the shell and the ordinary pages. This step adds what the releases had only as finished files: the
 articles of the history page, the bibliography and the reading pages, the text copies with their links and list, the
 search entries, the marks in the menu, the notices of the closed parts and the scripts without function. Every
-address, text, name and list of pages is in the configuration. A missing or repeated place stops the build.
+address, text, name and list of pages is in the configuration. A missing or repeated place stops the build, and so does a
+page or a search entry that is missing or unexpected. All pages are complete before the first one is written, the list of
+the text copies is written last, and then the finished files are read once more.
 """
 
 import argparse
@@ -30,6 +32,19 @@ def once(pattern, value, html):
     return navigation.replace(pattern, value, html)
 
 
+def only(pattern, html):
+    """The only match."""
+    found = re.findall(pattern, html, re.S)
+    if len(found) != 1:
+        raise ValueError(f'Expected one {pattern}, found {len(found)}')
+    return found[0]
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
 class Site:
     def __init__(self, configuration):
         self.config = c = settings.load(configuration)
@@ -40,15 +55,42 @@ class Site:
         self.projects = projects_page.Catalog(ROOT / c['projectsSettings'])
         self.languages = [(x['code'], x['directory'], x['prefix']) for x in self.publisher['languages']]
         self.start, self.home = Path(c['homeSource']).stem, {}
+        self.source = lambda lang: (c['repositoryAddress'], c['languages'][lang]['sourceLink'])
 
     def has(self, name, kind):
         return name in self.config['pages'][kind]
+
+    def folder(self, lang):
+        return self.root / self.prefix(lang)[1:]
+
+    def expected(self, lang):
+        t = self.config['languages'][lang]
+        return {*t['searchOrder'], *t['withoutSearch']}
 
     def prepare(self):
         """Quarto shows the time of the file as the date of the last change."""
         at = datetime.fromisoformat(self.config['homeModified']).timestamp()
         for _, directory, _ in self.languages:
             os.utime(ROOT / directory / self.config['homeSource'], (at, at))
+
+    def rendered(self, lang):
+        """The pages and the search index as Quarto wrote them, without the closed chat. Exactly the expected pages, and one chat window on each."""
+        chat, folder, expected = self.config['chat'], self.folder(lang), self.expected(lang)
+        pages = {file.stem: file.read_text(encoding='utf-8') for file in sorted(folder.glob('*.html'), key=lambda file: file.name)}
+        self.same_pages(lang, pages, expected)
+        found = json.loads((folder / self.config['searchIndex']).read_bytes())
+        unknown = {row['href'].split('#')[0] for row in found} - {f'{name}.html' for name in self.config['languages'][lang]['searchOrder']}
+        require(not unknown, f'Search entries of unexpected pages ({lang}): ' + ', '.join(sorted(unknown)))
+        if self.closed:
+            for name, html in pages.items():
+                windows, wanted = html.count(f'id="{chat["container"]}"'), int(not self.has(name, 'documents'))
+                require(windows == wanted, f'Expected {wanted} chat window on the page {name} ({lang}), found {windows}')
+                pages[name] = self.without_chat(html) if wanted else html
+        return pages, found
+
+    @staticmethod
+    def same_pages(lang, pages, expected):
+        require(set(pages) == expected, f'Pages of the language {lang}: missing {sorted(expected - set(pages))}, unexpected {sorted(set(pages) - expected)}')
 
     # The parts that ordinary pages share.
 
@@ -77,14 +119,18 @@ class Site:
             if active:
                 html = once(rf'(<a class="dropdown-item" href="\.?/{name}\.html")(>)', r'\1 aria-current="page"\2', html)
         # The keyboard reaches the search in front of the menu, as on the released pages.
-        search = re.search(r'\s*<div id="quarto-search"[^>]*></div>', html)[0]
-        return once(r'(?=<button class="navbar-toggler")', lambda m: search.strip() + '\n', html.replace(search, '', 1))
+        search = only(r'\s*<div id="quarto-search"[^>]*></div>', html)
+        return once(r'(?=<button class="navbar-toggler")', lambda m: search.strip() + '\n', html.replace(search, ''))
 
     def without_idle_switch(self, html):
         """After a page with two colour schemes Quarto gives its switch to every page of the same run, also without a second one."""
         if 'window.quartoToggleColorScheme = ' in html:
             return html
         return re.sub(r'\s*<(a|button) [^>]*class="quarto-color-scheme-toggle.*?</\1>', '', html, flags=re.S)
+
+    def policy(self, html):
+        """At the start of the head, so it counts for everything in it. The code of a page can speak of a second head."""
+        return once(r'\A.*?<head(?:\s[^>]*)?>', lambda m: f'{m[0]}\n{self.config["policy"]}', html)
 
     def copy_button(self, html):
         """The button that copies code sits in the corner of the code. Quarto can put it into the corner of a whole dialog."""
@@ -113,8 +159,8 @@ class Site:
     def shell(self, document, lang):
         """The head, header, citation dialog and footer of the new home page around a reading page."""
         document = document.replace(collection.STYLE + '\n', '')
-        html = navigation.shared(document, self.home[lang], lang != self.languages[0][0], self.config['headEnd'])
-        skip = re.search(r'<a id="quarto-skip-link".*?</a>', self.home[lang])[0]
+        html = navigation.shared(document, self.home[lang], lang != self.languages[0][0], self.config['headEnd'], self.source(lang))
+        skip = only(r'<a id="quarto-skip-link".*?</a>', self.home[lang])
         return once(r'<body [^>]*>', lambda m: f'{m[0]}\n{skip}', html)
 
     def article(self, name, lang, work, events):
@@ -137,10 +183,10 @@ class Site:
         document = lambda main: reading.document(name, lang, escape(title), info, main)
         html = self.shell(document(f'<main class="content {root}" id="quarto-document-content" tabindex="-1">\n{article}\n</main>'), lang)
         html = once('class="quarto-container [^"]*"', lambda m: 'class="quarto-container aa-wide page-navbar"', html)
-        file = root.removeprefix('aa-')
-        html = html.replace('</head>', f'<link rel="stylesheet" href="/assets/{file}.css">\n<script defer src="/assets/{file}.js"></script>\n</head>', 1)
-        link = f'<a class="nav-link" href="./{name}.html"'
-        html = html.replace(link, link.replace('nav-link"', 'nav-link active" aria-current="page"'))
+        files = self.config['collections'][name]
+        html = once('</head>', lambda m: f'<link rel="stylesheet" href="/{files["style"]}">\n<script defer src="/{files["script"]}"></script>\n</head>', html)
+        if not any(name in menu['marks'] for menu in self.config['menus']):  # an entry of its own in the menu
+            html = once(rf'<a class="nav-link"(?= href="\./{name}\.html")', lambda m: '<a class="nav-link active" aria-current="page"', html)
         copy = reading.companion(document(f'<main>{collection.plain(article, lang)}</main>'), path)
         return html, copy, list(collection.entries(name, title, own))
 
@@ -150,7 +196,9 @@ class Site:
         c, path = self.config, self.prefix(lang)[1:] + name
         if self.has(name, 'fiction'):  # the label stands in front of the number
             label = c['languages'][lang]['fiction'] + ': '
-            html = re.sub(rf'(<figcaption[^>]*>\s*)(\w+(?:&nbsp;|\xa0)\d+: ){label}', lambda m: m[1] + label + m[2], html)
+            html, figures = re.subn(rf'(<figcaption[^>]*>\s*)(\w+(?:&nbsp;|\xa0)\d+: ){label}', lambda m: m[1] + label + m[2], html)
+            labelled = len(re.findall(rf'<figcaption[^>]*>\s*{label}', html))
+            require(figures and labelled == html.count('<figcaption'), f'Figure without its label: {name} ({lang})')
         if self.closed and self.has(name, 'chatNotice'):
             html = self.notices(html, name, lang)
         if name == self.projects.config['pageSlug']:
@@ -163,13 +211,14 @@ class Site:
                 title = re.search('<h1 class="title">.*?</h1>', html)[0]
                 plain = once(r'(<header id="title-block-header"[^>]*>).*?(</header>)', lambda m: m[1] + title + m[2], html)
                 plain = once(r'<div id="quarto-appendix".*?(</main>)', r'\1', plain)
-            label, text = reading.companion(plain, path)
-            copy = tuple(part.replace(c['historical']['before'], c['historical']['after'], 1) for part in (label, text))
+            copy = reading.companion(plain, path)
+            if name in c['historical']['pages']:
+                copy = tuple(once(re.escape(c['historical']['before']), lambda m: c['historical']['after'], part) for part in copy)
         rows = list(self.entries(name, lang, html, found))
         if self.has(name, 'markdownLink'):
             html = navigation.markdown_link(html, path)
         if self.has(name, 'policy'):
-            html = html.replace('<head>', f'<head>\n{c["policy"]}', 1)
+            html = self.policy(html)
         if self.has(name, 'emptyMargin'):
             html = once(r'(<body class="[^"]*)\bfullcontent ', r'\1', html)
         if name == self.survey.release['pages']['results']:
@@ -184,6 +233,8 @@ class Site:
         if name == self.projects.config['pageSlug']:
             return self.projects.search_rows(lang)
         rows = [row for row in found if row['href'].split('#')[0] == name + '.html']
+        if not rows:
+            return rows
         found_article = re.search(MAIN, html, re.S)
         article = found_article['article'] if found_article else ''
         if name == self.start:
@@ -205,39 +256,34 @@ class Site:
         return next(prefix for code, _, prefix in self.languages if code == lang)
 
     def language(self, lang, work, events):
-        """Complete the pages of one language. Return the lines for the list of the text copies."""
-        c, prefix = self.config, self.prefix(lang)
-        folder, rows, lines = self.root / prefix[1:], {}, []
-        pages = {file.stem: file.read_text(encoding='utf-8') for file in sorted(folder.glob('*.html'), key=lambda file: file.name)}
-        if self.closed:
-            pages = {name: self.without_chat(html) if f'id="{c["chat"]["container"]}"' in html else html for name, html in pages.items()}
+        """The complete files of one language by their path, and the lines for the list of the text copies. This writes nothing."""
+        c, t, prefix = self.config, self.config['languages'][lang], self.prefix(lang)
+        pages, found = self.rendered(lang)
         self.home[lang] = pages[self.start]
-        found = json.loads((folder / c['searchIndex']).read_bytes())
+        files, rows, lines = {}, {}, []
         for name, html in pages.items():
             if self.has(name, 'article'):
                 html, copy, rows[name] = self.article(name, lang, work, events)
-            elif self.has(name, 'collection'):
+            elif name in c['collections']:
                 html, copy, rows[name] = self.collection(name, lang)
             else:
                 html, copy, rows[name] = self.ordinary(name, lang, html, found)
-            if 'dropdown-toggle' in html:
+            if not self.has(name, 'withoutMenu'):
                 html = self.without_idle_switch(self.copy_button(self.mark_menu(html, name)))
-            if not self.has(name, 'ownLanguageLink'):
+            if not self.has(name, 'documents'):
                 html = self.language_link(html, name, prefix)
             for place in c['markup']:
                 if place['page'] == name:
                     html = once(re.escape(place['rendered']), lambda m: place['shown'], html)
-            (folder / f'{name}.html').write_text(html, encoding='utf-8')
-            (folder / f'{name}.md').write_text(copy[1], encoding='utf-8')
+            files[f'{prefix[1:]}{name}.html'], files[f'{prefix[1:]}{name}.md'] = html, copy[1]
             lines.append(f'- [{copy[0]}]({reading.SITE}{prefix[1:]}{name}.md)')
-        order = [row for name in c['searchOrder'] for row in rows.pop(name, [])]
-        if any(rows.values()):
-            raise ValueError('Pages without a place in the search: ' + ', '.join(name for name in rows if rows[name]))
-        (folder / c['searchIndex']).write_text(json.dumps(order, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-        if self.closed:
-            for name in c['retiredScripts']:
-                (folder / name).write_text(c['retiredText'], encoding='utf-8')
-        return ['', '## ' + c['languages'][lang]['section'], '', *lines]
+        empty = [name for name in t['searchOrder'] if not rows[name]]
+        require(not empty, f'Pages without a search entry ({lang}): ' + ', '.join(empty))
+        listed = [name for name in t['withoutSearch'] if rows[name]]
+        require(not listed, f'Pages with a search entry that should have none ({lang}): ' + ', '.join(listed))
+        order = [row for name in t['searchOrder'] for row in rows[name]]
+        files[prefix[1:] + c['searchIndex']] = json.dumps(order, indent=2, ensure_ascii=False) + '\n'
+        return files, ['', '## ' + t['section'], '', *lines]
 
     def tidy(self):
         """Leave out directories that no file of the website names, and write every file name as Netlify stores it."""
@@ -250,20 +296,51 @@ class Site:
         for file in [file for file in self.root.rglob('*') if file.is_file()]:
             file.rename(file.with_name(file.name.lower()))
 
+    def finished(self):
+        """Read the finished pages and scripts once more: what a later change of Quarto, a source or the configuration could let slip."""
+        c, closed = self.config, self.config['closed']
+        policy = {*c['pages']['policy'], *c['pages']['article'], *c['collections']}
+        for lang, _, _ in self.languages:
+            folder = self.folder(lang)
+            for ending in ('.html', '.md'):
+                self.same_pages(lang, {file.stem: file for file in folder.glob('*' + ending)}, self.expected(lang))
+            for name in self.expected(lang):
+                html = (folder / f'{name}.html').read_text(encoding='utf-8')
+                where = f'the page {name} ({lang})'
+                require(name not in policy or html.count(c['policy']) == html.count('http-equiv="Content-Security-Policy"') == 1, f'Not one policy on {where}')
+                require(self.has(name, 'withoutMenu') or html.count('id="quarto-search"') == 1, f'Not one search field on {where}')
+                for control in closed['controls'] if self.closed else ():
+                    require(not re.search(rf'\bid=["\']?{re.escape(control)}(?![\w-])', html), f'Closed control on {where}: {control}')
+                for script in closed['scripts'] if self.closed else ():
+                    require(not re.search(rf'\bsrc=["\']?[^"\'\s>]*(?<![\w-]){re.escape(script)}', html), f'Closed script on {where}: {script}')
+            for script in closed['scripts'] if self.closed else ():
+                require((folder / script).read_text(encoding='utf-8') == closed['stub'], f'Closed script with contents: {script} ({lang})')
+        for file in self.root.rglob('*') if self.closed else ():
+            if file.suffix in ('.html', '.js') and closed['address'].encode() in file.read_bytes():
+                raise ValueError(f'Address of a closed function in {file.relative_to(self.root)}')
+
     def complete(self):
-        c, listing = self.config, [self.config['listingHead'].rstrip('\n')]
+        c, files, listing = self.config, {}, [self.config['listingHead'].rstrip('\n')]
         events = json.loads((ROOT / c['eventsData']).read_bytes())
         with tempfile.TemporaryDirectory() as work:
             reading.render(Path(work), events)
             for lang, _, _ in self.languages:
-                listing += self.language(lang, Path(work), events)
-        (self.root / c['listing']).write_text('\n'.join([*listing, '']), encoding='utf-8')
+                own, lines = self.language(lang, Path(work), events)
+                files |= own
+                listing += lines
+        for name, paths in c['collections'].items():
+            for path in paths.values():
+                files[path] = (ROOT / path).read_text(encoding='utf-8')
+            if name == history_page.PAGE:
+                files[paths['style']] = history_page.stylesheet(ROOT / paths['style'])
+        if self.closed:
+            files |= {prefix[1:] + script: c['closed']['stub'] for _, _, prefix in self.languages for script in c['closed']['scripts']}
+        for path, text in files.items():
+            (self.root / path).parent.mkdir(exist_ok=True)
+            (self.root / path).write_text(text, encoding='utf-8')
         self.tidy()
-        style = self.root / c['historyStyle']
-        style.parent.mkdir(exist_ok=True)
-        style.write_text(history_page.stylesheet(), encoding='utf-8')
-        for name in c['assets']:
-            shutil.copyfile(ROOT / style.parent.name / name, style.parent / name)
+        self.finished()
+        (self.root / c['listing']).write_text('\n'.join([*listing, '']), encoding='utf-8')
 
 
 def main():

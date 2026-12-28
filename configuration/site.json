@@ -19,14 +19,41 @@
     "notice": "<aside id=\"chat-notice\" class=\"border-top mt-4 pt-3 small\"><p>{text}</p></aside>",
     "closedNotice": "<p class=\"lead\" id=\"section-notice\">"
   },
-  "retiredScripts": [
-    "chatbot.js",
-    "discussion.js",
-    "meta.js",
-    "survey.js"
-  ],
-  "retiredText": "// Retired: no collection, storage or network requests.\n",
+  "closed": {
+    "controls": [
+      "chatbot-container",
+      "chat-window",
+      "open-chat-btn",
+      "chat-form",
+      "chat-input",
+      "ai-consciousness-survey",
+      "discussion-post-form",
+      "posts-container"
+    ],
+    "address": "/.netlify/functions/",
+    "scripts": [
+      "chatbot.js",
+      "discussion.js",
+      "meta.js",
+      "survey.js"
+    ],
+    "stub": "// Retired: no collection, storage or network requests.\n"
+  },
+  "collections": {
+    "events": {
+      "style": "assets/history.css",
+      "script": "assets/history.js"
+    },
+    "bibliography": {
+      "style": "assets/library.css",
+      "script": "assets/library.js"
+    }
+  },
   "historical": {
+    "pages": [
+      "survey-concept",
+      "survey-presentation"
+    ],
     "before": "Survey and discussion closed; results withdrawn",
     "after": "Survey and discussion closed"
   },
@@ -50,12 +77,6 @@
   "unused": [
     "_extensions"
   ],
-  "assets": [
-    "history.js",
-    "library.css",
-    "library.js"
-  ],
-  "historyStyle": "assets/history.css",
   "menus": [
     {
       "opens": "timeline",
@@ -78,10 +99,6 @@
     "article": [
       "development",
       "meet"
-    ],
-    "collection": [
-      "events",
-      "bibliography"
     ],
     "markdownLink": [
       "404",
@@ -111,10 +128,6 @@
     "fiction": [
       "timeline"
     ],
-    "ownLanguageLink": [
-      "survey-concept",
-      "survey-presentation"
-    ],
     "emptyMargin": [
       "results"
     ],
@@ -126,23 +139,15 @@
       "results",
       "survey",
       "timeline"
+    ],
+    "documents": [
+      "survey-concept",
+      "survey-presentation"
+    ],
+    "withoutMenu": [
+      "survey-presentation"
     ]
   },
-  "searchOrder": [
-    "timeline",
-    "survey-presentation",
-    "results",
-    "discussion",
-    "about",
-    "bibliography",
-    "index",
-    "survey-concept",
-    "survey",
-    "development",
-    "events",
-    "meet",
-    "projects"
-  ],
   "languages": {
     "en": {
       "section": "English",
@@ -150,7 +155,25 @@
       "fiction": "Fiction",
       "sourceLink": "View source",
       "homeTitle": "Alpha Auriga",
-      "homeSearch": "Explore the project timeline and bibliography. The survey, discussion and chat are being rebuilt."
+      "homeSearch": "Explore the project timeline and bibliography. The survey, discussion and chat are being rebuilt.",
+      "searchOrder": [
+        "timeline",
+        "survey-presentation",
+        "results",
+        "discussion",
+        "about",
+        "bibliography",
+        "index",
+        "survey-concept",
+        "survey",
+        "development",
+        "events",
+        "meet",
+        "projects"
+      ],
+      "withoutSearch": [
+        "404"
+      ]
     },
     "de": {
       "section": "Deutsch",
@@ -158,7 +181,21 @@
       "fiction": "Fiktion",
       "sourceLink": "Quellcode anzeigen",
       "homeTitle": "Alpha Auriga",
-      "homeSearch": "Erkunden Sie die Zeitlinie und das Literaturverzeichnis. Wir überarbeiten die Umfrage, die Diskussion und den Chat."
+      "homeSearch": "Erkunden Sie die Zeitlinie und das Literaturverzeichnis. Wir überarbeiten die Umfrage, die Diskussion und den Chat.",
+      "searchOrder": [
+        "timeline",
+        "results",
+        "discussion",
+        "about",
+        "bibliography",
+        "index",
+        "survey",
+        "development",
+        "events",
+        "meet",
+        "projects"
+      ],
+      "withoutSearch": []
     }
   }
 }
