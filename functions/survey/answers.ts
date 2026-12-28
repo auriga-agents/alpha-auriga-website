@@ -1,7 +1,7 @@
 import {encode, firstBits, fromBase64url} from "./bytes.ts"
 import {countMessage} from "./limits.ts"
 import {stateOf} from "./permit.ts"
-import type {Settings} from "./settings.ts"
+import {answer, type Settings} from "./settings.ts"
 import type {Store} from "./store.ts"
 
 /** The message as it is stored, or the reason why it is none. */
@@ -30,10 +30,7 @@ const check = async (settings: Settings, request: Request) => {
  * no line into a log. The address counts only for the limit of its network and is not kept.
  */
 export const takeAnswers = (settings: Settings, store: Store, clock: () => Date) => {
-  const say = (name: keyof Settings["replies"], more?: Record<string, string>) => {
-    const {status, body} = settings.replies[name]
-    return Response.json(body, {status, headers: {...settings.replyHeaders, ...more}})
-  }
+  const say = (name: keyof Settings["replies"], headers?: Record<string, string>) => answer(settings, settings.replies[name], undefined, headers)
 
   const take = async (request: Request, ip: string) => {
     const now = clock()

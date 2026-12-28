@@ -36,7 +36,8 @@ class SettingsTest(unittest.TestCase):
     def test_no_settings_in_the_code(self):
         known = set(literals.values(settings.read(CONFIGURATION))) | set(literals.values(settings.read(PROPOSED)))
         # Also names of fields and of results inside the code, which no visitor and no other program sees.
-        known -= {'survey', 'network', 'size', 'form', 'method', 'again', 'arrived', 'closed', 'paused', 'permit', 'open', 'human', 'none', 'POST', 'other', 'format', 'total', 'entry', 'random', 'sealingKey', 'tooLong'}
+        known -= {'survey', 'network', 'size', 'form', 'method', 'again', 'arrived', 'closed', 'paused', 'permit', 'open', 'human', 'none', 'POST', 'other', 'format', 'total', 'entry', 'random', 'sealingKey', 'tooLong',
+                  'denied', 'nothing', 'gone', 'kept'}
         signs = {8: 'bits of a byte; groups of an IPv6 address', 16: 'hexadecimal; bits of a group', 10: 'decimal', 3: 'base64', 4: 'base64', 1000: 'milliseconds', 96: 'IPv4 inside IPv6', 80: 'IPv4 inside IPv6'}
         words = {'application/json': 'given with every request of the page', 'content-type': 'HTTP', 'no-store': 'fetch', 'http://[]': 'form of an address that is only read, never opened'}
         for file in CODE:

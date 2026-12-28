@@ -9,6 +9,26 @@
   "messageMore": 512,
   "sealedMore": 1136,
   "randomBytes": 32,
+  "cleanCounterHours": 25,
+  "cleanEntryDays": 29,
+  "statusMethod": "GET",
+  "collector": {
+    "entriesPath": "entries",
+    "permitPath": "permit",
+    "timeHeader": "x-survey-time",
+    "signatureHeader": "x-survey-signature",
+    "most": 1024,
+    "replies": {
+      "denied": {"status": 401, "body": {"result": "denied"}},
+      "nothing": {"status": 404, "body": {"result": "nothing"}},
+      "missing": {"status": 404, "body": {"result": "gone"}},
+      "gone": {"status": 200, "body": {"result": "gone"}},
+      "other": {"status": 409, "body": {"result": "other"}},
+      "kept": {"status": 200, "body": {"result": "kept"}},
+      "old": {"status": 409, "body": {"result": "old"}},
+      "found": {"status": 200, "body": {}}
+    }
+  },
   "names": {
     "permit": "permit",
     "random": "random",

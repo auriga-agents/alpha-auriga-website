@@ -47,6 +47,256 @@
       "type": "integer",
       "minimum": 32
     },
+    "cleanCounterHours": {
+      "description": "From this hour after the start of a day its random value and its counters are deleted. More than 24, less than counterHours",
+      "type": "integer",
+      "minimum": 25
+    },
+    "cleanEntryDays": {
+      "description": "From this day after the start of a day its entries are deleted. Less than holdingDays",
+      "type": "integer",
+      "minimum": 1
+    },
+    "statusMethod": {
+      "type": "string",
+      "pattern": "^(?:GET)$"
+    },
+    "collector": {
+      "description": "The way for the own computer, below apiPath",
+      "type": "object",
+      "properties": {
+        "entriesPath": {
+          "type": "string",
+          "pattern": "^(?:[a-z]+)$"
+        },
+        "permitPath": {
+          "type": "string",
+          "pattern": "^(?:[a-z]+)$"
+        },
+        "timeHeader": {
+          "type": "string",
+          "pattern": "^(?:x-[a-z-]+)$"
+        },
+        "signatureHeader": {
+          "type": "string",
+          "pattern": "^(?:x-[a-z-]+)$"
+        },
+        "most": {
+          "description": "Longest content of a signed request, in bytes",
+          "type": "integer",
+          "minimum": 1
+        },
+        "replies": {
+          "type": "object",
+          "properties": {
+            "denied": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "nothing": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "missing": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "gone": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "other": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "kept": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "old": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "found": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "denied",
+            "nothing",
+            "missing",
+            "gone",
+            "other",
+            "kept",
+            "old",
+            "found"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "entriesPath",
+        "permitPath",
+        "timeHeader",
+        "signatureHeader",
+        "most",
+        "replies"
+      ],
+      "additionalProperties": false
+    },
     "names": {
       "description": "First part of the names in the storage; permit is also the kind in a signed permit",
       "type": "object",
@@ -466,6 +716,10 @@
     "messageMore",
     "sealedMore",
     "randomBytes",
+    "cleanCounterHours",
+    "cleanEntryDays",
+    "statusMethod",
+    "collector",
     "names",
     "replyHeaders",
     "replies",

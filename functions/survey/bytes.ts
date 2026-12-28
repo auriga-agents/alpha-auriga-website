@@ -12,6 +12,16 @@ export const fromBase64url = (text: string) => {
   }
 }
 
+/** Whether the owner of the key has signed this text (Ed25519). A key or signature that cannot be read counts as no. */
+export const isSigned = async (key: string, text: string, signature: string) => {
+  try {
+    const own = await crypto.subtle.importKey("raw", fromBase64url(key)!, "Ed25519", false, ["verify"])
+    return await crypto.subtle.verify("Ed25519", own, fromBase64url(signature)!, encode(text))
+  } catch {
+    return false
+  }
+}
+
 const bits = (bytes: Uint8Array) => [...bytes].map(byte => byte.toString(2).padStart(8, "0")).join("")
 
 /** The first bits, as a number in hexadecimal digits. */

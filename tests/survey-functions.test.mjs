@@ -4,6 +4,10 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {takeAnswers} from '../functions/survey/answers.ts'
 import {keepPermit} from '../functions/survey/permit.ts'
+import {cleanUp} from '../functions/survey/clean.ts'
+import {serveCollector} from '../functions/survey/collector.ts'
+import {showStatus} from '../functions/survey/status.ts'
+import {createHash} from 'node:crypto'
 
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url)))
 const NOW = '2027-02-03T10:11:12.345Z', DAY = '2027-02-03', IP = '203.0.113.77'
@@ -42,6 +46,25 @@ class Memory {
     this.items.set(key, {data, etag: `"${++this.version}"`})
     this.after?.(key)
     return {modified: true}
+  }
+  async delete(key) {
+    await this.turn('delete', key)
+    this.items.delete(key)
+  }
+  async level(prefix) {
+    await this.turn('level', prefix)
+    const rest = [...this.items.keys()].filter(key => key.startsWith(prefix)).map(key => key.slice(prefix.length))
+    return {keys: rest.filter(key => !key.includes('/')).map(key => prefix + key), directories: [...new Set(rest.filter(key => key.includes('/')).map(key => prefix + key.split('/')[0]))]}
+  }
+  async *pages(prefix) {
+    let last = ''
+    for (;;) {
+      await this.turn('page', prefix)
+      const page = [...this.items.keys()].filter(key => key.startsWith(prefix) && key > last).sort().slice(0, this.page ?? 1000)
+      if (!page.length) return
+      yield page
+      last = page.at(-1)
+    }
   }
   under(name) { return [...this.items.keys()].filter(key => key.startsWith(`${SETTINGS.names[name]}/`)) }
   sum(name) { return this.under(name).reduce((sum, key) => sum + Number(this.items.get(key).data), 0) }
@@ -336,4 +359,240 @@ test('it writes nothing itself', async t => {
   store.fail = () => true
   await send()
   assert.deepEqual(said, [])
+})
+
+/*───── Cleaning ───────────────────────────────────────────────────────*/
+
+const HOUR = 3_600_000, at = (day, hours = 0) => new Date(Date.parse(day) + hours * HOUR).toISOString()
+const fill = (store, day, {random = 1, network = 3, total = 2, entry = 3} = {}) => {
+  const put = (key, data = '1') => store.items.set(key, {data, etag: '"f"'})
+  if (random) put(`random/${day}`)
+  for (let i = 0; i < network; i++) put(`network/${day}/${i.toString(16)}`)
+  for (let i = 0; i < total; i++) put(`total/${day}/${i}`)
+  for (let i = 0; i < entry; i++) put(`entry/${day}/${i.toString(16).padStart(32, 'a')}`)
+}
+const cleaning = async ({now = NOW, ...change} = {}) => {
+  const {store, clock, settings} = await world({now, ...change})
+  return {store, clock, settings, clean: cleanUp(settings, store, () => new Date(clock.now))}
+}
+
+test('cleaning over the whole time: nothing goes too early, nothing stays too long', async () => {
+  const {store, clock, clean} = await cleaning()
+  store.turn = async () => {}
+  fill(store, DAY)
+  const permit = store.items.get('permit'), last = {}
+  for (let hour = 0; hour <= 24 * 31; hour++) {
+    clock.now = at(DAY, hour)
+    for (const kind of ['random', 'network', 'total', 'entry']) if (store.under(kind).length) last[kind] = hour
+    await clean()
+  }
+  // The last hour in which something was there before the run of this hour.
+  assert.deepEqual(last, {random: SETTINGS.cleanCounterHours, network: SETTINGS.cleanCounterHours, total: SETTINGS.cleanCounterHours, entry: SETTINGS.cleanEntryDays * 24})
+  assert.ok(SETTINGS.cleanCounterHours > 24 && SETTINGS.cleanCounterHours < SETTINGS.counterHours && SETTINGS.cleanEntryDays < SETTINGS.holdingDays)
+  assert.deepEqual([...store.items], [['permit', permit]])
+})
+
+test('today and yesterday around midnight stay', async () => {
+  for (const [now, left] of [[at(DAY, 23.99), 9], [at(DAY, 24), 9], [at(DAY, SETTINGS.cleanCounterHours - 0.01), 9], [at(DAY, SETTINGS.cleanCounterHours), 3]]) {
+    const {store, clean} = await cleaning({now})
+    fill(store, DAY)
+    await clean()
+    assert.equal(store.items.size - 1, left, now)
+  }
+})
+
+test('the random value of a day goes before its counters', async () => {
+  const {store, clean} = await cleaning({now: at(DAY, 26)})
+  fill(store, DAY)
+  await clean()
+  const deleted = store.calls.filter(([call]) => call === 'delete').map(([, key]) => key.split('/')[0])
+  assert.deepEqual([deleted[0], deleted.length], ['random', 6])
+})
+
+test('20,000 counters go in batches, with a stop in the middle, and the next run goes on', async () => {
+  const {store, clock, clean} = await cleaning({now: at(DAY, 26)})
+  fill(store, DAY, {network: 20_000, total: 16, entry: 5})
+  let running = 0, most = 0
+  store.turn = async function (call) {
+    if (call !== 'delete') return
+    most = Math.max(most, ++running)
+    await new Promise(setImmediate)
+    running--
+    // Each batch takes three seconds.
+    if (!running) clock.now = new Date(Date.parse(clock.now) + 3000).toISOString()
+  }
+  const first = await clean()
+  assert.equal(most, SETTINGS.cleanBatch)
+  assert.equal(first.finished, false)
+  const left = store.under('network').length
+  assert.ok(left > 0 && left < 20_000, String(left))
+  let runs = 1
+  while (!(await clean()).finished) runs++
+  assert.ok(runs < 23, String(runs))
+  assert.deepEqual([store.under('network').length, store.under('total').length, store.under('entry').length, store.under('random').length], [0, 0, 5, 0])
+})
+
+test('two runs at once, and an entry that arrives in between', async () => {
+  const {store, clean, settings} = await cleaning({now: at(DAY, 24 * 29 + 1), closes: '2027-04-01T00:00:00Z', permit: {until: '2027-04-01T00:00:00Z'}})
+  fill(store, DAY, {network: 40, entry: 40})
+  const now = new Date(at(DAY, 24 * 29 + 1)), take = takeAnswers(settings, store, () => now)
+  const [a, b, answer] = await Promise.all([clean(), clean(), take(new Request('https://survey.test/', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(message())}), {ip: IP})])
+  assert.deepEqual([a.finished, b.finished, a.failed, b.failed, answer.status], [true, true, 0, 0, 202])
+  assert.equal(store.under('entry').length, 1)
+  assert.deepEqual([store.under('network').length, store.under('total').length, store.under('random').length], [1, 1, 1])
+})
+
+test('a deletion that fails is counted and tried again by the next run', async () => {
+  const {store, clean} = await cleaning({now: at(DAY, 26)})
+  fill(store, DAY)
+  store.fail = (call, key) => call === 'delete' && key === `network/${DAY}/1`
+  assert.deepEqual(await clean(), {deleted: 5, failed: 1, unknown: 0, finished: false})
+  assert.deepEqual(store.under('network'), [`network/${DAY}/1`])
+  store.fail = () => false
+  assert.deepEqual(await clean(), {deleted: 1, failed: 0, unknown: 0, finished: true})
+})
+
+test('a random value that cannot be deleted keeps nothing else', async () => {
+  const {store, clean} = await cleaning({now: at(DAY, 26)})
+  fill(store, DAY)
+  store.fail = (call, key) => call === 'delete' && key.startsWith('random')
+  assert.equal((await clean()).failed, 1)
+  assert.equal(store.under('network').length, 0)
+})
+
+test('an unknown name stays and is counted', async () => {
+  const {store, clean} = await cleaning({now: at(DAY, 24 * 60)})
+  fill(store, DAY)
+  const strange = ['other', 'other/x', 'entry/x', 'entry/2027-13-45/aa', 'entry/2027-2-3/aa', `entry/${DAY}/XYZ`, `entry/${DAY}/aa/b`, `network/${DAY}/..`, 'random/x', `random/${DAY}/x`]
+  for (const key of strange) store.items.set(key, {data: '1', etag: '"s"'})
+  const found = await clean()
+  assert.deepEqual([...store.items.keys()].sort(), ['permit', ...strange].sort())
+  assert.equal(found.unknown, strange.length)
+})
+
+/*───── The way for the collector ──────────────────────────────────────*/
+
+const collector = async ({now = NOW, ...change} = {}) => {
+  const {store, clock, settings, send} = await world({now, ...change}), handler = serveCollector(settings, store, () => new Date(clock.now))
+  const {timeHeader, signatureHeader} = settings.collector
+  const ask = async (method, path, content = '', {by = keys, time = clock.now, sign = {}} = {}) => {
+    const whole = `${settings.apiPath}/${path}`, words = {method, path: whole, time, content, ...sign}
+    const text = [words.method, words.path, words.time, createHash('sha256').update(words.content).digest('base64url')].join('\n')
+    const headers = {[timeHeader]: time, [signatureHeader]: base64(await crypto.subtle.sign('Ed25519', by.privateKey, Buffer.from(text)))}
+    const answer = await handler(new Request(`https://survey.test${whole}`, {method, headers, body: method === 'GET' ? undefined : content}))
+    return {status: answer.status, body: await answer.json(), cache: answer.headers.get('cache-control')}
+  }
+  return {store, clock, settings, send, handler, ask}
+}
+const hash = text => createHash('sha256').update(text).digest('base64url')
+
+test('list, read and delete', async () => {
+  const {store, send, ask} = await collector()
+  store.page = 2
+  const bodies = Array.from({length: 5}, () => message())
+  for (const body of bodies) await send(body)
+  const list = await ask('GET', 'entries')
+  assert.deepEqual([list.status, list.body.entries.length, list.cache], [200, 5, 'no-store'])
+  for (const name of list.body.entries) {
+    assert.match(name, new RegExp(`^${DAY}/[0-9a-f]+$`))
+    const {status, body} = await ask('GET', `entries/${name}`)
+    assert.equal(status, 200)
+    assert.ok(bodies.some(sent => JSON.stringify(sent) === body.data))
+    assert.deepEqual(await ask('DELETE', `entries/${name}`, hash('other')).then(({status, body}) => [status, body]), [409, {result: 'other'}])
+    assert.ok(store.items.has(`entry/${name}`))
+    for (let i = 0; i < 2; i++) assert.deepEqual(await ask('DELETE', `entries/${name}`, hash(body.data)).then(({status, body}) => [status, body]), [200, {result: 'gone'}], 'already gone is a success')
+    assert.deepEqual(await ask('GET', `entries/${name}`).then(({status, body}) => [status, body]), [404, {result: 'gone'}])
+  }
+  assert.deepEqual((await ask('GET', 'entries')).body.entries, [])
+  assert.equal(store.sum('total'), 5, 'the counters stay')
+})
+
+test('the list says what is too old and what is unknown', async () => {
+  const {store, ask} = await collector()
+  for (const day of ['2027-01-20', DAY]) fill(store, day)
+  fill(store, '2027-01-19', {random: 0, network: 0, total: 1, entry: 0})
+  store.items.set('other', {data: '', etag: ''})
+  store.items.set(`entry/${DAY}/XYZ`, {data: '', etag: ''})
+  const {body} = await ask('GET', 'entries')
+  assert.deepEqual(body.oldest, {random: '2027-01-20', network: '2027-01-20', total: '2027-01-19', entry: '2027-01-20'})
+  assert.deepEqual([body.unknown, body.entries.length], [2, 6])
+})
+
+test('only the own computer, only now, and only what it has signed', async () => {
+  const {store, send, ask, handler, settings} = await collector()
+  const sent = message()
+  await send(sent)
+  const [key] = store.under('entry'), name = key.slice('entry/'.length), path = `entries/${name}`, data = store.items.get(key).data
+  const before = JSON.stringify([...store.items]), good = hash(data), late = seconds => new Date(Date.parse(NOW) + seconds * 1000).toISOString()
+  store.calls = []
+  for (const [what, args] of Object.entries({
+    'wrong key': [good, {by: strange}], 'too old': [good, {time: late(-SETTINGS.signatureSeconds - 1)}], 'from the future': [good, {time: late(SETTINGS.signatureSeconds + 1)}],
+    'no time': [good, {time: 'x'}], 'other time': [good, {sign: {time: late(1)}}], 'other path': [good, {sign: {path: `${settings.apiPath}/entries/${DAY}/aa`}}],
+    'other content': [good, {sign: {content: hash('x')}}], 'other method': [good, {sign: {method: 'GET'}}],
+  })) assert.deepEqual(await ask('DELETE', path, ...args).then(({status, body}) => [status, body]), [401, {result: 'denied'}], what)
+  const plain = await handler(new Request(`https://survey.test${settings.apiPath}/entries`))
+  assert.equal(plain.status, 401)
+  assert.deepEqual([JSON.stringify([...store.items]), store.calls], [before, []], 'nothing was changed or even read')
+  for (const seconds of [-SETTINGS.signatureSeconds, SETTINGS.signatureSeconds]) assert.equal((await ask('GET', 'entries', '', {time: late(seconds)})).status, 200)
+})
+
+test('a signed permit is no signed request, and the other way round', async () => {
+  const {store, handler, settings} = await collector()
+  const {text, signature} = JSON.parse(store.items.get('permit').data)
+  const answer = await handler(new Request(`https://survey.test${settings.apiPath}/permit`, {method: 'PUT', headers: {[settings.collector.timeHeader]: NOW, [settings.collector.signatureHeader]: signature}, body: text}))
+  assert.equal(answer.status, 401)
+})
+
+test('names outside of the entries cannot be reached', async () => {
+  const {store, ask} = await collector()
+  fill(store, DAY)
+  const before = JSON.stringify([...store.items])
+  for (const path of ['entries/permit', `entries/../permit`, 'entries/%2e%2e/permit', `entries/..%2Fpermit`, `entries/${DAY}/../../network/${DAY}/1`, `entries/${DAY}/..%2F..%2Fpermit`, `network/${DAY}/1`, `entries/${DAY}`, `entries/${DAY}/`,
+    'entries/2027-13-45/aa', 'entries/x/aa', `entries/${DAY}/XYZ`, `entries/${DAY}/aa/bb`, 'entries/', 'other', '', `entries/${DAY}/aa?x=1`]) for (const method of ['GET', 'DELETE']) {
+    // The address is signed as the server sees it.
+    const seen = new URL(`https://survey.test${SETTINGS.apiPath}/${path}`), {status, body} = await ask(method, path, '', {sign: {path: seen.pathname + seen.search}})
+    assert.deepEqual([status, body], [404, {result: 'nothing'}], `${method} ${path}`)
+  }
+  for (const [method, path] of [['POST', 'entries'], ['DELETE', 'entries'], ['PUT', `entries/${DAY}/aa`], ['GET', 'permit'], ['DELETE', 'permit']]) assert.equal((await ask(method, path)).status, 404, `${method} ${path}`)
+  assert.equal(JSON.stringify([...store.items]), before)
+})
+
+test('a new permit over the way of the collector', async () => {
+  const {store, ask} = await collector()
+  const put = async (change, by) => ask('PUT', 'permit', await signed(change, by)).then(({status, body}) => [status, body])
+  assert.deepEqual(await put({number: 8, open: false}), [200, {result: 'kept', number: 8}])
+  assert.deepEqual(await put({number: 8, open: false}), [200, {result: 'kept', number: 8}], 'the same once more: it is there')
+  assert.deepEqual(await put({number: 7}), [409, {result: 'old', number: 8}])
+  assert.deepEqual(await put({number: 8}), [409, {result: 'old', number: 8}], 'the same number with other contents')
+  assert.deepEqual(await put({number: 9}, strange), [409, {result: 'old', number: 8}])
+  assert.equal(JSON.parse(JSON.parse(store.items.get('permit').data).text).open, false)
+  store.items.clear()
+  assert.deepEqual(await ask('PUT', 'permit', 'x').then(({status, body}) => [status, body]), [409, {result: 'old', number: null}])
+  assert.deepEqual(await ask('PUT', 'permit', 'x'.repeat(SETTINGS.collector.most + 1)).then(({status, body}) => [status, body]), [413, {result: 'size'}])
+})
+
+test('the way of the collector: an error of the storage is never a success', async () => {
+  const {store, send, ask} = await collector()
+  await send()
+  const name = store.under('entry')[0].slice('entry/'.length), data = store.items.get(`entry/${name}`).data
+  store.fail = call => call === 'delete'
+  assert.deepEqual(await ask('DELETE', `entries/${name}`, hash(data)).then(({status, body}) => [status, body]), [503, {result: 'again'}])
+  store.fail = () => true
+  for (const args of [['GET', 'entries'], ['GET', `entries/${name}`], ['DELETE', `entries/${name}`, hash(data)], ['PUT', 'permit', await signed({number: 99})]]) assert.equal((await ask(...args)).status, 503, args[0])
+})
+
+/*───── Status ─────────────────────────────────────────────────────────*/
+
+test('the status', async () => {
+  const show = async ({method = 'GET', fail, ...change} = {}) => {
+    const {settings, store, clock} = await world(change)
+    if (fail) store.fail = () => true
+    const answer = await showStatus(settings, store, () => new Date(clock.now))(new Request('https://survey.test/status', {method}))
+    return [answer.status, await answer.json(), answer.headers.get('cache-control')]
+  }
+  const say = open => [200, {open, survey: SETTINGS.survey, key: SETTINGS.keyId}, 'no-store']
+  assert.deepEqual(await show(), say(true))
+  for (const change of [{permit: null}, {permit: {open: false}}, {permit: {until: NOW}}, {now: '2027-01-01T00:00:00Z'}, {now: '2027-03-01T00:00:00Z'}]) assert.deepEqual(await show(change), say(false))
+  assert.deepEqual(await show({fail: true}), [503, {result: 'again'}, 'no-store'])
+  assert.deepEqual(await show({method: 'POST'}), [405, {result: 'method'}, 'no-store'])
 })

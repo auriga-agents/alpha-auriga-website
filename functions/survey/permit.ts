@@ -1,4 +1,4 @@
-import {encode, fromBase64url} from "./bytes.ts"
+import {isSigned} from "./bytes.ts"
 import type {Settings} from "./settings.ts"
 import {unchanged, type Store} from "./store.ts"
 
@@ -8,14 +8,19 @@ type Permit = {number: number, open: boolean, until: string}
 const read = async (settings: Settings, data: string): Promise<Permit | undefined> => {
   try {
     const {text, signature} = JSON.parse(data)
-    const key = await crypto.subtle.importKey("raw", fromBase64url(settings.signatureKey)!, "Ed25519", false, ["verify"])
-    if (!await crypto.subtle.verify("Ed25519", key, fromBase64url(signature)!, encode(text))) return undefined
+    if (!await isSigned(settings.signatureKey, text, signature)) return undefined
     const permit = JSON.parse(text)
     const fits = permit.kind === settings.names.permit && permit.survey === settings.survey && permit.key === settings.keyId
     return fits && Number.isSafeInteger(permit.number) && typeof permit.open === "boolean" ? permit : undefined
   } catch {
     return undefined
   }
+}
+
+/** The number of a permit, or null if it is none. */
+export const numberOf = async (settings: Settings, data: string | undefined) => {
+  const permit = data && await read(settings, data)
+  return permit ? permit.number : null
 }
 
 /** Whether entries are taken now. Without days in the settings the survey is closed. */
