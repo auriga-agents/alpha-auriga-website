@@ -1,0 +1,339 @@
+// The function that takes entries, as a plain handler against a storage in this process. The keys are made here.
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {takeAnswers} from '../functions/survey/answers.ts'
+import {keepPermit} from '../functions/survey/permit.ts'
+
+const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url)))
+const NOW = '2027-02-03T10:11:12.345Z', DAY = '2027-02-03', IP = '203.0.113.77'
+const base64 = bytes => Buffer.from(bytes).toString('base64url')
+const keys = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify'])
+const strange = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify'])
+const SETTINGS = {
+  ...read('../configuration/survey-2027.json'), ...read('./survey-proposed.json'),
+  opens: '2027-02-01T00:00:00Z', closes: '2027-03-01T00:00:00Z',
+  signatureKey: base64(await crypto.subtle.exportKey('raw', keys.publicKey)),
+}
+const SEALED = SETTINGS.paddedBytes + SETTINGS.sealedMore
+
+/** A storage as Netlify Blobs with strong consistency. Each call waits a little, so parallel requests really mix. */
+class Memory {
+  items = new Map()
+  version = 0
+  calls = []
+  fail = () => false
+  async turn(call, key) {
+    this.calls.push([call, key])
+    await new Promise(done => setTimeout(done, Math.random() * 3))
+    const how = this.fail(call, key, this.calls.length)
+    if (how) throw new Error('storage')
+  }
+  async get(key) {
+    await this.turn('get', key)
+    const found = this.items.get(key)
+    return found ? {...found} : null
+  }
+  async set(key, data, condition) {
+    await this.turn('set', key)
+    assert.equal(Object.keys(condition).length, 1, 'every write has a condition')
+    const found = this.items.get(key)
+    if (condition.onlyIfNew ? found : found?.etag !== condition.onlyIfMatch) return {modified: false}
+    this.items.set(key, {data, etag: `"${++this.version}"`})
+    this.after?.(key)
+    return {modified: true}
+  }
+  under(name) { return [...this.items.keys()].filter(key => key.startsWith(`${SETTINGS.names[name]}/`)) }
+  sum(name) { return this.under(name).reduce((sum, key) => sum + Number(this.items.get(key).data), 0) }
+}
+
+const PERMIT = {kind: 'permit', survey: SETTINGS.survey, key: SETTINGS.keyId, number: 7, open: true, until: '2027-02-03T11:00:00Z'}
+const signed = async (change = {}, by = keys) => {
+  const text = JSON.stringify({...PERMIT, ...change})
+  return JSON.stringify({text, signature: base64(await crypto.subtle.sign('Ed25519', by.privateKey, Buffer.from(text)))})
+}
+const message = (change = {}) => ({format: SETTINGS.format, survey: SETTINGS.survey, key: SETTINGS.keyId, sealed: base64(crypto.getRandomValues(new Uint8Array(SEALED))), ...change})
+
+const world = async ({permit = {}, now = NOW, ...change} = {}) => {
+  const settings = {...SETTINGS, ...change}, store = new Memory()
+  if (permit) store.items.set(settings.names.permit, {data: typeof permit === 'string' ? permit : await signed(permit), etag: '"0"'})
+  const clock = {now}
+  const handler = takeAnswers(settings, store, () => new Date(clock.now))
+  const send = async (body = message(), {ip = IP, method = 'POST', headers = {'content-type': 'application/json'}} = {}) => {
+    const answer = await handler(new Request('https://survey.test/api', {method, headers, body: method === 'GET' ? undefined : typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)}), {ip})
+    const text = await answer.text()
+    return {status: answer.status, ...JSON.parse(text), headers: Object.fromEntries(answer.headers)}
+  }
+  return {settings, store, clock, send}
+}
+const short = ({status, result, limit}) => [status, result ?? limit]
+const counts = answers => answers.reduce((all, {status, result, limit}) => ({...all, [`${status} ${result ?? limit}`]: (all[`${status} ${result ?? limit}`] ?? 0) + 1}), {})
+
+test('an entry arrives, and only what the design names is kept', async () => {
+  const {store, send} = await world()
+  const body = message()
+  const answer = await send(body)
+  assert.deepEqual(short(answer), [202, 'arrived'])
+  assert.equal(answer.headers['cache-control'], 'no-store')
+  assert.equal(answer.headers['retry-after'], undefined)
+  const [entry] = store.under('entry')
+  assert.match(entry, new RegExp(`^entry/${DAY}/[0-9a-f]{28,32}$`))
+  assert.deepEqual(JSON.parse(store.items.get(entry).data), body)
+  assert.deepEqual([store.under('entry').length, store.sum('network'), store.sum('total'), store.under('random').length], [1, 1, 1, 1])
+})
+
+test('the storage holds no address and no time finer than the day', async () => {
+  const {store, send} = await world({permit: {until: '2027-02-03T23:00:00Z'}})
+  for (const ip of [IP, '2001:db8:1234:5678:9abc::1']) assert.equal((await send(undefined, {ip})).status, 202)
+  const entries = [...store.items].filter(([key]) => key !== SETTINGS.names.permit)
+  const whole = JSON.stringify(entries.map(([key, {data}]) => [key.replace(/(?<=^(?:network|entry)\/.*\/)[0-9a-f]+$/, ''), data.startsWith('{') ? {...JSON.parse(data), sealed: ''} : key.startsWith('random') ? '' : data]))
+  for (const part of [IP, '203.0', '2001', 'db8', '1234', '9abc', '10:11', 'T10', '345Z', String(Date.parse(NOW)), String(Date.parse(NOW)).slice(0, 10)]) assert.ok(!whole.includes(part), part)
+  for (const [key] of entries) assert.match(key, new RegExp(`^(?:random/${DAY}|(?:network|total|entry)/${DAY}/[0-9a-f]+)$`))
+})
+
+test('wrong size', async () => {
+  const {settings, store, send} = await world()
+  const good = message()
+  for (const [name, body] of Object.entries({
+    'one byte less': message({sealed: base64(new Uint8Array(SEALED - 1))}), 'one byte more': message({sealed: base64(new Uint8Array(SEALED + 1))}), empty: message({sealed: ''}),
+    'much too long': JSON.stringify(good) + ' '.repeat(SETTINGS.messageMore + 1), 'very long': 'x'.repeat(1_000_000),
+  })) assert.deepEqual(short(await send(body)), [413, 'size'], name)
+  assert.equal(store.items.size, 1)
+  const announced = new Request('https://survey.test/api', {method: 'POST', headers: {'content-type': 'application/json', 'content-length': '1000000'}, body: JSON.stringify(good)})
+  const handler = takeAnswers(settings, store, () => new Date(NOW))
+  assert.equal((await handler(announced, {ip: IP})).status, 413)
+  assert.equal(announced.bodyUsed, false, 'what is announced as too large is not read')
+  assert.equal((await send(JSON.stringify(good, null, 2))).status, 202, 'spaces between the fields are allowed')
+})
+
+test('wrong form, format, survey and key', async () => {
+  const {store, send} = await world()
+  const good = message()
+  for (const [name, body] of Object.entries({
+    'no JSON': 'x', 'half a message': JSON.stringify(good).slice(0, -2), null: 'null', list: '[]', text: '"x"', number: '1', 'no field': '{}',
+    format: message({format: 2}), 'format as text': message({format: '1'}), survey: message({survey: '2027-2'}), key: message({key: 'k2'}),
+    'one more field': message({time: 1}), 'sealed is no text': message({sealed: 1}), 'other signs': message({sealed: good.sealed.replace(/./, '+')}), padding: message({sealed: good.sealed.replace(/.$/, '=')}),
+    'second way to write the same bytes': message({sealed: base64(new Uint8Array(SEALED)).replace(/.$/, 'B')}), 'no UTF-8': Buffer.concat([Buffer.from(JSON.stringify(good)), Buffer.from([0xff])]),
+  })) assert.deepEqual(short(await send(body)), [400, 'form'], name)
+  for (const type of ['text/plain', 'application/x-www-form-urlencoded', undefined]) assert.deepEqual(short(await send(good, {headers: type ? {'content-type': type} : {}})), [400, 'form'], `type ${type}`)
+  assert.equal(store.items.size, 1)
+  assert.equal((await send(good, {headers: {'content-type': 'Application/JSON; charset=utf-8'}})).status, 202)
+})
+
+test('only POST', async () => {
+  const {store, send} = await world()
+  for (const method of ['GET', 'PUT', 'DELETE', 'OPTIONS']) assert.deepEqual(short(await send(undefined, {method})), [405, 'method'], method)
+  assert.deepEqual(store.calls, [])
+})
+
+test('no entry without a good permit', async () => {
+  const other = await signed({}, strange)
+  for (const [name, change, want] of [
+    ['missing', {permit: null}, 'paused'], ['expired', {permit: {until: '2027-02-03T10:11:12Z'}}, 'paused'], ['no end', {permit: {until: ''}}, 'paused'],
+    ['other key', {permit: {key: 'k2'}}, 'paused'], ['other survey', {permit: {survey: '2027-2'}}, 'paused'], ['other kind', {permit: {kind: 'request'}}, 'paused'],
+    ['signed by somebody else', {permit: other}, 'paused'], ['no JSON', {permit: 'x'}, 'paused'], ['no signature', {permit: JSON.stringify({text: JSON.stringify(PERMIT)})}, 'paused'],
+    ['changed after signing', {permit: (await signed({until: '2027-02-03T09:00:00Z'})).replace('T09', 'T19')}, 'paused'],
+    ['number is no number', {permit: {number: '7'}}, 'paused'],
+    ['closed', {permit: {open: false}}, 'closed'], ['closed, and the end is over', {permit: {open: false, until: '2027-01-01T00:00:00Z'}}, 'closed'],
+    ['before the opening', {now: '2027-01-31T23:59:59Z'}, 'closed'], ['after the end, with a longer permit', {now: '2027-03-01T00:00:00Z', permit: {until: '2027-04-01T00:00:00Z'}}, 'closed'],
+    ['no days in the settings', {opens: '', closes: ''}, 'closed'],
+  ]) {
+    const {store, send} = await world(change)
+    const before = JSON.stringify([...store.items])
+    assert.deepEqual(short(await send()), [503, want], name)
+    assert.equal(JSON.stringify([...store.items]), before, name)
+  }
+})
+
+test('the permit is read anew for each request', async () => {
+  const {store, send, clock} = await world()
+  assert.equal((await send()).status, 202)
+  store.items.set(SETTINGS.names.permit, {data: await signed({open: false, number: 8}), etag: '"x"'})
+  assert.deepEqual(short(await send()), [503, 'closed'])
+  store.items.set(SETTINGS.names.permit, {data: await signed({number: 9}), etag: '"y"'})
+  assert.equal((await send()).status, 202)
+  clock.now = PERMIT.until
+  assert.deepEqual(short(await send()), [503, 'paused'])
+})
+
+test('the highest number wins', async () => {
+  const {settings, store, send} = await world({permit: null})
+  const keep = async (change, by) => keepPermit(settings, store, await signed(change, by))
+  assert.equal(await keep({number: 7}), true)
+  const kept = store.items.get('permit').data
+  for (const [name, change, by] of [['the same', {number: 7}], ['an older one', {number: 6, until: '2027-02-03T23:00:00Z'}], ['by somebody else', {number: 9}, strange], ['another key', {number: 9, key: 'k2'}], ['no whole number', {number: 7.5}]]) {
+    assert.equal(await keep(change, by), false, name)
+    assert.equal(store.items.get('permit').data, kept, name)
+  }
+  assert.equal(await keep({number: 8, open: false}), true)
+  assert.equal(await keep({number: 7}), false, 'an old permit does not open a closed survey')
+  assert.deepEqual(short(await send()), [503, 'closed'])
+  // Several at the same time, in any order: the highest one stays.
+  await Promise.all([12, 15, 11, 14, 13].map(number => keep({number})))
+  assert.equal(JSON.parse(JSON.parse(store.items.get('permit').data).text).number, 15)
+  store.items.set('permit', {data: 'damaged', etag: '"z"'})
+  assert.equal(await keep({number: 16}), true, 'a damaged one does not block for ever')
+})
+
+test('the same message twice is stored once', async () => {
+  const {store, send} = await world({dayLimit: 1})
+  const body = message()
+  assert.equal((await send(body)).status, 202)
+  assert.deepEqual(short(await send(body)), [202, 'arrived'], 'also when the limit is reached: it has arrived')
+  assert.deepEqual([store.under('entry').length, store.sum('network'), store.sum('total')], [1, 1, 1])
+  assert.deepEqual(short(await send()), [429, 'network'])
+})
+
+test('the same message many times at once is stored once', async () => {
+  const {store, send} = await world({counterTries: 100})
+  const body = message()
+  const answers = await Promise.all(Array.from({length: 20}, () => send(body)))
+  assert.deepEqual(counts(answers), {'202 arrived': 20})
+  assert.equal(store.under('entry').length, 1)
+})
+
+test('50 parallel requests at the limit of a network', async () => {
+  for (const counterTries of [SETTINGS.counterTries, 200]) {
+    const {store, send} = await world({counterTries})
+    const answers = await Promise.all(Array.from({length: 50}, () => send()))
+    const found = counts(answers), arrived = found['202 arrived'] ?? 0
+    assert.equal(arrived, store.under('entry').length)
+    assert.ok(arrived <= SETTINGS.dayLimit && store.sum('network') <= SETTINGS.dayLimit, JSON.stringify(found))
+    assert.equal(arrived + (found['429 network'] ?? 0) + (found['503 again'] ?? 0), 50, JSON.stringify(found))
+    if (counterTries === 200) assert.deepEqual(found, {'202 arrived': SETTINGS.dayLimit, '429 network': 50 - SETTINGS.dayLimit})
+  }
+})
+
+test('50 parallel requests at the limit of the survey', async () => {
+  for (const [dayTotal, totalParts] of [[30, 16], [5, 16], [30, 1], [33, 4]]) {
+    const {store, send} = await world({dayTotal, totalParts, counterTries: 200})
+    const answers = await Promise.all(Array.from({length: 50}, (_, i) => send(undefined, {ip: `198.51.100.${i}`})))
+    assert.deepEqual(counts(answers), {'202 arrived': dayTotal, '429 survey': 50 - dayTotal}, `${dayTotal} in ${totalParts}`)
+    assert.deepEqual([store.under('entry').length, store.sum('total')], [dayTotal, dayTotal])
+  }
+})
+
+test('one of the counters of the survey is full: the others are used', async () => {
+  const {store, send} = await world({dayTotal: 32, totalParts: 4})
+  for (const part of [0, 1, 3]) store.items.set(`total/${DAY}/${part}`, {data: '8', etag: `"f${part}"`})
+  for (let i = 0; i < 8; i++) assert.equal((await send()).status, 202)
+  assert.equal(store.items.get(`total/${DAY}/2`).data, '8')
+  assert.deepEqual(short(await send()), [429, 'survey'])
+})
+
+test('a damaged counter lets nothing through', async () => {
+  const {store, send} = await world({totalParts: 1})
+  store.items.set(`total/${DAY}/0`, {data: 'x', etag: '"x"'})
+  assert.deepEqual(short(await send()), [429, 'survey'])
+})
+
+test('a counter that others change all the time ends after the tries of the settings', async () => {
+  for (const [name, reads] of [['network', SETTINGS.counterTries], ['total', SETTINGS.counterTries]]) {
+    const {store, send} = await world()
+    const set = store.set.bind(store)
+    store.set = async (key, ...rest) => key.startsWith(name) ? {modified: false} : set(key, ...rest)
+    assert.deepEqual(short(await send()), [503, 'again'], name)
+    assert.equal(store.calls.filter(([call, key]) => call === 'get' && key.startsWith(name)).length, reads)
+    assert.equal(store.under('entry').length, 0)
+  }
+  const {settings, store} = await world()
+  store.set = async () => ({modified: false})
+  assert.equal(await keepPermit(settings, store, await signed({number: 8})), false)
+  assert.equal(store.calls.length, SETTINGS.counterTries)
+})
+
+test('a limit says when it ends', async () => {
+  const {send, clock, store} = await world({dayLimit: 1, permit: {until: '2027-02-05T00:00:00Z'}})
+  await send()
+  const answer = await send()
+  assert.deepEqual([...short(answer), answer.headers['retry-after']], [429, 'network', String(Math.ceil((Date.parse('2027-02-04T00:00:00Z') - Date.parse(NOW)) / 1000))])
+  clock.now = '2027-02-04T00:00:00Z'
+  assert.equal((await send()).status, 202)
+  assert.equal(store.under('random').length, 2)
+})
+
+test('two networks with one code share a limit, and the code changes with the day', async () => {
+  const {store, send, clock} = await world({codeBits: 1, dayLimit: 3, permit: {until: '2027-02-20T00:00:00Z'}})
+  const answers = []
+  for (let i = 0; i < 20; i++) answers.push(await send(undefined, {ip: `198.51.100.${i}`}))
+  assert.ok(store.under('network').length <= 2)
+  assert.deepEqual(counts(answers), {'202 arrived': 3 * store.under('network').length, '429 network': 20 - 3 * store.under('network').length})
+  const wide = await world({permit: {until: '2027-02-20T00:00:00Z'}})
+  await wide.send()
+  wide.clock.now = '2027-02-04T10:00:00Z'
+  await wide.send()
+  const [a, b] = wide.store.under('network').map(key => key.split('/')[2])
+  assert.notEqual(a, b)
+  assert.ok(clock)
+})
+
+test('one network: IPv4, IPv6 and IPv4 inside IPv6', async () => {
+  let ipv6Bits = SETTINGS.ipv6Bits
+  const codes = async (...all) => {
+    const {store, send} = await world({codeBits: 64, ipv6Bits})
+    for (const ip of all) assert.equal((await send(undefined, {ip})).status, 202, ip)
+    return store.under('network').length
+  }
+  assert.equal(await codes('2001:db8:1234:5600::1', '2001:db8:1234:56ff:ffff::2', '2001:0DB8:1234:5601:0:0:0:3'), 1, 'the same first 56 bits')
+  assert.equal(await codes('2001:db8:1234:5600::1', '2001:db8:1234:5700::1'), 2)
+  assert.equal(await codes('203.0.113.77', '::ffff:203.0.113.77', '::ffff:cb00:714d'), 1)
+  assert.equal(await codes('203.0.113.77', '203.0.113.78'), 2)
+  ipv6Bits = 32
+  assert.equal(await codes('::', '0.0.0.0'), 2, 'the two kinds have different codes, also with the same bits')
+})
+
+test('the address comes only from the context', async () => {
+  const {store, send} = await world({codeBits: 64})
+  for (const name of ['x-forwarded-for', 'x-nf-client-connection-ip', 'client-ip', 'forwarded', 'x-real-ip']) await send(undefined, {headers: {'content-type': 'application/json', [name]: `198.51.100.${name.length}`}})
+  assert.equal(store.under('network').length, 1)
+  for (const ip of [undefined, '', 'x', '203.0.113', 'a.example', '203.0.113.77/24', '1::2::3', '203.0.113.77:80']) {
+    const broken = await world()
+    assert.deepEqual(short(await broken.send(undefined, {ip: ip === undefined ? null : ip})), [503, 'again'], String(ip))
+    assert.equal(broken.store.under('entry').length, 0)
+  }
+})
+
+test('the storage fails at each step: never "arrived"', async () => {
+  const good = await world()
+  await good.send()
+  const steps = good.store.calls.length
+  assert.ok(steps >= 9, String(steps))
+  for (let step = 1; step <= steps; step++) {
+    const {store, send} = await world()
+    store.fail = (_call, _key, number) => number === step
+    const body = message()
+    assert.deepEqual(short(await send(body)), [503, 'again'], `step ${step}`)
+    assert.equal(store.under('entry').length, 0, `step ${step}`)
+    store.fail = () => false
+    assert.deepEqual(short(await send(body)), [202, 'arrived'], `again after step ${step}`)
+    assert.equal(store.under('entry').length, 1)
+  }
+})
+
+test('the storage has stored and its answer is lost', async () => {
+  const {store, send} = await world({dayLimit: 1})
+  store.after = key => { if (key.startsWith('entry')) { store.after = undefined; throw new Error('lost') } }
+  const body = message()
+  assert.deepEqual(short(await send(body)), [503, 'again'])
+  assert.deepEqual(short(await send(body)), [202, 'arrived'])
+  assert.equal(store.under('entry').length, 1)
+})
+
+test('another entry at the same name is not "arrived"', async () => {
+  const {store, send} = await world()
+  const body = message()
+  await send(body)
+  const [name] = store.under('entry')
+  store.items.set(name, {data: JSON.stringify(message()), etag: '"other"'})
+  assert.deepEqual(short(await send(body)), [503, 'again'])
+})
+
+test('it writes nothing itself', async t => {
+  const said = []
+  for (const name of ['log', 'info', 'warn', 'error', 'debug', 'trace']) t.mock.method(console, name, (...words) => said.push(words))
+  const {store, send} = await world({dayLimit: 1})
+  await send(); await send(); await send('x')
+  store.fail = () => true
+  await send()
+  assert.deepEqual(said, [])
+})

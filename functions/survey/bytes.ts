@@ -1,0 +1,18 @@
+export const encode = (text: string) => new TextEncoder().encode(text)
+export const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "")
+
+/** The bytes of a text in base64url, or nothing if it is not the only way to write them. */
+export const fromBase64url = (text: string) => {
+  if (!/^[A-Za-z0-9_-]*$/.test(text)) return undefined
+  try {
+    const bytes = Uint8Array.from(atob(text.replaceAll("-", "+").replaceAll("_", "/")), sign => sign.charCodeAt(0))
+    return base64url(bytes) === text ? bytes : undefined
+  } catch {
+    return undefined
+  }
+}
+
+const bits = (bytes: Uint8Array) => [...bytes].map(byte => byte.toString(2).padStart(8, "0")).join("")
+
+/** The first bits, as a number in hexadecimal digits. */
+export const firstBits = (bytes: Uint8Array, count: number) => BigInt(`0b${bits(bytes).slice(0, count)}`).toString(16)

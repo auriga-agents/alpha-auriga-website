@@ -1,0 +1,48 @@
+{
+  "answersPath": "answers",
+  "answersMethod": "POST",
+  "messageType": "application/json",
+  "messageMore": 512,
+  "sealedMore": 1136,
+  "randomBytes": 32,
+  "names": {
+    "permit": "permit",
+    "random": "random",
+    "network": "network",
+    "total": "total",
+    "entry": "entry"
+  },
+  "replyHeaders": {
+    "content-type": "application/json",
+    "cache-control": "no-store"
+  },
+  "replies": {
+    "arrived": {"status": 202, "body": {"result": "arrived"}, "page": "arrived"},
+    "form": {"status": 400, "body": {"result": "form"}, "page": "again"},
+    "method": {"status": 405, "body": {"result": "method"}, "page": "again"},
+    "size": {"status": 413, "body": {"result": "size"}, "page": "again"},
+    "network": {"status": 429, "body": {"limit": "network"}, "page": "network"},
+    "survey": {"status": 429, "body": {"limit": "survey"}, "page": "survey"},
+    "pause": {"status": 429, "body": {}, "page": "pause"},
+    "closed": {"status": 503, "body": {"result": "closed"}, "page": "closed"},
+    "paused": {"status": 503, "body": {"result": "paused"}, "page": "paused"},
+    "again": {"status": 503, "body": {"result": "again"}, "page": "again"}
+  },
+  "sealScript": {
+    "source": "ts/seal.ts",
+    "bundler": "functions/node_modules/.bin/esbuild",
+    "arguments": [
+      "--bundle",
+      "--format=esm",
+      "--minify",
+      "--target=es2022",
+      "--legal-comments=eof",
+      "--log-level=warning"
+    ],
+    "name": "SURVEY",
+    "notice": "hpke and @panva/hpke-noble - MIT License (c) 2025 Filip Skokan; noble-hashes - MIT License (c) 2022 Paul Miller (paulmillr.com)",
+    "needs": [
+      "sealingKey"
+    ]
+  }
+}
