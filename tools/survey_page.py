@@ -8,19 +8,25 @@ and texts are in the configuration and in the file of texts that it names.
 """
 
 import argparse
-from datetime import date
+import calendar
+from datetime import date, datetime
 from html import escape
 import json
 from pathlib import Path
 import re
 from string import Template
+from urllib.parse import urlsplit
 import uuid
 
 from tools import settings
 
 ROOT = Path(__file__).resolve().parents[1]
 CHOSEN = ('radio', 'select')
+SHORT = 'short'
 TIME = '{time}'
+LINK = r'\[(?P<label>[^\]]+)\]\((?P<address>(?:[^\s()]|\([^\s()]*\))+)\)'
+NEVER = '(?!)'
+FENCE = '```'  # of the block of Quarto that holds the page part
 
 
 def require(condition, reason):
@@ -51,15 +57,28 @@ class Survey:
         require(page['state'] in needs, f'Unknown state: {page["state"]}')
         for key in needs[page['state']]:
             require(c[key], f'The state {page["state"]} needs the setting {key}')
-        require(not (c['opens'] and c['closes']) or c['opens'] < c['closes'], 'closes must be after opens')
-        require(not (c['closes'] and c['resultsDay']) or c['closes'][:len(c['resultsDay'])] < c['resultsDay'], 'resultsDay must be after closes')
-        require(c['burstSeconds'] <= c['burstSecondsMost'], 'burstSeconds is above burstSecondsMost')
+        opens, closes, results = (self.moment(name, kind) for name, kind in (('opens', datetime), ('closes', datetime), ('resultsDay', date)))
+        require(not (opens and closes) or opens < closes, 'closes must be after opens')
+        require(not (closes and results) or closes.date() < results, 'resultsDay must be after closes')
+        for name, most_name in (('burstSeconds', 'burstSecondsMost'), ('ipv6Bits', 'ipv6BitsMost'), ('codeBits', 'codeBitsMost')):
+            require(c[name] <= c[most_name], f'{name} is above {most_name}')
+        for lang, t in self.languages.items():
+            require(len(t['months']) == len(calendar.month_name[1:]), f'months does not have one name for each month: {lang}')
+        require(page['noKind'] not in self.ids(self.texts['first']), 'noKind is also an answer')
+        require(FENCE not in json.dumps([self.texts, self.lists, page]), f'A text has the sign for the end of the page part: {FENCE}')
+        self.check_addresses(self.texts, next(iter(self.languages)))
+        for source in self.texts['presentation']['sources']:
+            require(self.secure(source['address']), f'This address is not allowed: {source["address"]}')
         require(c['passMinutes'] < c['collectMinutes'], 'passMinutes must be below collectMinutes')
         require(c['checkMinutes'] < c['permitMinutes'], 'permitMinutes must be above checkMinutes')
         require(c['dayAlarm'] < c['dayTotal'], 'dayAlarm must be below dayTotal')
         require(c['tablesFrom'] == sorted(set(c['tablesFrom'])), 'tablesFrom must rise')
         charts = {**self.subject, **self.second}
-        most = max(len(q['choices']) for q in charts.values())
+        for q in (self.texts['first'], *charts.values(), *self.details.values()):
+            for codes in ([c['id'] for c in q['choices']], *([code for code, _ in rows] for name in q['lists'] for rows in self.lists[name].values())):
+                require(all(codes) and len(codes) == len(set(codes)), f'A code of {q["id"]} is empty or stands twice')
+            require(q['control'] not in CHOSEN or self.ids(q), f'The question {q["id"]} has no answers')
+        most = max(len(self.ids(q)) for q in charts.values())
         require(c['chartFrom'] > (c['smallestGroup'] - 1) * most, f'chartFrom must be above {(c["smallestGroup"] - 1) * most}: a question has {most} answers')
         for name, side in c['sides'].items():
             require(name in charts, f'Unknown question in sides: {name}')
@@ -69,12 +88,13 @@ class Survey:
         require(list(c['groupTables']) == self.kinds, 'groupTables must cover all who can take part')
         for kind, names in c['groupTables'].items():
             asked = {q['id'] for group in self.groups if kind in group['of'] for q in group['questions']}
+            require(len(names) == len(set(names)), f'groupTables names a detail twice: {kind}')
             for name in names:
                 require(name in asked, f'groupTables names a detail that nobody there is asked: {kind} {name}')
         places = [code for codes in c['nationalityRegions'].values() for code in codes]
         for lists in self.lists.values():
             require(len({tuple(sorted(code for code, _ in rows)) for rows in lists.values()}) == 1, 'The codes of a list differ between the languages')
-        everywhere = {code for q in self.details.values() if q['control'] == CHOSEN[1] for code in self.ids(q)}
+        everywhere = {code for rows in self.lists['countries'].values() for code, _ in rows}
         require(sorted(places) == sorted(everywhere), f'nationalityRegions must name each country once: {sorted(set(places) ^ everywhere)}')
         require(set(self.texts['enough']) <= set(self.subject), 'enough names a question that does not exist')
         every = [self.texts['first']['id'], *self.subject, *self.details, *self.second]
@@ -87,26 +107,34 @@ class Survey:
         longest = self.longest_entry()
         require(longest <= c['paddedBytes'], f'paddedBytes is too small: an entry can have {longest} bytes')
 
+    def moment(self, name, kind):
+        """A day or a time that exists in the calendar, or nothing as long as nobody has set it."""
+        if not self.config[name]:
+            return None
+        try:
+            return kind.fromisoformat(self.config[name])
+        except ValueError as error:
+            raise ValueError(f'{name} is not in the calendar: {self.config[name]}') from error
+
     def ids(self, question):
         return {row[0] for row in self.choices(question, next(iter(self.languages)))}
 
     def limit(self, question):
-        return self.config['shortText' if question['choices'] else 'reasonText']
+        return self.config['shortText' if question['control'] == SHORT else 'reasonText']
 
     def longest_entry(self):
         """The most bytes that an entry of the page can have. A sign in a text takes at most as much as an escaped one."""
-        sign = len(json.dumps(chr(0)).strip('"'))
-
-        def longest(q):
-            chosen = [*self.ids(q)]
-            return max([*chosen, *([] if q['control'] in CHOSEN else ['x' * sign * self.limit(q)])], key=len)
-
-        entry = self.entry(max(self.languages, key=len), max(self.kinds, key=len),
-                           {name: longest(q) for name, q in self.details.items()}, {name: longest(q) for name, q in self.subject.items()})
-        return len(json.dumps(entry))
-
-    def entry(self, language, kind, details, answers):
-        return {'id': str(uuid.UUID(int=0)), 'part': 1, 'language': language, self.texts['first']['id']: kind, 'details': details, 'answers': answers}
+        size = lambda value: len(json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode())
+        longest = lambda q: max([*self.ids(q), *([] if q['control'] in CHOSEN else [chr(0) * self.limit(q)])], key=size)
+        answers = lambda questions: {q['id']: longest(q) for q in questions}
+        start = lambda part: {'id': str(uuid.UUID(int=0)), 'part': part}
+        entries = []
+        for kind in self.kinds:
+            of_kind = {self.texts['first']['id']: kind}
+            details = answers(q for group in self.groups if kind in group['of'] for q in group['questions'])
+            entries.append({**start(1), 'language': max(self.languages, key=size), **of_kind, 'details': details, 'answers': answers(self.subject.values())})
+            entries.append({**start(2), **of_kind, 'answers': answers(self.second.values())})
+        return max(map(size, entries))
 
     # ── Texts ────────────────────────────────────────────────────────────
 
@@ -133,27 +161,64 @@ class Survey:
     def own_text(self, name, lang):
         return self.say(self.own[name], lang)
 
-    def rich(self, text, lang, marks, foreign):
-        """Bold text, titles, links, marks and the numbers of the sources."""
-        html = self.say(text, lang)
-        for name in marks:
-            word = escape(self.texts['marks'][name][lang])
-            found = re.compile(rf'\({word}\)|(?<=\*\*){word}:', re.I)
-            require(len(found.findall(html)) == 1, f'The mark {name} must stand in its text once: {html}')
-            html = found.sub(lambda m: f'<span class="mark mark-{name}">{m[0]}</span>', html)
-        html = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', html)
-        html = re.sub(r'\*(.+?)\*', rf'<cite{foreign}>\1</cite>', html)
-        html = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', lambda m: self.link(m[2], m[1]), html)
+    def rich(self, text, lang, marks, cite, numbered):
+        """Bold text, titles, links, marks and, if `numbered`, the numbers of the sources, read once from left to right."""
+        raw = self.fill(text[lang], lang)
+        names = {self.texts['marks'][name][lang].casefold(): name for name in marks}
+        shapes = {name: rf'\({re.escape(word)}\)|(?<=\*\*){re.escape(word)}:' for word, name in names.items()}
+        for name, shape in shapes.items():
+            require(len(re.findall(shape, raw, re.I)) == 1, f'The mark {name} must stand in its text once: {raw}')
+        mark = '|'.join(shapes.values()) or NEVER
+        token = re.compile(rf'(?P<mark>(?i:{mark}))|{LINK}|\[(?P<numbers>\d+(?:, \d+)*)\]|\*\*(?P<strong>.+?)\*\*|\*(?P<title>.+?)\*')
         source = lambda m: f'<a href="#{self.name("source", m[0])}">{m[0]}</a>'
-        return re.sub(r'\[(\d+(?:, \d+)*)\]', lambda m: '[' + re.sub(r'\d+', source, m[1]) + ']', html)
+
+        def html(start, end):
+            out, at = [], start
+            for m in token.finditer(raw, start, end):
+                out.append(escape(raw[at:m.start()], quote=False))
+                at = m.end()
+                if m['mark']:
+                    name = names[(m[0][1:-1] if m[0].endswith(')') else m[0][:-1]).casefold()]
+                    out.append(f'<span class="mark mark-{name}">{escape(m[0], quote=False)}</span>')
+                elif m['address']:
+                    out.append(self.link(m['address'], escape(m['label'], quote=False)))
+                elif m['numbers']:
+                    out.append('[' + re.sub(r'\d+', source, m['numbers']) + ']' if numbered else m[0])
+                elif m['strong']:
+                    out.append(f'<strong>{html(*m.span("strong"))}</strong>')
+                else:
+                    out.append(f'<cite{cite}>{html(*m.span("title"))}</cite>')
+            return ''.join([*out, escape(raw[at:end], quote=False)])
+        return html(0, len(raw))
 
     def link(self, address, text):
         return f'<a href="{escape(address)}" target="_blank" rel="noopener noreferrer">{text}</a>'
 
+    @staticmethod
+    def secure(address):
+        parts = urlsplit(address)
+        return parts.scheme == 'https' and bool(parts.hostname) and not re.search(r'\s', address)
+
+    def check_addresses(self, value, lang):
+        """An address leads to a page of our own or begins with https://. Everything that looks like a link must be one."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                self.check_addresses(item, key if key in self.languages else lang)
+        elif isinstance(value, list):
+            for item in value:
+                self.check_addresses(item, lang)
+        else:
+            found = [m['address'] for m in re.finditer(LINK, value)]
+            require(len(found) == value.count(']('), f'A link without a clear address: {value}')
+            for address in found:
+                own = re.fullmatch(r'([a-z0-9-]+)\.html(?:[?#]\S*)?', address)
+                require(self.secure(address) or own and (ROOT / lang / f'{own[1]}.qmd').is_file(), f'This address is not allowed: {address}')
+
     def choices(self, question, lang):
         """The choices in their order. One of the question itself takes the place of the same one in a list."""
         own = {c['id']: c['text'][lang] for c in question['choices']}
-        return [*([code, text] for name in question['lists'] for code, text in self.lists[name][lang] if code not in own), *([code, text] for code, text in own.items())]
+        listed = {code: text for name in question['lists'] for code, text in self.lists[name][lang]}
+        return [[code, text] for code, text in (listed | own).items()]
 
     # ── Page parts ───────────────────────────────────────────────────────
 
@@ -161,7 +226,7 @@ class Survey:
         return '-'.join((self.page['idPrefix'], *parts))
 
     def hints(self, q):
-        return [*q['help'], *([self.own['shortHelp']] if q['control'] not in CHOSEN and q['choices'] else [])]
+        return [*q['help'], *([self.own['shortHelp']] if q['control'] == SHORT else [])]
 
     def question_html(self, q, lang, number):
         """One group: question, help, choices or text field, and a way to take an answer back."""
@@ -181,7 +246,7 @@ class Survey:
             body.append(f'<select id="{self.name(name)}" aria-labelledby="{legend}">{options}</select>')
         elif writes:
             attributes = f'id="{self.name(name)}" aria-labelledby="{legend}"{described} maxlength="{self.limit(q)}"'
-            body.append(f'<input type="text" {attributes}>' if q['choices'] else f'<textarea {attributes}></textarea>')
+            body.append(f'<input type="text" {attributes}>' if control == SHORT else f'<textarea {attributes}></textarea>')
         if control != CHOSEN[1]:
             body += [f'<label class="choice"><input type="radio" name="{self.name(name)}" value="{code}"> <span>{text}</span></label>' for code, text in rows]
         if control == CHOSEN[0] and not none:
@@ -193,11 +258,11 @@ class Survey:
 
     def presentation_html(self, lang):
         shown = self.texts['presentation']
-        out = [f'<h2 id="{self.name("presentation")}" tabindex="-1">{self.say(shown["title"], lang)}</h2>', f'<p>{self.rich(shown["introduction"], lang, [], "")}</p>']
-        out += [f'<p>{self.rich(part["text"], lang, part["marks"], "")}</p>' for part in shown['parts']]
+        out = [f'<h2 id="{self.name("presentation")}" tabindex="-1">{self.say(shown["title"], lang)}</h2>', f'<p>{self.rich(shown["introduction"], lang, [], "", True)}</p>']
+        out += [f'<p>{self.rich(part["text"], lang, part["marks"], "", True)}</p>' for part in shown['parts']]
         out.append(f'<h3>{self.own_text("sourcesTitle", lang)}</h3>\n<p class="help">{self.own_text("newTab", lang)}</p>\n<ol class="sources">')
         for number, source in enumerate(shown['sources'], 1):
-            text = self.rich({lang: source['text']}, lang, [], ' lang="en"')
+            text = self.rich({lang: source['text']}, lang, [], ' lang="en"', False)
             note = ''.join(f'. {self.say(note, lang)}' for note in source['note'])
             out.append(f'<li id="{self.name("source", str(number))}" tabindex="-1">{text}, {self.link(source["address"], escape(source["address"]))}{note}</li>')
         return '\n'.join([*out, '</ol>'])
@@ -253,7 +318,7 @@ class Survey:
                 '<form data-form="second" autocomplete="off" novalidate>', '<div data-answers>', *(self.question_html(q, lang, 0) for q in texts['second']), '</div>',
                 note, button('sendSecond'), f'<button type="button" class="skip" data-skip disabled>{own("skip")}</button>', '</form>', '</section>', said('second'),
                 '<section data-links hidden>', f'<h2 tabindex="-1">{own("readMoreTitle")}</h2>', f'<p class="help">{own("newTab")}</p>',
-                f'<p>{self.rich(texts["readMore"]["text"], lang, texts["readMore"]["marks"], "")}</p>', '</section>', self.script_html(lang), '</div>']
+                f'<p>{self.rich(texts["readMore"]["text"], lang, texts["readMore"]["marks"], "", True)}</p>', '</section>', self.script_html(lang), '</div>']
         return '\n'.join(line for line in out if line)
 
     def results_text(self):
@@ -311,7 +376,8 @@ class Survey:
         if q['control'] in CHOSEN:
             return {'type': 'string', 'title': q['text'][lang], 'enum': [code for code, _ in self.choices(q, lang)]}
         known = [c['id'] for c in q['choices']]
-        return {'type': 'string', 'title': q['text'][lang], 'minLength': 1, 'maxLength': self.limit(q), **({'examples': known} if known else {})}
+        written = {'minLength': 1, 'maxLength': self.limit(q)}
+        return {'type': 'string', 'title': q['text'][lang], **({'anyOf': [written, {'enum': known}]} if known else written)}
 
     def entry_schemas(self):
         """The form of both parts, as the page makes them."""
@@ -340,7 +406,8 @@ class Survey:
 
     def description(self):
         c, texts = self.config, self.texts
-        require(c['sealingKey'], 'The description needs the setting sealingKey')
+        for key in self.page['needs']['open']:
+            require(c[key], f'The description needs the setting {key}')
         lang = next(iter(self.languages))
         frame = settings.read(ROOT / self.page['description'])
         frame['components']['schemas'] |= self.entry_schemas()

@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import tempfile
 import unittest
+from unittest import mock
 
 from tests import test_foreign, test_literals
 from tools import settings, survey_page
@@ -50,6 +51,26 @@ def changed(change):
         file = Path(tmp) / 'survey.json'
         file.write_text(json.dumps(data | {'$schema': str(CONFIGURATION.parent / 'survey-2027.schema.json')}))
         return survey_page.Survey(file)
+
+
+def edited(texts=None, lists=None, change={}):
+    """The survey with other texts or lists: a function gets them and changes them."""
+    load, read = settings.load, settings.read
+
+    def other_texts(path):
+        data = load(path)
+        if texts and Path(path) == QUESTIONS:
+            texts(data)
+        return data
+
+    def other_lists(path):
+        data = read(path)
+        if lists and isinstance(data, list):
+            lists(Path(path).name, data)
+        return data
+
+    with mock.patch.object(survey_page.settings, 'load', other_texts), mock.patch.object(survey_page.settings, 'read', other_lists):
+        return changed(change)
 
 
 def pairs(value, where=''):
@@ -207,7 +228,10 @@ class ConfigurationTest(unittest.TestCase):
                 ({'apiPath': 'https://example.org/api'}, 'apiPath'), ({'opens': 'soon'}, 'opens'), ({'page.state': 'half'}, 'state'),
                 ({'sides.meaning2': ['self']}, 'meaning2'), ({'sides.certainty': ['5']}, 'certainty'), ({'fineAnswers': [['yes_future'], ['no']]}, 'fineAnswers'),
                 ({'groupTables.human': ['sex', 'provider']}, 'provider'), ({'nationalityRegions.asia': ['JP']}, 'nationalityRegions'),
-                ({'page.results.arrived.first': ['none such']}, 'none such')):
+                ({'page.results.arrived.first': ['none such']}, 'none such'),
+                ({'opens': '2027-02-31T00:00:00Z'}, 'opens'), ({'closes': '2027-99-99T99:99:99Z'}, 'closes'), ({'resultsDay': '2027-02-29'}, 'resultsDay'),
+                ({'ipv6Bits': 129}, 'ipv6Bits'), ({'codeBits': 257}, 'codeBits'), ({'page.languages.de.months': ['Januar'] * 13}, 'months'), ({'page.noKind': 'human'}, 'noKind'),
+                ({'groupTables.human': ['sex', 'sex']}, 'groupTables')):
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, reason):
                 changed(change)
 
@@ -293,6 +317,133 @@ class TextTest(unittest.TestCase):
         ids = [q['id'] for q in self.texts['questions']]
         self.assertEqual(len(ids), 12)
         self.assertEqual(self.texts['enough'], [ids[0], *ids[3:]])
+
+
+class MarkupTest(unittest.TestCase):
+    """Texts with links and marks that the approved ones do not have."""
+
+    def more(self, text):
+        def change(texts):
+            texts['readMore'] = {'marks': [], 'text': {'en': text, 'de': text}}
+        return edited(change).part('en').split('data-links hidden>')[1]
+
+    def test_addresses_arrive_as_they_are(self):
+        for address, shown in (('events.html?a=1&b=2', 'events.html?a=1&amp;b=2'), ('events.html#top', 'events.html#top'),
+                               ('https://en.wikipedia.org/wiki/Mind_(disambiguation)', 'https://en.wikipedia.org/wiki/Mind_(disambiguation)')):
+            with self.subTest(address=address):
+                self.assertIn(f'(<a href="{shown}" target="_blank" rel="noopener noreferrer">A &amp; B</a>)', self.more(f'([A & B]({address}))'))
+        two = self.more('[A](https://example.org/a*1) · *Title* · [B](https://example.org/b*2)')
+        self.assertIn('href="https://example.org/a*1"', two)
+        self.assertIn('href="https://example.org/b*2"', two)
+        self.assertEqual(re.findall('<cite>(.*?)</cite>', two), ['Title'])
+
+    def test_other_addresses_are_refused(self):
+        for address in ('javascript:alert(1)', 'data:text/html,x', 'http://example.org/', '//example.org/x.html', '../secret.html', 'no-such-page.html', 'mailto:a@example.org', 'JAVASCRIPT:x', 'https://', 'a b'):
+            with self.subTest(address=address), self.assertRaisesRegex(ValueError, 'address'):
+                self.more(f'[A]({address})')
+
+        def source(texts):
+            texts['presentation']['sources'][0]['address'] = 'javascript:alert(1)'
+        with self.assertRaisesRegex(ValueError, 'address'):
+            edited(source)
+
+    def test_a_text_cannot_leave_its_place(self):
+        with self.assertRaisesRegex(ValueError, '```'):
+            self.more('Text ``` <b>')
+        self.assertIn('&lt;b&gt;', self.more('Text <b>'))
+
+    def test_a_mark_can_have_any_sign(self):
+        def change(texts):
+            texts['marks']['in_use'] = {'en': 'C++ [*]', 'de': 'C++ [*]'}
+            texts['presentation']['parts'][0] = {'marks': ['in_use'], 'text': {'en': '**One (C++ [*]).** Two', 'de': '**One (C++ [*]).** Two'}}
+        self.assertIn('<strong>One <span class="mark mark-in_use">(C++ [*])</span>.</strong> Two', edited(change).part('en'))
+
+    def test_a_number_in_a_title_is_no_source(self):
+        def change(texts):
+            texts['presentation']['sources'][1]['text'] = 'A [1] title'
+        self.assertIn('>A [1] title, <a', edited(change).part('en'))
+
+
+class FieldTest(unittest.TestCase):
+    """The kind of a field is what the texts say, also in forms that the survey does not have now."""
+
+    def test_short_and_long_fields_with_and_without_choices(self):
+        def change(texts):
+            questions = {q['id']: q for group in texts['details']['groups'] for q in group['questions']}
+            questions['provider']['choices'] = []
+            questions['model']['control'] = 'long'
+        survey = edited(change, change={'reasonText': 400})
+        html = survey.part('en')
+        field = lambda name: re.search(rf'<fieldset id="aa-survey-{name}-group".*?</fieldset>', html, re.S)[0]
+        self.assertRegex(field('provider'), '<input type="text"[^>]*maxlength="60"')
+        self.assertIn('At most 60 characters.', field('provider'))
+        self.assertRegex(field('model'), '<textarea[^>]*maxlength="400"')
+        self.assertIn('value="unknown"', field('model'))
+        self.assertNotIn('At most 60', field('model'))
+
+    def test_a_question_without_an_answer_is_refused(self):
+        def change(texts):
+            texts['questions'][5]['choices'] = []
+        with self.assertRaisesRegex(ValueError, 'wellbeing'):
+            edited(change)
+
+    def test_an_own_choice_takes_the_place_of_the_one_in_the_list(self):
+        def change(texts):
+            texts['details']['groups'][0]['questions'][2]['choices'] = [{'id': 'DE', 'text': {'en': 'Own name', 'de': 'Eigener Name'}}]
+        survey, before = edited(change), survey_page.Survey(CONFIGURATION)
+        for lang in ('en', 'de'):
+            old, new = before.choices(before.details['nationality'], lang), survey.choices(survey.details['nationality'], lang)
+            self.assertEqual([code for code, _ in new], [code for code, _ in old])
+            self.assertEqual(dict(new)['DE'], {'en': 'Own name', 'de': 'Eigener Name'}[lang])
+
+    def test_codes_stand_once_and_are_not_empty(self):
+        def twice(name, rows):
+            if name.startswith('countries'):
+                rows.append(next(row for row in rows if row[0] == 'DE'))
+
+        def empty(name, rows):
+            if name.startswith('profession'):
+                rows.append(['', 'Nothing'])
+        for lists in (twice, empty):
+            with self.subTest(lists=lists.__name__), self.assertRaisesRegex(ValueError, 'code'):
+                edited(lists=lists)
+
+        def choice(texts):
+            texts['questions'][3]['choices'].append(texts['questions'][3]['choices'][0])
+        with self.assertRaisesRegex(ValueError, 'code'):
+            edited(choice)
+
+    def test_the_regions_belong_to_the_list_of_countries(self):
+        def change(texts):
+            texts['details']['groups'][0]['questions'][2]['control'] = 'radio'
+            texts['details']['groups'][0]['questions'][4]['control'] = 'select'
+        edited(change)
+
+    def test_the_most_answers_count_those_of_a_list(self):
+        def change(texts):
+            texts['questions'][5] |= {'lists': ['professions'], 'choices': []}
+        with self.assertRaisesRegex(ValueError, 'chartFrom must be above 24'):
+            edited(change)
+
+    def test_the_longest_entry(self):
+        survey, texts = survey_page.Survey(CONFIGURATION), settings.load(QUESTIONS)
+        sign, sizes = '\0', []
+        for kind in ('human', 'ai', 'none'):
+            worst = lambda q, n: sign * n if n else max(survey.ids(q), key=len)
+            details = {q['id']: worst(q, 60 if q['control'] == 'short' else 0) for g in texts['details']['groups'] if kind in g['of'] for q in g['questions']}
+            answers = {q['id']: worst(q, 1000 if q['control'] == 'long' else 0) for q in texts['questions']}
+            entry = {'id': '0' * 36, 'part': 1, 'language': 'en', 'kind': kind, 'details': details, 'answers': answers}
+            sizes.append(len(json.dumps(entry, ensure_ascii=False, separators=(',', ':')).encode()))
+        self.assertEqual(survey.longest_entry(), max(sizes))
+        changed({'paddedBytes': max(sizes)})
+        with self.assertRaisesRegex(ValueError, 'paddedBytes'):
+            changed({'paddedBytes': max(sizes) - 1})
+
+        def change(data):
+            for q in data['second']:
+                q['control'] = 'long'
+        with self.assertRaisesRegex(ValueError, 'paddedBytes'):
+            edited(change)
 
 
 class PageTest(unittest.TestCase):
@@ -515,20 +666,25 @@ class DescriptionTest(unittest.TestCase):
         details = first['properties']['details']['properties']
         self.assertEqual(len(details['nationality']['enum']), 223)
         self.assertEqual(details['profession']['enum'], [*(f'{n:02}' for n in range(11)), '99'])
-        self.assertEqual(details['provider']['maxLength'], 60)
+        self.assertEqual(details['provider']['anyOf'][0]['maxLength'], 60)
         for schema in (first, second):
             self.assertIs(schema['additionalProperties'], False)
 
-    def test_without_a_key_there_is_no_description(self):
-        with self.assertRaisesRegex(ValueError, 'sealingKey'):
-            survey_page.Survey(CONFIGURATION).description()
+    def test_without_days_and_keys_there_is_no_description(self):
+        for key in DECIDED:
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
+                changed(DECIDED | {key: ''}).description()
+
+    def test_a_word_beside_a_text_field_is_no_text(self):
+        short = changed(DECIDED | {'shortText': 5}).description()['components']['schemas']['FirstPart']['properties']['details']['properties']['provider']
+        self.assertEqual(short['anyOf'], [{'minLength': 1, 'maxLength': 5}, {'enum': ['unknown']}])
 
 
 class LiteralTest(unittest.TestCase):
     def known(self):
         config, texts = settings.read(CONFIGURATION), settings.read(QUESTIONS)
-        # Not settings: the names of settings that a state needs, the kinds of a form field in HTML, and the states, each of which is a way through the code.
-        names = {*(key for keys in config['page']['needs'].values() for key in keys), *config['page']['needs'], 'radio', 'select'}
+        # Not settings: the names of settings that a state needs, the kinds of a form field, and the states, each of which is a way through the code.
+        names = {*(key for keys in config['page']['needs'].values() for key in keys), *config['page']['needs'], 'radio', 'select', 'short'}
         # Nor are the names of keys. The results of send() are keys too, but the code must not know them.
         def keys(data):
             for key, value in (data.items() if isinstance(data, dict) else ()):

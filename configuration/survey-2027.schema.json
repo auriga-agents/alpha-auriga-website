@@ -57,7 +57,9 @@
     "dayLimit",
     "counterHours",
     "ipv6Bits",
+    "ipv6BitsMost",
     "codeBits",
+    "codeBitsMost",
     "counterTries",
     "dayTotal",
     "totalParts",
@@ -346,7 +348,15 @@
       "type": "integer",
       "minimum": 1
     },
+    "ipv6BitsMost": {
+      "type": "integer",
+      "minimum": 1
+    },
     "codeBits": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "codeBitsMost": {
       "type": "integer",
       "minimum": 1
     },
