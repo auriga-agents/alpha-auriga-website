@@ -4,6 +4,8 @@
   "type": "module",
   "devDependencies": {
     "@netlify/zip-it-and-ship-it": "16.9.2",
+    "@panva/hpke-noble": "1.1.9",
+    "hpke": "1.1.10",
     "typescript": "5.8.3"
   }
 }

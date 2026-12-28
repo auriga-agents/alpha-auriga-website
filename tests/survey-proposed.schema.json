@@ -1,0 +1,754 @@
+{
+  "type": "object",
+  "properties": {
+    "counterTries": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "dayLimit": {
+      "description": "Messages of one network in a day. Less than oddDayLeast, so that one network alone cannot make a day odd",
+      "type": "integer",
+      "minimum": 1
+    },
+    "dayTotal": {
+      "description": "Messages of all together in a day. More than blockNetworks times dayLimit",
+      "type": "integer",
+      "minimum": 1
+    },
+    "blockNetworks": {
+      "description": "Networks of ipv6Bits (56) in one IPv6 block of the usual size (/48), as somebody gets it from one provider. One block alone must not use up a day",
+      "type": "integer",
+      "minimum": 1
+    },
+    "burstLimit": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "unsealed": {
+      "description": "Result for the page when its browser cannot seal or send an entry, so that nothing has gone out; one of page.results",
+      "type": "string",
+      "pattern": "^(?:[A-Za-z]+)$"
+    },
+    "answersPath": {
+      "description": "Below apiPath: the address that takes entries",
+      "type": "string",
+      "pattern": "^(?:[a-z]+)$"
+    },
+    "answersMethod": {
+      "type": "string",
+      "pattern": "^(?:POST)$"
+    },
+    "messageType": {
+      "description": "Content type of a message",
+      "type": "string",
+      "pattern": "^(?:[a-z]+/[a-z]+)$"
+    },
+    "messageMore": {
+      "description": "Signs that a message may have beside the sealed text",
+      "type": "integer",
+      "minimum": 1
+    },
+    "sealedMore": {
+      "description": "Bytes that sealing adds: 1088 of ML-KEM-768, 32 of X25519, 16 of AES-GCM",
+      "type": "integer",
+      "minimum": 1136
+    },
+    "randomBytes": {
+      "description": "Length of the random value of a day",
+      "type": "integer",
+      "minimum": 32
+    },
+    "cleanCounterHours": {
+      "description": "From this hour after the start of a day its random value and its counters are deleted. More than 24, less than counterHours",
+      "type": "integer",
+      "minimum": 25
+    },
+    "cleanEntryDays": {
+      "description": "From this day after the start of a day its entries are deleted. Less than holdingDays",
+      "type": "integer",
+      "minimum": 1
+    },
+    "statusMethod": {
+      "type": "string",
+      "pattern": "^(?:GET)$"
+    },
+    "collector": {
+      "description": "The way for the own computer, below apiPath",
+      "type": "object",
+      "properties": {
+        "entriesPath": {
+          "type": "string",
+          "pattern": "^(?:[a-z]+)$"
+        },
+        "permitPath": {
+          "type": "string",
+          "pattern": "^(?:[a-z]+)$"
+        },
+        "timeHeader": {
+          "type": "string",
+          "pattern": "^(?:x-[a-z-]+)$"
+        },
+        "signatureHeader": {
+          "type": "string",
+          "pattern": "^(?:x-[a-z-]+)$"
+        },
+        "signatureBytes": {
+          "description": "Length of a signature (Ed25519)",
+          "type": "integer",
+          "minimum": 64
+        },
+        "most": {
+          "description": "Longest content of a signed request, in bytes",
+          "type": "integer",
+          "minimum": 1
+        },
+        "listMost": {
+          "description": "Most names in one list",
+          "type": "integer",
+          "minimum": 1
+        },
+        "replies": {
+          "type": "object",
+          "properties": {
+            "denied": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "nothing": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "missing": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "gone": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "other": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "kept": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "old": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "found": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 200
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z]+)$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "denied",
+            "nothing",
+            "missing",
+            "gone",
+            "other",
+            "kept",
+            "old",
+            "found"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "entriesPath",
+        "permitPath",
+        "timeHeader",
+        "signatureHeader",
+        "signatureBytes",
+        "most",
+        "listMost",
+        "replies"
+      ],
+      "additionalProperties": false
+    },
+    "names": {
+      "description": "First part of the names in the storage; permit is also the kind in a signed permit",
+      "type": "object",
+      "properties": {
+        "permit": {
+          "type": "string",
+          "pattern": "^(?:[a-z]+)$"
+        },
+        "random": {
+          "type": "string",
+          "pattern": "^(?:[a-z]+)$"
+        },
+        "network": {
+          "type": "string",
+          "pattern": "^(?:[a-z]+)$"
+        },
+        "total": {
+          "type": "string",
+          "pattern": "^(?:[a-z]+)$"
+        },
+        "entry": {
+          "type": "string",
+          "pattern": "^(?:[a-z]+)$"
+        }
+      },
+      "required": [
+        "permit",
+        "random",
+        "network",
+        "total",
+        "entry"
+      ],
+      "additionalProperties": false
+    },
+    "replyHeaders": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[ -~]+)$"
+      }
+    },
+    "replies": {
+      "description": "Answers of the function. pause is the 429 of Netlify, which has no body; the page takes it only if no answer with a body fits",
+      "type": "object",
+      "properties": {
+        "arrived": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:[a-z]+)$"
+              }
+            },
+            "page": {
+              "description": "Result for the page; one of page.results",
+              "type": "string",
+              "pattern": "^(?:[A-Za-z]+)$"
+            }
+          },
+          "required": [
+            "status",
+            "body",
+            "page"
+          ],
+          "additionalProperties": false
+        },
+        "form": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:[a-z]+)$"
+              }
+            },
+            "page": {
+              "description": "Result for the page; one of page.results",
+              "type": "string",
+              "pattern": "^(?:[A-Za-z]+)$"
+            }
+          },
+          "required": [
+            "status",
+            "body",
+            "page"
+          ],
+          "additionalProperties": false
+        },
+        "method": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:[a-z]+)$"
+              }
+            },
+            "page": {
+              "description": "Result for the page; one of page.results",
+              "type": "string",
+              "pattern": "^(?:[A-Za-z]+)$"
+            }
+          },
+          "required": [
+            "status",
+            "body",
+            "page"
+          ],
+          "additionalProperties": false
+        },
+        "size": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:[a-z]+)$"
+              }
+            },
+            "page": {
+              "description": "Result for the page; one of page.results",
+              "type": "string",
+              "pattern": "^(?:[A-Za-z]+)$"
+            }
+          },
+          "required": [
+            "status",
+            "body",
+            "page"
+          ],
+          "additionalProperties": false
+        },
+        "network": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:[a-z]+)$"
+              }
+            },
+            "page": {
+              "description": "Result for the page; one of page.results",
+              "type": "string",
+              "pattern": "^(?:[A-Za-z]+)$"
+            }
+          },
+          "required": [
+            "status",
+            "body",
+            "page"
+          ],
+          "additionalProperties": false
+        },
+        "survey": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:[a-z]+)$"
+              }
+            },
+            "page": {
+              "description": "Result for the page; one of page.results",
+              "type": "string",
+              "pattern": "^(?:[A-Za-z]+)$"
+            }
+          },
+          "required": [
+            "status",
+            "body",
+            "page"
+          ],
+          "additionalProperties": false
+        },
+        "pause": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:[a-z]+)$"
+              }
+            },
+            "page": {
+              "description": "Result for the page; one of page.results",
+              "type": "string",
+              "pattern": "^(?:[A-Za-z]+)$"
+            }
+          },
+          "required": [
+            "status",
+            "body",
+            "page"
+          ],
+          "additionalProperties": false
+        },
+        "closed": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:[a-z]+)$"
+              }
+            },
+            "page": {
+              "description": "Result for the page; one of page.results",
+              "type": "string",
+              "pattern": "^(?:[A-Za-z]+)$"
+            }
+          },
+          "required": [
+            "status",
+            "body",
+            "page"
+          ],
+          "additionalProperties": false
+        },
+        "paused": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:[a-z]+)$"
+              }
+            },
+            "page": {
+              "description": "Result for the page; one of page.results",
+              "type": "string",
+              "pattern": "^(?:[A-Za-z]+)$"
+            }
+          },
+          "required": [
+            "status",
+            "body",
+            "page"
+          ],
+          "additionalProperties": false
+        },
+        "again": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:[a-z]+)$"
+              }
+            },
+            "page": {
+              "description": "Result for the page; one of page.results",
+              "type": "string",
+              "pattern": "^(?:[A-Za-z]+)$"
+            }
+          },
+          "required": [
+            "status",
+            "body",
+            "page"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "arrived",
+        "form",
+        "method",
+        "size",
+        "network",
+        "survey",
+        "pause",
+        "closed",
+        "paused",
+        "again"
+      ],
+      "additionalProperties": false
+    },
+    "sealScript": {
+      "description": "How tools/seal_script.py makes the script of the page",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^(?:[a-z/.-]+)$"
+        },
+        "bundler": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z_/.-]+)$"
+        },
+        "arguments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:--.+)$"
+          }
+        },
+        "name": {
+          "description": "Name of the settings in the source",
+          "type": "string",
+          "pattern": "^(?:[A-Z]+)$"
+        },
+        "notice": {
+          "description": "Copyright of the libraries that have none in their code",
+          "type": "string",
+          "pattern": "^(?:[ -~]+)$"
+        },
+        "needs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z]+)$"
+          }
+        },
+        "output": {
+          "description": "The finished script, in the repository as soon as there is a key",
+          "type": "string",
+          "pattern": "^(?:[a-z/.-]+)$"
+        }
+      },
+      "required": [
+        "source",
+        "bundler",
+        "arguments",
+        "name",
+        "notice",
+        "needs",
+        "output"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "counterTries",
+    "dayLimit",
+    "dayTotal",
+    "blockNetworks",
+    "burstLimit",
+    "unsealed",
+    "answersPath",
+    "answersMethod",
+    "messageType",
+    "messageMore",
+    "sealedMore",
+    "randomBytes",
+    "cleanCounterHours",
+    "cleanEntryDays",
+    "statusMethod",
+    "collector",
+    "names",
+    "replyHeaders",
+    "replies",
+    "sealScript"
+  ],
+  "additionalProperties": false
+}
