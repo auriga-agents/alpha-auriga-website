@@ -1,9 +1,9 @@
 ---
 title: "AI consciousness survey"
+page-layout: full
+anchor-sections: false
 ---
 
-We’re rebuilding the survey. We’re not collecting responses right now. Thank you for your interest!
-
-[Explore the timeline](timeline.qmd)
+{{< include _survey-2027.qmd >}}
 
 The project chat is taking a break while we rebuild it.

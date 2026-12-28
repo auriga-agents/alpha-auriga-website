@@ -21,7 +21,7 @@ import re
 import shutil
 import tempfile
 
-from tools import collection, deploy, history_page, navigation, projects_page, reading, results, settings
+from tools import collection, deploy, history_page, navigation, projects_page, reading, results, settings, survey_page
 
 ROOT = deploy.ROOT
 MAIN = r'(?P<start><main [^>]*>)(?P<article>.*?)(?P<end></main>)'
@@ -53,6 +53,7 @@ class Site:
         self.closed = self.publisher['chat']['state'] == 'closed'
         self.survey = results.Survey(ROOT / c['surveySettings'])
         self.projects = projects_page.Catalog(ROOT / c['projectsSettings'])
+        self.new_survey = survey_page.Survey(ROOT / c['surveyPageSettings'])
         self.languages = [(x['code'], x['directory'], x['prefix']) for x in self.publisher['languages']]
         self.start, self.home = Path(c['homeSource']).stem, {}
         self.source = lambda lang: (c['repositoryAddress'], c['languages'][lang]['sourceLink'])
@@ -203,6 +204,9 @@ class Site:
             html = self.notices(html, name, lang)
         if name == self.projects.config['pageSlug']:
             copy = self.projects.config['languages'][lang]['title'], self.projects.markdown(lang)
+        elif self.has(name, 'newSurvey'):
+            title = navigation.plain(only('<h1 class="title">(.*?)</h1>', html))
+            copy = title, f'# [{title}]({reading.SITE}{path}.html)\n\n{self.new_survey.markdown(lang)}'
         elif name == self.survey.release['pages']['results']:
             copy = self.survey.languages[lang]['title'], results.Pages(self.survey).results_copy(html, lang, f'{reading.SITE}{path}.html')
         else:
@@ -240,6 +244,8 @@ class Site:
         if name == self.start:
             first = navigation.plain(re.search(r'<ol.*?<li>(.*?)</li>', article, re.S)[1])
             rows[0] |= dict(title=t['homeTitle'], text=f'{first}\n{t["homeSearch"]}')
+        elif self.has(name, 'newSurvey'):  # Quarto also puts the hidden second part into the search
+            rows[0]['text'] = self.new_survey.search_text(lang)
         elif self.closed and self.has(name, 'closed'):
             rows[0]['text'] = navigation.plain(re.search(re.escape(self.config['chat']['closedNotice']) + '(.*?)</p>', article, re.S)[1])
         elif self.has(name, 'fiction'):

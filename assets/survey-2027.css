@@ -1,0 +1,50 @@
+/* The form of the survey. Colours are the names of the theme; sizes and times are settings of the configuration. */
+/* The survey lies on a panel of its own, because the picture of the page can be bright. On a small screen the panel takes its room from the edge of the page. */
+.aa-survey { --edge: color-mix(in srgb, var(--clr-text-main) ${edgeShare}, transparent); max-width: calc(${readable} + 2 * ${gap}); margin: ${gap} calc(-1 * ${gap}); padding: ${gap}; border-radius: var(--radius); background: color-mix(in srgb, var(--clr-bg-main) ${panelShare}, transparent); overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: ${longWord}; }
+.aa-survey [hidden] { display: none; }
+.aa-survey h2 { margin-top: ${wideGap}; font-size: ${heading}; }
+.aa-survey fieldset { min-width: 0; margin: 0 0 ${wideGap}; padding: ${gap}; background: var(--clr-panel); }
+/* A floating legend stands inside the frame, not on its line */
+.aa-survey legend { float: left; width: 100%; padding: 0; font-size: ${legend}; line-height: ${lines}; }
+.aa-survey legend + * { clear: both; }
+.aa-survey .help { font-size: ${help}; }
+
+/* A whole row is the target for the finger */
+.aa-survey .choice { display: flex; align-items: center; gap: ${gap}; min-height: ${touch}; margin: 0 0 ${small}; padding: ${small} ${gap}; border: ${line} solid var(--edge); border-radius: var(--radius); cursor: pointer; }
+.aa-survey .choice span { min-width: 0; }
+.aa-survey .choice input { flex: none; width: ${control}; height: ${control}; margin: 0; }
+.aa-survey .choice:has(:checked) { border-color: var(--clr-link); background: var(--clr-panel-solid); box-shadow: inset ${thick} 0 0 var(--clr-link); }
+.aa-survey .choice:has(:focus-visible), .aa-survey :is(button, summary, a, select, input[type=text], textarea):focus-visible, .aa-survey [tabindex]:focus { outline: ${thick} solid var(--clr-link); outline-offset: ${thick}; }
+.aa-survey select, .aa-survey input[type=text], .aa-survey textarea { width: 100%; min-height: ${touch}; margin: 0 0 ${gap}; padding: ${small} ${gap}; border: ${line} solid var(--edge); }
+.aa-survey textarea { height: ${noteHeight}; }
+.aa-survey select option { background: var(--clr-panel-solid); color: var(--clr-text-main); }
+
+.aa-survey button { max-width: 100%; min-height: ${touch}; margin: ${gap} ${gap} 0 0; padding: ${small} ${control}; border: ${line} solid var(--edge); border-radius: var(--radius); background: var(--clr-panel-solid); color: var(--clr-text-light); }
+.aa-survey .send { border: ${thick} solid var(--clr-link); font-size: ${legend}; font-weight: ${bold}; }
+.aa-survey button:disabled { opacity: ${faint}; }
+.aa-survey .remove { margin-top: ${small}; padding: ${small} ${gap}; font-size: ${help}; }
+.aa-survey fieldset:not(:has(:checked)) > .remove { display: none; }
+.aa-survey summary { min-height: ${touch}; padding: ${gap} 0; color: var(--clr-text-light); cursor: pointer; }
+
+.aa-survey .preview, .aa-survey .missing, .aa-survey .message { margin: ${gap} 0; padding: ${gap}; border: ${thick} solid var(--clr-link); border-radius: var(--radius); background: var(--clr-panel-solid); }
+.aa-survey .preview, .aa-survey .missing { border-style: dashed; }
+.aa-survey .message p:last-child { margin-bottom: 0; }
+.aa-survey .error { padding-left: ${gap}; border-left: ${thick} solid var(--clr-link); font-weight: ${bold}; }
+/* The empty line stays in the page, otherwise a screen reader misses its first text */
+.aa-survey .on-its-way:empty { margin: 0; }
+
+/* The script takes this away. It shows only after a while, so that it does not flash on a slow connection. */
+.aa-survey .missing { animation: aa-survey-late ${missingAfter} step-end; }
+@keyframes aa-survey-late { from { display: none; } to { display: block; } }
+
+/* The marks differ by their words and by their lines */
+.aa-survey .mark { padding: 0; border-width: 0 0 ${thick}; background: none; color: inherit; }
+.aa-survey .mark-in_use { border-style: solid; }
+.aa-survey .mark-research { border-style: dashed; }
+.aa-survey .mark-speculation { border-style: dotted; }
+.aa-survey .mark-fiction { border-style: double; }
+.aa-survey .sources { overflow-wrap: anywhere; hyphens: none; }
+.aa-survey .sources li { margin-bottom: ${gap}; }
+
+@media (min-width: ${wide}) { .aa-survey fieldset { padding: ${control}; } }
+@media (prefers-reduced-motion: no-preference) { .aa-survey .choice { transition: background ${change}, box-shadow ${change}; } }

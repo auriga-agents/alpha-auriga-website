@@ -1,0 +1,192 @@
+{
+  "$schema": "./survey-2027.schema.json",
+  "survey": "2027-1",
+  "format": 1,
+  "keyId": "k1",
+  "infoPrefix": "alpha-auriga/survey",
+  "apiPath": "/api/survey/v1",
+  "opens": "",
+  "closes": "",
+  "resultsDay": "",
+  "signatureKey": "",
+  "sealingKey": "",
+  "paddedBytes": 8192,
+  "reasonText": 1000,
+  "shortText": 60,
+  "store": "survey-2027-1",
+  "region": "us-east-2",
+  "blobRandomBits": 128,
+  "collectMinutes": 15,
+  "passMinutes": 10,
+  "requestSeconds": 30,
+  "collectBatch": 50,
+  "cleanBatch": 500,
+  "cleanSeconds": 20,
+  "backupHours": 24,
+  "drainHours": 24,
+  "holdingDays": 30,
+  "answerDays": 90,
+  "smallestGroup": 3,
+  "chartFrom": 15,
+  "rowSize": 15,
+  "tablesFrom": [50, 120, 300],
+  "oddDayLeast": 100,
+  "oddDayFactor": 10,
+  "groupTables": {
+    "human": ["ai_familiarity", "sex", "age", "education", "profession", "nationality"],
+    "ai": ["provider", "initiative", "ai_familiarity", "environment", "model"],
+    "none": ["ai_familiarity"]
+  },
+  "sides": {
+    "ai_can_be_conscious": ["yes_future", "yes_already"],
+    "certainty": ["4", "3"],
+    "self_conscious": ["yes", "rather_yes"],
+    "view_changed": ["more_likely", "less_likely", "other_way"]
+  },
+  "fineAnswers": [
+    ["yes_future", "yes_already"],
+    ["only_bio"],
+    ["unsure"],
+    ["no"]
+  ],
+  "nationalityRegions": {
+    "africa": ["AO", "BF", "BI", "BJ", "BW", "CF", "CG", "CI", "CM", "CV", "DJ", "DZ", "EG", "EH", "ER", "ET", "GA", "GH", "GM", "GN", "GQ", "GW", "KE", "KM", "LR", "LS", "LY", "MA", "MG", "ML", "MR", "MU", "MW", "MZ", "NA", "NE", "NG", "RE", "RW", "SC", "SD", "SL", "SN", "SO", "ST", "SZ", "TD", "TG", "TN", "TZ", "UG", "ZA", "ZM", "ZW"],
+    "americas": ["AG", "AI", "AN", "AR", "AW", "BB", "BM", "BO", "BR", "BS", "BZ", "CA", "CL", "CO", "CR", "CU", "DM", "DO", "EC", "FK", "GD", "GF", "GL", "GP", "GT", "GY", "HN", "HT", "JM", "KN", "KY", "LC", "MQ", "MS", "MX", "NI", "PA", "PE", "PR", "PY", "SR", "SV", "TT", "US", "UY", "VC", "VE", "VG", "VI"],
+    "asia": ["AE", "AF", "AM", "AZ", "BD", "BH", "BN", "BT", "CN", "CY", "GE", "HK", "ID", "IL", "IN", "IQ", "IR", "JO", "JP", "KG", "KH", "KP", "KR", "KW", "KZ", "LA", "LB", "LK", "MM", "MN", "MO", "MV", "MY", "NP", "OM", "PH", "PK", "PS", "QA", "SA", "SG", "SY", "TH", "TJ", "TL", "TM", "TR", "TW", "UZ", "VN", "YE"],
+    "europe": ["AD", "AL", "AT", "BA", "BE", "BG", "BY", "CH", "CZ", "DE", "DK", "EE", "ES", "EU", "FI", "FO", "FR", "GB", "GI", "GR", "HR", "HU", "IE", "IS", "IT", "LI", "LT", "LU", "LV", "MC", "MD", "ME", "MT", "NL", "NO", "PL", "PT", "RO", "RS", "RU", "SE", "SI", "SK", "SM", "UA", "VA"],
+    "oceania": ["AS", "AU", "FJ", "FM", "GU", "KI", "MH", "MP", "NC", "NR", "NZ", "PF", "PG", "PN", "PW", "SB", "TK", "TO", "TV", "VU", "WF", "WS"],
+    "none_of_these": ["AQ"]
+  },
+  "checkMinutes": 10,
+  "repeatSeconds": 60,
+  "permitMinutes": 60,
+  "failedChecks": 3,
+  "releaseMinutes": 30,
+  "signatureSeconds": 120,
+  "alarmWays": [],
+  "resolvers": [],
+  "domainNames": [],
+  "burstLimit": 20,
+  "burstSeconds": 60,
+  "burstSecondsMost": 180,
+  "dayLimit": 40,
+  "counterHours": 48,
+  "ipv6Bits": 56,
+  "ipv6BitsMost": 128,
+  "codeBits": 16,
+  "codeBitsMost": 256,
+  "counterTries": 5,
+  "dayTotal": 20000,
+  "totalParts": 16,
+  "dayAlarm": 500,
+  "page": {
+    "state": "preview",
+    "needs": {
+      "preview": [],
+      "open": ["opens", "closes", "resultsDay", "signatureKey", "sealingKey"],
+      "closed": ["resultsDay"]
+    },
+    "questions": "data/survey-2027/questions.json",
+    "description": "data/survey-2027/description.json",
+    "style": "assets/survey-2027.css",
+    "idPrefix": "aa-survey",
+    "lists": {
+      "countries": {"en": "data/countries.json", "de": "data/countries.de.json"},
+      "professions": {"en": "data/profession.json", "de": "data/profession.de.json"}
+    },
+    "scripts": {
+      "form": "./survey-2027.js",
+      "send": "./seal.js"
+    },
+    "noKind": "none",
+    "finishes": "arrived",
+    "returns": "tooLong",
+    "unlocks": ["tooLong", "outdated"],
+    "unclear": "unknown",
+    "results": {
+      "arrived": {
+        "first": ["firstArrived"],
+        "second": ["secondArrived"]
+      },
+      "tooLong": {
+        "first": ["tooLong"],
+        "second": ["secondNotStored"]
+      },
+      "outdated": {
+        "first": ["outdated"],
+        "second": ["secondNotStored"]
+      },
+      "pause": {
+        "first": ["shortPause"],
+        "second": ["secondNotStored", "shortPause"]
+      },
+      "network": {
+        "first": ["limitNetwork"],
+        "second": ["secondNotStored", "limitNetwork"]
+      },
+      "survey": {
+        "first": ["limitSurvey"],
+        "second": ["secondNotStored", "limitSurvey"]
+      },
+      "closed": {
+        "first": ["surveyClosed"],
+        "second": ["secondNotStored"]
+      },
+      "paused": {
+        "first": ["surveyPaused"],
+        "second": ["secondNotStored"]
+      },
+      "again": {
+        "first": ["sendAgain"],
+        "second": ["secondNotStored", "secondAgain"]
+      },
+      "unknown": {
+        "first": ["notSure"],
+        "second": ["notSure"]
+      }
+    },
+    "timeFormat": {
+      "day": "numeric",
+      "month": "long",
+      "hour": "2-digit",
+      "minute": "2-digit"
+    },
+    "languages": {
+      "en": {
+        "part": "en/_survey-2027.qmd",
+        "locale": "en-US",
+        "dayFormat": "{month} {day}, {year}",
+        "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+      },
+      "de": {
+        "part": "de/_survey-2027.qmd",
+        "locale": "de-DE",
+        "dayFormat": "{day}. {month} {year}",
+        "months": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+      }
+    },
+    "look": {
+      "touch": "3rem",
+      "control": "1.5rem",
+      "gap": ".75rem",
+      "wideGap": "2.5rem",
+      "small": ".25rem",
+      "line": "1px",
+      "thick": "3px",
+      "readable": "46rem",
+      "help": ".95rem",
+      "heading": "1.5rem",
+      "legend": "1.15rem",
+      "lines": "1.4",
+      "noteHeight": "11rem",
+      "bold": "700",
+      "longWord": "14",
+      "faint": ".5",
+      "missingAfter": "4s",
+      "change": ".2s",
+      "panelShare": "60%",
+      "edgeShare": "60%",
+      "wide": "48rem"
+    }
+  }
+}
