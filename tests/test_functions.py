@@ -105,6 +105,31 @@ class ArchiveTest(unittest.TestCase):
                 packer.strict(data, NAMES)
             read.assert_not_called()
 
+    def test_every_damage_is_a_refusal(self):
+        """Also for a later caller: never another error of the zip reader, for example RuntimeError at the flag "encrypted"."""
+        good = packer.archive(FILES)
+        encrypted = bytearray(good)
+        encrypted[good.rindex(b'PK\x01\x02') + 8] |= 1
+        with self.assertRaises(packer.Refusal):
+            packer.strict(bytes(encrypted), NAMES)
+        packed = raw(FILES.items(), compress_type=zipfile.ZIP_DEFLATED)
+        self.assertEqual(packer.contents(packed, NAMES, False), FILES)
+        for place in range(len(good)):
+            for change in (1, 8, 128, 255):
+                data = bytearray(good)
+                data[place] ^= change
+                with self.subTest(place=place, change=change), self.assertRaises(packer.Refusal):
+                    packer.strict(bytes(data), NAMES)
+        for place in range(len(packed)):  # what the tool of Netlify writes: some damage does not matter there
+            for change in (1, 8, 128, 255):
+                data = bytearray(packed)
+                data[place] ^= change
+                with self.subTest(packed=place, change=change):
+                    try:
+                        packer.contents(bytes(data), NAMES, False)
+                    except packer.Refusal:
+                        pass
+
 
 class ChangeTest(unittest.TestCase):
     rules = {'empty': ['t.mjs'], 'changes': [{'file': 'b.mjs', 'sha256': hashlib.sha256(b'if(x)y()').hexdigest(), 'find': 'if(x)', 'replace': 'if(!1)'}]}
@@ -165,7 +190,7 @@ class LockTest(unittest.TestCase):
 
 class SettingsTest(unittest.TestCase):
     def test_no_settings_in_the_code(self):
-        known = set(literals.values(SETTINGS)) - {'version', 'node', 'functions'}  # also names of fields and of a program
+        known = set(literals.values(SETTINGS)) - {'version', 'node', 'functions', *PACKER['result']}  # also names of fields and of a program
         modes = {0o100644: 'mode of a file', 0o077: 'rights of others', 3: 'Unix, in a zip', 16: 'place of the mode in a zip', 1980: 'first year of a zip'}
         for file in ('tools/pack_functions.py', 'functions/pack.mjs', *(str(p.relative_to(ROOT)) for p in sorted((SOURCE / 'src').rglob('*.ts')))):
             code = (ROOT / file).read_text()
@@ -344,6 +369,22 @@ class PackedTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(file.read_bytes()).hexdigest(), rule['sha256'])
         self.assertEqual(run(directory)[1].count(b'__nfOTLPTrace'), 2)
 
+    def test_a_field_that_the_tool_of_netlify_leaves_out_or_renames(self):
+        """pack.mjs with a stand-in for the tool. JSON has no undefined, so without a value the check would be gone."""
+        known = {name: 1 for name in PACKER['result']} | {'config': {}, 'buildData': {}}
+        for more, want in (({}, ([], [], [])), ({'eventSubscriptions': ['deploySucceeded']}, ([], ['deploySucceeded'], [])),
+                           ({'nativeNodeModules': {'sharp': {}}}, (['sharp'], [], [])), ({'subscriptions': ['deploySucceeded']}, ([], [], ['subscriptions']))):
+            with self.subTest(more=more), tempfile.TemporaryDirectory() as tmp:
+                tool_of_netlify = Path(tmp) / 'node_modules/@netlify/zip-it-and-ship-it'
+                tool_of_netlify.mkdir(parents=True)
+                (tool_of_netlify / 'package.json').write_text('{"type": "module", "exports": "./main.js"}')
+                (tool_of_netlify / 'main.js').write_text(f'export const zipFunction = async () => ({json.dumps(known | more)})')
+                shutil.copy(SOURCE / 'pack.mjs', tmp)
+                order = {'sources': {'x': 'x.ts'}, 'nodeVersion': '1', 'output': tmp, 'report': f'{tmp}/report', 'result': PACKER['result']}
+                subprocess.run([tool('node'), 'pack.mjs', json.dumps(order)], cwd=tmp, check=True)
+                entry = json.loads((Path(tmp) / 'report').read_text())['x']
+                self.assertEqual((entry['native'], entry['events'], entry['unknown']), want)
+
     def test_the_functions_of_the_draft(self):
         packages, receipt = self.pack('draft', self.host)
         self.assertEqual(set(packages), set(PACKER['draft']))
@@ -392,17 +433,28 @@ class ResultTest(unittest.TestCase):
 
     def report(self, **changes):
         return {'x': {'config': {'nodeVersion': PACKER['nodeVersion']}, 'runtimeVersion': PACKER['runtime'], 'invocationMode': 'stream', 'priority': 10,
-                      'buildData': {'runtimeAPIVersion': 2}, 'native': {}, 'events': []} | changes}
+                      'buildData': {'runtimeAPIVersion': 2}, 'native': [], 'events': [], 'unknown': []} | changes}
 
     def test_a_function_brings_no_settings_and_no_binary(self):
         packer.check_report(self.report(), ['x'], PACKER)
         for change in ({'config': {'nodeVersion': PACKER['nodeVersion'], 'path': ['/x']}}, {'config': {'nodeVersion': PACKER['nodeVersion'], 'schedule': '@hourly'}},
-                       {'runtimeVersion': 'nodejs22.x'}, {'native': {'sharp': {}}},
+                       {'runtimeVersion': 'nodejs22.x'}, {'native': ['sharp']}, {'unknown': ['subscriptions']},
                        {'events': ['deploySucceeded']}, {'invocationMode': 'background'}, {'buildData': {'runtimeAPIVersion': 1}}, {'buildData': {}}):
             with self.subTest(change=change), self.assertRaises(packer.Refusal):
                 packer.check_report(self.report(**change), ['x'], PACKER)
         with self.assertRaises(packer.Refusal):
             packer.check_report({}, ['x'], PACKER)
+
+    def test_a_report_without_a_field_is_refused(self):
+        for name in self.report()['x']:
+            for kind, report in (('missing', self.report()), ('null', self.report(**{name: None}))):
+                if kind == 'missing':
+                    del report['x'][name]
+                with self.subTest(name=name, kind=kind), self.assertRaises(packer.Refusal):
+                    packer.check_report(report, ['x'], PACKER)
+        for report in ([], ['x'], {'x': None}, {'x': []}, None):
+            with self.subTest(report=report), self.assertRaises(packer.Refusal):
+                packer.check_report(report, ['x'], PACKER)
 
     def test_two_runs_must_be_equal(self):
         runs = iter([({'x': b'1'}, {}), ({'x': b'2'}, {})])

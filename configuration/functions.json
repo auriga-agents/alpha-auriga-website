@@ -79,6 +79,22 @@
     "runtime": "nodejs24.x",
     "invocationMode": "stream",
     "apiVersion": 2,
+    "result": [
+      "bootstrapVersion",
+      "bundler",
+      "bundlerReason",
+      "entryFilename",
+      "excludedRoutes",
+      "includedFiles",
+      "inputs",
+      "mainFile",
+      "name",
+      "outputModuleFormat",
+      "path",
+      "routes",
+      "runtime",
+      "runtimeAPIVersion"
+    ],
     "seconds": 300,
     "files": [
       "___netlify-bootstrap.mjs",

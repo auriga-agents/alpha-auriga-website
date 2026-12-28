@@ -291,6 +291,15 @@
           "type": "integer",
           "minimum": 2
         },
+        "result": {
+          "description": "Fields that the tool of Netlify gives for a function without anything special and that the packer does not need. An unknown one stops the packer",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z]+)$"
+          }
+        },
         "seconds": {
           "description": "Longest time of one command",
           "type": "integer",
@@ -366,6 +375,7 @@
         "runtime",
         "invocationMode",
         "apiVersion",
+        "result",
         "seconds",
         "files",
         "empty",

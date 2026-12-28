@@ -19,11 +19,13 @@ import platform
 import re
 import signal
 import stat
+import struct
 import subprocess
 import sys
 import tarfile
 import tempfile
 import zipfile
+import zlib
 
 from tools import settings
 
@@ -64,7 +66,8 @@ def contents(data, names, stored):
             require(sorted(e.filename for e in entries) == sorted(names), 'Other files than expected in a package')
             require(not stored or all(e.compress_type == zipfile.ZIP_STORED and e.file_size <= len(data) for e in entries), 'A file in a package is compressed or larger than the package')
             return {e.filename: bundle.read(e) for e in entries}
-    except (zipfile.BadZipFile, NotImplementedError, EOFError, ValueError) as error:
+    # RuntimeError: a file is marked as encrypted, or needs a method that Python does not have.
+    except (zipfile.BadZipFile, RuntimeError, EOFError, ValueError, struct.error, zlib.error) as error:
         raise Refusal(f'Unreadable package: {error}') from None
 
 
@@ -104,15 +107,23 @@ def check_lock(package, lock, registry):
 
 
 def check_report(report, names, rules):
-    """Settings of a function come from the configuration of the publisher, never from its source."""
-    require(sorted(report) == sorted(names), 'The tool of Netlify packed other functions')
+    """Settings of a function come from the configuration of the publisher, never from its source.
+
+    Every field must be there, and no unknown one: the tool of Netlify leaves out what is empty, and a new version could
+    give a field another name. Then its check would be gone without a word.
+    """
+    require(isinstance(report, dict) and sorted(report) == sorted(names), 'The tool of Netlify packed other functions')
+    fields = {'config': dict, 'runtimeVersion': str, 'invocationMode': str, 'priority': int, 'buildData': dict, 'native': list, 'events': list, 'unknown': list}
     for name, entry in report.items():
+        require(isinstance(entry, dict) and entry.keys() == fields.keys() and all(type(entry[field]) is kind for field, kind in fields.items()),
+                f'The report about {name} is not complete')
         require(entry['config'] == {'nodeVersion': rules['nodeVersion']}, f'{name} has settings in its source')
         require(entry['runtimeVersion'] == rules['runtime'], f'{name} has another runtime')
         require(entry['invocationMode'] == rules['invocationMode'] and entry['buildData'].get('runtimeAPIVersion') == rules['apiVersion'],
                 f'{name} is another kind of function')
-        require(not entry.get('events'), f'{name} takes events of Netlify')
-        require(not entry.get('native'), f'{name} needs a binary package')
+        require(not entry['events'], f'{name} takes events of Netlify')
+        require(not entry['native'], f'{name} needs a binary package')
+        require(not entry['unknown'], f'{name}: the tool of Netlify gives fields that this program does not know: {entry["unknown"]}')
 
 
 # The sandbox
@@ -220,7 +231,8 @@ def build(configuration, commit, host, kind):
 
         command([host['programs']['npm'], *rules['install']], True)
         command(rules['check'], False)
-        order = {'sources': {name: rules['entry'].replace('{name}', name) for name in names}, 'nodeVersion': rules['nodeVersion'], 'output': str(output), 'report': str(report)}
+        order = {'sources': {name: rules['entry'].replace('{name}', name) for name in names}, 'nodeVersion': rules['nodeVersion'], 'output': str(output), 'report': str(report),
+                 'result': rules['result']}
         command([*rules['pack'], json.dumps(order)], False)
         found = json.loads(report.read_text(encoding='utf-8'))
         check_report(found, names, rules)
