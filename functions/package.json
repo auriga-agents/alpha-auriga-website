@@ -1,0 +1,9 @@
+{
+  "name": "functions",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@netlify/zip-it-and-ship-it": "16.9.2",
+    "typescript": "5.8.3"
+  }
+}
