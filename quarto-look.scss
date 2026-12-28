@@ -41,35 +41,30 @@ nav td code:not(.sourceCode) {
   background-color: transparent;
 }
 
-/*────────────────────────────────────────────────────────────────────────
-  The projects page came after the change and has the newer forms of the
-  following places. A mouse or a finger shows them, so they stay apart.
-─────────────────────────────────────────────────────────────────────────*/
-
 /* The frame of a button after a tap: the menu, and the cross that closes a dialog */
-:where(body:not(:has(.aa-projects))) .navbar {
+.navbar {
   --bs-navbar-toggler-focus-width: .25rem;
 }
 
-:where(body:not(:has(.aa-projects))) .btn-close {
+.btn-close {
   --bs-btn-close-focus-shadow: 0 0 0 .25rem rgba(var(--bs-primary-rgb), .25);
 }
 
 /* The search field has the focus as soon as the search opens, also after a tap */
-:where(body:not(:has(.aa-projects))) .aa-Form:has(.aa-Input:focus-visible) {
+.aa-Form:has(.aa-Input:focus-visible) {
   outline: none;
   box-shadow: 0 0 0 1px rgba(var(--bs-primary-rgb), .6);
 }
 
 /* The open menu on narrow screens */
-:where(body:not(:has(.aa-projects))) .navbar-nav-scroll {
+.navbar-nav-scroll {
   margin: 0;
   padding: 0;
 }
 
 /* It cuts off what is outside, so there the ring lies inside the entry */
 @media (max-width: 991.98px) {
-  :where(body:not(:has(.aa-projects))) .navbar-nav-scroll :is(.nav-link, .dropdown-item):focus-visible {
+  .navbar-nav-scroll :is(.nav-link, .dropdown-item):focus-visible {
     outline-offset: -2px;
     box-shadow: none;
   }
@@ -77,7 +72,7 @@ nav td code:not(.sourceCode) {
 
 /* The search on narrow screens starts at the upper edge */
 @media (max-width: 575.98px) {
-  :where(body:not(:has(.aa-projects))) .aa-DetachedContainer--modal {
+  .aa-DetachedContainer--modal {
     top: 0;
     border-radius: 0;
   }
