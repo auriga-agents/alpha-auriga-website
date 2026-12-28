@@ -1,0 +1,332 @@
+"""Survey of 2027: the parts of its page in both languages, and the description for programs, from one configuration and one file of texts.
+
+python3 -m tools.survey_page CONFIGURATION pages             # write the page parts that the survey pages include
+python3 -m tools.survey_page CONFIGURATION description FILE  # write the description for programs; needs the public key
+
+The state of the page is a setting: in a preview nothing can be sent, because the page does not load the code that sends. All settings
+and texts are in the configuration and in the file of texts that it names.
+"""
+
+import argparse
+from datetime import date
+from html import escape
+import json
+from pathlib import Path
+import re
+from string import Template
+import uuid
+
+from tools import settings
+
+ROOT = Path(__file__).resolve().parents[1]
+CHOSEN = ('radio', 'select')
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+class Survey:
+    def __init__(self, path):
+        self.config = settings.load(path)
+        self.page = self.config['page']
+        self.texts = settings.load(ROOT / self.page['questions'])
+        self.languages = self.page['languages']
+        self.own = self.texts['proposed']
+        self.lists = {name: {lang: settings.read(ROOT / file) for lang, file in files.items()} for name, files in self.page['lists'].items()}
+        self.groups = self.texts['details']['groups']
+        self.subject = {q['id']: q for q in self.texts['questions']}
+        self.details = {q['id']: q for group in self.groups for q in group['questions']}
+        self.second = {q['id']: q for q in self.texts['second']}
+        self.kinds = [*(c['id'] for c in self.texts['first']['choices']), self.page['noKind']]
+        self.check()
+
+    # ── What a schema cannot say ─────────────────────────────────────────
+
+    def check(self):
+        c, page = self.config, self.page
+        needs = page['needs']
+        require(page['state'] in needs, f'Unknown state: {page["state"]}')
+        for key in needs[page['state']]:
+            require(c[key], f'The state {page["state"]} needs the setting {key}')
+        require(not (c['opens'] and c['closes']) or c['opens'] < c['closes'], 'closes must be after opens')
+        require(not (c['closes'] and c['resultsDay']) or c['closes'][:len(c['resultsDay'])] < c['resultsDay'], 'resultsDay must be after closes')
+        require(c['burstSeconds'] <= c['burstSecondsMost'], 'burstSeconds is above burstSecondsMost')
+        require(c['passMinutes'] < c['collectMinutes'], 'passMinutes must be below collectMinutes')
+        require(c['checkMinutes'] < c['permitMinutes'], 'permitMinutes must be above checkMinutes')
+        require(c['dayAlarm'] < c['dayTotal'], 'dayAlarm must be below dayTotal')
+        require(c['tablesFrom'] == sorted(set(c['tablesFrom'])), 'tablesFrom must rise')
+        charts = {**self.subject, **self.second}
+        most = max(len(q['choices']) for q in charts.values())
+        require(c['chartFrom'] > (c['smallestGroup'] - 1) * most, f'chartFrom must be above {(c["smallestGroup"] - 1) * most}: a question has {most} answers')
+        for name, side in c['sides'].items():
+            require(name in charts, f'Unknown question in sides: {name}')
+            require(set(side) < self.ids(charts[name]), f'Unknown answer in sides: {name} {side}')
+        fine = [name for group in c['fineAnswers'] for name in group]
+        require(sorted(fine) == sorted(self.ids(self.texts['questions'][0])), 'fineAnswers must name each answer of the main question once')
+        require(list(c['groupTables']) == self.kinds, 'groupTables must cover all who can take part')
+        for kind, names in c['groupTables'].items():
+            asked = {q['id'] for group in self.groups if kind in group['of'] for q in group['questions']}
+            for name in names:
+                require(name in asked, f'groupTables names a detail that nobody there is asked: {kind} {name}')
+        places = [code for codes in c['nationalityRegions'].values() for code in codes]
+        for lists in self.lists.values():
+            require(len({tuple(sorted(code for code, _ in rows)) for rows in lists.values()}) == 1, 'The codes of a list differ between the languages')
+        everywhere = {code for q in self.details.values() if q['control'] == CHOSEN[1] for code in self.ids(q)}
+        require(sorted(places) == sorted(everywhere), f'nationalityRegions must name each country once: {sorted(set(places) ^ everywhere)}')
+        require(set(self.texts['enough']) <= set(self.subject), 'enough names a question that does not exist')
+        every = [self.texts['first']['id'], *self.subject, *self.details, *self.second]
+        require(len(every) == len(set(every)), 'An ID stands for two questions')
+        for name, said in page['results'].items():
+            for message in (*said['first'], *said['second']):
+                require(message in self.texts['messages'] or message in self.own, f'Unknown message for {name}: {message}')
+        for name in (page['finishes'], page['returns'], page['unclear']):
+            require(name in page['results'], f'No messages for the result {name}')
+        longest = self.longest_entry()
+        require(longest <= c['paddedBytes'], f'paddedBytes is too small: an entry can have {longest} bytes')
+
+    def ids(self, question):
+        return {row[0] for row in self.choices(question, next(iter(self.languages)))}
+
+    def limit(self, question):
+        return self.config['shortText' if question['choices'] else 'reasonText']
+
+    def longest_entry(self):
+        """The most bytes that an entry of the page can have. A sign in a text takes at most as much as an escaped one."""
+        sign = len(json.dumps(chr(0)).strip('"'))
+
+        def longest(q):
+            chosen = [*self.ids(q)]
+            return max([*chosen, *([] if q['control'] in CHOSEN else ['x' * sign * self.limit(q)])], key=len)
+
+        entry = self.entry(max(self.languages, key=len), max(self.kinds, key=len),
+                           {name: longest(q) for name, q in self.details.items()}, {name: longest(q) for name, q in self.subject.items()})
+        return len(json.dumps(entry))
+
+    def entry(self, language, kind, details, answers):
+        return {'id': str(uuid.UUID(int=0)), 'part': 1, 'language': language, self.texts['first']['id']: kind, 'details': details, 'answers': answers}
+
+    # ── Texts ────────────────────────────────────────────────────────────
+
+    def day(self, lang):
+        """The day of the results in words, or a note as long as nobody has set it."""
+        if not self.config['resultsDay']:
+            return self.own['dayOpen'][lang]
+        day, t = date.fromisoformat(self.config['resultsDay']), self.languages[lang]
+        return t['dayFormat'].format(day=day.day, month=t['months'][day.month - 1], year=day.year)
+
+    def fill(self, text, lang, *later):
+        """A text with the settings in it. The names in `later` stay for the page."""
+        def value(match):
+            name = match[1]
+            if name in later:
+                return match[0]
+            require(name in self.config, f'Unknown setting in a text: {name}')
+            return self.day(lang) if name == 'resultsDay' else str(self.config[name])
+        return re.sub(r'\{(\w+)\}', value, text)
+
+    def say(self, text, lang):
+        return escape(self.fill(text[lang], lang), quote=False)
+
+    def own_text(self, name, lang):
+        return self.say(self.own[name], lang)
+
+    def rich(self, text, lang, marks, foreign):
+        """Bold text, titles, links, marks and the numbers of the sources."""
+        html = self.say(text, lang)
+        for name in marks:
+            word = escape(self.texts['marks'][name][lang])
+            found = re.compile(rf'\({word}\)|(?<=\*\*){word}:', re.I)
+            require(len(found.findall(html)) == 1, f'The mark {name} must stand in its text once: {html}')
+            html = found.sub(lambda m: f'<span class="mark mark-{name}">{m[0]}</span>', html)
+        html = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', html)
+        html = re.sub(r'\*(.+?)\*', rf'<cite{foreign}>\1</cite>', html)
+        html = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', lambda m: self.link(m[2], m[1]), html)
+        source = lambda m: f'<a href="#{self.name("source", m[0])}">{m[0]}</a>'
+        return re.sub(r'\[(\d+(?:, \d+)*)\]', lambda m: '[' + re.sub(r'\d+', source, m[1]) + ']', html)
+
+    def link(self, address, text):
+        return f'<a href="{escape(address)}" target="_blank" rel="noopener noreferrer">{text}</a>'
+
+    def choices(self, question, lang):
+        """The choices in their order. One of the question itself takes the place of the same one in a list."""
+        own = {c['id']: c['text'][lang] for c in question['choices']}
+        return [*([code, text] for name in question['lists'] for code, text in self.lists[name][lang] if code not in own), *([code, text] for code, text in own.items())]
+
+    # ── Page parts ───────────────────────────────────────────────────────
+
+    def name(self, *parts):
+        return '-'.join((self.page['idPrefix'], *parts))
+
+    def question_html(self, q, lang, number):
+        """One group: question, help, choices or text field, and a way to take an answer back."""
+        name, said = q['id'], []
+        legend = self.name(name, 'question')
+        shown = f'<span class="number">{number}.</span> ' if number else ''
+        body = [f'<legend id="{legend}">{shown}{self.say(q["text"], lang)}</legend>']
+        for i, text in enumerate(q['help']):
+            said.append(self.name(name, 'help', str(i)))
+            body.append(f'<p class="help" id="{said[-1]}">{self.say(text, lang)}</p>')
+        none = [['', self.say(text, lang)] for text in q['none']]
+        rows = [*([escape(code), escape(self.fill(text, lang), quote=False)] for code, text in self.choices(q, lang)), *none]
+        described = f' aria-describedby="{" ".join(said)}"' if said else ''
+        control = q['control']
+        if control == CHOSEN[1]:
+            options = ''.join(f'<option value="{code}">{text}</option>' for code, text in [['', self.own_text('choose', lang)], *rows])
+            body.append(f'<select id="{self.name(name)}" aria-labelledby="{legend}">{options}</select>')
+        elif control != CHOSEN[0]:
+            attributes = f'id="{self.name(name)}" aria-labelledby="{legend}"{described} maxlength="{self.limit(q)}"'
+            body.append(f'<input type="text" {attributes}>' if q['choices'] else f'<textarea {attributes}></textarea>')
+        if control != CHOSEN[1]:
+            body += [f'<label class="choice"><input type="radio" name="{self.name(name)}" value="{code}"> <span>{text}</span></label>' for code, text in rows]
+        if control == CHOSEN[0] and not none:
+            body.append(f'<button type="button" class="remove" data-remove disabled>{self.own_text("remove", lang)}</button>')
+        return f'<fieldset id="{self.name(name, "group")}" data-question="{name}"{described}>' + '\n'.join(body) + '</fieldset>'
+
+    def notice_html(self, lang):
+        return '\n'.join(f'<p>{self.say(text, lang)}</p>' for text in self.texts['notice']['paragraphs'])
+
+    def presentation_html(self, lang):
+        shown = self.texts['presentation']
+        out = [f'<h2 id="{self.name("presentation")}" tabindex="-1">{self.say(shown["title"], lang)}</h2>', f'<p>{self.rich(shown["introduction"], lang, [], "")}</p>']
+        out += [f'<p>{self.rich(part["text"], lang, part["marks"], "")}</p>' for part in shown['parts']]
+        out.append(f'<h3>{self.own_text("sourcesTitle", lang)}</h3>\n<p class="help">{self.own_text("newTab", lang)}</p>\n<ol class="sources">')
+        for number, source in enumerate(shown['sources'], 1):
+            text = self.rich({lang: source['text']}, lang, [], ' lang="en"')
+            note = ''.join(f'. {self.say(note, lang)}' for note in source['note'])
+            out.append(f'<li id="{self.name("source", str(number))}">{text}, {self.link(source["address"], escape(source["address"]))}{note}</li>')
+        return '\n'.join([*out, '</ol>'])
+
+    def handed(self, lang):
+        """What the script needs, so that it has no text and no setting of its own."""
+        page = self.page
+        text = lambda name: self.fill((self.texts['messages'] | self.own)[name][lang], lang, 'time')
+        parts = ('first', 'second')
+        return {
+            'language': lang, 'locale': self.languages[lang]['locale'], 'timeFormat': page['timeFormat'], 'noKind': page['noKind'], 'enough': self.texts['enough'],
+            'finishes': page['finishes'], 'returns': page['returns'], 'unclear': page['unclear'],
+            'messages': {part: {result: [text(name) for name in said[part]] for result, said in page['results'].items()} for part in parts},
+            'withoutTime': text('sendAgain'), 'empty': {'first': text('nothingChosen'), 'second': text('secondEmpty')}, 'tooLong': text('tooLong'),
+            'sending': text('sending'), 'tried': {'first': text('previewFirst'), 'second': text('previewSecond')}}
+
+    def script_html(self, lang):
+        data = json.dumps(self.handed(lang), ensure_ascii=False).replace('<', '\\u003c')
+        scripts, sends = self.page['scripts'], self.page['state'] == 'open'
+        module = [f'import {{start}} from "{scripts["form"]}"', *([f'import {{send}} from "{scripts["send"]}"'] if sends else []), f'start({"send" if sends else ""})']
+        return f'<script type="application/json" data-settings>{data}</script>\n<script type="module">\n' + '\n'.join(module) + '\n</script>'
+
+    def style_text(self):
+        return Template((ROOT / self.page['style']).read_text(encoding='utf-8')).substitute(self.page['look'])
+
+    def part(self, lang):
+        """The whole survey as one piece of HTML for the page of a language."""
+        own, texts, preview = (lambda name: self.own_text(name, lang)), self.texts, self.page['state'] == 'preview'
+        head = f'<div class="{self.page["idPrefix"]}" data-survey>\n<style>\n{self.style_text()}</style>'
+        if self.page['state'] == 'closed':
+            return f'{head}\n<p>{own("closedPage")}</p>\n<p>{self.say(self.results_text(), lang)}</p>\n</div>'
+        missing = f'<p class="missing" data-missing>{own("scriptMissing")}</p>'
+        note = f'<p class="preview">{own("previewButton")}</p>' if preview else ''
+        button = lambda name: f'<button type="button" class="send" data-send disabled>{own("previewSend" if preview else name)}</button>'
+        said = lambda part: f'<p class="progress" role="status" data-progress="{part}"></p>\n<div class="message" data-said="{part}" tabindex="-1" hidden></div>'
+        title, notice = self.say(texts['notice']['title'], lang), self.notice_html(lang)
+        out = [head]
+        if preview:
+            out.append(f'<p class="preview">{own("previewTop")}</p>')
+        out += [missing, '<form data-form="first" autocomplete="off" novalidate>', f'<h2>{title}</h2>', notice, f'<div data-first>{self.question_html(texts["first"], lang, 0)}</div>',
+                f'<h2>{own("questionsTitle")}</h2>', f'<p>{self.say(texts["introduction"], lang)}</p>', '<div data-answers>']
+        out += [self.question_html(q, lang, number) for number, q in enumerate(texts['questions'], 1)]
+        out += ['</div>', f'<h2>{own("detailsTitle")}</h2>', f'<p>{self.say(texts["details"]["note"], lang)}</p>']
+        for group in self.groups:
+            hidden = '' if self.page['noKind'] in group['of'] else ' hidden'
+            out += [f'<div data-for="{" ".join(group["of"])}"{hidden}>', *(self.question_html(q, lang, 0) for q in group['questions']), '</div>']
+        out += [f'<details><summary>{title}</summary>\n{notice}\n</details>', note, missing, button('send'), '</form>', said('first'),
+                f'<section data-second aria-labelledby="{self.name("presentation")}" hidden>', self.presentation_html(lang),
+                '<form data-form="second" autocomplete="off" novalidate>', '<div data-answers>', *(self.question_html(q, lang, 0) for q in texts['second']), '</div>',
+                note, button('sendSecond'), f'<button type="button" class="skip" data-skip disabled>{own("skip")}</button>', '</form>', '</section>', said('second'),
+                '<section data-links hidden>', f'<h2 tabindex="-1">{own("readMoreTitle")}</h2>', f'<p class="help">{own("newTab")}</p>',
+                f'<p>{self.rich(texts["readMore"]["text"], lang, texts["readMore"]["marks"], "")}</p>', '</section>', self.script_html(lang), '</div>']
+        return '\n'.join(line for line in out if line)
+
+    def results_text(self):
+        """The paragraph of the notice that names the day of the results."""
+        return next(text for text in self.texts['notice']['paragraphs'] if all('{resultsDay}' in words for words in text.values()))
+
+    def files(self):
+        return {lang: ROOT / t['part'] for lang, t in self.languages.items()}
+
+    def file_text(self, lang):
+        return f'<!-- Made by python3 -m tools.survey_page. Do not change it here. -->\n```{{=html}}\n{self.part(lang)}\n```\n'
+
+    # ── Description for programs ─────────────────────────────────────────
+
+    def answer_schema(self, q):
+        """What may stand as the answer to a question. "No answer" is an answer that is left out."""
+        lang = next(iter(self.languages))
+        if q['control'] in CHOSEN:
+            return {'type': 'string', 'title': q['text'][lang], 'enum': [code for code, _ in self.choices(q, lang)]}
+        known = [c['id'] for c in q['choices']]
+        return {'type': 'string', 'title': q['text'][lang], 'minLength': 1, 'maxLength': self.limit(q), **({'examples': known} if known else {})}
+
+    def entry_schemas(self):
+        """The form of both parts, as the page makes them."""
+        closed = lambda properties, needed: {'type': 'object', 'additionalProperties': False, 'required': needed, 'properties': properties}
+        listed = lambda questions: {'type': 'object', 'additionalProperties': False, 'properties': {name: self.answer_schema(q) for name, q in questions.items()}}
+        base = lambda part: {'id': {'type': 'string', 'format': 'uuid'}, 'part': {'const': part}}
+        kind = {self.texts['first']['id']: {'type': 'string', 'title': self.texts['first']['text'][next(iter(self.languages))], 'enum': self.kinds}}
+        first = {**base(1), 'language': {'enum': list(self.languages)}, **kind, 'details': listed(self.details),
+                 'answers': {**listed(self.subject), 'anyOf': [{'required': [name]} for name in self.texts['enough']]}}
+        second = {**base(2), **kind, 'answers': {**listed(self.second), 'minProperties': 1}}
+        return {'FirstPart': closed(first, list(first)), 'SecondPart': closed(second, list(second))}
+
+    def filled(self, value, lang):
+        """The same data with the settings in every text and every name."""
+        if isinstance(value, dict):
+            return {self.fill(key, lang): self.filled(item, key if key in self.languages else lang) for key, item in value.items()}
+        if isinstance(value, list):
+            return [self.filled(item, lang) for item in value]
+        return self.fill(value, lang) if isinstance(value, str) else value
+
+    def spoken(self, q):
+        choices = {lang: self.choices(q, lang) for lang in self.languages}
+        words = {lang: dict(rows) for lang, rows in choices.items()}
+        ids = [code for code, _ in choices[next(iter(self.languages))]]
+        return {'id': q['id'], 'text': q['text'], 'help': q['help'], 'choices': [{'id': code, 'text': {lang: words[lang][code] for lang in self.languages}} for code in ids], 'none': q['none']}
+
+    def description(self):
+        c, texts = self.config, self.texts
+        require(c['sealingKey'], 'The description needs the setting sealingKey')
+        lang = next(iter(self.languages))
+        frame = settings.read(ROOT / self.page['description'])
+        frame['components']['schemas'] |= self.entry_schemas()
+        shown = texts['presentation']
+        lines = {code: [shown['title'][code], shown['introduction'][code], *(part['text'][code] for part in shown['parts']),
+                        *(f'[{i}] {s["text"]}, {s["address"]}' + ''.join(f'. {note[code]}' for note in s['note']) for i, s in enumerate(shown['sources'], 1))] for code in self.languages}
+        frame['x-survey'] = {
+            'survey': c['survey'], 'format': c['format'], 'key': c['keyId'], 'publicKey': c['sealingKey'], 'infoPrefix': c['infoPrefix'], 'paddedBytes': c['paddedBytes'],
+            'opens': c['opens'], 'closes': c['closes'], 'resultsDay': c['resultsDay'],
+            'limits': {key: c[key] for key in ('reasonText', 'shortText', 'burstLimit', 'burstSeconds', 'dayLimit', 'dayTotal')},
+            'notice': texts['notice'], 'first': self.spoken(texts['first']), 'introduction': texts['introduction'], 'questions': [self.spoken(q) for q in texts['questions']],
+            'enough': texts['enough'], 'details': {'note': texts['details']['note'], 'groups': [{'of': g['of'], 'questions': [self.spoken(q) for q in g['questions']]} for g in self.groups]},
+            'presentation': {code: '\n\n'.join(rows) for code, rows in lines.items()}, 'marks': texts['marks'], 'second': [self.spoken(q) for q in texts['second']],
+            'readMore': texts['readMore']['text']}
+        return self.filled(frame, lang)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('configuration', type=Path)
+    todo = parser.add_subparsers(dest='todo', required=True)
+    todo.add_parser('pages')
+    todo.add_parser('description').add_argument('file', type=Path)
+    given = parser.parse_args()
+    survey = Survey(given.configuration)
+    if given.todo == 'pages':
+        for lang, file in survey.files().items():
+            file.write_text(survey.file_text(lang), encoding='utf-8')
+    else:
+        given.file.write_text(json.dumps(survey.description(), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    main()

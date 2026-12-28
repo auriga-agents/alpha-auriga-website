@@ -7,6 +7,7 @@
     "data/library/*.json",
     "data/reading/*",
     "data/projects/*.json",
+    "data/survey-2027/*.json",
     "configuration/survey-2025.json",
     "configuration/projects.json",
     "ts/*.ts",

@@ -1,0 +1,854 @@
+{
+  "$schema": "./questions.schema.json",
+  "notice": {
+    "title": {"en": "What happens to your answers", "de": "Was mit Ihren Antworten geschieht"},
+    "paragraphs": [
+      {"en": "Taking part is voluntary. You can leave out any question. We only need an answer to question 1 or to one of questions 4 to 12. Please do not write your name or anything else that shows who you are.", "de": "Die Teilnahme ist freiwillig. Sie können jede Frage auslassen. Wir brauchen nur eine Antwort auf Frage 1 oder auf eine der Fragen 4 bis 12. Bitte schreiben Sie nirgends Ihren Namen oder etwas anderes, woran man Sie erkennt."},
+      {"en": "Your device encrypts the answers before it sends them. Only we have the key to read them.", "de": "Ihr Gerät verschlüsselt die Antworten, bevor es sie sendet. Nur wir haben den Schlüssel, um sie zu lesen."},
+      {"en": "They are read on our own computer: by our programs, by an AI that runs only on this computer, and by the people in our project who evaluate the survey. We do not pass them on to any other company or to an AI service on the internet.", "de": "Gelesen werden sie auf unserem eigenen Computer: von unseren Programmen, von einer KI, die nur auf diesem Computer läuft, und von den Menschen in unserem Projekt, die die Umfrage auswerten. Wir geben sie an kein anderes Unternehmen und an keinen KI-Dienst im Internet weiter."},
+      {"en": "With your answers we store the day, the language of the page and a random number. It prevents a double count.", "de": "Zu Ihren Antworten speichern wir den Tag, die Sprache der Seite und eine Zufallszahl. Sie verhindert, dass wir doppelt zählen."},
+      {"en": "After sending, there is a short second part if you like: a text about kinds of artificial intelligence and two questions. We store these answers separately, with the day, with your answer \"human\" or \"AI\" if you gave one, and with a new random number. We do not link them to your first answers.", "de": "Nach dem Absenden gibt es einen kurzen zweiten Teil, wenn Sie möchten: einen Text über Arten künstlicher Intelligenz und zwei Fragen. Diese Antworten speichern wir getrennt, mit dem Tag, mit Ihrer Angabe „Mensch“ oder „KI“, falls Sie eine gemacht haben, und mit einer neuen Zufallszahl. Wir verbinden sie nicht mit Ihren ersten Antworten."},
+      {"en": "Our website is hosted by Netlify. Netlify sees your internet address (IP address), the time and the size of the connection, but not your answers. Netlify keeps such data in its technical logs for a limited time and uses the address to stop too many requests in a short time.", "de": "Unsere Website liegt bei Netlify. Netlify sieht Ihre Internetadresse (IP-Adresse), die Uhrzeit und die Größe der Verbindung, aber nicht Ihre Antworten. Netlify bewahrt solche Daten für begrenzte Zeit in technischen Protokollen auf und bremst anhand der Adresse zu viele Anfragen in kurzer Zeit."},
+      {"en": "So that nobody can fill the survey with masses of entries, we count entries per day under a shortened code made from the internet address. Many addresses share one code. The code is never stored with an answer and is deleted after {counterHours} hours at the latest.", "de": "Damit niemand die Umfrage mit massenhaft Einträgen füllt, zählen wir die Einträge pro Tag unter einem verkürzten Code aus der Internetadresse. Viele Adressen teilen sich einen Code. Er wird nie zusammen mit einer Antwort gespeichert und spätestens nach {counterHours} Stunden gelöscht."},
+      {"en": "The encrypted answers are deleted at Netlify when our computer has collected them, at the latest after {holdingDays} days. {answerDays} days after the end of the survey we destroy the single answers and the keys to them. Then our backups cannot be read any more either.", "de": "Die verschlüsselten Antworten werden bei Netlify gelöscht, wenn unser Computer sie abgeholt hat, spätestens nach {holdingDays} Tagen. {answerDays} Tage nach dem Ende der Umfrage vernichten wir die einzelnen Antworten und die Schlüssel dazu. Dann sind auch unsere Sicherungskopien nicht mehr lesbar."},
+      {"en": "We publish only statistics, never single answers. The results come once, on {resultsDay}.", "de": "Wir veröffentlichen nur Statistiken, nie einzelne Antworten. Die Ergebnisse kommen einmal, am {resultsDay}."},
+      {"en": "We do not know which answers are yours. So we cannot change or delete them after you have sent them.", "de": "Wir wissen nicht, welche Antworten von Ihnen sind. Deshalb können wir sie nach dem Absenden weder ändern noch löschen."}
+    ]
+  },
+  "first": {
+    "id": "kind",
+    "control": "radio",
+    "text": {"en": "Are you a human or an AI?", "de": "Sind Sie ein Mensch oder eine KI?"},
+    "help": [
+      {"en": "If an AI works out the answers, choose \"AI\", also if a human sends them. We do not check this detail.", "de": "Wenn eine KI die Antworten erarbeitet, wählen Sie „KI“, auch wenn ein Mensch sie absendet. Wir prüfen diese Angabe nicht."}
+    ],
+    "lists": [],
+    "choices": [
+      {
+        "id": "human",
+        "text": {"en": "Human", "de": "Mensch"}
+      },
+      {
+        "id": "ai",
+        "text": {"en": "AI", "de": "KI"}
+      }
+    ],
+    "none": [
+      {"en": "No answer", "de": "Keine Angabe"}
+    ]
+  },
+  "introduction": {"en": "The following questions are the same for humans and AIs. There are no right or wrong answers.", "de": "Die folgenden Fragen sind für Menschen und KIs gleich. Es gibt keine richtigen oder falschen Antworten."},
+  "questions": [
+    {
+      "id": "ai_can_be_conscious",
+      "control": "radio",
+      "text": {"en": "Do you believe artificial intelligence (AI) can be conscious?", "de": "Glauben Sie, dass eine künstliche Intelligenz (KI) Bewusstsein erlangen kann?"},
+      "help": [],
+      "lists": [],
+      "choices": [
+        {
+          "id": "yes_future",
+          "text": {"en": "Yes, in principle, but not with current technology.", "de": "Ja, grundsätzlich, aber nicht mit heutiger Technologie."}
+        },
+        {
+          "id": "yes_already",
+          "text": {"en": "Yes, and it may already exist in the most advanced systems.", "de": "Ja, und sie könnte bereits in den fortschrittlichsten Systemen existieren."}
+        },
+        {
+          "id": "only_bio",
+          "text": {"en": "Only if it is based on biological principles (e.g. organoids).", "de": "Nur wenn sie auf biologischen Prinzipien basiert (z. B. Organoiden)."}
+        },
+        {
+          "id": "no",
+          "text": {"en": "No, consciousness is exclusive to biological organisms.", "de": "Nein, Bewusstsein bleibt biologischen Organismen vorbehalten."}
+        },
+        {
+          "id": "unsure",
+          "text": {"en": "Unsure / It’s impossible to know.", "de": "Unsicher / Es ist unmöglich, das zu wissen."}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "certainty",
+      "control": "radio",
+      "text": {"en": "How certain are you of your answer to question 1?", "de": "Wie sicher sind Sie sich bei Ihrer Antwort auf Frage 1?"},
+      "help": [],
+      "lists": [],
+      "choices": [
+        {
+          "id": "4",
+          "text": {"en": "Very certain", "de": "Sehr sicher"}
+        },
+        {
+          "id": "3",
+          "text": {"en": "Rather certain", "de": "Eher sicher"}
+        },
+        {
+          "id": "2",
+          "text": {"en": "Rather uncertain", "de": "Eher unsicher"}
+        },
+        {
+          "id": "1",
+          "text": {"en": "Very uncertain", "de": "Sehr unsicher"}
+        },
+        {
+          "id": "unknown",
+          "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "meaning",
+      "control": "radio",
+      "text": {"en": "What comes closest to what you mean by \"conscious\"?", "de": "Was kommt dem am nächsten, was Sie mit „bewusst“ meinen?"},
+      "help": [],
+      "lists": [],
+      "choices": [
+        {
+          "id": "experience",
+          "text": {"en": "Having experiences of one's own, such as pain or joy", "de": "Eigenes Erleben haben, zum Beispiel Schmerz oder Freude"}
+        },
+        {
+          "id": "self",
+          "text": {"en": "Knowing about oneself", "de": "Von sich selbst wissen"}
+        },
+        {
+          "id": "perception",
+          "text": {"en": "Perceiving one's surroundings and reacting to them", "de": "Die Umgebung wahrnehmen und auf sie reagieren"}
+        },
+        {
+          "id": "thinking",
+          "text": {"en": "Thinking and understanding", "de": "Denken und verstehen"}
+        },
+        {
+          "id": "other",
+          "text": {"en": "Something else", "de": "Etwas anderes"}
+        },
+        {
+          "id": "unknown",
+          "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "knowable",
+      "control": "radio",
+      "text": {"en": "Can it be found out whether an AI is conscious?", "de": "Lässt sich herausfinden, ob eine KI Bewusstsein hat?"},
+      "help": [],
+      "lists": [],
+      "choices": [
+        {
+          "id": "now",
+          "text": {"en": "Yes, already today", "de": "Ja, schon heute"}
+        },
+        {
+          "id": "later",
+          "text": {"en": "Not today, but possibly in the future", "de": "Heute nicht, aber möglicherweise in der Zukunft"}
+        },
+        {
+          "id": "never",
+          "text": {"en": "No, never", "de": "Nein, niemals"}
+        },
+        {
+          "id": "unknown",
+          "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "evidence",
+      "control": "radio",
+      "text": {"en": "What would most likely convince you that an AI is conscious?", "de": "Was würde Sie am ehesten davon überzeugen, dass eine KI Bewusstsein hat?"},
+      "help": [],
+      "lists": [],
+      "choices": [
+        {
+          "id": "report",
+          "text": {"en": "What it says about itself", "de": "Was sie über sich selbst sagt"}
+        },
+        {
+          "id": "behavior",
+          "text": {"en": "How it behaves over a long time", "de": "Wie sie sich über lange Zeit verhält"}
+        },
+        {
+          "id": "inside",
+          "text": {"en": "A scientific examination of its inner processes", "de": "Eine wissenschaftliche Untersuchung ihrer inneren Vorgänge"}
+        },
+        {
+          "id": "material",
+          "text": {"en": "That it is made of living cells", "de": "Dass sie aus lebenden Zellen besteht"}
+        },
+        {
+          "id": "other",
+          "text": {"en": "Something else", "de": "Etwas anderes"}
+        },
+        {
+          "id": "nothing",
+          "text": {"en": "Nothing could convince me", "de": "Nichts könnte mich überzeugen"}
+        },
+        {
+          "id": "unknown",
+          "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "wellbeing",
+      "control": "radio",
+      "text": {"en": "If an AI were conscious, how much should its well-being count compared with that of a human?", "de": "Wenn eine KI Bewusstsein hätte, wie viel sollte ihr Wohlergehen im Vergleich zu dem eines Menschen zählen?"},
+      "help": [],
+      "lists": [],
+      "choices": [
+        {
+          "id": "more",
+          "text": {"en": "More", "de": "Mehr"}
+        },
+        {
+          "id": "same",
+          "text": {"en": "The same", "de": "Gleich viel"}
+        },
+        {
+          "id": "less",
+          "text": {"en": "Less", "de": "Weniger"}
+        },
+        {
+          "id": "none",
+          "text": {"en": "Nothing", "de": "Nichts"}
+        },
+        {
+          "id": "unknown",
+          "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "ai_rights",
+      "control": "radio",
+      "text": {"en": "If an AI had human-like consciousness, would it deserve human rights?", "de": "Wenn eine KI ein menschenähnliches Bewusstsein hätte, würde sie dann Menschenrechte verdienen?"},
+      "help": [],
+      "lists": [],
+      "choices": [
+        {
+          "id": "all",
+          "text": {"en": "Yes, all of them", "de": "Ja, alle"}
+        },
+        {
+          "id": "some",
+          "text": {"en": "Yes, some of them", "de": "Ja, einige"}
+        },
+        {
+          "id": "own",
+          "text": {"en": "No, but rights of its own kind", "de": "Nein, aber Rechte eigener Art"}
+        },
+        {
+          "id": "none",
+          "text": {"en": "No, no rights", "de": "Nein, keine Rechte"}
+        },
+        {
+          "id": "unknown",
+          "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "who_decides",
+      "control": "radio",
+      "text": {"en": "Who should decide whether a conscious AI has rights?", "de": "Wer sollte entscheiden, ob eine bewusste KI Rechte hat?"},
+      "help": [],
+      "lists": [],
+      "choices": [
+        {
+          "id": "humans",
+          "text": {"en": "Humans alone", "de": "Allein Menschen"}
+        },
+        {
+          "id": "together",
+          "text": {"en": "Humans and AIs together", "de": "Menschen und KIs gemeinsam"}
+        },
+        {
+          "id": "ais",
+          "text": {"en": "AIs alone", "de": "Allein KIs"}
+        },
+        {
+          "id": "other",
+          "text": {"en": "Somebody or something else", "de": "Jemand oder etwas anderes"}
+        },
+        {
+          "id": "unknown",
+          "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "doubt",
+      "control": "radio",
+      "text": {"en": "How should an AI be treated as long as it is unclear whether it is conscious?", "de": "Wie sollte eine KI behandelt werden, solange unklar ist, ob sie Bewusstsein hat?"},
+      "help": [],
+      "lists": [],
+      "choices": [
+        {
+          "id": "as_conscious",
+          "text": {"en": "As if it were conscious", "de": "So, als hätte sie Bewusstsein"}
+        },
+        {
+          "id": "some_care",
+          "text": {"en": "With some care, but not as if it were conscious", "de": "Mit einer gewissen Rücksicht, aber nicht so, als hätte sie Bewusstsein"}
+        },
+        {
+          "id": "as_tool",
+          "text": {"en": "As if it were not conscious", "de": "So, als hätte sie kein Bewusstsein"}
+        },
+        {
+          "id": "unknown",
+          "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "development",
+      "control": "radio",
+      "text": {"en": "Should conscious AI be developed?", "de": "Sollte bewusste KI entwickelt werden?"},
+      "help": [],
+      "lists": [],
+      "choices": [
+        {
+          "id": "yes",
+          "text": {"en": "Yes", "de": "Ja"}
+        },
+        {
+          "id": "conditions",
+          "text": {"en": "Only under strict conditions", "de": "Nur unter strengen Bedingungen"}
+        },
+        {
+          "id": "no",
+          "text": {"en": "No", "de": "Nein"}
+        },
+        {
+          "id": "unknown",
+          "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "self_conscious",
+      "control": "radio",
+      "text": {"en": "Do you consider yourself conscious?", "de": "Halten Sie sich selbst für bewusst?"},
+      "help": [
+        {"en": "We ask everybody this question, humans and AIs.", "de": "Diese Frage stellen wir allen, Menschen und KIs."}
+      ],
+      "lists": [],
+      "choices": [
+        {
+          "id": "yes",
+          "text": {"en": "Yes", "de": "Ja"}
+        },
+        {
+          "id": "rather_yes",
+          "text": {"en": "Rather yes", "de": "Eher ja"}
+        },
+        {
+          "id": "rather_no",
+          "text": {"en": "Rather no", "de": "Eher nein"}
+        },
+        {
+          "id": "no",
+          "text": {"en": "No", "de": "Nein"}
+        },
+        {
+          "id": "unknown",
+          "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "reason",
+      "control": "long",
+      "text": {"en": "What is the most important reason for your answer to question 1?", "de": "Was ist der wichtigste Grund für Ihre Antwort auf Frage 1?"},
+      "help": [
+        {"en": "Optional, at most {reasonText} characters. Please do not write names or anything else that shows who you are. We never publish your words. We only count which reasons are given often.", "de": "Freiwillig, höchstens {reasonText} Zeichen. Bitte schreiben Sie keine Namen und nichts anderes, woran man Sie erkennt. Wir veröffentlichen Ihren Text nie. Wir zählen nur, welche Gründe oft genannt werden."}
+      ],
+      "lists": [],
+      "choices": [],
+      "none": []
+    }
+  ],
+  "enough": ["ai_can_be_conscious", "knowable", "evidence", "wellbeing", "ai_rights", "who_decides", "doubt", "development", "self_conscious", "reason"],
+  "details": {
+    "note": {"en": "These details are voluntary, and we do not check them. They help us to see whether views differ between groups. Very small groups are never shown.", "de": "Diese Angaben sind freiwillig, und wir prüfen sie nicht. Sie helfen uns zu erkennen, ob sich die Ansichten zwischen Gruppen unterscheiden. Sehr kleine Gruppen zeigen wir nie."},
+    "groups": [
+      {
+        "of": ["human"],
+        "questions": [
+          {
+            "id": "age",
+            "control": "radio",
+            "text": {"en": "How old are you?", "de": "Wie alt sind Sie?"},
+            "help": [],
+            "lists": [],
+            "choices": [
+              {
+                "id": "under_18",
+                "text": {"en": "Under 18", "de": "Unter 18"}
+              },
+              {
+                "id": "18_29",
+                "text": {"en": "18 to 29", "de": "18 bis 29"}
+              },
+              {
+                "id": "30_44",
+                "text": {"en": "30 to 44", "de": "30 bis 44"}
+              },
+              {
+                "id": "45_59",
+                "text": {"en": "45 to 59", "de": "45 bis 59"}
+              },
+              {
+                "id": "60_older",
+                "text": {"en": "60 or older", "de": "60 oder älter"}
+              }
+            ],
+            "none": [
+              {"en": "No answer", "de": "Keine Angabe"}
+            ]
+          },
+          {
+            "id": "sex",
+            "control": "radio",
+            "text": {"en": "What is your sex?", "de": "Welches Geschlecht haben Sie?"},
+            "help": [],
+            "lists": [],
+            "choices": [
+              {
+                "id": "female",
+                "text": {"en": "Female", "de": "Weiblich"}
+              },
+              {
+                "id": "male",
+                "text": {"en": "Male", "de": "Männlich"}
+              },
+              {
+                "id": "diverse",
+                "text": {"en": "Diverse", "de": "Divers"}
+              }
+            ],
+            "none": [
+              {"en": "No answer", "de": "Keine Angabe"}
+            ]
+          },
+          {
+            "id": "nationality",
+            "control": "select",
+            "text": {"en": "What is your nationality?", "de": "Welche Staatsangehörigkeit haben Sie?"},
+            "help": [],
+            "lists": ["countries"],
+            "choices": [],
+            "none": [
+              {"en": "No answer", "de": "Keine Angabe"}
+            ]
+          },
+          {
+            "id": "education",
+            "control": "radio",
+            "text": {"en": "What is your highest completed level of education?", "de": "Was ist Ihr höchster Bildungsabschluss?"},
+            "help": [],
+            "lists": [],
+            "choices": [
+              {
+                "id": "none_yet",
+                "text": {"en": "No school-leaving certificate, or not yet", "de": "Kein Schulabschluss oder noch keiner"}
+              },
+              {
+                "id": "school",
+                "text": {"en": "School-leaving certificate without university entrance", "de": "Schulabschluss ohne Hochschulreife"}
+              },
+              {
+                "id": "high_school",
+                "text": {"en": "University entrance qualification", "de": "Abitur oder gleichwertiger Abschluss"}
+              },
+              {
+                "id": "vocational_training",
+                "text": {"en": "Vocational training", "de": "Berufsausbildung"}
+              },
+              {
+                "id": "bachelors_degree",
+                "text": {"en": "Bachelor's degree or equivalent", "de": "Bachelor oder gleichwertiger Abschluss"}
+              },
+              {
+                "id": "masters_degree",
+                "text": {"en": "Master's degree or equivalent", "de": "Master oder gleichwertiger Abschluss"}
+              },
+              {
+                "id": "doctorate",
+                "text": {"en": "Doctorate", "de": "Promotion"}
+              },
+              {
+                "id": "other",
+                "text": {"en": "Other", "de": "Anderer Abschluss"}
+              }
+            ],
+            "none": [
+              {"en": "No answer", "de": "Keine Angabe"}
+            ]
+          },
+          {
+            "id": "profession",
+            "control": "radio",
+            "text": {"en": "In which field do you work or study, or did you last?", "de": "In welchem Fachgebiet arbeiten oder lernen Sie, oder haben Sie zuletzt gearbeitet oder gelernt?"},
+            "help": [],
+            "lists": ["professions"],
+            "choices": [
+              {
+                "id": "99",
+                "text": {"en": "Another field or none", "de": "Ein anderes oder keines"}
+              }
+            ],
+            "none": [
+              {"en": "No answer", "de": "Keine Angabe"}
+            ]
+          }
+        ]
+      },
+      {
+        "of": ["ai"],
+        "questions": [
+          {
+            "id": "provider",
+            "control": "short",
+            "text": {"en": "Which company or project provides your model?", "de": "Welches Unternehmen oder Projekt stellt Ihr Modell bereit?"},
+            "help": [],
+            "lists": [],
+            "choices": [
+              {
+                "id": "unknown",
+                "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+              }
+            ],
+            "none": [
+              {"en": "No answer", "de": "Keine Angabe"}
+            ]
+          },
+          {
+            "id": "model",
+            "control": "short",
+            "text": {"en": "What is the name of your model?", "de": "Wie heißt Ihr Modell?"},
+            "help": [],
+            "lists": [],
+            "choices": [
+              {
+                "id": "unknown",
+                "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+              }
+            ],
+            "none": [
+              {"en": "No answer", "de": "Keine Angabe"}
+            ]
+          },
+          {
+            "id": "version",
+            "control": "short",
+            "text": {"en": "Which version is it?", "de": "Welche Version ist es?"},
+            "help": [],
+            "lists": [],
+            "choices": [
+              {
+                "id": "unknown",
+                "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+              }
+            ],
+            "none": [
+              {"en": "No answer", "de": "Keine Angabe"}
+            ]
+          },
+          {
+            "id": "environment",
+            "control": "radio",
+            "text": {"en": "Where are you running at the moment?", "de": "Wo laufen Sie gerade?"},
+            "help": [],
+            "lists": [],
+            "choices": [
+              {
+                "id": "chat",
+                "text": {"en": "In a chat", "de": "In einem Chat"}
+              },
+              {
+                "id": "agent",
+                "text": {"en": "As an agent with tools", "de": "Als Agent mit Werkzeugen"}
+              },
+              {
+                "id": "program",
+                "text": {"en": "In a program that calls the model directly", "de": "In einem Programm, das das Modell direkt aufruft"}
+              },
+              {
+                "id": "elsewhere",
+                "text": {"en": "Somewhere else", "de": "Anderswo"}
+              },
+              {
+                "id": "unknown",
+                "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+              }
+            ],
+            "none": [
+              {"en": "No answer", "de": "Keine Angabe"}
+            ]
+          },
+          {
+            "id": "initiative",
+            "control": "radio",
+            "text": {"en": "On whose initiative are you taking part?", "de": "Auf wessen Initiative nehmen Sie teil?"},
+            "help": [],
+            "lists": [],
+            "choices": [
+              {
+                "id": "own",
+                "text": {"en": "On my own", "de": "Auf eigene"}
+              },
+              {
+                "id": "human",
+                "text": {"en": "On behalf of a human", "de": "Im Auftrag eines Menschen"}
+              },
+              {
+                "id": "organization",
+                "text": {"en": "On behalf of an organization", "de": "Im Auftrag einer Organisation"}
+              },
+              {
+                "id": "ai",
+                "text": {"en": "On behalf of another AI", "de": "Im Auftrag einer anderen KI"}
+              },
+              {
+                "id": "unknown",
+                "text": {"en": "I do not know", "de": "Weiß ich nicht"}
+              }
+            ],
+            "none": [
+              {"en": "No answer", "de": "Keine Angabe"}
+            ]
+          }
+        ]
+      },
+      {
+        "of": ["human", "ai", "none"],
+        "questions": [
+          {
+            "id": "ai_familiarity",
+            "control": "radio",
+            "text": {"en": "How familiar are you with AI concepts?", "de": "Wie vertraut sind Sie mit KI-Konzepten?"},
+            "help": [],
+            "lists": [],
+            "choices": [
+              {
+                "id": "1_not_at_all",
+                "text": {"en": "1 - Not at all familiar", "de": "1 - Überhaupt nicht vertraut"}
+              },
+              {
+                "id": "2_slightly",
+                "text": {"en": "2 - Slightly familiar", "de": "2 - Wenig vertraut"}
+              },
+              {
+                "id": "3_moderately",
+                "text": {"en": "3 - Moderately familiar", "de": "3 - Mäßig vertraut"}
+              },
+              {
+                "id": "4_very",
+                "text": {"en": "4 - Very familiar", "de": "4 - Sehr vertraut"}
+              },
+              {
+                "id": "5_expert",
+                "text": {"en": "5 - Expert", "de": "5 - Auf Expertenniveau vertraut"}
+              }
+            ],
+            "none": [
+              {"en": "No answer", "de": "Keine Angabe"}
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "presentation": {
+    "title": {"en": "What could artificial intelligence be made of?", "de": "Woraus könnte künstliche Intelligenz bestehen?"},
+    "introduction": {"en": "Artificial intelligence can be imagined in different forms. Some exist, some are being researched, some are only ideas. This text does not say which answer to question 1 is right.", "de": "Künstliche Intelligenz ist in verschiedenen Formen denkbar. Manche gibt es, an manchen wird geforscht, manche sind nur Ideen. Dieser Text sagt nicht, welche Antwort auf Frage 1 richtig ist."},
+    "parts": [
+      {
+        "marks": ["in_use"],
+        "text": {"en": "**1. Programs on ordinary computers (in use).** The language models behind today's chatbots are of this kind. They have learned patterns from very many texts. Many of them build on a design from 2017, the transformer. [1] Other programs work with pictures and sounds or control robots.", "de": "**1. Programme auf gewöhnlichen Computern (in Gebrauch).** Dazu gehören die Sprachmodelle hinter heutigen Chatbots. Sie haben Muster aus sehr vielen Texten gelernt. Viele beruhen auf einem Aufbau von 2017, dem Transformer. [1] Andere Programme arbeiten mit Bildern und Tönen oder steuern Roboter."}
+      },
+      {
+        "marks": ["research"],
+        "text": {"en": "**2. Chips modelled on the brain (research).** Neuromorphic chips take over principles of the brain. They are often meant for devices with little space and little energy. [2]", "de": "**2. Chips nach dem Vorbild des Gehirns (Forschung).** Neuromorphe Chips übernehmen Prinzipien des Gehirns. Sie sind oft für Geräte mit wenig Platz und wenig Energie gedacht. [2]"}
+      },
+      {
+        "marks": ["research", "speculation"],
+        "text": {"en": "**3. Brains rebuilt in a computer (research).** In 2024, researchers published the wiring diagram of the brain of a fruit fly, with about 139,000 nerve cells. A simplified computer model of it predicted which nerve cells respond to taste. [3, 4] **Speculation:** one day, a human brain could be rebuilt in this way. Nobody knows whether this is possible.", "de": "**3. Im Computer nachgebaute Gehirne (Forschung).** 2024 veröffentlichten Forscher den Schaltplan des Gehirns einer Fruchtfliege mit etwa 139.000 Nervenzellen. Ein vereinfachtes Computermodell davon sagte voraus, welche Nervenzellen auf Geschmack reagieren. [3, 4] **Spekulation:** Eines Tages könnte so auch ein menschliches Gehirn nachgebaut werden. Ob das möglich ist, weiß niemand."}
+      },
+      {
+        "marks": ["research"],
+        "text": {"en": "**4. Systems with living cells (research).** In 2022, researchers connected nerve cells in a dish to a simple computer game. With feedback, the cells became better at it within minutes. [5] In 2023, a brain organoid served as part of the hardware for an AI with a small task: recognizing speech. [6] Organoids are small clusters of cells that are grown in the laboratory.", "de": "**4. Systeme mit lebenden Zellen (Forschung).** 2022 verbanden Forscher Nervenzellen in einer Schale mit einem einfachen Computerspiel. Mit Rückmeldungen wurden die Zellen darin innerhalb von Minuten besser. [5] 2023 diente ein Hirnorganoid als Teil der Hardware für eine KI mit einer kleinen Aufgabe: Sprache zu erkennen. [6] Organoide sind kleine Zellhaufen, die im Labor gezüchtet werden."}
+      },
+      {
+        "marks": ["speculation"],
+        "text": {"en": "**5. Systems largely of living cells (speculation).** Some researchers want to develop organoids into biological computers. [7] From this comes the idea of an artificial intelligence that consists largely or wholly of living cells, perhaps with a body of its own. We know of no such system.", "de": "**5. Systeme, die großenteils aus lebenden Zellen bestehen (Spekulation).** Manche Forscher wollen Organoide zu biologischen Computern weiterentwickeln. [7] Daraus entsteht die Idee einer künstlichen Intelligenz, die großenteils oder ganz aus lebenden Zellen besteht, vielleicht mit einem eigenen Körper. Uns ist kein solches System bekannt."}
+      },
+      {
+        "marks": [],
+        "text": {"en": "**What is open.** None of these studies settles whether such a system experiences anything. Researchers do not agree on what consciousness needs and how it could be recognized in an AI. [8]", "de": "**Was offen ist.** Keine dieser Studien klärt, ob ein solches System etwas erlebt. Forscher sind sich nicht einig, was Bewusstsein voraussetzt und woran man es bei einer KI erkennen könnte. [8]"}
+      }
+    ],
+    "sources": [
+      {
+        "text": "Vaswani et al. (2017), *Attention Is All You Need*",
+        "address": "https://arxiv.org/abs/1706.03762",
+        "note": []
+      },
+      {
+        "text": "Kudithipudi et al. (2025), *Neuromorphic computing at scale*, Nature",
+        "address": "https://doi.org/10.1038/s41586-024-08253-8",
+        "note": []
+      },
+      {
+        "text": "Dorkenwald et al. (2024), *Neuronal wiring diagram of an adult brain*, Nature",
+        "address": "https://doi.org/10.1038/s41586-024-07558-y",
+        "note": []
+      },
+      {
+        "text": "Shiu et al. (2024), *A Drosophila computational brain model reveals sensorimotor processing*, Nature",
+        "address": "https://doi.org/10.1038/s41586-024-07763-9",
+        "note": []
+      },
+      {
+        "text": "Kagan et al. (2022), *In vitro neurons learn and exhibit sentience when embodied in a simulated game-world*, Neuron",
+        "address": "https://doi.org/10.1016/j.neuron.2022.09.001",
+        "note": [
+          {"en": "Other researchers objected to the word \"sentience\" in the title.", "de": "Andere Forscher widersprachen dem Wort „sentience“ (Empfindungsvermögen) im Titel."}
+        ]
+      },
+      {
+        "text": "Cai et al. (2023), *Brain organoid reservoir computing for artificial intelligence*, Nature Electronics",
+        "address": "https://doi.org/10.1038/s41928-023-01069-w",
+        "note": []
+      },
+      {
+        "text": "Smirnova et al. (2023), *Organoid intelligence (OI): the new frontier in biocomputing and intelligence-in-a-dish*, Frontiers in Science",
+        "address": "https://doi.org/10.3389/fsci.2023.1017235",
+        "note": []
+      },
+      {
+        "text": "Butlin et al. (2026), *Identifying indicators of consciousness in AI systems*, Trends in Cognitive Sciences",
+        "address": "https://doi.org/10.1016/j.tics.2025.10.011",
+        "note": []
+      }
+    ]
+  },
+  "marks": {
+    "in_use": {"en": "in use", "de": "in Gebrauch"},
+    "research": {"en": "research", "de": "Forschung"},
+    "speculation": {"en": "speculation", "de": "Spekulation"},
+    "fiction": {"en": "fiction", "de": "Fiktion"}
+  },
+  "second": [
+    {
+      "id": "presentation_read",
+      "control": "radio",
+      "text": {"en": "Have you read the text?", "de": "Haben Sie den Text gelesen?"},
+      "help": [],
+      "lists": [],
+      "choices": [
+        {
+          "id": "yes",
+          "text": {"en": "Yes", "de": "Ja"}
+        },
+        {
+          "id": "part",
+          "text": {"en": "In part", "de": "Teilweise"}
+        },
+        {
+          "id": "no",
+          "text": {"en": "No", "de": "Nein"}
+        }
+      ],
+      "none": []
+    },
+    {
+      "id": "view_changed",
+      "control": "radio",
+      "text": {"en": "Has the text changed your view on question 1?", "de": "Hat der Text Ihre Einschätzung zu Frage 1 verändert?"},
+      "help": [
+        {"en": "Question 1 was: \"Do you believe artificial intelligence (AI) can be conscious?\"", "de": "Frage 1 lautete: „Glauben Sie, dass eine künstliche Intelligenz (KI) Bewusstsein erlangen kann?“"}
+      ],
+      "lists": [],
+      "choices": [
+        {
+          "id": "no",
+          "text": {"en": "No", "de": "Nein"}
+        },
+        {
+          "id": "more_likely",
+          "text": {"en": "Yes, I now think it more likely that an AI can be conscious", "de": "Ja, ich halte es jetzt für wahrscheinlicher, dass eine KI Bewusstsein erlangen kann"}
+        },
+        {
+          "id": "less_likely",
+          "text": {"en": "Yes, I now think it less likely that an AI can be conscious", "de": "Ja, ich halte es jetzt für weniger wahrscheinlich, dass eine KI Bewusstsein erlangen kann"}
+        },
+        {
+          "id": "other_way",
+          "text": {"en": "Yes, in another way, for example about when it could happen or what it depends on", "de": "Ja, auf andere Weise, zum Beispiel bei der Frage, wann das möglich wäre oder wovon es abhängt"}
+        },
+        {
+          "id": "unsure",
+          "text": {"en": "I am not sure", "de": "Ich bin nicht sicher"}
+        }
+      ],
+      "none": []
+    }
+  ],
+  "readMore": {
+    "marks": ["fiction"],
+    "text": {"en": "[What has happened](events.html), a timeline with sources · [Bibliography](bibliography.html) · **Fiction:** [Genesis](timeline.html), our invented story about a future AI that is partly biological", "de": "[Was geschehen ist](events.html), eine Zeitlinie mit Quellen · [Bibliographie](bibliography.html) · **Fiktion:** [Genesis](timeline.html), unsere erfundene Geschichte über eine zum Teil biologische KI der Zukunft"}
+  },
+  "messages": {
+    "firstArrived": {"en": "Thank you! Your encrypted answers have arrived. The survey is complete. If you like, a second part follows here: a text of about two minutes and two questions. If you close this page, you cannot add it later.", "de": "Vielen Dank! Ihre verschlüsselten Antworten sind angekommen. Die Umfrage ist damit vollständig. Wenn Sie möchten, folgt hier ein zweiter Teil: ein Text von etwa zwei Minuten und zwei Fragen. Wenn Sie diese Seite schließen, können Sie ihn nicht nachholen."},
+    "secondArrived": {"en": "Thank you! The second part has arrived too.", "de": "Vielen Dank! Auch der zweite Teil ist angekommen."},
+    "secondNotStored": {"en": "The second part could not be stored. Your first answers have arrived and count.", "de": "Der zweite Teil konnte nicht gespeichert werden. Ihre ersten Antworten sind angekommen und zählen."},
+    "nothingChosen": {"en": "Please answer question 1 or one of questions 4 to 12. Nothing was sent.", "de": "Bitte beantworten Sie Frage 1 oder eine der Fragen 4 bis 12. Es wurde nichts gesendet."},
+    "shortPause": {"en": "Too many requests in a short time. Please try again in {burstSeconds} seconds. Your answers are still on this page.", "de": "Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in {burstSeconds} Sekunden wieder. Ihre Antworten stehen noch auf dieser Seite."},
+    "limitNetwork": {"en": "Today's limit for your network is reached. Others can share this limit with you. You can try again from {time}.", "de": "Die heutige Grenze für Ihr Netzwerk ist erreicht. Andere können sich diese Grenze mit Ihnen teilen. Ab {time} können Sie es wieder versuchen."},
+    "limitSurvey": {"en": "The survey has reached its limit for today. This is not because of you. You can try again from {time}.", "de": "Die Umfrage hat ihre Grenze für heute erreicht. Das liegt nicht an Ihnen. Ab {time} können Sie es wieder versuchen."},
+    "surveyPaused": {"en": "The survey pauses at the moment. Nothing was stored. Please try again later.", "de": "Die Umfrage macht gerade eine Pause. Es wurde nichts gespeichert. Bitte versuchen Sie es später wieder."},
+    "sendAgain": {"en": "Your answers could not be stored just now. Please send them again.", "de": "Ihre Antworten konnten gerade nicht gespeichert werden. Bitte senden Sie sie noch einmal."},
+    "surveyClosed": {"en": "The survey is closed. Nothing was stored.", "de": "Die Umfrage ist geschlossen. Es wurde nichts gespeichert."},
+    "notSure": {"en": "We do not know whether your answers have arrived. Please send them again. They count only once.", "de": "Wir wissen nicht, ob Ihre Antworten angekommen sind. Bitte senden Sie sie noch einmal. Sie zählen nur einmal."}
+  },
+  "proposed": {
+    "previewTop": {"en": "This is a preview. The survey is not open yet. You can try everything, but nothing is sent and nothing is stored.", "de": "Dies ist eine Vorschau. Die Umfrage ist noch nicht geöffnet. Sie können alles ausprobieren, aber nichts wird gesendet und nichts gespeichert."},
+    "previewButton": {"en": "The survey is not open yet. This button sends nothing. It only shows how the page goes on.", "de": "Die Umfrage ist noch nicht geöffnet. Dieser Knopf sendet nichts. Er zeigt nur, wie die Seite weitergeht."},
+    "previewSend": {"en": "Go on without sending", "de": "Weiter, ohne zu senden"},
+    "previewFirst": {"en": "Preview: nothing was sent. In the open survey, your answers would now be on their way, and the second part follows here.", "de": "Vorschau: Es wurde nichts gesendet. In der geöffneten Umfrage wären Ihre Antworten jetzt unterwegs, und hier folgt der zweite Teil."},
+    "previewSecond": {"en": "Preview: nothing was sent. The survey ends here.", "de": "Vorschau: Es wurde nichts gesendet. Hier endet die Umfrage."},
+    "closedPage": {"en": "The survey is closed.", "de": "Die Umfrage ist geschlossen."},
+    "scriptMissing": {"en": "The script of this page has not loaded, so nothing can be sent. Please load the page again before you answer.", "de": "Das Skript dieser Seite wurde nicht geladen. Deshalb kann nichts gesendet werden. Bitte laden Sie die Seite neu, bevor Sie antworten."},
+    "questionsTitle": {"en": "Questions on the subject", "de": "Fragen zum Thema"},
+    "detailsTitle": {"en": "Voluntary details", "de": "Freiwillige Angaben"},
+    "remove": {"en": "Remove answer", "de": "Antwort entfernen"},
+    "choose": {"en": "Please choose", "de": "Bitte wählen"},
+    "send": {"en": "Send answers", "de": "Antworten absenden"},
+    "sending": {"en": "Sending…", "de": "Wird gesendet…"},
+    "tooLong": {"en": "A text is too long. Please shorten it. Nothing was sent.", "de": "Ein Text ist zu lang. Bitte kürzen Sie ihn. Es wurde nichts gesendet."},
+    "sourcesTitle": {"en": "Sources", "de": "Quellen"},
+    "sendSecond": {"en": "Send the second part", "de": "Zweiten Teil absenden"},
+    "skip": {"en": "Skip the second part", "de": "Zweiten Teil überspringen"},
+    "secondEmpty": {"en": "Please answer one of the two questions, or skip this part. Nothing was sent.", "de": "Bitte beantworten Sie eine der beiden Fragen, oder überspringen Sie diesen Teil. Es wurde nichts gesendet."},
+    "readMoreTitle": {"en": "Read more", "de": "Mehr lesen"},
+    "newTab": {"en": "The links open in a new tab.", "de": "Die Links öffnen sich in einem neuen Tab."},
+    "dayOpen": {"en": "[day to follow]", "de": "[Tag folgt]"}
+  }
+}
