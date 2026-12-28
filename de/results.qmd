@@ -1,5 +1,7 @@
 ---
 title: "Ergebnisse der Umfrage"
+code-tools: false
+toc: false
 ---
 
 2025 · 16 Teilnehmer

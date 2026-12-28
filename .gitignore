@@ -9,8 +9,8 @@
 ###############################################################################
 !/apa.csl
 !/bibliography.bib
-!/styles.css
 !/theme.scss
+!/quarto-look.scss
 !/licenses/**
 !*.html
 !*.qmd
@@ -76,6 +76,9 @@ _site/
 ###############################################################################
 /en/_extensions/
 /de/_extensions/
+
+/en/_brand.yml
+/de/_brand.yml
 
 /en/*.js
 /de/*.js

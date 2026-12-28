@@ -7,6 +7,7 @@ import shutil
 import tempfile
 import unittest
 
+from tests.earlier_shells import setUpModule, tearDownModule  # unittest calls them
 from tools import deploy as d
 
 RELEASES = d.ROOT / 'releases'

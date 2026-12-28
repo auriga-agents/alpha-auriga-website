@@ -592,6 +592,36 @@ func TestRollback(t *testing.T) {
 	w.expect(0, "rollback of ", "watch", "--scope", "mip", "--publish")
 }
 
+// tools/deploy.py can take back its release on top of one of this program. Then the release of this program is live again,
+// a plan builds on it, and the own rollback works as before.
+func TestReleaseComesBackFromTheOtherProgram(t *testing.T) {
+	w := newWorld(t)
+	w.release("--commit", w.commit(example("")), "--scope", "mip")
+	own, other := w.netlify.live, strings.Repeat("b", 24)
+	journal := w.dir + "/state/" + settings.State.Journal
+	add := func(action, state string) {
+		line := `{"tool":"tools/deploy.py","action":"` + action + `","state":"` + state + `","deploy":"` + other + `","previous":"` + own + `"}`
+		put(journal, string(must(os.ReadFile(journal)))+line+"\n")
+	}
+	w.netlify.deploys[other], w.netlify.live = w.netlify.deploys[own], other
+	for _, state := range []string{"started", "created", "live"} {
+		add("publish", state)
+	}
+	w.expect(1, "it belongs to tools/deploy.py", "rollback") // its release is live, so only it can take it back
+	for _, state := range []string{"started", "rolled-back"} {
+		add("rollback", state)
+	}
+	w.netlify.live = own
+	commit := w.commit(second())
+	if out := w.expect(0, "Fingerprint", "plan", "--commit", commit, "--scope", "mip"); !strings.Contains(out, own) {
+		t.Errorf("the plan does not build on %s: %s", own, out)
+	}
+	w.expect(0, "Live again: "+first, "rollback")
+	if w.netlify.live != first {
+		t.Errorf("live: %s", w.netlify.live)
+	}
+}
+
 // Rule 9: limits for pages and figures. Rule 10: they and all times come from the configuration.
 func TestLimits(t *testing.T) {
 	w := newWorld(t)

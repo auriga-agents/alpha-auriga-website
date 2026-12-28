@@ -13,7 +13,7 @@ $SrcExt = Join-Path $RepoRoot '_extensions'
 $SrcData = Join-Path $RepoRoot 'data'
 $SrcImg = Join-Path $RepoRoot 'images'
 $SrcJs = Join-Path $RepoRoot 'js'
-$Common = @('apa.csl', 'bibliography.bib', 'styles.css', 'theme.scss')
+$Common = @('apa.csl', 'bibliography.bib', '_brand.yml', 'theme.scss', 'quarto-look.scss')
 # -------------------------------------------------------------------
 
 Write-Host "→ Compile TypeScript"
@@ -58,14 +58,23 @@ foreach ($Lang in $Langs) {
   foreach ($f in $Common) {
     Copy-Item (Join-Path $RepoRoot $f) $LangDir
   }
+  # The survey concept has a theme of its own and takes this file as its style sheet
+  Copy-Item (Join-Path $RepoRoot 'quarto-look.scss') (Join-Path $LangDir 'quarto-look.css')
+}
 
+Push-Location $RepoRoot
+python -m tools.site configuration/site.json prepare
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+foreach ($Lang in $Langs) {
   Write-Host "→ Render $Lang"
-  # Touch index.qmd so Quarto updates the Modified date
-  (Get-Item (Join-Path $LangDir 'index.qmd')).LastWriteTime = Get-Date
-  Push-Location $LangDir
+  Push-Location (Join-Path $RepoRoot $Lang)
   quarto render
   if ($LASTEXITCODE) { exit $LASTEXITCODE }
   Pop-Location
 }
+Write-Host "→ Complete the website"
+python -m tools.site configuration/site.json complete
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+Pop-Location
 
 Write-Host "✓ All languages built"

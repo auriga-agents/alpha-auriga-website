@@ -11,6 +11,7 @@ lang: en-US
 eol: lf
 bibliography: bibliography.bib
 csl: apa.csl
+brand: false
 format:
   revealjs:
     standalone: true

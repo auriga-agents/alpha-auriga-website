@@ -1,5 +1,6 @@
 """Offline controls: no credentials, deployment or function invocations."""
 
+import contextlib
 import io
 import json
 import os
@@ -21,6 +22,10 @@ LEGACY = ['/index.html', '/de/index.html', '/results.html', '/de/results.html',
           '/results_fixed.html', '/timeline.html', '/styles.css']
 PREFIX = d.PREFIXES[0]
 MIP = [PREFIX + 'index.html', PREFIX + 'reports/day/index.html']  # live, published by cmd/sitepub
+OLD = {'files': {}, 'kept': {'/styles.css': 'f' * 40}}  # the reviewed files of this small site
+# A build without reading pages, history page and bibliography.
+SMALL = patch.multiple(d, SITE_FILES=OLD, READING_SHELL={}, COLLECTION_ROOTS={}, COLLECTION_FILES={})
+REVIEWED = d.SITE_FILES
 ZIPS = {name: b'zip ' + name.encode() for name in d.FUNCTIONS}
 
 
@@ -83,8 +88,9 @@ class PlanTest(unittest.TestCase):
     def setUp(self):
         self.api = ReadOnlyAPI()
         build = patch.object(d, 'build_functions', return_value=('c' * 40, ZIPS.copy()))
-        build.start()
-        self.addCleanup(build.stop)
+        for part in (build, patch.object(d, 'SITE_FILES', {'files': {}, 'kept': {}})):
+            part.start()
+            self.addCleanup(part.stop)
 
     @patch.object(d, 'PAGE_SIZE', 2)
     def test_complete_plan_and_deterministic_approval(self):
@@ -108,6 +114,7 @@ class PlanTest(unittest.TestCase):
         with self.assertRaises(d.Refusal):
             d.preserve({}, {}, {'chat': 'a'})
 
+    @SMALL
     @patch.object(d, 'rendered', return_value={'/index.html': b'en'})
     def test_incomplete_render(self, *_):
         with self.assertRaisesRegex(d.Refusal, '/results_fixed.html'):
@@ -194,7 +201,8 @@ class PlanTest(unittest.TestCase):
         approved = patch.dict(d.REVIEWED_FILES, approval)
         approved.start()
         self.addCleanup(approved.stop)
-        review, assets, _ = self.plan(patch=root)
+        with patch.dict(d.SITE_FILES, files={'/styles.css': d.file_digest(b'new')}):
+            review, assets, _ = self.plan(patch=root)
         files = review['manifest']['files']
         self.assertEqual(set(files), set(LEGACY + MIP))
         self.assertEqual([p for p in LEGACY if files[p] != 'f' * 40], ['/styles.css'])
@@ -465,6 +473,107 @@ class PlanTest(unittest.TestCase):
             with self.subTest(args=args), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 d.parse_args(args)
 
+    def released(self, **changes):
+        """A live site with every reviewed style, script and search index, and the values of the repository."""
+        files = {p: 'f' * 40 for p in LEGACY + MIP} | REVIEWED['files'] | REVIEWED['kept'] | changes
+        request = self.api.request
+
+        def answer(path):
+            if '/files?page=' not in path:
+                return request(path)
+            page = int(path.split('page=')[1].split('&')[0])
+            listed = sorted(p for p in files if files[p])
+            return [dict(id=p, path=p, site_id=d.SITE, deploy_id=DEPLOY, sha=files[p]) for p in listed[(page - 1) * d.PAGE_SIZE:page * d.PAGE_SIZE]]
+        both = contextlib.ExitStack()
+        both.enter_context(patch.object(self.api, 'request', answer))
+        both.enter_context(patch.object(d, 'SITE_FILES', REVIEWED))
+        return both
+
+    def test_every_style_script_and_search_index_is_reviewed(self):
+        pinned = REVIEWED['files']
+        self.assertLessEqual({*d.SEARCH_PATHS, '/chatbot.js', '/survey.js', '/discussion.js', '/meta.js', '/helpers.js', '/de/chatbot.js', '/choices-utils.js'},
+                             pinned.keys())
+        self.assertFalse(pinned.keys() & (d.reading_scripts(d.READING_SHELL).keys() | d.COLLECTION_FILES.keys() | REVIEWED['kept'].keys()))
+        every = pinned | REVIEWED['kept']
+        with self.released():
+            self.assertLessEqual(every.items(), self.plan()[0]['manifest']['files'].items())
+        for path in every:
+            with self.subTest(path=path), self.released(**{path: 'a' * 40}), self.assertRaisesRegex(d.Refusal, f'Changed site file .*: {re.escape(path)}$'):
+                self.plan()
+            with self.subTest(missing=path), self.released(**{path: None}), self.assertRaisesRegex(d.Refusal, f'Missing site file: {re.escape(path)}$'):
+                self.plan()
+
+    def test_no_page_switches_the_check_of_the_files_off(self):
+        """The check once counted only for a site with the projects page. Now: the page missing before, afterwards, and both."""
+        page = '/projects.html'
+        for name, live, deleted in (('before and afterwards', None, {}), ('afterwards', 'f' * 40, {page: 'f' * 40}), ('at no time', 'f' * 40, {})):
+            with self.subTest(missing=name), self.released(**{page: live, '/survey.js': 'a' * 40}), self.assertRaisesRegex(d.Refusal, 'Changed site file .*/survey.js'):
+                self.plan(patch=self.overlay_dir(delete=deleted) if deleted else None)
+        # Before, but not afterwards: a build brings it.
+        with self.released(**{page: None, '/survey.js': 'a' * 40}), patch.object(d, 'rendered', return_value={page: b'new'}):
+            with self.assertRaisesRegex(d.Refusal, 'Changed site file .*/survey.js'):
+                d.plan(self.api, 'build')
+
+    def test_a_build_and_an_overlay_cannot_change_a_reviewed_file(self):
+        with self.released():
+            for path in ('/search.json', '/survey.js', *list(REVIEWED['kept'])[:1]):
+                page = {p: b'new' for p in LEGACY if p.endswith('.html')} | {path: b'other'}
+                with self.subTest(path=path), patch.object(d, 'rendered', return_value=page), self.assertRaisesRegex(d.Refusal, 'Changed site file'):
+                    d.plan(self.api, 'build')
+            root = self.overlay_dir({'/survey.js': REVIEWED['files']['/survey.js']})
+            (root / 'survey.js').write_bytes(b'new')
+            approval = {DEPLOY: d.sha256(d.encoded({'/survey.js': d.sha256(b'new')}))}
+            with patch.dict(d.REVIEWED_FILES, approval), self.assertRaisesRegex(d.Refusal, 'Changed site file'):
+                self.plan(patch=root)
+
+    @SMALL
+    def test_a_build_brings_its_own_files(self):
+        self.api.paths = self.api.paths + ['/app.js', '/image.png']
+        page = {p: b'new' for p in LEGACY if p.endswith('.html')}
+        own, live = {'/app.js': b'code'}, {'/app.js': 'f' * 40}
+        code = {'/app.js': d.file_digest(b'code')}
+        kept = OLD['kept'] | {'/image.png': 'f' * 40}
+
+        def build(files, listed, stays):
+            with patch.object(d, 'rendered', return_value=files), patch.object(d, 'SITE_FILES', {'files': listed, 'kept': stays}):
+                return d.plan(self.api, 'build')[0]['manifest']['files']
+        self.assertEqual(build(page | own, code, kept)['/app.js'], code['/app.js'])
+        for name, files, listed, stays, reason in (
+                ('only the live file has it', page, live, kept, 'Missing site file in the build: /app.js'),
+                ('a live file that nobody names', page | own, code, OLD['kept'], 'Missing live paths in the build: /image.png'),
+                ('a new style', page | own | {'/new.css': b'a {}'}, code, kept, 'without a review: /new.css'),
+                ('a new script', page | own | {'/lib/new.mjs': b'1'}, code, kept, 'without a review: /lib/new.mjs'),
+                ('a new search index', page | own | {'/search.json': b'[]'}, code, kept, 'without a review: /search.json'),
+                ('an old address that is written again', page | own | {'/image.png': b'x'}, code, kept | {'/image.png': d.file_digest(b'x')}, 'written again: /image.png')):
+            with self.subTest(name), self.assertRaisesRegex(d.Refusal, reason):
+                build(files, listed, stays)
+        for part, value in (('READING_SHELL', {'/meet.html': 'x'}), ('COLLECTION_ROOTS', {'/events.html': 'x'})):
+            with self.subTest(part), patch.object(d, part, value), self.assertRaisesRegex(d.Refusal, f'Missing reading page.*: {list(value)[0]}'):
+                build(page | own, code, kept)
+        with patch.object(d, 'COLLECTION_FILES', {'/assets/x.css': 'f' * 40}), self.assertRaisesRegex(d.Refusal, 'in the build: /assets/x.css'):
+            build(page | own, code, kept)
+
+    def test_an_overlay_cannot_bring_a_script_without_a_review(self):
+        with self.released(**{'/old.js': 'f' * 40}):
+            root = self.overlay_dir({'/old.js': 'f' * 40})
+            (root / 'old.js').write_bytes(b'new')
+            approval = {DEPLOY: d.sha256(d.encoded({'/old.js': d.sha256(b'new')}))}
+            with patch.dict(d.REVIEWED_FILES, approval), self.assertRaisesRegex(d.Refusal, 'without a review: /old.js'):
+                self.plan(patch=root)
+
+    def test_the_list_of_reviewed_files_cannot_be_empty(self):
+        folder = d.ROOT / 'configuration'
+        for name, key in (('site-files', 'files'), ('page-shells', 'scripts'), ('page-shells', 'reading')):
+            whole = json.loads((folder / f'{name}.json').read_text())
+            with self.subTest(name=name, key=key), tempfile.TemporaryDirectory() as tmp:
+                file = Path(tmp) / 'values.json'
+                (Path(tmp) / whole['$schema']).write_text((folder / whole['$schema']).read_text())
+                for value, reason in (({}, 'Too few entries'), (None, 'must be of type')):
+                    file.write_text(json.dumps(whole | {key: value}))
+                    with self.assertRaisesRegex(ValueError, reason):
+                        d.settings.load(file)
+
+    @SMALL
     def test_the_market_reports_stay_as_they_are(self):
         """A new report of cmd/sitepub and its shared files survive an overlay and a website build."""
         extra = {PREFIX + 'reports/2026/12/28/index.html', '/shared/0123456789abcdef/styles.css'}
@@ -488,6 +597,52 @@ class PlanTest(unittest.TestCase):
             self.entry(state, 'overlayTool', other, 'accepted', 'resolve')
             with self.assertRaisesRegex(d.Refusal, f'{other} belongs to sitepub; use the rollback of sitepub'):
                 d.check_owner(state, DEPLOY, other)
+
+    def test_an_own_release_on_one_of_the_other_tool_can_be_taken_back(self):
+        other = 'c' * 24
+        names = d.SETTINGS['state']
+        for late, refused in ((False, False), (True, True)):
+            with self.subTest(late=late), tempfile.TemporaryDirectory() as tmp:
+                state = Path(tmp)
+                self.entry(state, 'pageTool', other, 'live')
+                for result in ('created', 'live'):
+                    d.note(state, 'publish', result, deploy=NEW, previous=other)
+                if late:  # sitepub published on top: this release would be lost
+                    self.entry(state, 'pageTool', 'd' * 24, 'live')
+                    with self.assertRaisesRegex(d.Refusal, 'would remove releases of sitepub'):
+                        d.check_owner(state, NEW, other)
+                    continue
+                d.check_state(state, False, NEW, 'rollback')
+                d.check_owner(state, NEW, other)
+                d.note(state, 'rollback', 'rolled-back', deploy=NEW, previous=other)
+                states = {(entry['tool'], entry.get('deploy')): entry['state'] for entry in d.operations(d.journal(state)) if entry['action'] == 'publish'}
+                self.assertEqual(states, {(names['pageTool'], other): 'live', (names['overlayTool'], NEW): 'rolled-back'})
+                d.check_state(state, False, other, 'publish')
+                with self.assertRaisesRegex(d.Refusal, 'belongs to sitepub'):  # never the release of the other tool itself
+                    d.check_owner(state, other, NEW)
+
+    def test_the_deploy_that_comes_back_was_replaced_and_is_listed(self):
+        other, listed = 'c' * 24, sorted(d.SAFE_ROLLBACKS - {DEPLOY})[0]
+        for replaced, target, refused in ((listed, listed, None), (other, listed, f'{listed} belongs to sitepub'), (other, other, 'Unsafe rollback')):
+            with self.subTest(replaced=replaced, target=target), tempfile.TemporaryDirectory() as tmp:
+                state, host = Path(tmp) / 'state', Path(tmp) / 'host.json'
+                state.mkdir()
+                host.write_text(json.dumps({'state': str(state)}))
+                host.chmod(0o600)
+                self.entry(state, 'pageTool', target, 'live')
+                for result in ('created', 'live'):
+                    d.note(state, 'publish', result, deploy=NEW, previous=replaced)
+                server = Server(self.plan()[0])
+                server.live, original = NEW, server.request
+                server.request = lambda path, *rest: dict(server.info, id=target, context='production') if path == '/deploys/' + target else original(path, *rest)
+                with (patch.object(d, 'Netlify', return_value=server), patch.object(d.time, 'sleep'), redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()),
+                      patch('sys.argv', ['deploy.py', 'rollback', '--to', target, '--expect', NEW, '--host', str(host)])):
+                    if refused:
+                        with self.assertRaisesRegex(d.Refusal, refused):
+                            d.main()
+                    else:
+                        d.main()
+                self.assertEqual((server.live, len(server.writes)), (NEW, 0) if refused else (target, 1))
 
     def entry(self, state, tool, deploy, result, action='publish'):
         with patch.dict(d.SETTINGS['state'], overlayTool=d.SETTINGS['state'][tool]):

@@ -1,0 +1,41 @@
+# Colours and fonts of the website. theme.scss uses them as $brand-NAME and passes them on as custom properties.
+# The website is dark only, so there is one value for each name. The Bootstrap colours stay those of the Cyborg theme:
+# `primary`, `link`, `foreground` and `background`, also as names in the palette, would recolour menu, contents list,
+# buttons and dialogs. `primary` of the theme has the same value as `accent`.
+meta:
+  name: Alpha Auriga
+
+color:
+  palette:
+    ground: "#1A1A1A"
+    shade: "#000000"
+    text: "#DCE4EB"
+    text-light: "#E0E0E0"
+    text-strong: "#FFFFFF"
+    text-dim: "#AAAAAA"
+    placeholder: "#777777"
+    caption: "#F0DCE1"
+    tagline: "#F07178"
+    link-new: "#8CB4FF"
+    link-visited: "#C3A5FF"
+    link-on-light: "#335FD8"
+    link-on-light-hover: "#4D82FF"
+    accent: "#2A9FD6"
+    selection: "#8AB4F8"
+    panel: "#2B3035"
+    chat-window: "#212529"
+    line: "#555555"
+    fieldset-line: "#444444"
+    submit: "#283250"
+    submit-hover: "#374664"
+    gold: "#FFD700"
+
+typography:
+  fonts:
+    - family: Roboto
+      source: file
+      files:
+        - path: fonts/roboto-v29-latin-regular.woff2
+          weight: 400
+        - path: fonts/roboto-v29-latin-700.woff2
+          weight: 700

@@ -1,0 +1,201 @@
+{
+  "$schema": "./site.schema.json",
+  "output": "_site",
+  "publisher": "configuration/publisher.json",
+  "surveySettings": "configuration/survey-2025.json",
+  "projectsSettings": "configuration/projects.json",
+  "eventsData": "data/reading/events.json",
+  "searchIndex": "search.json",
+  "listing": "llms.txt",
+  "listingHead": "# Alpha Auriga\n\n> Reading copies of the website. Genesis ASI is fiction.\n",
+  "repositoryAddress": "https://github.com/auriga-agents/alpha-auriga-website",
+  "headEnd": "<meta property=\"og:title\"",
+  "policy": "<meta http-equiv=\"Content-Security-Policy\" content=\"form-action 'none'\">",
+  "homeSource": "index.qmd",
+  "homeModified": "2025-07-16",
+  "chat": {
+    "container": "chatbot-container",
+    "script": "chatbot.js",
+    "notice": "<aside id=\"chat-notice\" class=\"border-top mt-4 pt-3 small\"><p>{text}</p></aside>",
+    "closedNotice": "<p class=\"lead\" id=\"section-notice\">"
+  },
+  "closed": {
+    "controls": [
+      "chatbot-container",
+      "chat-window",
+      "open-chat-btn",
+      "chat-form",
+      "chat-input",
+      "ai-consciousness-survey",
+      "discussion-post-form",
+      "posts-container"
+    ],
+    "address": "/.netlify/functions/",
+    "scripts": [
+      "chatbot.js",
+      "discussion.js",
+      "meta.js",
+      "survey.js"
+    ],
+    "stub": "// Retired: no collection, storage or network requests.\n"
+  },
+  "collections": {
+    "events": {
+      "style": "assets/history.css",
+      "script": "assets/history.js"
+    },
+    "bibliography": {
+      "style": "assets/library.css",
+      "script": "assets/library.js"
+    }
+  },
+  "historical": {
+    "pages": [
+      "survey-concept",
+      "survey-presentation"
+    ],
+    "before": "Survey and discussion closed; results withdrawn",
+    "after": "Survey and discussion closed"
+  },
+  "markup": [
+    {
+      "page": "survey-concept",
+      "rendered": "<p class=\"subtitle lead\">Scientific outreach project for QBio405 – Science Ethics and Communication</p>",
+      "shown": "<p class=\"subtitle lead\"></p><p>Scientific outreach project for QBio405 – Science Ethics and Communication</p><p></p>"
+    },
+    {
+      "page": "survey-concept",
+      "rendered": "</span> July 16. <a",
+      "shown": "</span> July 16, 2025. <a"
+    },
+    {
+      "page": "survey-presentation",
+      "rendered": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">",
+      "shown": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui\">"
+    }
+  ],
+  "unused": [
+    "_extensions"
+  ],
+  "menus": [
+    {
+      "opens": "timeline",
+      "marks": [
+        "events",
+        "timeline"
+      ]
+    },
+    {
+      "opens": "about",
+      "marks": [
+        "about",
+        "projects",
+        "development",
+        "meet"
+      ]
+    }
+  ],
+  "pages": {
+    "article": [
+      "development",
+      "meet"
+    ],
+    "markdownLink": [
+      "404",
+      "about",
+      "discussion",
+      "index",
+      "results",
+      "projects",
+      "survey",
+      "survey-concept",
+      "survey-presentation",
+      "timeline"
+    ],
+    "chatNotice": [
+      "404",
+      "about",
+      "discussion",
+      "index",
+      "results",
+      "survey",
+      "timeline"
+    ],
+    "closed": [
+      "discussion",
+      "survey"
+    ],
+    "fiction": [
+      "timeline"
+    ],
+    "emptyMargin": [
+      "results"
+    ],
+    "policy": [
+      "404",
+      "about",
+      "discussion",
+      "index",
+      "results",
+      "survey",
+      "timeline"
+    ],
+    "documents": [
+      "survey-concept",
+      "survey-presentation"
+    ],
+    "withoutMenu": [
+      "survey-presentation"
+    ]
+  },
+  "languages": {
+    "en": {
+      "section": "English",
+      "chatNotice": "The project chat is taking a break while we rebuild it.",
+      "fiction": "Fiction",
+      "sourceLink": "View source",
+      "homeTitle": "Alpha Auriga",
+      "homeSearch": "Explore the project timeline and bibliography. The survey, discussion and chat are being rebuilt.",
+      "searchOrder": [
+        "timeline",
+        "survey-presentation",
+        "results",
+        "discussion",
+        "about",
+        "bibliography",
+        "index",
+        "survey-concept",
+        "survey",
+        "development",
+        "events",
+        "meet",
+        "projects"
+      ],
+      "withoutSearch": [
+        "404"
+      ]
+    },
+    "de": {
+      "section": "Deutsch",
+      "chatNotice": "Der Projektchat pausiert, während wir ihn überarbeiten.",
+      "fiction": "Fiktion",
+      "sourceLink": "Quellcode anzeigen",
+      "homeTitle": "Alpha Auriga",
+      "homeSearch": "Erkunden Sie die Zeitlinie und das Literaturverzeichnis. Wir überarbeiten die Umfrage, die Diskussion und den Chat.",
+      "searchOrder": [
+        "timeline",
+        "results",
+        "discussion",
+        "about",
+        "bibliography",
+        "index",
+        "survey",
+        "development",
+        "events",
+        "meet",
+        "projects"
+      ],
+      "withoutSearch": []
+    }
+  }
+}

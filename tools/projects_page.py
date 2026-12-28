@@ -14,7 +14,7 @@ import random
 import re
 from string import Template
 
-from tools import settings
+from tools import reading, settings
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -563,7 +563,7 @@ class Catalog:
     def markdown(self, lang):
         t = self.config['languages'][lang]
         ov = self.data['overview'][lang]
-        url = self.config['siteUrl'] + t['directory'] + self.config['pageSlug'] + '.html'
+        url = reading.SITE + t['directory'] + self.config['pageSlug'] + '.html'
         summary = t['countSummary'].format(total=len(self.items), arms=len(self.arms), **self.status_counts(lang))
         lines = [f'# [{t["title"]}]({url})', '', ov['lead'], '', ov['whole'], '', ov['howToRead'], '', summary]
         for g in self.arms:
@@ -597,6 +597,14 @@ class Catalog:
         updated = t['updatedLabel'].format(date=self.format_date(self.data['updated'], lang))
         lines += ['', updated, '']
         return '\n'.join(lines)
+
+    def search_rows(self, lang):
+        """The search entries: one for the page and one for each project."""
+        t, ov, page = self.config['languages'][lang], self.data['overview'][lang], self.config['pageSlug'] + Path(self.config['menuAfter']).suffix
+        yield dict(objectID=page, href=page, title=t['title'], section='', text=f'{ov["lead"]} {ov["whole"]}')
+        for p in self.items:
+            tx, href = p['texts'][lang], f'{page}#{self.config["panel"]["entryPrefix"]}{p["id"]}'
+            yield dict(objectID=href, href=href, title=t['title'], section=tx['name'], text=f'{tx["purpose"]} {tx["relations"]} {tx["state"]}')
 
     def with_menu_entry(self, html, lang):
         """A finished page of the site whose menu also leads to the projects page. Everything else stays byte for byte."""

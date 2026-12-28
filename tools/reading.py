@@ -7,7 +7,6 @@ from html import escape, unescape
 import json
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import tempfile
 import unicodedata
@@ -19,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data/reading'
 RELEASE = ROOT / 'releases/2026-12-24-settings'
 BASE = '6b2c660002a88bde98a37d38'
-SITE = 'https://alpha-auriga.com/'
+SITE = deploy.SETTINGS['site']['address'] + '/'
 PAGES = ('events', 'development', 'meet')
 KINDS = {'research': ('Research', 'Forschung'), 'product': ('Product', 'Produkt'),
          'policy': ('Policy', 'Politik'), 'survey': ('Survey', 'Umfrage')}
@@ -117,14 +116,13 @@ def article(html, path):
 
 
 def render(work, data):
-    # No website config, inherited _environment, notebooks, JS, or npm install.
-    shutil.copyfile(ROOT / 'theme.scss', work / 'theme.scss')
+    # No website config, inherited _environment, notebooks, JS, or npm install. Only the article is used, so no own style.
     (work / '_quarto.yml').write_text('''project:
   type: default
 from: markdown-smart
 format:
   html:
-    theme: [cyborg, theme.scss]
+    theme: cyborg
     anchor-sections: false
 execute:
   enabled: false
@@ -195,9 +193,9 @@ def document(name, lang, title, info, main):
 '''
 
 
-def with_portraits(path, html):
+def with_portraits(path, html, shells=None):
     """Last step for the published introductions. Search entries and text copies use the plain page."""
-    return deploy.with_portraits(path, html.encode()).decode()
+    return deploy.with_portraits(path, html.encode(), shells).decode()
 
 
 def companion(html, path):

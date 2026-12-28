@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reviewed shells and scripts of the reading pages, computed by tools/pins.py",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "commit": {
+      "description": "The commit whose clean build has these values, or none: then they are those of the pages that were published as finished files.",
+      "type": "string",
+      "pattern": "^(?:none|[0-9a-f]{64})$"
+    },
+    "reading": {
+      "description": "SHA-256 of the page around the structured data and the article, for each reading page.",
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[0-9a-f]{64})$"
+      },
+      "minProperties": 1
+    },
+    "collection": {
+      "description": "The same for the history page and the bibliography.",
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[0-9a-f]{64})$"
+      },
+      "minProperties": 1
+    },
+    "scripts": {
+      "description": "SHA-1 of every script that the reading pages load, also by an import. A name without a slash at the start counts in the directory of each language.",
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[0-9a-f]{40})$"
+      },
+      "minProperties": 1
+    }
+  },
+  "required": [
+    "$schema",
+    "commit",
+    "reading",
+    "collection",
+    "scripts"
+  ],
+  "additionalProperties": false
+}

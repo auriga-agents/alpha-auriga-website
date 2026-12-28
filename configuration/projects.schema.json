@@ -15,10 +15,6 @@
       "type": "integer",
       "minimum": 1
     },
-    "siteUrl": {
-      "type": "string",
-      "pattern": "^(?:https://[a-z0-9.-]+/)$"
-    },
     "pageSlug": {
       "type": "string",
       "pattern": "^(?:[a-z0-9-]+)$"
@@ -963,7 +959,6 @@
     "$schema",
     "data",
     "reviewIntervalDays",
-    "siteUrl",
     "pageSlug",
     "menuAfter",
     "files",

@@ -2,7 +2,6 @@
   "$schema": "./projects.schema.json",
   "data": "data/projects/projects.json",
   "reviewIntervalDays": 14,
-  "siteUrl": "https://alpha-auriga.com/",
   "pageSlug": "projects",
   "menuAfter": "about.html",
   "files": {

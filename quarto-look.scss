@@ -1,0 +1,79 @@
+/*-- scss:rules --*/
+
+/*────────────────────────────────────────────────────────────────────────
+  Quarto 1.11 changed the places below. The pages keep the look that they
+  have had since Quarto 1.7. The ring of the keyboard is that of Quarto
+  1.11. Plain CSS only: the survey concept, which has a theme of its own,
+  uses this file as its style sheet.
+─────────────────────────────────────────────────────────────────────────*/
+
+/* No larger gap between an introduction and the first section */
+main.content > p:has(+ section) {
+  margin-bottom: 1rem;
+}
+
+/* The contents list keeps its width, and the ring of the keyboard has room at the right edge */
+.sidebar.margin-sidebar {
+  margin-right: -4px;
+}
+
+/* The button that copies code */
+.code-copy-outer-scaffold > .code-copy-button {
+  font-size: .875em;
+}
+
+/* The code in the citation dialog has a border, and the button keeps its distance to the inner edge */
+#citationModal .code-copy-button {
+  margin-top: 6px;
+  margin-right: 6px;
+}
+
+/* Short code in the light window of the cookie preferences */
+p code:not(.sourceCode),
+li code:not(.sourceCode),
+td code:not(.sourceCode) {
+  background-color: var(--bs-gray-100);
+}
+
+nav p code:not(.sourceCode),
+nav li code:not(.sourceCode),
+nav td code:not(.sourceCode) {
+  background-color: transparent;
+}
+
+/* The frame of a button after a tap: the menu, and the cross that closes a dialog */
+.navbar {
+  --bs-navbar-toggler-focus-width: .25rem;
+}
+
+.btn-close {
+  --bs-btn-close-focus-shadow: 0 0 0 .25rem rgba(var(--bs-primary-rgb), .25);
+}
+
+/* The search field has the focus as soon as the search opens, also after a tap */
+.aa-Form:has(.aa-Input:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 1px rgba(var(--bs-primary-rgb), .6);
+}
+
+/* The open menu on narrow screens */
+.navbar-nav-scroll {
+  margin: 0;
+  padding: 0;
+}
+
+/* It cuts off what is outside, so there the ring lies inside the entry */
+@media (max-width: 991.98px) {
+  .navbar-nav-scroll :is(.nav-link, .dropdown-item):focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+}
+
+/* The search on narrow screens starts at the upper edge */
+@media (max-width: 575.98px) {
+  .aa-DetachedContainer--modal {
+    top: 0;
+    border-radius: 0;
+  }
+}

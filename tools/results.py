@@ -226,7 +226,7 @@ class Pages:
     def source(self, lang):
         """The Quarto page. It has no code to run. Markdown reads the escaped characters as HTML does."""
         t = self.languages[lang]
-        parts = [f'---\ntitle: "{escape(t["title"])}"\n---', *map(escape, self.facts(lang)), f'# {escape(t["question"])}', '```{=html}\n' + self.rings(lang) + '\n```']
+        parts = [f'---\ntitle: "{escape(t["title"])}"\ncode-tools: false\ntoc: false\n---', *map(escape, self.facts(lang)), f'# {escape(t["question"])}', '```{=html}\n' + self.rings(lang) + '\n```']
         return '\n\n'.join(parts) + '\n'
 
     def write_sources(self):
