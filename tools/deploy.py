@@ -444,12 +444,17 @@ def resolve(state, live, named):
 
 
 def check_owner(state, expected, target):
-    """Each tool rolls back only its own releases, and not across a release of the other one."""
+    """Each tool takes back only its own releases, and not across a release of the other one.
+
+    The deploy that comes back can be one of the other tool, if it is the one that the own release replaced.
+    """
     names, entries = SETTINGS['state'], journal(state)
+    changes = operations(entries)
+    replaced = any(entry['tool'] == names['overlayTool'] and entry['action'] == 'publish' and entry.get('deploy') == expected and
+                   entry.get('previous') == target for entry in changes)
     for deploy in (expected, target):
         tool = maker(entries, deploy) or names['overlayTool']
-        require(tool == names['overlayTool'], f'Deploy {deploy} belongs to {tool}; use the rollback of {tool}')
-    changes = operations(entries)
+        require(tool == names['overlayTool'] or deploy == target and replaced, f'Deploy {deploy} belongs to {tool}; use the rollback of {tool}')
     after = max((i for i, entry in enumerate(changes) if entry['action'] == 'publish' and entry.get('deploy') == target), default=-1)
     lost = sorted({entry['deploy'] for entry in changes[after + 1:] if entry['tool'] == names['pageTool'] and
                    entry['action'] == 'publish' and entry.get('deploy') and entry['state'] != 'rolled-back'})

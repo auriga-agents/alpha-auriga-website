@@ -598,6 +598,52 @@ class PlanTest(unittest.TestCase):
             with self.assertRaisesRegex(d.Refusal, f'{other} belongs to sitepub; use the rollback of sitepub'):
                 d.check_owner(state, DEPLOY, other)
 
+    def test_an_own_release_on_one_of_the_other_tool_can_be_taken_back(self):
+        other = 'c' * 24
+        names = d.SETTINGS['state']
+        for late, refused in ((False, False), (True, True)):
+            with self.subTest(late=late), tempfile.TemporaryDirectory() as tmp:
+                state = Path(tmp)
+                self.entry(state, 'pageTool', other, 'live')
+                for result in ('created', 'live'):
+                    d.note(state, 'publish', result, deploy=NEW, previous=other)
+                if late:  # sitepub published on top: this release would be lost
+                    self.entry(state, 'pageTool', 'd' * 24, 'live')
+                    with self.assertRaisesRegex(d.Refusal, 'would remove releases of sitepub'):
+                        d.check_owner(state, NEW, other)
+                    continue
+                d.check_state(state, False, NEW, 'rollback')
+                d.check_owner(state, NEW, other)
+                d.note(state, 'rollback', 'rolled-back', deploy=NEW, previous=other)
+                states = {(entry['tool'], entry.get('deploy')): entry['state'] for entry in d.operations(d.journal(state)) if entry['action'] == 'publish'}
+                self.assertEqual(states, {(names['pageTool'], other): 'live', (names['overlayTool'], NEW): 'rolled-back'})
+                d.check_state(state, False, other, 'publish')
+                with self.assertRaisesRegex(d.Refusal, 'belongs to sitepub'):  # never the release of the other tool itself
+                    d.check_owner(state, other, NEW)
+
+    def test_the_deploy_that_comes_back_was_replaced_and_is_listed(self):
+        other, listed = 'c' * 24, sorted(d.SAFE_ROLLBACKS - {DEPLOY})[0]
+        for replaced, target, refused in ((listed, listed, None), (other, listed, f'{listed} belongs to sitepub'), (other, other, 'Unsafe rollback')):
+            with self.subTest(replaced=replaced, target=target), tempfile.TemporaryDirectory() as tmp:
+                state, host = Path(tmp) / 'state', Path(tmp) / 'host.json'
+                state.mkdir()
+                host.write_text(json.dumps({'state': str(state)}))
+                host.chmod(0o600)
+                self.entry(state, 'pageTool', target, 'live')
+                for result in ('created', 'live'):
+                    d.note(state, 'publish', result, deploy=NEW, previous=replaced)
+                server = Server(self.plan()[0])
+                server.live, original = NEW, server.request
+                server.request = lambda path, *rest: dict(server.info, id=target, context='production') if path == '/deploys/' + target else original(path, *rest)
+                with (patch.object(d, 'Netlify', return_value=server), patch.object(d.time, 'sleep'), redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()),
+                      patch('sys.argv', ['deploy.py', 'rollback', '--to', target, '--expect', NEW, '--host', str(host)])):
+                    if refused:
+                        with self.assertRaisesRegex(d.Refusal, refused):
+                            d.main()
+                    else:
+                        d.main()
+                self.assertEqual((server.live, len(server.writes)), (NEW, 0) if refused else (target, 1))
+
     def entry(self, state, tool, deploy, result, action='publish'):
         with patch.dict(d.SETTINGS['state'], overlayTool=d.SETTINGS['state'][tool]):
             d.note(state, action, result, **({'deploy': deploy} if deploy else {}))

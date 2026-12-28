@@ -7,7 +7,7 @@ The only target is Netlify `alpha-auriga` (`alpha-auriga.com`). The market repor
 | `cmd/sitepub` | named pages and new market reports, each as QMD or as finished HTML | a pushed commit |
 | `tools/deploy.py` | reviewed overlays, complete website builds | `releases/`, `_site` |
 
-Both take the same lock and write to the same journal in the state directory that the host file names. The journal says which tool made a deploy, and each tool rolls back only its own. `tools/deploy.py` will be retired after two real releases with `sitepub`.
+Both take the same lock and write to the same journal in the state directory that the host file names. The journal says which tool made a deploy, and each tool takes back only its own releases. The deploy that then comes back can be one of the other tool, if the own release replaced it. `tools/deploy.py` will be retired after two real releases with `sitepub`.
 
 ## States of the journal
 
