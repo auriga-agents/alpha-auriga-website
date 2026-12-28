@@ -130,7 +130,7 @@ func TestRealSite(t *testing.T) {
 	// Ordinary pages in both languages, with drawings, image maps and links to other pages.
 	before := w.liveFiles()
 	// Every page that the program takes as QMD, in one plan: their styles, drawings and shared files pass all rules.
-	refused := map[string]string{"en/_discussion-open.qmd": "not a public file", "en/_survey-open.qmd": "not a public file",
+	refused := map[string]string{"en/_discussion-open.qmd": "not a public file", "en/_survey-open.qmd": "not a public file", "en/_survey-2027.qmd": "not a public file", "en/survey.qmd": "metadata",
 		"en/events.qmd": "only a part", "de/meet.qmd": "only a part", "en/bibliography.qmd": "only a part", "en/survey-concept.qmd": "metadata",
 		"en/survey-presentation.qmd": "a script in an address"} // and without a network, the import of a font stays in its theme
 	all := []string{"plan", "--commit", source}
