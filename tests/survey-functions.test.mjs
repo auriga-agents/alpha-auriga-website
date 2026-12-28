@@ -518,6 +518,32 @@ test('the list says what is too old and what is unknown', async () => {
   assert.deepEqual([body.unknown, body.entries.length], [2, 6])
 })
 
+test('a list has an end: the oldest days first, and no page more than needed', async () => {
+  const days = ['2027-01-30', '2027-01-31', '2027-02-01', '2027-02-02'], collectorOf = listMost => collector({collector: {...SETTINGS.collector, listMost}})
+  const {store, ask} = await collectorOf(12)
+  store.page = 5
+  for (const day of [...days].reverse()) fill(store, day, {entry: 8})
+  store.items.set(`entry/${days[0]}/XYZ`, {data: '', etag: ''})
+  store.items.set(`entry/${days[3]}/XYZ`, {data: '', etag: ''})
+  const seen = []
+  for (const [most, more] of [[12, true], [12, true], [8, false], [0, false]]) {
+    store.calls = []
+    const {body} = await ask('GET', 'entries')
+    assert.deepEqual([body.entries.length, body.more], [most, more])
+    assert.deepEqual(body.entries, [...body.entries].sort())
+    assert.ok(body.entries.every(name => !seen.includes(name)))
+    // Of the first list: the first day to its end, one page of the second, and nothing of the last two days.
+    if (!seen.length) assert.deepEqual([store.calls.filter(([call]) => call === 'page').map(([, key]) => key.split('/')[1]), body.unknown], [[days[0], days[0], days[0], days[1]], 1])
+    seen.push(...body.entries)
+    for (const name of body.entries) store.items.delete(`entry/${name}`)
+  }
+  assert.equal(seen.length, 32)
+  assert.deepEqual([...new Set(seen.map(name => name.split('/')[0]))], days)
+  const exact = await collectorOf(8)
+  fill(exact.store, days[0], {entry: 8})
+  assert.equal((await exact.ask('GET', 'entries')).body.more, true, 'the number is reached: there can be others')
+})
+
 test('only the own computer, only now, and only what it has signed', async () => {
   const {store, send, ask, handler, settings} = await collector()
   const sent = message()

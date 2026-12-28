@@ -38,13 +38,14 @@ class SettingsTest(unittest.TestCase):
         # Also names of fields and of results inside the code, which no visitor and no other program sees.
         known -= {'survey', 'network', 'size', 'form', 'method', 'again', 'arrived', 'closed', 'paused', 'permit', 'open', 'human', 'none', 'POST', 'other', 'format', 'total', 'entry', 'random', 'sealingKey', 'tooLong',
                   'denied', 'nothing', 'gone', 'kept'}
+        hours = {24: 'hours of a day'}
         signs = {8: 'bits of a byte; groups of an IPv6 address', 16: 'hexadecimal; bits of a group', 10: 'decimal', 3: 'base64', 4: 'base64', 1000: 'milliseconds', 96: 'IPv4 inside IPv6', 80: 'IPv4 inside IPv6'}
         words = {'application/json': 'given with every request of the page', 'content-type': 'HTTP', 'no-store': 'fetch', 'http://[]': 'form of an address that is only read, never opened'}
         for file in CODE:
             code = re.sub(r'^import .*$', '', (ROOT / file).read_text(), flags=re.M)
             code = re.sub(r'^\s*\*.*$|/\*\*.*?\*/', '', code, flags=re.M | re.S if file.endswith('.ts') else 0)
             with self.subTest(file=file):
-                found = [x for x in literals.findings(file, code, known) if not (x[0] == 'number' and float(x[1]) in signs) and x[1] not in words]
+                found = [x for x in literals.findings(file, code, known) if not (x[0] == 'number' and float(x[1]) in signs) and x[1] not in words and x[1] not in hours]
                 self.assertEqual(found, [])
 
     def test_the_types(self):
@@ -99,6 +100,16 @@ class ScriptTest(unittest.TestCase):
         for key in ('', KEY.replace('A', 'B', 1)):
             with self.subTest(key=key[:1]), self.assertRaises(AssertionError):
                 self.check_finished(file, key)
+
+    def test_the_times_of_the_cleaning_fit_together(self):
+        whole = settings.load(configuration(self.tmp))
+        seal_script.check_times(whole)
+        for change in ({'cleanCounterHours': 48}, {'cleanCounterHours': 24}, {'cleanEntryDays': 30}, {'cleanEntryDays': 2}, {'drainHours': 24 * 28}, {'counterHours': 25}, {'holdingDays': 29}):
+            with self.subTest(change=change):
+                with self.assertRaisesRegex(settings.ConfigurationError, 'cleanCounterHours|cleanEntryDays'):
+                    seal_script.check_times(whole | change)
+                with self.assertRaises(settings.ConfigurationError):
+                    seal_script.script(configuration(self.tmp, **change))
 
     def test_without_a_key_there_is_no_script(self):
         with self.assertRaisesRegex(settings.ConfigurationError, 'needs the setting sealingKey'):

@@ -1,5 +1,5 @@
 {
-  "counterTries": 20,
+  "counterTries": 40,
   "dayLimit": 120,
   "burstLimit": 60,
   "unsealed": "outdated",
@@ -18,6 +18,7 @@
     "timeHeader": "x-survey-time",
     "signatureHeader": "x-survey-signature",
     "most": 1024,
+    "listMost": 2000,
     "replies": {
       "denied": {"status": 401, "body": {"result": "denied"}},
       "nothing": {"status": 404, "body": {"result": "nothing"}},

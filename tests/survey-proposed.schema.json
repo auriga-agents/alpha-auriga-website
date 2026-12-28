@@ -86,6 +86,11 @@
           "type": "integer",
           "minimum": 1
         },
+        "listMost": {
+          "description": "Most names in one list",
+          "type": "integer",
+          "minimum": 1
+        },
         "replies": {
           "type": "object",
           "properties": {
@@ -293,6 +298,7 @@
         "timeHeader",
         "signatureHeader",
         "most",
+        "listMost",
         "replies"
       ],
       "additionalProperties": false

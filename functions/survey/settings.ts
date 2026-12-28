@@ -11,7 +11,7 @@ export type Settings = Readonly<{
   replyHeaders: Readonly<Record<string, string>>,
   replies: Readonly<Record<"arrived" | "form" | "method" | "size" | "network" | "survey" | "closed" | "paused" | "again", Reply>>,
   collector: Readonly<{
-    entriesPath: string, permitPath: string, timeHeader: string, signatureHeader: string, most: number,
+    entriesPath: string, permitPath: string, timeHeader: string, signatureHeader: string, most: number, listMost: number,
     replies: Readonly<Record<"denied" | "nothing" | "missing" | "gone" | "other" | "kept" | "old" | "found", Reply>>,
   }>,
 }>

@@ -18,8 +18,17 @@ ROOT = Path(__file__).resolve().parents[1]
 KEYS = ('survey', 'format', 'keyId', 'infoPrefix', 'sealingKey', 'paddedBytes', 'apiPath', 'answersPath', 'requestSeconds', 'replies', 'unsealed')
 
 
+def check_times(config):
+    """The cleaning begins after the last writing of a day and the last collection, and before the promised end."""
+    day = 24
+    settings.require(day < config['cleanCounterHours'] < config['counterHours'], 'cleanCounterHours must lie between one day and counterHours')
+    settings.require(day + config['drainHours'] < config['cleanEntryDays'] * day and config['cleanEntryDays'] < config['holdingDays'],
+                     'cleanEntryDays must lie between the end of the collection (one day and drainHours) and holdingDays')
+
+
 def script(configuration):
     config = settings.load(configuration)
+    check_times(config)
     own = config['sealScript']
     for name in own['needs']:
         settings.require(config[name], f'The script needs the setting {name}')

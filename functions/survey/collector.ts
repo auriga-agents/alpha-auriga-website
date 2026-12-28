@@ -23,17 +23,22 @@ export const serveCollector = (settings: Settings, store: Store, clock: () => Da
 
   const list = async () => {
     const {days, unknown} = await daysOf(settings, store)
-    const entries: string[] = []
-    let strange = 0
-    for await (const page of store.pages(`${names.entry}/`)) {
-      for (const name of page.map(key => key.slice(names.entry.length + 1))) {
-        const [day, last, ...more] = name.split("/")
-        if (last && isDay(day)) isLast(last) && !more.length ? entries.push(name) : strange++
-      }
-    }
     // The collector compares the oldest days with the limits and raises an alarm.
     const oldest = Object.fromEntries(Object.entries(days).map(([kind, [first]]) => [kind, first || null]))
-    return say("found", {entries, oldest, unknown: unknown + strange})
+    const entries: string[] = []
+    let strange = 0
+    // After a flood there can be more than one answer may hold. So the oldest days come first, and when the number is
+    // reached, nothing more is read: there can be others, and unknown counts only the days that were read.
+    for (const day of days.entry) {
+      for await (const page of store.pages(`${names.entry}/${day}/`)) {
+        for (const name of page.map(key => key.slice(names.entry.length + 1))) {
+          if (isLast(name.slice(day.length + 1))) entries.push(name)
+          else strange++
+          if (entries.length === collector.listMost) return say("found", {entries, more: true, oldest, unknown: unknown + strange})
+        }
+      }
+    }
+    return say("found", {entries, more: false, oldest, unknown: unknown + strange})
   }
 
   const serve = async (method: string, path: string, content: string) => {
