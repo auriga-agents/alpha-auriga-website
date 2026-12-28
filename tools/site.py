@@ -304,8 +304,9 @@ class Site:
         for old, new in renamed.items():
             old.rename(new)
         for file in files:
-            if file.suffix in ('.html', '.css', '.js', '.mjs'):
-                self.no_old_name((renamed[file] if file in renamed else file).read_text(encoding='utf-8'), {old.name for old in renamed}, file.relative_to(self.root))
+            now = renamed[file] if file in renamed else file
+            if now.suffix in ('.html', '.css', '.js', '.mjs'):
+                self.no_old_name(now.read_text(encoding='utf-8'), {old.name for old in renamed}, file.relative_to(self.root))
 
     @staticmethod
     def lower(files):
@@ -319,7 +320,7 @@ class Site:
         """An address in quotes, in brackets or after "=" must not end in the old form of a name. Addresses of other sites do not count."""
         for name in sorted(names):
             own = rf'(?:{re.escape(reading.SITE)})?'
-            require(not re.search(rf'["\'(=]\s*{own}(?!//)[^"\'()\s:<>]*(?<![\w.-]){re.escape(name)}(?=["\')?#\s>])', text), f'{file} names {name}, which is now in lower case')
+            require(not re.search(rf'["\'(=`]\s*{own}(?!//)[^"\'()\s:<>`]*(?<![\w.-]){re.escape(name)}(?=["\')?#\s>`])', text), f'{file} names {name}, which is now in lower case')
 
     def finished(self):
         """Read the finished pages and scripts once more: what a later change of Quarto, a source or the configuration could let slip."""

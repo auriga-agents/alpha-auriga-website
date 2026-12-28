@@ -1,0 +1,119 @@
+{
+  "$schema": "./functions.schema.json",
+  "version": {
+    "method": "GET",
+    "headers": {
+      "content-type": "application/json",
+      "access-control-allow-origin": "*",
+      "cache-control": "no-cache"
+    },
+    "answer": {
+      "status": 200,
+      "body": {
+        "version": "v4.1.0"
+      }
+    },
+    "refusal": {
+      "status": 405,
+      "body": {
+        "error": "GET only"
+      }
+    }
+  },
+  "probeRoute": {
+    "method": "POST",
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "answer": {
+      "status": 202,
+      "text": "The function has answered."
+    },
+    "file": "/api/probe/openapi.json",
+    "refusal": {
+      "status": 405,
+      "text": "The function has refused the method."
+    }
+  },
+  "probeSchedule": {
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "text": "The scheduled function has an address."
+    }
+  },
+  "packer": {
+    "source": "functions",
+    "package": "package.json",
+    "lock": "package-lock.json",
+    "registry": "https://registry.npmjs.org/",
+    "live": [
+      "version"
+    ],
+    "draft": [
+      "probe_route",
+      "probe_schedule"
+    ],
+    "entry": "src/{name}/{name}.ts",
+    "raw": "{name}.zip",
+    "install": [
+      "ci",
+      "--offline",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund"
+    ],
+    "check": [
+      "node_modules/.bin/tsc",
+      "-p",
+      "."
+    ],
+    "pack": [
+      "node",
+      "pack.mjs"
+    ],
+    "nodeVersion": "24",
+    "runtime": "nodejs24.x",
+    "invocationMode": "stream",
+    "apiVersion": 2,
+    "result": [
+      "bootstrapVersion",
+      "bundler",
+      "bundlerReason",
+      "entryFilename",
+      "excludedRoutes",
+      "includedFiles",
+      "inputs",
+      "mainFile",
+      "name",
+      "outputModuleFormat",
+      "path",
+      "routes",
+      "runtime",
+      "runtimeAPIVersion"
+    ],
+    "seconds": 300,
+    "files": [
+      "___netlify-bootstrap.mjs",
+      "___netlify-entry-point.mjs",
+      "___netlify-metadata.json",
+      "___netlify-telemetry.mjs",
+      "package.json",
+      "src/{name}/{name}.mjs"
+    ],
+    "empty": [
+      "___netlify-telemetry.mjs"
+    ],
+    "changes": [
+      {
+        "file": "___netlify-bootstrap.mjs",
+        "sha256": "03a69e519a178c79cf5981cb3f0bbb3b133962767ae7f0d24f841169379cb4ca",
+        "find": "if(ut.headers.has(\"x-nf-enable-otel\"))",
+        "replace": "if(!1)"
+      }
+    ]
+  }
+}

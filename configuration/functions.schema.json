@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Functions of the website",
+  "description": "What the TypeScript functions answer, and how tools/pack_functions.py packs them. Route, limit and schedule of a function belong to the publisher.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^(?:.+)$"
+    },
+    "version": {
+      "description": "The function version",
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "pattern": "^(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$"
+        },
+        "headers": {
+          "description": "Header of an answer: its name in lower case and its value",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^(?:[ -~]+)$"
+          }
+        },
+        "answer": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string",
+                  "pattern": "^(?:v\\d+\\.\\d+\\.\\d+)$"
+                }
+              },
+              "required": [
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "status",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        "refusal": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "body": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              },
+              "required": [
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "status",
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "method",
+        "headers",
+        "answer",
+        "refusal"
+      ],
+      "additionalProperties": false
+    },
+    "probeRoute": {
+      "description": "The function probe_route, only for a draft",
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "pattern": "^(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$"
+        },
+        "headers": {
+          "description": "Header of an answer: its name in lower case and its value",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^(?:[ -~]+)$"
+          }
+        },
+        "answer": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          },
+          "required": [
+            "status",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "refusal": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 200
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          },
+          "required": [
+            "status",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "file": {
+          "description": "File of the draft that the function asks for, at the address of the request",
+          "type": "string",
+          "pattern": "^(?:/[a-z0-9]+(?:[/._-][a-z0-9]+)*)$"
+        }
+      },
+      "required": [
+        "method",
+        "headers",
+        "answer",
+        "refusal",
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "probeSchedule": {
+      "description": "The function probe_schedule, only for a draft",
+      "type": "object",
+      "properties": {
+        "headers": {
+          "description": "Header of an answer: its name in lower case and its value",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^(?:[ -~]+)$"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "pattern": "^(?:.+)$"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "headers",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "packer": {
+      "description": "How the functions are packed",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Directory of the functions in the repository",
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*)$"
+        },
+        "package": {
+          "description": "In this directory: the direct packages, each with an exact version",
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*)$"
+        },
+        "lock": {
+          "description": "In this directory: every package with its digest",
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*)$"
+        },
+        "registry": {
+          "description": "The only place that packages may come from",
+          "type": "string",
+          "pattern": "^(?:https://[a-z0-9.-]+/)$"
+        },
+        "live": {
+          "description": "Functions for the live site",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z][a-z0-9]*(?:_[a-z0-9]+)*)$"
+          }
+        },
+        "draft": {
+          "description": "Functions that may only go into a draft",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[a-z][a-z0-9]*(?:_[a-z0-9]+)*)$"
+          }
+        },
+        "entry": {
+          "description": "Source of a function in this directory; {name} stands for the function",
+          "type": "string",
+          "pattern": "^(?:.*\\{name\\}.*)$"
+        },
+        "raw": {
+          "description": "Package that the tool of Netlify writes",
+          "type": "string",
+          "pattern": "^(?:.*\\{name\\}.*)$"
+        },
+        "install": {
+          "description": "Arguments of npm. No network, and no script of a package",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "check": {
+          "description": "Command that checks the types",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "pack": {
+          "description": "Command that starts the tool of Netlify",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "nodeVersion": {
+          "description": "Version of Node at Netlify",
+          "type": "string",
+          "pattern": "^(?:\\d+)$"
+        },
+        "runtime": {
+          "description": "Name of this version at Netlify",
+          "type": "string",
+          "pattern": "^(?:nodejs[0-9]+\\.x)$"
+        },
+        "invocationMode": {
+          "description": "How Netlify calls a function: it answers one request",
+          "type": "string",
+          "pattern": "^(?:stream)$"
+        },
+        "apiVersion": {
+          "description": "The present kind of functions of Netlify",
+          "type": "integer",
+          "minimum": 2
+        },
+        "result": {
+          "description": "Fields that the tool of Netlify gives for a function without anything special and that the packer does not need. An unknown one stops the packer",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z]+)$"
+          }
+        },
+        "seconds": {
+          "description": "Longest time of one command",
+          "type": "integer",
+          "minimum": 1
+        },
+        "files": {
+          "description": "The files of a package, no other one and none missing",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "empty": {
+          "description": "Files of Netlify that become empty modules",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:.+)$"
+          }
+        },
+        "changes": {
+          "description": "Changes in the files of Netlify",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "sha256": {
+                "description": "Digest before the change. Another one stops the packer: read the new file first",
+                "type": "string",
+                "pattern": "^(?:[0-9a-f]{64})$"
+              },
+              "find": {
+                "description": "Must occur exactly once",
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              },
+              "replace": {
+                "type": "string",
+                "pattern": "^(?:.+)$"
+              }
+            },
+            "required": [
+              "file",
+              "sha256",
+              "find",
+              "replace"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "source",
+        "package",
+        "lock",
+        "registry",
+        "live",
+        "draft",
+        "entry",
+        "raw",
+        "install",
+        "check",
+        "pack",
+        "nodeVersion",
+        "runtime",
+        "invocationMode",
+        "apiVersion",
+        "result",
+        "seconds",
+        "files",
+        "empty",
+        "changes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "version",
+    "probeRoute",
+    "probeSchedule",
+    "packer"
+  ],
+  "additionalProperties": false
+}

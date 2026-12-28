@@ -136,10 +136,10 @@ class SiteTest(unittest.TestCase):
 
     def test_a_renamed_file_is_not_named_in_its_old_form(self):
         outside = ('<a href="https://example.org/LICENSE">', '/* https://example.org/LICENSE) */', '<a href="//example.org/LICENSE">', '<a href="fonts/license">',
-                   '<a href="LICENSE-MIT">', '<p>The LICENSE</p>')
+                   '<a href="LICENSE-MIT">', '<p>The LICENSE</p>', 'x = `https://example.org/LICENSE`')
         inside = ('<a href="fonts/LICENSE">', "url('../LICENSE')", 'url(LICENSE)', 'import("./LICENSE")', '<a href=/LICENSE>', '<a href="LICENSE#a">',
-                  f'<a href="{self.site.publisher["site"]["address"]}/fonts/LICENSE">')
-        names = {name: {text for text in (*outside, *inside)} for name in ('index.html', 'a.css', 'a.js')}
+                  f'<a href="{self.site.publisher["site"]["address"]}/fonts/LICENSE">', 'x = `fonts/LICENSE`', 'x = `${base}/fonts/LICENSE`')
+        names = {name: {text for text in (*outside, *inside)} for name in ('index.html', 'a.css', 'a.js', 'App.JS')}  # App.JS becomes app.js
         for file, texts in names.items():
             for text in sorted(texts):
                 with self.subTest(file=file, text=text), tempfile.TemporaryDirectory() as tmp, patch.object(self.site, 'root', Path(tmp)):
@@ -265,6 +265,9 @@ class ExpectedTest(unittest.TestCase):
                     else:
                         used |= scripts
         retired = set(self.config['closed']['scripts'])
+        # The release that closed the parts names the four stubs, independent of the configuration.
+        stubs = json.loads((RELEASES / '2026-12-24-interim/.overlay.json').read_bytes())['replace']
+        self.assertEqual(retired, {Path(name).name for name in stubs if name.endswith('.js')})
         self.assertLessEqual(closed | {self.config['chat']['script']}, retired)
         self.assertLessEqual(retired, imports(closed))
         self.assertFalse(retired & imports(used))
