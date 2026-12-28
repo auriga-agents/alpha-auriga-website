@@ -21,6 +21,14 @@ func (r refusal) Error() string { return r.reason }
 
 func refuse(format string, args ...any) error { return refusal{fmt.Sprintf(format, args...)} }
 
+// An unapproved error is the refusal of a deploy that is ready and has other functions, or other settings of them, than
+// the approved ones. The reading ends at the first difference. An answer that cannot be read is a plain refusal.
+type unapproved struct{ refusal }
+
+func disapprove(format string, args ...any) error {
+	return unapproved{refusal{fmt.Sprintf(format, args...)}}
+}
+
 // An alarm means: this run already sent something, and a person has to look at it.
 type alarm struct{ reason string }
 
@@ -77,11 +85,13 @@ type config struct {
 		API, Agent, PublicAddress, DraftAddress string
 	}
 	Functions struct {
-		Names   []string
-		Runtime string
 		Memory  int
-		Fields  []string
 		Package string
+		Kinds   map[string]struct { // by runtime
+			Form  string
+			Files []string
+		}
+		Approved map[string][]function // the first entry of a function is the wanted one, the others may be live
 	}
 	Repository struct{ Remote, Branch, ShellCommit string }
 	State      struct{ Lock, Journal, Stop, PageTool, OverlayTool string }
@@ -269,6 +279,9 @@ func loadConfig(file, hostFile string) (config, error) {
 		return c, err
 	}
 	if err := c.host.check(hostFile); err != nil {
+		return c, err
+	}
+	if err := c.checkFunctions(); err != nil {
 		return c, err
 	}
 	c.dir = dir

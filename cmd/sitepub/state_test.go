@@ -158,7 +158,7 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 			args = append(slices.Clone(args), "--host", host)
 		}
 		cmd = exec.Command("python3", append([]string{filepath.Join(root, "cmd/sitepub/testdata/overlay_tool.py"), root, strings.TrimPrefix(w.netlify.URL, "http://"), w.wait}, args...)...)
-		cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + filepath.Join(w.dir, "home")}
+		cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + filepath.Join(w.dir, "home"), "TEST_PACKAGES=" + filepath.Join(w.dir, "packages")}
 	}
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out

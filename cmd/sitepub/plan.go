@@ -141,7 +141,7 @@ func (a *app) plan(s selection) (*plan, error) {
 		return nil, err
 	}
 	result.files, result.Sources, result.brought = p.files, p.sources, p.brought
-	result.Want = inventory{maps.Clone(live.Files), live.Functions, live.Config}
+	result.Want = inventory{maps.Clone(live.Files), live.Functions, live.Entries}
 	for name, data := range p.files {
 		digest := fileDigest(data)
 		if old := live.Files[name]; old != digest {
@@ -153,7 +153,7 @@ func (a *app) plan(s selection) (*plan, error) {
 	if err := p.check(result, scope); err != nil {
 		return nil, err
 	}
-	if result.packages, err = a.config.approvedPackages(live.Functions); err != nil {
+	if result.packages, err = a.config.packages(live.Entries); err != nil {
 		return nil, err
 	}
 	result.Print = result.fingerprint()
@@ -752,7 +752,7 @@ func (p *planner) check(result *plan, selected *scope) error {
 // guard compares the wanted deploy with the live one: nothing disappears, the functions stay, and only allowed
 // paths change.
 func guard(live, want inventory, permitted func(change) bool) error {
-	if !maps.Equal(live.Functions, want.Functions) {
+	if !maps.Equal(live.Functions, want.Functions) || digestOf(live.Entries) != digestOf(want.Entries) {
 		return refuse("the functions of the site would change")
 	}
 	for name, old := range live.Files {

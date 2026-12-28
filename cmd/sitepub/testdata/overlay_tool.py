@@ -6,8 +6,12 @@ site have their own tests.
 """
 
 import http.client
+import io
+import os
+from pathlib import Path
 import subprocess
 import sys
+import zipfile
 
 root, server, wait, *command = sys.argv[1:]
 sys.dont_write_bytecode = True
@@ -24,7 +28,10 @@ http.client.HTTPSConnection = Loopback
 deploy.POLLS, deploy.POLL_SECONDS = 30, 0.01
 deploy.SETTINGS['times']['unclearWait'] = wait
 deploy.SAFE_ROLLBACKS = frozenset(['a' * 24, *(f'{number:024x}' for number in range(1, 50))])
-deploy.build_functions = lambda: ('c' * 40, {name: b'zip ' + name.encode() for name in deploy.FUNCTIONS})
+# The packages of the test site. The name of a function stands in its program.
+packages = [file.read_bytes() for file in Path(os.environ['TEST_PACKAGES']).glob('*.zip')]
+programs = {zipfile.ZipFile(io.BytesIO(data)).read('bootstrap').split()[-1].decode(): data for data in packages}
+deploy.build_functions = lambda: ('c' * 40, {name: programs[name] for name in deploy.FUNCTIONS})
 deploy.check_contents = lambda files, published: {}
 deploy.SITE_FILES = {'files': {}, 'kept': {}}  # this small site has none of the reviewed files
 sys.argv = ['deploy.py', *command]

@@ -1,7 +1,9 @@
 package main
 
 import (
+	"archive/zip"
 	"bytes"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -208,16 +210,23 @@ type fakeNetlify struct {
 	public   func(name string, data []byte) []byte // damages what the public site serves
 	next     int
 	pretty   bool
-	damage   string          // what is wrong with every new production deploy: "list", "pages" or ""
-	bad      map[string]bool // the deploys that were damaged
-	complete bool            // a new production deploy needs no upload, so it is live at once
+	damage   string                      // what is wrong with every new production deploy: "list", "pages" or ""
+	bad      map[string]bool             // the deploys that were damaged
+	complete bool                        // a new production deploy needs no upload, so it is live at once
+	packages map[string]map[string]any   // what Netlify knows of a package by its digest: runtime and invocation mode
+	onlyNew  bool                        // Netlify asks only for new packages, as on 2026-12-28, and not for all, as on 2026-12-23
+	slow     int                         // so many times a new deploy is not ready yet
+	alter    func(deploy map[string]any) // changes what a deploy shows
 }
 
 type fakeDeploy struct {
 	inventory
-	draft   bool
-	state   string
-	missing map[string]bool
+	config    map[string]map[string]any // functions_config as it was sent
+	schedules []any
+	polls     int
+	draft     bool
+	state     string
+	missing   map[string]bool
 }
 
 const (
@@ -225,14 +234,67 @@ const (
 	first     = "aaaaaaaaaaaaaaaaaaaaaaaa"
 )
 
-func newNetlify(files map[string]string, functions map[string]string) *fakeNetlify {
-	f := &fakeNetlify{deploys: map[string]*fakeDeploy{}, live: first, bytes: map[string][]byte{}, bad: map[string]bool{}}
+// The stand-ins run in other directories, so the file is a part of the test program.
+//
+//go:embed testdata/deploy.json
+var recordedAnswers []byte
+
+// recorded is what Netlify answered to a real draft on 2026-12-28: testdata/deploy.json.
+var recorded = func() (all struct{ Ready map[string]any }) {
+	check(json.Unmarshal(recordedAnswers, &all))
+	return all
+}()
+
+// listed returns a function as a finished deploy shows it: a recorded one of the same kind with the values of this one.
+func (f *fakeNetlify) listed(name, digest string, config map[string]any) map[string]any {
+	kind := f.packages[digest]
+	if kind == nil { // a deploy that a test has changed
+		kind = map[string]any{"r": "provided.al2"}
+	}
+	var shown map[string]any
+	for _, one := range recorded.Ready["available_functions"].([]any) {
+		if one := one.(map[string]any); one["r"] == kind["r"] {
+			shown = maps.Clone(one)
+		}
+	}
+	for _, key := range []string{"im", "p", "ro", "tr"} {
+		delete(shown, key)
+	}
+	maps.Copy(shown, kind)
+	shown["n"], shown["d"], shown["bd"] = name, digest, config["build_data"]
+	for key, short := range map[string]string{"priority": "p", "traffic_rules": "tr", "display_name": "dn", "generator": "g"} {
+		if config[key] != nil {
+			shown[short] = config[key]
+		}
+	}
+	if routes, _ := config["routes"].([]any); len(routes) > 0 {
+		list := []any{}
+		for _, r := range routes {
+			r := r.(map[string]any)
+			list = append(list, map[string]any{"p": r["pattern"], "l": r["literal"], "ps": r["prefer_static"], "e": r["expression"], "m": r["methods"]})
+		}
+		shown["ro"] = list
+	}
+	return shown
+}
+
+func newNetlify(files map[string]string, entries map[string]function) *fakeNetlify {
+	functions, config, packages := map[string]string{}, map[string]map[string]any{}, map[string]map[string]any{}
+	for name, e := range entries {
+		functions[name] = e.Package
+		check(json.Unmarshal(must(json.Marshal(map[string]any{name: e.sent()})), &config))
+		packages[e.Package] = map[string]any{"r": e.Runtime}
+		if e.InvocationMode != "" {
+			packages[e.Package]["im"] = e.InvocationMode
+		}
+	}
+	f := &fakeNetlify{packages: packages, deploys: map[string]*fakeDeploy{}, live: first, bytes: map[string][]byte{}, bad: map[string]bool{}}
 	inv := inventory{map[string]string{}, functions, nil}
 	for name, data := range files {
 		inv.Files[name] = fileDigest([]byte(data))
 		f.bytes[inv.Files[name]] = []byte(data)
 	}
-	f.deploys[first] = &fakeDeploy{inventory: inv, state: "ready"}
+	f.deploys[first] = &fakeDeploy{inventory: inv, state: "ready", config: config, schedules: schedules(entries)}
 	f.Server = httptest.NewServer(f)
 	return f
 }
@@ -278,6 +340,8 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Draft bool
 			inventory
+			Config    map[string]map[string]any `json:"functions_config"`
+			Schedules []any                     `json:"function_schedules"`
 		}
 		check(json.NewDecoder(r.Body).Decode(&body))
 		f.next++
@@ -294,7 +358,7 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 			stored[strings.ToLower(name)] = digest
 		}
 		body.Files = stored
-		d := &fakeDeploy{inventory: body.inventory, draft: body.Draft, state: "uploading", missing: map[string]bool{}}
+		d := &fakeDeploy{inventory: body.inventory, config: body.Config, schedules: body.Schedules, draft: body.Draft, state: "uploading", missing: map[string]bool{}}
 		files := []string{}
 		for _, digest := range body.Files {
 			if f.bytes[digest] == nil && !d.missing[digest] {
@@ -303,6 +367,9 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		functions := slices.Collect(maps.Values(body.Functions)) // Netlify can ask for all of them again
+		if f.onlyNew {
+			functions = slices.DeleteFunc(functions, func(digest string) bool { return f.packages[digest] != nil })
+		}
 		if f.complete && !body.Draft {
 			functions = []string{}
 		}
@@ -320,6 +387,16 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 			f.bytes[fileDigest(data)] = data
 			delete(d.missing, fileDigest(data))
 		} else {
+			runtime := r.URL.Query().Get("runtime")
+			mode := r.URL.Query().Get("invocation_mode")
+			if _, known := settings.Functions.Kinds[runtime]; !known || d.Functions[part[3]] != sha(data) {
+				http.Error(w, "", http.StatusBadRequest)
+				return
+			}
+			f.packages[sha(data)] = map[string]any{"r": runtime}
+			if mode != "" {
+				f.packages[sha(data)]["im"] = mode
+			}
 			delete(d.missing, sha(data))
 		}
 		if len(d.missing) == 0 {
@@ -334,12 +411,21 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 		reply(map[string]any{})
 	case len(part) == 2 && f.deploys[part[1]] != nil:
 		d := f.deploys[part[1]]
-		var functions []map[string]any
-		for name, digest := range d.Functions {
-			functions = append(functions, map[string]any{"n": name, "d": digest, "r": settings.Functions.Runtime, "rg": settings.Site.Region, "m": settings.Functions.Memory, "g": "test"})
+		answer, functions := maps.Clone(recorded.Ready), []any{}
+		maps.Copy(answer, map[string]any{"id": part[1], "site_id": siteID, "state": d.state, "context": d.context(), "function_schedules": d.schedules})
+		if d.polls++; part[1] != first && d.state == "ready" && d.polls <= f.slow {
+			answer["state"] = "processing"
 		}
-		reply(map[string]any{"id": part[1], "site_id": siteID, "state": d.state, "context": d.context(), "functions_region": settings.Site.DeployRegion,
-			"functions_region_overrides": []any{}, "function_schedules": []any{}, "available_functions": functions})
+		if answer["state"] == "ready" {
+			for name, digest := range d.Functions {
+				functions = append(functions, f.listed(name, digest, d.config[name]))
+			}
+		}
+		answer["available_functions"] = functions
+		if f.alter != nil && part[1] != first {
+			f.alter(answer)
+		}
+		reply(answer)
 	case len(part) == 3 && part[2] == "files":
 		page, batch := r.URL.Query().Get("page"), []map[string]string{}
 		if page == "1" {
@@ -459,10 +545,10 @@ func newWorld(t *testing.T) *world {
 		}
 	}
 	w.shell = w.commit(files)
-	functions, packages := map[string]string{}, filepath.Join(dir, "packages")
-	for _, name := range settings.Functions.Names {
-		functions[name] = sha([]byte("zip " + name))
-		put(filepath.Join(packages, name+".zip"), "zip "+name)
+	entries, packages := map[string]function{}, filepath.Join(dir, "packages")
+	for name := range settings.Functions.Approved {
+		entries[name] = goFunction(name)
+		put(filepath.Join(packages, entries[name].Package+".zip"), string(goPackage(name)))
 	}
 	pages := map[string]string{"/styles.css": "old style", "/search.json": "[]", "/images/logo.webp": "logo", "/netlify.toml": "x"}
 	for _, root := range []string{"", "/de"} {
@@ -470,11 +556,12 @@ func newWorld(t *testing.T) *world {
 			pages[root+"/"+name+".html"] = "<p>Old " + root + name + "</p>"
 		}
 	}
-	w.netlify = newNetlify(pages, functions)
+	w.netlify = newNetlify(pages, entries)
 	t.Cleanup(w.netlify.Close)
 	private(filepath.Join(dir, "secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
 	check(json.Unmarshal(must(os.ReadFile(configurationDir+"/publisher.json")), &w.config))
 	useDesign(w.config["shell"].(map[string]any), testDesign)
+	w.approve(entries)
 	w.set("service", "api", w.netlify.URL+"/api/v1")
 	w.set("service", "publicAddress", w.netlify.URL)
 	w.set("service", "draftAddress", w.netlify.URL+"/draft/{deploy}")
@@ -490,6 +577,49 @@ func newWorld(t *testing.T) *world {
 			filepath.Dir(must(filepath.EvalSymlinks(must(os.Executable())))), configurationDir},
 			"sysctl": hostExample()["sandbox"].(map[string]any)["sysctl"]}}
 	return w
+}
+
+// goPackage is a package as tools/deploy.py makes it.
+func goPackage(name string) []byte {
+	var out bytes.Buffer
+	z := zip.NewWriter(&out)
+	head := &zip.FileHeader{Name: "bootstrap", Method: zip.Deflate}
+	head.SetMode(0o755)
+	must(must(z.CreateHeader(head)).Write([]byte("\x7fELF " + name)))
+	check(z.Close())
+	return out.Bytes()
+}
+
+func goFunction(name string) function {
+	return function{Package: sha(goPackage(name)), Runtime: "provided.al2", Routes: []string{}}
+}
+
+// packed is a package as tools/pack_functions.py makes it.
+func packed(name string) []byte {
+	files := map[string][]byte{}
+	for _, file := range settings.Functions.Kinds["nodejs24.x"].Files {
+		files[strings.ReplaceAll(file, "{name}", name)] = []byte("// " + file)
+	}
+	files["src/"+name+"/"+name+".mjs"] = []byte("export default " + name)
+	return archive(files)
+}
+
+// approve writes entries into the configuration: each one as the only approved one of its function.
+func (w *world) approve(entries map[string]function) {
+	all := map[string]any{}
+	for name, e := range entries {
+		all[name] = []any{configEntry(e)}
+	}
+	w.set("functions", "approved", all)
+}
+
+func configEntry(e function) map[string]any {
+	limits := []any{}
+	for _, l := range e.Limit {
+		limits = append(limits, map[string]any{"windowLimit": l.WindowLimit, "windowSize": l.WindowSize, "aggregateBy": l.AggregateBy})
+	}
+	return map[string]any{"package": e.Package, "runtime": e.Runtime, "invocationMode": e.InvocationMode, "bootstrapVersion": e.BootstrapVersion, "apiVersion": e.APIVersion,
+		"priority": e.Priority, "routes": append([]string{}, e.Routes...), "limit": limits, "schedule": e.Schedule}
 }
 
 func (w *world) set(part, key string, value any) { w.config[part].(map[string]any)[key] = value }
@@ -593,4 +723,15 @@ func (w *world) release(args ...string) string {
 	w.t.Helper()
 	out := w.expect(0, "Fingerprint", append([]string{"plan"}, args...)...)
 	return w.expect(0, "Live: ", append([]string{"publish", "--confirm", printRule.FindStringSubmatch(out)[1]}, args...)...)
+}
+
+// python runs a small program with the modules of the repository.
+func python(t *testing.T, program string) []byte {
+	cmd := exec.Command("python3", "-B", "-c", program)
+	cmd.Dir = filepath.Join(configurationDir, "..")
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
 }

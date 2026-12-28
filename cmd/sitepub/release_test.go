@@ -152,7 +152,7 @@ func TestGuard(t *testing.T) {
 	}
 	for reason, want := range map[string]inventory{
 		"/b would disappear": {map[string]string{"/a": "1"}, live.Functions, nil}, "/b would change": {map[string]string{"/a": "1", "/b": "9"}, live.Functions, nil},
-		"/c would be added": {map[string]string{"/a": "1", "/b": "2", "/c": "3"}, live.Functions, nil}, "functions": {live.Files, map[string]string{"chat": "y"}, nil},
+		"/c would be added": {map[string]string{"/a": "1", "/b": "2", "/c": "3"}, live.Functions, nil}, "functions": {live.Files, map[string]string{"chat": "y"}, nil}, "the functions": {live.Files, live.Functions, map[string]function{"chat": {Schedule: "@hourly"}}},
 		"/New has capital letters": {map[string]string{"/a": "1", "/b": "2", "/New": "3"}, live.Functions, nil},
 	} {
 		if err := guard(live, want, only); err == nil || !strings.Contains(err.Error(), reason) {
@@ -165,10 +165,13 @@ func TestGuard(t *testing.T) {
 func TestPackages(t *testing.T) {
 	w := newWorld(t)
 	commit := w.commit(example(""))
-	file := filepath.Join(w.dir, "packages/chat.zip")
+	file := filepath.Join(w.dir, "packages", goFunction("chat").Package+".zip")
 	put(file, "other")
 	w.expect(1, "not the published one", "plan", "--commit", commit, "--scope", "mip")
 	check(os.Remove(file))
+	w.expect(1, "no approved package", "plan", "--commit", commit, "--scope", "mip")
+	put(file+".other", string(goPackage("chat")))
+	check(os.Symlink(file+".other", file)) // the right bytes, but a link
 	w.expect(1, "no approved package", "plan", "--commit", commit, "--scope", "mip")
 	w.host["packages"] = filepath.Join(w.work, "packages")
 	w.expect(1, "outside the repository", "plan", "--commit", commit, "--scope", "mip")
@@ -465,7 +468,7 @@ func TestUnclearAnswers(t *testing.T) {
 // The answer to the last upload is lost, but the release is live: the run goes on with its checks.
 func TestLostLastUpload(t *testing.T) {
 	w := newWorld(t)
-	posts := 0
+	posts, lost := 0, false
 	w.netlify.hook = func(_ http.ResponseWriter, r *http.Request, done func()) bool {
 		if isCreate(r) {
 			posts++
@@ -473,16 +476,19 @@ func TestLostLastUpload(t *testing.T) {
 		if r.Method == http.MethodPut && posts == 2 {
 			done()
 			if w.netlify.live != first {
+				lost = true
 				panic(http.ErrAbortHandler)
 			}
-			w.netlify.requests = append(w.netlify.requests, "done")
-			return false
+			return true // done has read the body, so nobody else can answer
 		}
 		return false
 	}
 	w.commit(example(""))
 	w.expect(0, "Live: ", "watch", "--scope", "mip", "--publish")
 	w.expect(0, "are correct", "check")
+	if !lost {
+		t.Error("no answer was lost")
+	}
 }
 
 // The program dies after the request. The next run reads the live deploy first.

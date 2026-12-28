@@ -122,46 +122,151 @@
       "additionalProperties": false
     },
     "functions": {
-      "description": "The published functions stay as they are",
+      "description": "The functions of the site",
       "type": "object",
       "properties": {
-        "names": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "pattern": "^(?:.+)$"
-          }
-        },
-        "runtime": {
-          "type": "string",
-          "pattern": "^(?:.+)$"
-        },
         "memory": {
+          "description": "The one of the site, in MB; no function has its own",
           "type": "integer",
           "minimum": 1
         },
-        "fields": {
-          "description": "Known fields of a function in the inventory",
-          "type": "array",
-          "minItems": 0,
-          "items": {
-            "type": "string",
-            "pattern": "^(?:.+)$"
+        "package": {
+          "description": "File name of an approved package; {package} stands for its digest",
+          "type": "string",
+          "pattern": "^(?:.*\\{package\\}.*)$"
+        },
+        "kinds": {
+          "description": "The packages of each runtime",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "form": {
+                "type": "string",
+                "pattern": "^(?:packed|binary)$"
+              },
+              "files": {
+                "description": "The files of a package; {name} stands for the function",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              }
+            },
+            "required": [
+              "form",
+              "files"
+            ],
+            "additionalProperties": false
           }
         },
-        "package": {
-          "description": "File name of an approved package; {name} stands for the function",
-          "type": "string",
-          "pattern": "^(?:.+)$"
+        "approved": {
+          "description": "By function: package and settings together. The first entry is the wanted one, the others may be live. An empty value is not sent",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "package": {
+                  "description": "SHA-256 of the zip",
+                  "type": "string",
+                  "pattern": "^(?:[0-9a-f]{64})$"
+                },
+                "runtime": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                },
+                "invocationMode": {
+                  "type": "string",
+                  "pattern": "^(?:(?:stream)?)$"
+                },
+                "bootstrapVersion": {
+                  "description": "Version of Netlify's file in the package",
+                  "type": "string",
+                  "pattern": "^(?:(?:[0-9.]+)?)$"
+                },
+                "apiVersion": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "priority": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "routes": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?:/api/[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*)$"
+                  }
+                },
+                "limit": {
+                  "description": "None or one",
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "windowLimit": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "windowSize": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "aggregateBy": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:ip|domain)$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "windowLimit",
+                      "windowSize",
+                      "aggregateBy"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "schedule": {
+                  "type": "string",
+                  "pattern": "^(?:(?:@hourly)?)$"
+                }
+              },
+              "required": [
+                "package",
+                "runtime",
+                "invocationMode",
+                "bootstrapVersion",
+                "apiVersion",
+                "priority",
+                "routes",
+                "limit",
+                "schedule"
+              ],
+              "additionalProperties": false
+            }
+          }
         }
       },
       "required": [
-        "names",
-        "runtime",
         "memory",
-        "fields",
-        "package"
+        "package",
+        "kinds",
+        "approved"
       ],
       "additionalProperties": false
     },

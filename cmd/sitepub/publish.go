@@ -249,10 +249,12 @@ func (a *app) close(open *record, current string) (closed bool, err error) {
 	reason := fmt.Errorf("%s is live: %s", current, a.owner(journal, current))
 	if open.Action == actionPublish && current == open.Deploy {
 		now, err := a.netlify.inventory(current)
-		if err != nil {
+		var other unapproved
+		if errors.As(err, &other) {
+			reason = fmt.Errorf("%s is live and differs from the plan: %w", current, err)
+		} else if err != nil {
 			return false, err
-		}
-		if now.digest() != open.Manifest {
+		} else if now.digest() != open.Manifest {
 			reason = fmt.Errorf("%s is live and differs from the plan", current)
 		} else if reason = a.readBack(a.config.Service.PublicAddress, open.Files, now.Files); reason == nil {
 			if err := a.stillLive(current); err != nil {
