@@ -61,14 +61,21 @@ export const start = (send?: Send) => {
     return p
   }
 
+  // For each place in the page, the link that somebody has used to come there
+  const came = new Map<HTMLElement, HTMLElement>()
+
   // A jump inside the page. The address stays as it is: it would tell how far somebody has come, and cost a press of "back".
   const jump = (event: MouseEvent) => {
     // Quarto writes the name of the page in front of "#", so the aim decides, not the form of the address.
     const link = (event.target as Element).closest('a')
-    const target = link?.hash && document.getElementById(link.hash.slice(1))
-    if (!target || !root.contains(target)) return
+    if (!link?.hash) return
+    const aim = document.getElementById(link.hash.slice(1))
+    if (!aim || !root.contains(aim)) return
     event.preventDefault()
     if (event.type !== 'click') return
+    // The way back from a source leads to the number that was used last. Without one it keeps its own aim, the title of the part.
+    const target = 'back' in link.dataset && came.get(link.closest('li')!) || aim
+    came.set(aim, link)
     const field = target.matches('fieldset') ? target.querySelector<HTMLElement>('input, select, textarea') : target
     target.scrollIntoView()
     field!.focus({preventScroll: true})
@@ -220,6 +227,9 @@ export const start = (send?: Send) => {
 
   /*───── Nothing stays ────────────────────────────────────────────────*/
 
+  // A link in a new tab, or a saved address, can bring a fragment. It would tell how far somebody has come.
+  const clean = () => history.replaceState(history.state, '', document.URL.split('#')[0])
+
   // A browser can keep a page that somebody leaves and show it again. Then it is the empty survey from its beginning.
   const forget = () => {
     stay++
@@ -234,6 +244,9 @@ export const start = (send?: Send) => {
     pause(false)
     second.hidden = true
     more.hidden = true
+    for (const folded of root.querySelectorAll('details')) folded.open = false
+    came.clear()
+    clean()
     showDetails()
   }
 
@@ -267,6 +280,7 @@ export const start = (send?: Send) => {
   root.addEventListener('auxclick', jump)
   addEventListener('pagehide', forget)
   addEventListener('pageshow', event => { if (event.persisted) scrollTo(0, 0) })
+  clean()
   showDetails()
   for (const button of root.querySelectorAll('button')) button.disabled = false
   for (const missing of root.querySelectorAll('[data-missing]')) missing.remove()

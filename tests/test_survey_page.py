@@ -35,6 +35,8 @@ UNDECIDED = {'opens': '', 'closes': '', 'resultsDay': '', 'signatureKey': '', 's
 DECIDED = {'opens': '2027-02-01T00:00:00Z', 'closes': '2027-03-01T00:00:00Z', 'resultsDay': '2027-03-15', 'signatureKey': 'A' * 43, 'sealingKey': 'B' * 1622}
 CODE = ('tools/survey_page.py', 'ts/survey-2027.ts', 'assets/survey-2027.css')
 SENDS = re.compile(r'fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeer|\bimport\s*\(|\.submit\(|requestSubmit|\bnew Image|\.src\b|location')
+# The only use of the history: it takes a fragment out of the address and leaves nothing behind.
+CLEAN = "history.replaceState(history.state, '', document.URL.split('#')[0])"
 STORES = re.compile(r'localStorage|sessionStorage|indexedDB|cookie|caches|history\.|serviceWorker')
 
 
@@ -543,6 +545,25 @@ class PageTest(unittest.TestCase):
             self.assertEqual(len(missing), 2)
             self.assertFalse([attrs for attrs in missing if 'hidden' in attrs])
 
+    def test_a_page_without_its_script_says_what_does_not_work(self):
+        texts = settings.load(QUESTIONS)['proposed']
+        for lang in ('en', 'de'):
+            for survey, name, other in ((self.survey, 'previewMissing', 'scriptMissing'), (self.open, 'scriptMissing', 'previewMissing')):
+                html = survey.part(lang)
+                self.assertEqual(re.findall(r'<p class="missing" data-missing>(.*?)</p>', html), [texts[name][lang]] * 2)
+                self.assertNotIn(texts[other][lang], html)
+
+    def test_each_source_has_a_way_back_that_leads_to_the_title_without_the_script(self):
+        texts = settings.load(QUESTIONS)
+        for lang in ('en', 'de'):
+            html = self.parts[lang]
+            sources = re.findall(r'<li id="aa-survey-source-\d+".*?</li>', html, re.S)
+            self.assertEqual(len(sources), len(texts['presentation']['sources']))
+            for source in sources:
+                self.assertEqual(re.findall(r'<a href="#([^"]+)" data-back>(.*?)</a>', source), [('aa-survey-presentation', texts['proposed']['backToText'][lang])])
+            self.assertEqual(html.count('data-back'), len(sources))
+            self.assertEqual(len(re.findall(r'<h2 id="aa-survey-presentation" tabindex="-1">', html)), 1)
+
     def test_groups_have_their_question_as_a_legend(self):
         for lang in ('en', 'de'):
             html = self.parts[lang]
@@ -563,7 +584,8 @@ class PageTest(unittest.TestCase):
             self.assertIn('seal.js', self.open.part(lang))
         code = (ROOT / 'ts/survey-2027.ts').read_text()
         self.assertNotRegex(code, SENDS)
-        self.assertNotRegex(code, STORES)
+        self.assertEqual(code.count(CLEAN), 1)
+        self.assertNotRegex(code.replace(CLEAN, ''), STORES)
         self.assertNotRegex(code, r'(?m)^import|\bfrom ["\']')
 
     def test_the_preview_says_so_at_the_top_and_at_the_button(self):

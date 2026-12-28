@@ -54,7 +54,7 @@
 @media (prefers-reduced-motion: no-preference) { .aa-survey .choice { transition: background .2s, box-shadow .2s; } }
 </style>
 <p class="preview">This is a preview. The survey is not open yet. You can try everything, but nothing is sent and nothing is stored.</p>
-<p class="missing" data-missing>The script of this page has not loaded, so nothing can be sent. Please load the page again before you answer.</p>
+<p class="missing" data-missing>The script of this page has not loaded, so the preview does not work. Please load the page again.</p>
 <form data-form="first" autocomplete="off" novalidate>
 <h2>What happens to your answers</h2>
 <p>Taking part is voluntary. You can leave out any question. We only need an answer to question 1 or to one of questions 4 to 12. Please do not write your name or anything else that shows who you are.</p>
@@ -252,7 +252,7 @@
 <p>We do not know which answers are yours. So we cannot change or delete them after you have sent them.</p>
 </details>
 <p class="preview">The survey is not open yet. This button sends nothing. It only shows how the page goes on.</p>
-<p class="missing" data-missing>The script of this page has not loaded, so nothing can be sent. Please load the page again before you answer.</p>
+<p class="missing" data-missing>The script of this page has not loaded, so the preview does not work. Please load the page again.</p>
 <button type="button" class="send" data-send disabled>Go on without sending</button>
 </form>
 <p class="on-its-way" role="status" data-progress="first"></p>
@@ -269,14 +269,22 @@
 <h3>Sources</h3>
 <p class="help">The links open in a new tab.</p>
 <ol class="sources">
-<li id="aa-survey-source-1" tabindex="-1">Vaswani et al. (2017), <cite lang="en">Attention Is All You Need</cite>, <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/1706.03762</a></li>
-<li id="aa-survey-source-2" tabindex="-1">Kudithipudi et al. (2025), <cite lang="en">Neuromorphic computing at scale</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-08253-8" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-08253-8</a></li>
-<li id="aa-survey-source-3" tabindex="-1">Dorkenwald et al. (2024), <cite lang="en">Neuronal wiring diagram of an adult brain</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-07558-y" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-07558-y</a></li>
-<li id="aa-survey-source-4" tabindex="-1">Shiu et al. (2024), <cite lang="en">A Drosophila computational brain model reveals sensorimotor processing</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-07763-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-07763-9</a></li>
-<li id="aa-survey-source-5" tabindex="-1">Kagan et al. (2022), <cite lang="en">In vitro neurons learn and exhibit sentience when embodied in a simulated game-world</cite>, Neuron, <a href="https://doi.org/10.1016/j.neuron.2022.09.001" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.neuron.2022.09.001</a>. Other researchers objected to the word "sentience" in the title.</li>
-<li id="aa-survey-source-6" tabindex="-1">Cai et al. (2023), <cite lang="en">Brain organoid reservoir computing for artificial intelligence</cite>, Nature Electronics, <a href="https://doi.org/10.1038/s41928-023-01069-w" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41928-023-01069-w</a></li>
-<li id="aa-survey-source-7" tabindex="-1">Smirnova et al. (2023), <cite lang="en">Organoid intelligence (OI): the new frontier in biocomputing and intelligence-in-a-dish</cite>, Frontiers in Science, <a href="https://doi.org/10.3389/fsci.2023.1017235" target="_blank" rel="noopener noreferrer">https://doi.org/10.3389/fsci.2023.1017235</a></li>
-<li id="aa-survey-source-8" tabindex="-1">Butlin et al. (2026), <cite lang="en">Identifying indicators of consciousness in AI systems</cite>, Trends in Cognitive Sciences, <a href="https://doi.org/10.1016/j.tics.2025.10.011" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.tics.2025.10.011</a></li>
+<li id="aa-survey-source-1" tabindex="-1">Vaswani et al. (2017), <cite lang="en">Attention Is All You Need</cite>, <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/1706.03762</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-2" tabindex="-1">Kudithipudi et al. (2025), <cite lang="en">Neuromorphic computing at scale</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-08253-8" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-08253-8</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-3" tabindex="-1">Dorkenwald et al. (2024), <cite lang="en">Neuronal wiring diagram of an adult brain</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-07558-y" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-07558-y</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-4" tabindex="-1">Shiu et al. (2024), <cite lang="en">A Drosophila computational brain model reveals sensorimotor processing</cite>, Nature, <a href="https://doi.org/10.1038/s41586-024-07763-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41586-024-07763-9</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-5" tabindex="-1">Kagan et al. (2022), <cite lang="en">In vitro neurons learn and exhibit sentience when embodied in a simulated game-world</cite>, Neuron, <a href="https://doi.org/10.1016/j.neuron.2022.09.001" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.neuron.2022.09.001</a>. Other researchers objected to the word "sentience" in the title.
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-6" tabindex="-1">Cai et al. (2023), <cite lang="en">Brain organoid reservoir computing for artificial intelligence</cite>, Nature Electronics, <a href="https://doi.org/10.1038/s41928-023-01069-w" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41928-023-01069-w</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-7" tabindex="-1">Smirnova et al. (2023), <cite lang="en">Organoid intelligence (OI): the new frontier in biocomputing and intelligence-in-a-dish</cite>, Frontiers in Science, <a href="https://doi.org/10.3389/fsci.2023.1017235" target="_blank" rel="noopener noreferrer">https://doi.org/10.3389/fsci.2023.1017235</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
+<li id="aa-survey-source-8" tabindex="-1">Butlin et al. (2026), <cite lang="en">Identifying indicators of consciousness in AI systems</cite>, Trends in Cognitive Sciences, <a href="https://doi.org/10.1016/j.tics.2025.10.011" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.tics.2025.10.011</a>
+<p class="help"><a href="#aa-survey-presentation" data-back>Back to the text</a></p></li>
 </ol>
 <form data-form="second" autocomplete="off" novalidate>
 <div data-answers>

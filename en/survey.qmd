@@ -1,6 +1,7 @@
 ---
 title: "AI consciousness survey"
 page-layout: full
+anchor-sections: false
 ---
 
 {{< include _survey-2027.qmd >}}

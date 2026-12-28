@@ -66,7 +66,7 @@ after(async () => {
   if (site) rmSync(site, {recursive: true})
 })
 
-const open = async (state, lang, {size = SIZES[0], results = [], without = [], keeps = false, ...more} = {}) => {
+const open = async (state, lang, {size = SIZES[0], results = [], without = [], keeps = false, hash = '', ...more} = {}) => {
   const context = await (keeps ? keeper : browser).newContext({viewport: size, hasTouch: size.width < 1000, locale: lang, serviceWorkers: 'block', ...more})
   const requests = [], problems = []
   await context.route('**/*', route => {
@@ -83,7 +83,7 @@ const open = async (state, lang, {size = SIZES[0], results = [], without = [], k
   const page = await context.newPage()
   page.setDefaultTimeout(8000)
   page.on('pageerror', error => { if (!without.length) problems.push(error.message) })
-  await page.goto(`${ORIGIN}/${lang === 'en' ? '' : lang + '/'}survey.html`)
+  await page.goto(`${ORIGIN}/${lang === 'en' ? '' : lang + '/'}survey.html${hash}`)
   if (more.javaScriptEnabled !== false && !without.length) {
     await page.locator('[data-missing]').first().waitFor({state: 'detached'})
     // The notice about cookies of the real page
@@ -452,8 +452,8 @@ each('a second press while sending does nothing', async () => {
   await close()
 })
 
-const toSecond = async (state, lang, results) => {
-  const all = await open(state, lang, {results: [arrived, ...results]})
+const toSecond = async (state, lang, results, more = {}) => {
+  const all = await open(state, lang, {results: [arrived, ...results], ...more})
   await choose(all.page, 'kind', 'ai')
   await choose(all.page, first.id, 'no')
   await sendButton(all.page, 'first').click()
@@ -577,10 +577,11 @@ const isEmpty = async (page, lang) => {
   }
   assert.equal(await page.locator('[data-survey] fieldset :is(input, select, textarea):disabled').count(), 0)
   assert.equal(await page.locator('.error').count(), 0)
+  assert.equal(await page.locator('[data-survey] details[open]').count(), 0)
 }
 // Leaves the page and comes back with the button of the browser, which has kept it.
-const leaveAndComeBack = async page => {
-  await page.goto(`${ORIGIN}/de/survey.html`)
+const leaveAndComeBack = async (page, lang = 'en') => {
+  await page.goto(`${ORIGIN}/${lang === 'en' ? 'de/' : ''}survey.html`)
   await page.goBack({waitUntil: 'commit'})
   await page.waitForFunction(() => globalThis.surveyKept !== undefined)
   assert.equal(await page.evaluate(() => globalThis.surveyKept), true, 'the browser has kept the page')
@@ -631,6 +632,7 @@ each('a page that the browser has kept begins again with the empty survey', asyn
   }
   for (const [stage, go] of Object.entries(stages)) {
     const {page, calls, close} = await open('open', 'en', {keeps: true, results: [{result: 'unknown'}, arrived, arrived, arrived]})
+    await page.locator('[data-survey] details').evaluateAll(all => all.forEach(e => { e.open = true }))
     await choose(page, 'kind', 'human')
     await group(page, 'reason').locator('textarea').fill(stage === 'refused' ? '' : 'A reason')
     await go(page)
@@ -685,12 +687,96 @@ each('a jump inside the page leaves no trace in the address, shows its aim and d
   await close()
 })
 
+each('a fragment in the address goes away at the start, and the rest of the address and the history stay', async () => {
+  for (const state of ['preview', 'open']) for (const lang of LANGS) for (const hash of ['#aa-survey-source-3', '#aa-survey-presentation', '#']) {
+    const {page, close} = await open(state, lang, {hash})
+    assert.equal(page.url(), `${ORIGIN}/${lang === 'en' ? '' : 'de/'}survey.html`)
+    assert.deepEqual(await page.evaluate(() => [history.length, history.state]), [2, null])
+    await close()
+  }
+})
+
+each('a fragment that came later goes away when somebody leaves, and the rest of the address stays', async () => {
+  const {page, close} = await open('open', 'en', {keeps: true})
+  await page.evaluate(() => history.replaceState({own: 1}, '', '?a=1#aa-survey-source-3'))
+  await leaveAndComeBack(page)
+  assert.equal(await page.evaluate(() => document.URL), `${ORIGIN}/survey.html?a=1`)
+  assert.equal(page.url(), `${ORIGIN}/survey.html?a=1`)
+  assert.deepEqual(await page.evaluate(() => history.state), {own: 1})
+  await isEmpty(page)
+  await close()
+})
+
+each('each source leads back to the number from which one came, with the keyboard too, and otherwise to the title of the part', async () => {
+  for (const lang of LANGS) for (const size of [SIZES[0], SIZES[2]]) {
+    const {page, close} = await toSecond('open', lang, [], {size, keeps: true})
+    const clean = page.url(), title = page.locator('[data-second] h2')
+    const back = number => page.locator(`#aa-survey-source-${number}`).getByRole('link', {name: own.backToText[lang], exact: true})
+    const number = n => page.locator(`[data-second] p a[href$="#aa-survey-source-${n}"]`)
+    // Really to be seen, not below the menu of the website
+    const seen = async place => {
+      assert.ok(await focused(place))
+      assert.ok(await place.evaluate(e => {
+        const {left, top, width, height} = e.getBoundingClientRect()
+        return e.contains(document.elementFromPoint(left + Math.min(width, 20) / 2, top + height / 2))
+      }))
+    }
+    assert.equal(await page.locator('.sources li').count(), texts.presentation.sources.length)
+    for (const n of texts.presentation.sources.keys()) {
+      assert.equal(await back(n + 1).count(), 1)
+      await back(n + 1).click()
+      await seen(title)
+    }
+    for (const n of [3, 8, 1]) {
+      await number(n).focus()
+      await page.keyboard.press('Enter')
+      assert.ok(await focused(page.locator(`#aa-survey-source-${n}`)))
+      for (let i = 0; i < 3 && !await focused(back(n)); i++) await page.keyboard.press('Tab')
+      await page.keyboard.press('Enter')
+      await seen(number(n))
+    }
+    // Two numbers that lead to the same source: the one that was used last counts.
+    await number(5).evaluate(e => e.after(' ', Object.assign(e.cloneNode(true), {id: 'another'})))
+    for (const which of ['last', 'first']) {
+      await number(5)[which]().click()
+      await back(5).click()
+      await seen(number(5)[which]())
+    }
+    // A press with the middle button goes nowhere, so nobody came from there.
+    await number(5).last().click({button: 'middle'})
+    await back(5).click()
+    await seen(number(5).first())
+    // Nobody has come to this one, although others have been used.
+    await back(2).click()
+    await seen(title)
+    assert.equal(page.url(), clean)
+    // After leaving, the way is forgotten.
+    await leaveAndComeBack(page, lang)
+    await page.evaluate(() => { globalThis.surveyStandIn.results = [{result: 'arrived'}] })
+    await choose(page, first.id, 'no')
+    await sendButton(page, 'first').click()
+    await page.locator('[data-second]').waitFor()
+    await back(3).click()
+    await seen(title)
+    await close()
+  }
+})
+
+each('the survey has no links of Quarto beside its titles', async () => {
+  for (const state of ['preview', 'open']) for (const lang of LANGS) {
+    const {page, close} = await open(state, lang)
+    assert.equal(await page.locator('.anchorjs-link').count(), 0)
+    await close()
+  }
+})
+
 each('without the script nothing can be sent, and the page says so', async () => {
   for (const [state, options] of [['open', {without: ['survey-2027.js']}], ['open', {without: ['seal.js']}], ['open', {javaScriptEnabled: false}], ['preview', {without: ['survey-2027.js']}]]) for (const lang of LANGS) {
     const {page, requests, context} = await open(state, lang, options)
     const missing = page.locator('[data-missing]')
     await missing.first().waitFor()
-    assert.deepEqual(await missing.allInnerTexts(), [own.scriptMissing[lang], own.scriptMissing[lang]])
+    const name = state === 'preview' ? 'previewMissing' : 'scriptMissing'
+    assert.deepEqual(await missing.allInnerTexts(), [own[name][lang], own[name][lang]])
     for (const button of await page.locator('[data-survey] button').all()) assert.ok(await button.isDisabled())
     await choose(page, first.id, 'no')
     const loaded = requests.length

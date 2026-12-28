@@ -257,14 +257,14 @@ class Survey:
         return '\n'.join(f'<p>{self.say(text, lang)}</p>' for text in self.texts['notice']['paragraphs'])
 
     def presentation_html(self, lang):
-        shown = self.texts['presentation']
-        out = [f'<h2 id="{self.name("presentation")}" tabindex="-1">{self.say(shown["title"], lang)}</h2>', f'<p>{self.rich(shown["introduction"], lang, [], "", True)}</p>']
+        shown, title = self.texts['presentation'], self.name('presentation')
+        out = [f'<h2 id="{title}" tabindex="-1">{self.say(shown["title"], lang)}</h2>', f'<p>{self.rich(shown["introduction"], lang, [], "", True)}</p>']
         out += [f'<p>{self.rich(part["text"], lang, part["marks"], "", True)}</p>' for part in shown['parts']]
         out.append(f'<h3>{self.own_text("sourcesTitle", lang)}</h3>\n<p class="help">{self.own_text("newTab", lang)}</p>\n<ol class="sources">')
         for number, source in enumerate(shown['sources'], 1):
             text = self.rich({lang: source['text']}, lang, [], ' lang="en"', False)
             note = ''.join(f'. {self.say(note, lang)}' for note in source['note'])
-            out.append(f'<li id="{self.name("source", str(number))}" tabindex="-1">{text}, {self.link(source["address"], escape(source["address"]))}{note}</li>')
+            out.append(f'<li id="{self.name("source", str(number))}" tabindex="-1">{text}, {self.link(source["address"], escape(source["address"]))}{note}\n<p class="help"><a href="#{title}" data-back>{self.own_text("backToText", lang)}</a></p></li>')
         return '\n'.join([*out, '</ol>'])
 
     def handed(self, lang):
@@ -298,7 +298,7 @@ class Survey:
         head = f'<div class="{self.page["idPrefix"]}" data-survey>\n<style>\n{self.style_text()}</style>'
         if self.page['state'] == 'closed':
             return f'{head}\n<p>{own("closedPage")}</p>\n<p>{self.say(self.results_text(), lang)}</p>\n</div>'
-        missing = f'<p class="missing" data-missing>{own("scriptMissing")}</p>'
+        missing = f'<p class="missing" data-missing>{own("previewMissing" if preview else "scriptMissing")}</p>'
         note = f'<p class="preview">{own("previewButton")}</p>' if preview else ''
         button = lambda name: f'<button type="button" class="send" data-send disabled>{own("previewSend" if preview else name)}</button>'
         said = lambda part: f'<p class="on-its-way" role="status" data-progress="{part}"></p>\n<div class="message" data-said="{part}" tabindex="-1" hidden></div>'

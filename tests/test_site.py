@@ -557,6 +557,13 @@ class PreviewTest(unittest.TestCase):
             for place, notice in zip(sends, (m.start() for m in re.finditer(re.escape(button), article))):
                 self.assertTrue(0 < place - notice < 700)
 
+    def test_quarto_adds_no_links_to_the_titles(self):
+        for lang, text in self.pages().items():
+            with self.subTest(lang=lang):
+                self.assertNotRegex(text, r'anchor\.min\.js|new window\.AnchorJS')
+                other = (BUILD / ('' if lang == 'en' else lang) / 'about.html').read_text()
+                self.assertRegex(other, r'anchor\.min\.js|new window\.AnchorJS', 'the other pages keep them')
+
     def test_the_address_stays_and_is_not_new(self):
         addresses = re.findall('<loc>(.*?)</loc>', (BUILD / 'sitemap.xml').read_text())
         self.assertEqual([a for a in addresses if 'survey' in a and 'survey-' not in a], ['https://alpha-auriga.com/survey.html'])
