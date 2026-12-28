@@ -621,6 +621,51 @@ class PageTest(unittest.TestCase):
                 self.assertEqual(test_foreign.foreign_loads(Path('survey.html'), survey.part(lang)), set())
 
 
+class PictureTest(unittest.TestCase):
+    """Every question block has one picture of its subject. It stands before the question and says nothing about an answer."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.survey = survey_page.Survey(CONFIGURATION)
+        cls.shown = cls.survey.page['pictures']
+        cls.blocks = {lang: re.findall(r'<div class="question"><img ([^>]*)>\n<fieldset [^>]*data-question="(\w+)"[^>]*><legend', cls.survey.part(lang)) for lang in ('en', 'de')}
+
+    def test_one_picture_before_each_question(self):
+        for lang, blocks in self.blocks.items():
+            html = self.survey.part(lang)
+            self.assertEqual(len(blocks), 1 + 12 + 5 + 5 + 1 + 2)
+            self.assertEqual(html.count('<img '), len(blocks))
+            self.assertEqual({name: re.search('src="([^"]*)"', attributes)[1] for attributes, name in blocks},
+                             {picture['question']: self.shown['folder'] + picture['file'] for picture in self.shown['of']})
+            for attributes, name in blocks:
+                self.assertIn(f'width="{self.shown["width"]}" height="{self.shown["height"]}" alt=""', attributes, name)
+        files = [picture['file'] for picture in self.shown['of']]
+        self.assertEqual(len(files), len(set(files)))
+
+    def test_every_file_is_there_and_as_large_as_the_page_says(self):
+        for picture in self.shown['of']:
+            data = (ROOT / self.shown['folder'] / picture['file']).read_bytes()
+            self.assertEqual((data[:4], data[8:12]), (b'RIFF', b'WEBP'))
+            kind, body = data[12:16], data[20:]
+            size = {b'VP8X': lambda: [int.from_bytes(body[i:i + 3], 'little') + 1 for i in (4, 7)],
+                    b'VP8L': lambda: [(bits & 0x3fff) + 1 for bits in (int.from_bytes(body[1:5], 'little') >> shift for shift in (0, 14))],
+                    b'VP8 ': lambda: [int.from_bytes(body[i:i + 2], 'little') & 0x3fff for i in (6, 8)]}[kind]()
+            self.assertEqual(size, [self.shown['width'], self.shown['height']], picture['file'])
+
+    def test_no_picture_tells_an_answer(self):
+        """A picture that loads late must be one that everybody gets. Otherwise its request says who answers, or who came to the second part."""
+        texts = settings.load(QUESTIONS)
+        everybody = {q['id'] for q in texts['questions']} | {q['id'] for group in texts['details']['groups'] if set(group['of']) == {'human', 'ai', 'none'} for q in group['questions']}
+        for blocks in self.blocks.values():
+            self.assertEqual({name for attributes, name in blocks if 'loading="lazy"' in attributes}, everybody)
+
+    def test_a_missing_picture_or_a_second_one_is_refused(self):
+        of = settings.read(CONFIGURATION)['page']['pictures']['of']
+        for change, reason in ((of[1:], 'kind'), ([*of, of[0]], 'once'), ([of[0] | {'file': 'no-such.webp'}, *of[1:]], 'no-such.webp')):
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                changed({'page.pictures.of': change})
+
+
 class HintTest(unittest.TestCase):
     def test_a_short_field_says_how_long_its_text_can_be(self):
         survey, texts = survey_page.Survey(CONFIGURATION), settings.load(QUESTIONS)

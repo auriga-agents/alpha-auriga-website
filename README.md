@@ -19,6 +19,10 @@ While the survey and the discussion are closed, `survey.qmd` and `discussion.qmd
 
 `searchOrder` and `withoutSearch` in `configuration/site.json` name every page of each language. A new page needs its entry there; the build stops at a page that is missing or not named, before it writes anything.
 
+**Soft edges.** No area on the picture of the page has a hard edge. The section "SOFT EDGES" in `theme.scss` has the one rule for this and the lists of the areas. A new area gets a place in a list and names its colour in `--soft-color`; it has no `background`, `border` or `box-shadow` of its own. `tests/test_soft_edges.py` checks this. Buttons, inputs and choices keep their border.
+
+**Images of the survey.** `page.pictures` in `configuration/survey-2027.json` names the file and the motif for each question. An image shows the topic and never an answer. Images of questions that only some people see load with the page: a late request would tell the host what somebody has answered.
+
 ## Build and test
 
 With Git, Node.js 22+ and npm, Quarto, Python 3 and Go (see `go.mod`), run from the checkout root:
