@@ -984,6 +984,20 @@ class PlanTest(unittest.TestCase):
             with self.assertRaisesRegex(d.Refusal, 'the token must be outside the repository'):
                 d.host_file(host)
 
+    def test_a_full_disk_leaves_the_older_reason_to_stop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            d.stop(state, 'the older reason')
+            before = (state / 'STOP').read_bytes()
+
+            def full(handle, data):
+                os.write(handle, data[:5])
+                raise OSError(28, 'No space left on device')
+            with patch.object(kept, 'fill', full), redirect_stderr(io.StringIO()) as out:
+                d.stop(state, 'the newer reason')
+            self.assertIn('Cannot write the stop file', out.getvalue())
+            self.assertEqual((os.listdir(state), (state / 'STOP').read_bytes()), (['STOP'], before))
+
     def test_a_token_is_never_in_an_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp) / 'secrets.json'

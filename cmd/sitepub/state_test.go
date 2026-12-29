@@ -153,7 +153,9 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 		cmd = exec.Command("python3", append(append([]string{filepath.Join(root, "cmd/sitepub/testdata/overlay_tool.py"), root, w.file("publisher.json")}, args...), "--host", host)...)
 		cmd.Env = append([]string{"PATH=" + os.Getenv("PATH"), "HOME=" + filepath.Join(w.dir, "home")}, w.env...)
 	}
-	if w.limit > 0 {
+	if w.limit > 0 && tool == pageTool {
+		cmd.Env = append(cmd.Env, "SITEPUB_LIMIT="+strconv.Itoa(w.limit))
+	} else if w.limit > 0 {
 		small := exec.Command("python3", append([]string{"-c", "import os, resource, sys; resource.setrlimit(resource.RLIMIT_FSIZE, (int(sys.argv[1]),) * 2); os.execvp(sys.argv[2], sys.argv[2:])", strconv.Itoa(w.limit)}, cmd.Args...)...)
 		small.Env, cmd = cmd.Env, small
 	}

@@ -14,10 +14,12 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"regexp"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -72,6 +74,11 @@ func TestMain(m *testing.M) {
 	case "late":
 		fakeLate()
 	case "sitepub": // the program itself, for tests that end it in the middle: before a change on the disk with this number
+		if limit := os.Getenv("SITEPUB_LIMIT"); limit != "" { // so many bytes fit into a file, as if the disk were full then
+			signal.Ignore(syscall.SIGXFSZ)
+			bytes := uint64(must(strconv.Atoi(limit)))
+			check(syscall.Setrlimit(syscall.RLIMIT_FSIZE, &syscall.Rlimit{Cur: bytes, Max: bytes}))
+		}
 		count, end := 0, os.Getenv("SITEPUB_END")
 		step = func(name string) {
 			if file := os.Getenv("SITEPUB_STEPS"); file != "" {

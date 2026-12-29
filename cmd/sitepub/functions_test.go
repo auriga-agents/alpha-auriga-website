@@ -27,6 +27,12 @@ func nodeFunctions() map[string]function {
 // newFunctionWorld is a site with the functions in Go and two in TypeScript.
 func newFunctionWorld(t *testing.T) *world {
 	w := newWorld(t)
+	w.addFunctions()
+	return w
+}
+
+// addFunctions returns the live functions, with the two in TypeScript.
+func (w *world) addFunctions() map[string]function {
 	entries := nodeFunctions()
 	for name, e := range entries {
 		put(filepath.Join(w.dir, "packages", e.Package+".zip"), string(packed(name)))
@@ -40,7 +46,7 @@ func newFunctionWorld(t *testing.T) *world {
 	fresh.Close()
 	d.Functions, d.config, d.schedules, old.packages = fresh.deploys[first].Functions, fresh.deploys[first].config, fresh.deploys[first].schedules, fresh.packages
 	w.keep(first, entries)
-	return w
+	return entries
 }
 
 // A page release sends every function again with all its settings, whether Netlify asks for all packages or only for new ones.

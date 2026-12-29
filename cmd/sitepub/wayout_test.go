@@ -31,12 +31,16 @@ func (w *stateWorld) leadOut(context string) {
 		return code, out
 	}
 	live, requests := w.netlify.live, len(w.writes())
-	tool, options := pageTool, []string{"--as-served"}
+	tool, options, excused := pageTool, []string{"--as-served"}, ""
 	for range 6 {
 		code, out := say(tool, append([]string{"resolve", "--live", live}, options...)...)
 		if code != 0 { // the person adds the option that the message names, and nothing else
 			if named := regexp.MustCompile(`resolve --live DEPLOY (--[a-z-]+)`).FindStringSubmatch(out); named != nil && !slices.Contains(options, named[1]) {
 				options = append(options, named[1])
+				continue
+			}
+			if named := regexp.MustCompile(`resolve --live [0-9a-f]+ --back-despite (\w+)`).FindStringSubmatch(out); named != nil && !slices.Contains(options, named[1]) {
+				options, excused = append(options, "--back-despite", named[1]), named[1]
 				continue
 			}
 		}
@@ -52,6 +56,25 @@ func (w *stateWorld) leadOut(context string) {
 	if code, out := say(pageTool, "check"); code != 0 && !strings.Contains(out, "the journal has no release of this program") {
 		w.t.Errorf("%s: check is not content\n%s", context, history)
 		return
+	}
+	if excused != "" { // the next plan names this function, and says how it comes back
+		code, out := say(overlayTool, "plan", "--source", "live")
+		if code == 0 || !strings.Contains(out, "function "+excused) {
+			w.t.Errorf("%s: the plan does not name %s\n%s", context, excused, history)
+		}
+		plan := []string{"plan", "--functions"}
+		if _, out = say(pageTool, plan...); strings.Contains(out, "--back-despite "+excused) {
+			_, out = say(pageTool, append(plan, "--back-despite", excused)...)
+		}
+		print := printRule.FindStringSubmatch(out)
+		if print == nil {
+			w.t.Errorf("%s: no plan brings %s back\n%s", context, excused, history)
+			return
+		}
+		if code, _ := say(pageTool, "publish", "--functions", "--back-despite", excused, "--confirm", print[1]); code != 0 {
+			w.t.Errorf("%s: %s does not come back\n%s", context, excused, history)
+			return
+		}
 	}
 	for _, next := range [][]string{{pageTool, "watch", "--scope", "mip"}, {overlayTool, "plan", "--source", "live"}} {
 		if code, _ := say(next[0], next[1:]...); code != 0 {
@@ -427,4 +450,135 @@ func TestOldestDeploy(t *testing.T) {
 	w.netlify.deploys[first].created = &old
 	w.expect(1, reason, "adopt", "--live", first)
 	w.untouched()
+}
+
+// The most time that a function can get, and an end at every step: the release gives the cleaning more time, or an overlay
+// comes on top of such a release. The way out always leads to a cleaning that goes on for as long as the live deploy says.
+func TestMoreTimeEndsAtEachStep(t *testing.T) {
+	more := func(tool string) ending {
+		return ending{"", func(w *stateWorld) []string {
+			r := &rulesWorld{w.world, w.addFunctions()}
+			r.entries["cleaner"] = r.changed("cleaner", func(e *function) { e.KeepUntil = future })
+			r.keep(first, r.entries)
+			r.approves("cleaner", r.changed("cleaner", func(e *function) { e.KeepUntil = later }))
+			if tool == pageTool {
+				return r.confirmed()
+			}
+			w.mustRun(pageTool, r.confirmed()...)
+			return w.publishOverlay()
+		}}
+	}
+	for tool, variable := range map[string]string{pageTool: "SITEPUB", overlayTool: "OVERLAY"} {
+		for _, what := range []string{"nothing", "another list", "all states damaged", "damaged line in the middle"} {
+			for _, back := range []bool{false, true} {
+				context := fmt.Sprintf("%s, %s, back %v", tool, what, back)
+				t.Run(strings.ReplaceAll(context, "/", "-"), func(t *testing.T) {
+					t.Parallel()
+					leaveAt(t, "more time", tool, variable, more(tool), func(w *stateWorld) {
+						if back && w.netlify.live != first {
+							w.goBack()
+						}
+						live := w.netlify.live
+						damages[what](w)
+						w.leadOut(context)
+						if one := w.good(w.netlify.live); !one.Functions["cleaner"].KeepUntil.After(time.Now()) || live != first && w.netlify.live == live && !one.Functions["cleaner"].KeepUntil.Equal(later.Time) {
+							t.Errorf("%s: %s has %v", context, w.netlify.live, one.Functions["cleaner"].KeepUntil)
+						}
+					})
+				})
+			}
+		}
+	}
+}
+
+// The disk is full while a kept state is written: the site and the journal stay as they were, no half file is left, and the
+// same command works later.
+func TestFullDiskAtAState(t *testing.T) {
+	const limit = 1 << 16
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		for i := range 2000 { // so that only the state is larger than the rest of the disk
+			w.netlify.deploys[first].Files[fmt.Sprintf("/images/%d.webp", i)] = fileDigest([]byte("logo"))
+		}
+		w.keep(first, w.entries)
+		o := w.asOverlay("full disk")
+		full := func(code int, args ...string) {
+			t.Helper()
+			before := tree(w.state(""))
+			o.limit = limit
+			got, out := o.start(tool, args, true)
+			if o.limit = 0; got != code {
+				t.Errorf("%v: code %d instead of %d: %s", args, got, code, out)
+			}
+			after := tree(w.state(""))
+			for _, files := range []map[string]string{before, after} {
+				delete(files, settings.State.Lock)
+				delete(files, settings.State.Stop)
+				if tool == pageTool && args[0] == "publish" { // the lines of the draft
+					delete(files, settings.State.Journal)
+				}
+			}
+			if !maps.Equal(before, after) {
+				t.Errorf("%v: %v instead of %v", args, slices.Sorted(maps.Keys(after)), slices.Sorted(maps.Keys(before)))
+			}
+			once(w.state(settings.State.Stop))
+		}
+		args := o.publishOverlay()
+		code := exitRefused
+		if tool == pageTool {
+			w.approves("taker", w.changed("taker", func(e *function) { e.Priority = 11 }), w.entries["taker"])
+			args, code = w.confirmed(), exitAlarm // the draft went out
+		}
+		full(code, args...)
+		if w.netlify.live != first || slices.ContainsFunc(w.records(), func(r record) bool { return r.Action == actionPublish }) {
+			t.Errorf("live %s, journal %+v", w.netlify.live, w.lastState())
+		}
+		o.expects(0, "", tool, args...)
+		w.sound("a release after the full disk")
+		d := *w.netlify.deploys[w.netlify.live]
+		w.netlify.deploys[other], w.netlify.live = &d, other
+		w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: first})
+		full(exitRefused, "resolve", "--live", other)
+		o.expects(0, "ccepted", tool, "resolve", "--live", other)
+		w.sound("resolve after the full disk")
+	})
+}
+
+// The disk is full while STOP is written: an older reason stays whole, and no rollback goes out.
+func TestFullDiskAtStop(t *testing.T) {
+	w := newRulesWorld(t)
+	o := w.asOverlay("full disk")
+	own := w.releasedBy(o, pageTool)
+	w.own(settings.State.Stop, []byte("the older reason"))
+	count, before := len(w.writes()), tree(w.state(""))
+	o.limit = 20
+	if code, out := o.start(pageTool, []string{"rollback"}, true); code != 1 || !strings.Contains(out, "no rollback without a stop file") {
+		t.Errorf("%d %s", code, out)
+	}
+	if after := tree(w.state("")); w.netlify.live != own || len(w.writes()) != count || !maps.Equal(before, after) {
+		t.Errorf("live %s, sent %v, %v", w.netlify.live, w.writes()[count:], slices.Sorted(maps.Keys(after)))
+	}
+	o.limit = 0
+	o.expects(0, "Live again: "+first, pageTool, "rollback")
+}
+
+// A release was taken back and is live again. With the word of a person it counts as a release again, in both programs.
+func TestReleaseIsAcceptedAgain(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("accepted again")
+		own := w.releasedBy(o, tool)
+		o.expects(0, "", tool, w.backBy(tool, first)...)
+		w.netlify.live = own // somebody has put it live at Netlify
+		w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: other, Previous: first})
+		o.expects(0, "ccepted", tool, "resolve", "--live", own)
+		w.sound("accepted again")
+		if tool == pageTool {
+			w.expect(0, "are correct", "check")
+		}
+		o.expects(0, "", tool, w.backBy(tool, first)...)
+		if w.netlify.live != first {
+			t.Errorf("live %s", w.netlify.live)
+		}
+	})
 }
