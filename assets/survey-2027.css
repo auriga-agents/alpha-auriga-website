@@ -28,7 +28,7 @@
 .aa-survey fieldset:not(:has(:checked)) > .remove { display: none; }
 .aa-survey summary { min-height: ${touch}; padding: ${gap} 0; color: var(--clr-text-light); cursor: pointer; }
 
-.aa-survey .preview, .aa-survey .missing, .aa-survey .message { margin: ${gap} 0; padding: ${gap}; --soft-color: color-mix(in srgb, var(--clr-link) ${noteShare}, var(--clr-panel-solid)); }
+.aa-survey .preview, .aa-survey .missing, .aa-survey .message { margin: ${control} 0; padding: ${gap}; --soft-color: color-mix(in srgb, var(--clr-link) ${noteShare}, var(--clr-panel-solid)); }
 .aa-survey .message p:last-child { margin-bottom: 0; }
 .aa-survey .error { padding-left: ${gap}; border-left: ${thick} solid var(--clr-link); font-weight: ${bold}; }
 /* The empty line stays in the page, otherwise a screen reader misses its first text */

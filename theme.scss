@@ -148,8 +148,8 @@ $soft: "#{$soft-areas}, #{$soft-boxes}, #{$soft-labels}";
     z-index: -1;
     inset: calc(-1 * var(--soft));
     background: var(--soft-picture);
-    mask: linear-gradient(to right, transparent, #000 var(--soft) calc(100% - var(--soft)), transparent),
-    linear-gradient(transparent, #000 var(--soft) calc(100% - var(--soft)), transparent);
+    mask: linear-gradient(to right, transparent, #{$brand-shade} var(--soft) calc(100% - var(--soft)), transparent),
+    linear-gradient(transparent, #{$brand-shade} var(--soft) calc(100% - var(--soft)), transparent);
     mask-composite: intersect;
   }
 }
@@ -185,6 +185,7 @@ $soft: "#{$soft-areas}, #{$soft-boxes}, #{$soft-labels}";
   }
 
   #{$soft-pictures} {
+    background: Canvas;
     border: 1px solid CanvasText;
 
     &::before {
@@ -242,7 +243,7 @@ main.content:has(> #chat-notice) {
   z-index: -1;
   inset: 0 0 calc(-1 * var(--soft-area));
   backdrop-filter: blur(.5rem) brightness(.70);
-  mask: linear-gradient(#000 calc(100% - var(--soft-area)), transparent);
+  mask: linear-gradient(#{$brand-shade} calc(100% - var(--soft-area)), transparent);
   pointer-events: none;
 }
 
