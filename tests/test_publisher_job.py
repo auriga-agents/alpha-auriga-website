@@ -230,6 +230,9 @@ class JobTest(unittest.TestCase):
         changed('configuration/more.json', lambda f: f.write_text('{}'))
         changed('configuration/link.json', lambda f: f.symlink_to(self.dir / 'host.json'))
         changed('tools/settings.py', lambda f: f.unlink() or f.symlink_to(ROOT / 'tools/settings.py'))
+        same = self.dir / 'same.json'  # a link is refused even if it leads to the same content
+        same.write_bytes((self.dir / 'copy/configuration/publisher.json').read_bytes())
+        changed('configuration/publisher.json', lambda f: f.unlink() or f.symlink_to(same))
         self.run_pass()
         self.assertEqual((self.state['kind'], len(self.started())), ('fine', 1))
 
