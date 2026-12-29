@@ -168,7 +168,7 @@ class JobTest(unittest.TestCase):
         self.stop.unlink()
         for _ in range(10):
             self.assertEqual(self.run_pass(), [])
-            self.assertEqual(self.state['told'], ['stopped: x'])
+            self.assertEqual(len(self.state['told']), 1)
         self.assertEqual(self.run_pass(), [self.text('fine')])
         self.assertEqual(self.run_pass(30), [])
         self.assertEqual(self.state['told'], [])
@@ -288,19 +288,100 @@ class JobTest(unittest.TestCase):
         self.assertLess(time.monotonic() - begin, 20)
         self.assertEqual(self.state['told'], [])
 
+    def damage(self, **changes):
+        """A state that is whole for the program, with other values."""
+        data = {k: v for k, v in self.state.items() if k != 'check'} | changes
+        (self.dir / 'job/status.json').write_text(json.dumps(data | {'check': job.seal(data)}))
+
     def test_a_damaged_state_never_makes_it_silent(self):
         self.stop.write_text('x')
         self.run_pass()
         file = self.dir / 'job/status.json'
         good = json.loads(file.read_text())
-        future = self.now + 10 ** 9
-        for damage in ('', '{', '[]', 'null', json.dumps(good | {'told': 'stopped: x'}), json.dumps({k: v for k, v in good.items() if k != 'told'}),
-                       json.dumps(good | {'more': 1}), json.dumps(good | {'told': [], 'failing': future}), json.dumps(good | {'told': [], 'failing': True})):
-            with self.subTest(damage=damage):
-                file.write_text(damage)
+        told = json.dumps(good)
+        for damage in ('', '{', '[]', 'null', '[' * 10 ** 5, '\ud800', told.replace('"told"', '"tald"'), told.replace('"tried": 0', '"tried": 1'),
+                       told.replace('"failing": 1', '"failing": 2'), json.dumps(good | {'more': 1}), json.dumps(good | {'told': None})):
+            with self.subTest(damage=damage[:80]):
+                file.write_text(damage, errors='surrogatepass')
                 self.assertEqual(len(self.run_pass()), 1)
-        file.write_text(json.dumps(good | {'told': [], 'tried': future}))
+
+    def test_a_clock_that_was_wrong_does_not_make_it_silent(self):
+        future = self.now + 10 ** 9
+        self.stop.write_text('x')
+        self.run_pass()
+        self.damage(told=[], failing=future)
+        self.assertEqual(len(self.run_pass()), 1)
+        self.damage(told=[], tried=future)
         self.assertEqual([len(self.run_pass()), len(self.run_pass(10))], [0, 1])
+
+    def test_an_end_after_the_all_clear_forgets_what_was_told(self):
+        self.stop.write_text('x')
+        self.run_pass()
+        self.stop.unlink()
+        self.run_pass()
+        tell, job.tell = job.tell, lambda c, state: tell(c, state) and self.fail('ended here')
+        try:
+            with self.assertRaisesRegex(AssertionError, 'ended here'):
+                self.run_pass(20)
+        finally:
+            job.tell = tell
+        self.assertEqual(self.sent()[-1], self.text('fine'))
+        self.orders(9)
+        self.assertEqual(len(self.run_pass()), 1)
+        self.orders(1)
+        self.assertEqual(len(self.run_pass(20)), 1)
+
+    def test_an_all_clear_that_was_not_sent_comes_again(self):
+        self.stop.write_text('x')
+        self.run_pass()
+        self.stop.unlink()
+        self.run_pass()
+        (self.dir / 'mute').touch()
+        self.run_pass(20)
+        (self.dir / 'mute').unlink()
+        self.assertEqual([self.run_pass(20), self.run_pass(20)], [[self.text('fine')], []])
+
+    def test_a_reason_with_a_zero_byte_is_told(self):
+        self.stop.write_bytes(b'a\0b\x1b[31m \xff')
+        self.assertEqual(self.run_pass(), [self.text('stopped', 'a\ufffdb\ufffd[31m \ufffd')])
+
+    def test_a_log_that_cannot_be_written_holds_no_message_back(self):
+        (self.dir / 'job/passes.jsonl').mkdir(parents=True)
+        self.stop.write_text('x')
+        with self.assertRaises(IsADirectoryError):
+            self.run_pass()
+        self.assertEqual(len(self.sent()), 1)
+
+    def test_alarms_without_a_stop_file_are_one_matter(self):
+        told = []
+        for i in range(5):
+            self.orders(3, f'ALARM: {i}')
+            told += self.run_pass()
+        self.assertEqual(told, [self.text('stopped', 'ALARM: 0')])
+
+    def test_a_new_stop_file_with_the_same_text_is_told(self):
+        for _ in range(2):
+            self.stop.write_text('work')
+            self.assertEqual(self.run_pass(), [self.text('stopped', 'work')])
+            self.stop.unlink()
+            self.assertEqual(self.run_pass(), [])
+            self.program('other', '')  # so that the next stop file does not get the same number by chance
+
+    def test_a_pipe_does_not_block_the_pass(self):
+        os.mkfifo(self.stop)
+        self.assertEqual(len(self.run_pass()), 1)
+        (self.dir / 'host.json').unlink()
+        os.mkfifo(self.dir / 'host.json')
+        self.run_pass()
+        self.assertEqual(self.state['kind'], 'broken')
+
+    def test_host_files_of_a_wrong_form_are_told(self):
+        for text in ('', '{', '[]', 'null', '{"state": 1}', '{"state": "\\u0000"}', '[' * 10 ** 5):
+            with self.subTest(text=text[:20]):
+                (self.dir / 'host.json').write_text(text)
+                self.run_pass()
+                self.assertEqual((self.state['kind'], self.started()), ('broken', []))
+        self.assertEqual(len(self.sent()), 1)
 
     def test_a_reason_is_text_and_has_an_end(self):
         self.orders(9, '{reason} {text} %s' + 'ü' * 3000)
@@ -372,7 +453,10 @@ class JobTest(unittest.TestCase):
         wrong('twice', lambda d: d['codes'].update(refused=[1, 3]))
         wrong('does not cover sitepub', lambda d: d['copy'].update(parts=['configuration', 'tools']))
         wrong('does not cover configuration', lambda d: d['copy'].update(parts=['sitepub', 'tools']))
-        wrong('does not cover tools', lambda d: d['copy'].update(parts=['sitepub', 'configuration']))
+        wrong('does not cover configuration', lambda d: d['copy'].update(parts=['sitepub', 'configuration/publisher.json', 'tools']))
+        wrong('does not cover tools/publisher_job', lambda d: d['copy'].update(parts=['sitepub', 'configuration']))
+        wrong('does not cover tools/settings', lambda d: d['copy'].update(parts=['sitepub', 'configuration', 'tools/publisher_job.py']))
+        wrong('one name to two files', lambda d: d['state'].update(log='status.json'))
         wrong('Unexpected value: configuration.agent.processType', lambda d: d['agent'].update(processType='Background'))
         wrong('Unexpected value: configuration.texts.stopped', lambda d: d['texts'].update(stopped='x'))
 

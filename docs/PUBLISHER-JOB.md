@@ -45,8 +45,8 @@ launchctl bootstrap "gui/$(id -u)" "$AGENT"
 
 Never end the LaunchAgent while a pass may publish. First stop the publisher, then the job:
 
-1. Write a reason into the stop file of the publisher (`STOP` in its state directory). The next pass sends one message with this reason, so this also shows that the messages arrive.
-2. Wait until `state` says `"kind": "stopped"`. Now no pass publishes any more.
+1. Write a reason with the time into the stop file of the publisher (`STOP` in its state directory). The next pass sends one message with this reason, so this also shows that the messages arrive.
+2. Wait until `state` shows **this** reason, and `told` is not empty. `"kind": "stopped"` alone is not enough: it can be an older stop, while a pass that began before your file still publishes. When your reason is there, that pass is over and no later one publishes.
 3. `launchctl bootout "gui/$(id -u)/LABEL"`.
 4. Exchange the copy, write its new digest into the private file, and start the job again as above. To remove the job, delete the file of the LaunchAgent instead.
 5. Remove the stop file. The all-clear comes when the passes were good for `patienceSeconds.fine`.
@@ -54,6 +54,8 @@ Never end the LaunchAgent while a pass may publish. First stop the publisher, th
 ## What it does not see
 
 - If the job itself does not start, or if its private file is damaged, nobody gets a message. The command `state` then says `late` or fails, so the daily report must call it.
-- If the disk is full, the job cannot remember what it has told. It then ends with an error and sends nothing; `state` says `late`.
+- If the disk is full, the job cannot remember what it has told. It then ends with an error and sends nothing; `state` says `late`. Only a log that cannot be written holds nothing back.
 - A message counts as sent when the program that sends it ends with 0. Nobody checks that it was read.
-- The digest protects against a change by mistake, not against somebody who may write as this user.
+- The digest protects against a change by mistake, not against somebody who may write as this user. A copy that is exchanged while a pass begins or runs is noticed by the next pass.
+- After the time limit the publisher is ended, but not the programs that it has started itself (Quarto, npm, Git). They run without the token and end by themselves.
+- A stop file and a private file that are not plain files count as `broken`. A file system that does not answer blocks the pass; `state` then says `late`.

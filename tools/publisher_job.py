@@ -26,14 +26,15 @@ import time
 
 sys.dont_write_bytecode = True  # the copy stays as it was reviewed
 # This program runs with -I, so Python does not find the package of the tools.
-CHECKED = importlib.util.spec_from_file_location('checked_settings', Path(__file__).resolve().with_name('settings.py'))
+READER = Path(__file__).resolve().with_name('settings.py')
+CHECKED = importlib.util.spec_from_file_location('checked_settings', READER)
 settings = importlib.util.module_from_spec(CHECKED)
 CHECKED.loader.exec_module(settings)
 require = settings.require
 
 # What a pass leaves behind. Times are seconds since 1970, 0 is "not".
 # passed: end of the last pass; fine, failing: since when all passes are good, or none is; told: what a person knows of the
-# trouble that is not over; tried: the last message that could not be sent.
+# trouble that is not over; tried: the last message that could not be sent. The file has a check of these fields, too.
 NOTHING = {'passed': 0, 'kind': '', 'reason': '', 'fine': 0, 'failing': 0, 'told': [], 'tried': 0}
 
 
@@ -44,9 +45,24 @@ def load(file):
             'lateSeconds must be longer than one pass with its end, its message and the interval')
     codes = [code for group in c['codes'].values() for code in group]
     require(len(codes) == len(set(codes)), 'codes names an exit code twice')
-    for part in (c['copy']['program'], c['copy']['configuration'], c['copy']['job']):
-        require(any(Path(part) == Path(p) or Path(p) in Path(part).parents for p in c['copy']['parts']), f'copy.parts does not cover {part}')
+    copy, state = c['copy'], c['state']
+    # The publisher reads its schemas and styles beside its settings, and this program its reader of settings beside itself.
+    for part in (Path(copy['program']), Path(copy['configuration']).parent, Path(copy['job']), Path(copy['job']).with_name(READER.name)):
+        require(any(part == Path(p) or Path(p) in part.parents for p in copy['parts']), f'copy.parts does not cover {part}')
+    names = [state['status'], state['lock'], state['log'], state['olderLog']]
+    require(len(names) == len(set(names)), 'state gives one name to two files')
     return c
+
+
+def clean(text, length):
+    """The end of a text that fits into a message, an argument and a file: a zero byte, for example, would stop every message."""
+    return ''.join(c if c.isprintable() or c in '\n\t' else '\N{REPLACEMENT CHARACTER}' for c in text.strip()[-length:])
+
+
+def content(file):
+    """The bytes of a plain file. Anything else could block the pass, for example a pipe."""
+    require(file.is_file(), f'Missing or not a plain file: {file}')
+    return file.read_bytes()
 
 
 def digest(copy):
@@ -76,38 +92,44 @@ def execute(command, environment, limit, end, length):
             except subprocess.TimeoutExpired:
                 child.kill()
                 child.wait()
-        out.seek(0)
-        return code, out.read().decode(errors='replace').strip()[-length:]
+        widest = len(chr(sys.maxunicode).encode())  # bytes of one character
+        out.seek(max(0, out.seek(0, os.SEEK_END) - length * widest))
+        return code, clean(out.read().decode(errors='replace'), length)
 
 
 def attempt(c):
-    """Start the publisher once. The kind of the result, and its reason."""
-    copy, root = c['copy'], Path(c['copy']['directory'])
+    """Start the publisher once. The kind of the result, its reason, and the name of the matter."""
+    copy, root, length = c['copy'], Path(c['copy']['directory']), c['reasonLength']
     try:
         found = digest(copy)
         require(found == copy['digest'], f'The copy is not the reviewed one, its digest is {found}')
         # The place of the stop file comes from the files of the publisher: a second setting could name another one.
-        stop = Path(settings.read(Path(c['host']))['state']) / settings.read(root / copy['configuration'])['state']['stop']
+        host, publisher = (json.loads(content(file)) for file in (Path(c['host']), root / copy['configuration']))
+        stop = Path(host['state']) / publisher['state']['stop']
         require(stop.parent.is_dir(), f'No state directory: {stop.parent}')
         code, text = execute([str(root / copy['program']), *c['arguments'], '--config', str(root / copy['configuration']), '--host', c['host']],
-                             c['environment'], c['limitSeconds'], c['endSeconds'], c['reasonLength'])
+                             c['environment'], c['limitSeconds'], c['endSeconds'], length)
         if code is None:
-            return 'broken', f'No end after {c["limitSeconds"]} seconds. {text}'
+            return 'broken', f'No end after {c["limitSeconds"]} seconds. {text}', 'broken'
         if os.path.lexists(stop):
-            return 'stopped', stop.read_bytes().decode(errors='replace').strip()[:c['reasonLength']]
-    except (OSError, ValueError, KeyError, TypeError) as error:
-        return 'broken', f'{type(error).__name__}: {error}'[:c['reasonLength']]
-    for kind, codes in c['codes'].items():
-        if code in codes:
-            return kind, text
-    return 'broken', f'Exit code {code}. {text}'
+            # Only a person takes it away, so each file is a matter of its own, also with the same text.
+            info = stop.lstat()
+            return 'stopped', clean(content(stop).decode(errors='replace'), length), f'stopped {info.st_ino} {info.st_mtime_ns}'
+        kind = next((kind for kind, codes in c['codes'].items() if code in codes), 'broken')
+        return kind, f'Exit code {code}. {text}' if kind == 'broken' else text, kind
+    except Exception as error:  # whatever it is: without this, nobody would hear of it
+        return 'broken', clean(f'{type(error).__name__}: {error}', length), 'broken'
+
+
+def seal(state):
+    return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
 
 
 def remembered(file):
     """The state of the last pass. If it is damaged, nothing is known: then a person is told once more, never once less."""
-    with contextlib.suppress(OSError, ValueError):
-        data = settings.read(file)
-        if isinstance(data, dict) and data.keys() == NOTHING.keys() and all(type(data[key]) is type(NOTHING[key]) for key in NOTHING):
+    with contextlib.suppress(Exception):
+        data = json.loads(content(file))
+        if data.pop('check') == seal(data) and data.keys() == NOTHING.keys():
             return data
     return dict(NOTHING)
 
@@ -120,18 +142,14 @@ def follow(before, kind, reason, now):
             'told': before['told'], 'tried': min(before['tried'], now)}
 
 
-def due(c, state):
-    """What a person must be told now: the name of the matter, or nothing."""
+def due(c, state, matter):
+    """Whether a person must be told now. Each matter once until the all-clear."""
     now, kind = state['passed'], state['kind']
     if state['tried'] and now - state['tried'] < c['alarm']['retrySeconds']:
-        return None
+        return False
     if now - (state['fine'] or state['failing']) < c['patienceSeconds'][kind]:
-        return None
-    if kind == 'fine':
-        return kind if state['told'] else None
-    # Each kind once until the all-clear. A stop file is a matter of its own each time: only a person takes it away.
-    matter = f'{kind}: {state["reason"]}' if kind == 'stopped' else kind
-    return None if matter in state['told'] else matter
+        return False
+    return bool(state['told']) if kind == 'fine' else matter not in state['told']
 
 
 def tell(c, state):
@@ -150,7 +168,7 @@ def write(file, data):
     descriptor, name = tempfile.mkstemp(dir=file.parent)
     try:
         with os.fdopen(descriptor, 'w', encoding='utf-8') as out:
-            json.dump(data, out, ensure_ascii=False)
+            json.dump({**data, 'check': seal(data)}, out)
             out.flush()
             os.fsync(out.fileno())
         os.replace(name, file)
@@ -160,6 +178,7 @@ def write(file, data):
 
 
 def log(c, line):
+    """It comes last in a pass: a log that cannot be written must not hold a message back."""
     directory = Path(c['state']['directory'])
     file = directory / c['state']['log']
     if file.exists() and file.stat().st_size >= c['state']['logBytes']:
@@ -179,27 +198,28 @@ def one_pass(c, clock):
             return 1
         file = directory / c['state']['status']
         before, begin = remembered(file), int(clock())
-        kind, reason = attempt(c)
+        kind, reason, matter = attempt(c)
         now = int(clock())
         state = follow(before, kind, reason, now)
         write(file, state)  # before the message: the time since when it fails must outlive an end in between
+        if due(c, state, matter):
+            told = state['told']
+            if kind == 'fine':  # forget first: if this pass ends after the all-clear, the next trouble must be told
+                write(file, state | {'told': []})
+            if tell(c, state):
+                state |= {'tried': 0, 'told': [] if kind == 'fine' else [*told, matter]}
+            else:
+                state['tried'] = now
+            write(file, state)
         if (kind, reason) != (before['kind'], before['reason']):
             log(c, {'end': now, 'seconds': now - begin, 'kind': kind, 'text': reason})
-        matter = due(c, state)
-        if matter:
-            if not tell(c, state):
-                state['tried'] = now
-            else:
-                state['tried'] = 0
-                state['told'] = [] if kind == 'fine' else [*state['told'], matter]
-            write(file, state)
         return 0 if kind == 'fine' else 1
 
 
 def show(c, now):
     state = remembered(Path(c['state']['directory']) / c['state']['status'])
     late = abs(now - state['passed']) > c['lateSeconds']
-    print(json.dumps({'late': late, **state}, ensure_ascii=False))
+    print(json.dumps({'late': late, **state}))
     return 1 if late or state['kind'] != 'fine' or state['told'] else 0
 
 

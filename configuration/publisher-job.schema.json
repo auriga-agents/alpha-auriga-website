@@ -63,10 +63,10 @@
       "type": "object",
       "properties": {
         "fine": {"type": "string", "pattern": "^(?:.+)$"},
-        "refused": {"type": "string", "pattern": "^(?:.*\\{reason\\}.*)$"},
-        "busy": {"type": "string", "pattern": "^(?:.*\\{reason\\}.*)$"},
-        "stopped": {"type": "string", "pattern": "^(?:.*\\{reason\\}.*)$"},
-        "broken": {"type": "string", "pattern": "^(?:.*\\{reason\\}.*)$"}
+        "refused": {"type": "string", "pattern": "^(?:[\\s\\S]*\\{reason\\}[\\s\\S]*)$"},
+        "busy": {"type": "string", "pattern": "^(?:[\\s\\S]*\\{reason\\}[\\s\\S]*)$"},
+        "stopped": {"type": "string", "pattern": "^(?:[\\s\\S]*\\{reason\\}[\\s\\S]*)$"},
+        "broken": {"type": "string", "pattern": "^(?:[\\s\\S]*\\{reason\\}[\\s\\S]*)$"}
       },
       "required": ["fine", "refused", "busy", "stopped", "broken"],
       "additionalProperties": false
