@@ -544,7 +544,7 @@ func TestFullDiskAtAState(t *testing.T) {
 			args, code = w.confirmed(), exitAlarm // the draft went out
 		}
 		full(code, args...)
-		if w.netlify.live != first || slices.ContainsFunc(w.records(), func(r record) bool { return r.Action == actionPublish }) {
+		if w.netlify.live != first || slices.ContainsFunc(w.records(), func(r record) bool { return r.Action == actionPublish && r.Deploy != first }) { // the first deploy is there from the beginning
 			t.Errorf("live %s, journal %+v", w.netlify.live, w.lastState())
 		}
 		o.expects(0, "", tool, args...)
