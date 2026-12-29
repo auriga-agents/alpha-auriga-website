@@ -23,7 +23,8 @@
 
 | Answer | What to do |
 |---|---|
-| `release … is not live as it was planned …, so nothing is published by itself` | look at the files that it names, then `plan --scope` and `publish`, or change the branch |
+| `release … is not live as it was planned …, so nothing is published by itself` | look at the files that it names, then `plan --scope`; only `publish --scope` ends this. Or take the files out of the branch |
+| `a line of the journal is lost, and no release of scope … has followed …` | the same. It comes after `--mend-journal`, for each scope whose branch has something that is not live |
 | `… another source than the live one; release … is not live as it was planned` | `publish` with `--page FILE`, or change the branch |
 | `line … of the journal is damaged` | look at the site, then `resolve --live DEPLOY --mend-journal`. It refuses until `times.unclearWait` has passed since the journal was written last, and says how many seconds are left. Nothing reminds you: run it again then |
 | `the journal has … bytes, and … are possible` | look at the site, then `resolve --live DEPLOY --new-journal` |
