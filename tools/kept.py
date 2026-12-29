@@ -752,9 +752,9 @@ class Known:
     def tidy(self, current):
         """Take away what nobody needs any more, after a result, with a fresh view of the journal.
 
-        These stay: the newest states of releases that nobody took back, those of the live deploy and of the one before, the pending ones of releases without a
-        result, all with a keepUntil that is still to come, and every package that one of them or the configuration names. If a
-        state cannot be read, everything stays.
+        These stay: the newest states of releases that nobody took back, those of the live deploy and of the one before, the
+        pending ones of releases without a result, all with a keepUntil that is still to come, and every package that one of
+        them or the configuration names. If a state cannot be read, everything stays.
         """
         self.sound()
         before = [entry.get('previous') for entry in self.changes if entry.get('deploy') == current and entry['action'] != 'rollback' and entry.get('previous')]
