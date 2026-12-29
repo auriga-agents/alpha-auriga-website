@@ -37,7 +37,7 @@ func TestSameStates(t *testing.T) {
 			case "rollback":
 				r.State = pick("started", "rolled-back", "abandoned", "failed", "unclear")
 			case "resolve":
-				r.State = "accepted"
+				r.State, r.Mended = "accepted", random.IntN(2) == 0
 			}
 			r.Print, r.Good, r.Manifest, r.Settings, r.Despite = pick("", "p", "q"), pick("", "x", "y"), pick("", "m"), pick("", "s"), pick("", "f")
 			switch random.IntN(5) {
@@ -96,6 +96,9 @@ print(json.dumps([left, [['|'.join([*(entry.get(name) or '' for name in names), 
 		}
 		if steps > len(numbers) {
 			shorter++
+		}
+		if lostSince(counts, pageTool, "") != lostSince(journal, pageTool, "") {
+			t.Fatalf("%+v\na new journal forgets that a line was lost, or remembers too much: %v", journal, numbers)
 		}
 		if !slices.Equal(numbers, left[i]) || steps < len(numbers) || !reflect.DeepEqual(operations(counts), operations(journal)) {
 			t.Fatalf("%+v\nsitepub:         %v\ntools/deploy.py: %v", journal, numbers, left[i])

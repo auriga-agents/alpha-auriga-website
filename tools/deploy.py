@@ -467,9 +467,9 @@ def read_line(line):
         raise ValueError('other bytes than written')
     entry.pop('sum', None)
     for field, value in entry.items():
-        good = (field in texts or field in MAPS or field == 'clockIsRight') if value is None else (isinstance(value, str) and texts[field].fullmatch(value) if field in texts else
+        good = (field in texts or field in MAPS or field in FLAGS) if value is None else (isinstance(value, str) and texts[field].fullmatch(value) if field in texts else
                                  isinstance(value, dict) and all(isinstance(one, str) for one in value.values()) if field in MAPS else
-                                 field == 'clockIsRight' and isinstance(value, bool))
+                                 field in FLAGS and isinstance(value, bool))
         if not good:
             raise ValueError(f'unexpected {field}')
     kept.moment(entry.get('time'))
@@ -540,6 +540,7 @@ def journal(state):
 TEXTS = dict.fromkeys(('tool', 'action', 'state', 'deploy', 'previous', 'commit', 'fingerprint', 'manifest', 'settings', 'good', 'scope', 'tree', 'despite', 'also', 'note'),
                       re.compile('.*', re.S))  # the fields of an entry
 MAPS = ('sources', 'files')
+FLAGS = ('clockIsRight', 'mended')  # mended: a line is lost since then, and watch of cmd/sitepub leaves the next release of each scope to a person
 # A whole line in what stands behind the last end of a line: an object that is closed, or the check at its end. A program that
 # ended while it wrote leaves less, because the last bracket and the end of the line come last. The same rule as in cmd/sitepub.
 WHOLE = re.compile(rb'[ \t\r]*\{(?:[^"{}]|"(?:[^"\\]|\\.)*"|\{(?:[^"{}]|"(?:[^"\\]|\\.)*")*\})*\}|.*,"sum":"[0-9a-f]{64}"\}', re.S)
@@ -872,6 +873,8 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
         text = f'{text}; it also closes the {theirs["action"]} of {other}'
     if confirmed:
         text, fields['clockIsRight'] = f'{text}; the clock is right, and the times before this line do not count', True
+    if lost:
+        fields['mended'] = True
     if difference:
         text = f'{text} as it is served: {difference}'
     made = [entry for entry in known.changes if entry.get('deploy') == live and entry['action'] == 'publish']
@@ -926,6 +929,8 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
         for one in added:
             append(state, one)
     tidy(host, live)
+    if lost:
+        print('A line is lost, so watch publishes nothing new of a scope by itself until a person has used publish --scope for it', file=sys.stderr)
     name_unknown(operations(journal(state)), live)
     if theirs and not closes:
         print(f'The last {theirs["action"]} of {other} is still open or in doubt; use resolve once more', file=sys.stderr)

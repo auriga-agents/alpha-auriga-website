@@ -54,6 +54,7 @@ type record struct {
 	planned  map[string]string // the files of its first line. Nothing replaces them: they say which scopes it was about
 
 	ClockIsRight bool `json:"clockIsRight,omitempty"` // a person has confirmed the clock: times before this line do not count
+	Mended       bool `json:"mended,omitempty"`       // lines are lost since then: see lostSince
 }
 
 // known says whether a line has a state of the table. Drafts do not change the live site and are not part of it.
@@ -216,6 +217,24 @@ func (r record) touches(name, prefix string) bool {
 		}
 	}
 	return r.Scope == name
+}
+
+// lostSince says whether a line was lost, and no release of the scope that is live now has followed. The lost line can have been
+// about a release that a person took away again, so the next one of each scope is one of a person. A new journal says the same,
+// because the line with the word mended always counts.
+func lostSince(journal []record, tool, scope string) (lost bool) {
+	followed := map[string]bool{}
+	for _, r := range releases(journal, tool) {
+		followed[r.Deploy] = r.Scope == scope
+	}
+	for _, r := range journal {
+		if r.Mended {
+			lost = true
+		} else if r.Action == actionPublish && followed[r.Deploy] {
+			lost = false
+		}
+	}
+	return lost
 }
 
 // asPlanned says whether a release is live with the files that it planned, as far as anybody knows.

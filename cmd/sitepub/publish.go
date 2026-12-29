@@ -942,6 +942,7 @@ func (a *app) resolve(named string, options word) error {
 			}
 		}
 	}
+	word.Mended = a.mends()
 	var put aside
 	if a.mends() || a.held.anew {
 		if put, err = a.planAside(); err != nil {
@@ -1011,6 +1012,9 @@ func (a *app) resolve(named string, options word) error {
 	}
 	a.tidy(current)
 	fmt.Fprintf(a.out, "Accepted: %s\n", current)
+	if word.Mended {
+		fmt.Fprintln(a.out, "A line is lost, so watch publishes nothing new of a scope by itself until a person has used publish --scope for it")
+	}
 	if journal, err := a.journal(); err == nil {
 		a.nameUnknown(journal, current)
 	}
@@ -1304,31 +1308,40 @@ func (a *app) pass(name string, send bool) error {
 			return report("the published file %s is not live any more; %s is live: %s", file, current, a.owner(journal, current))
 		}
 	}
-	if tree == "" || last == tree && doubted == "" {
+	why := ""
+	if doubted != "" {
+		why = "release " + doubted + " is not live as it was planned, or nobody knows it"
+	} else if lostSince(journal, a.config.State.PageTool, name) {
+		why = "a line of the journal is lost, and no release of scope " + name + " has followed"
+	}
+	if tree == "" || last == tree && why == "" {
 		fmt.Fprintln(a.out, "Nothing new.")
 		return nil
 	}
 	p, err := a.plan(selection{commit: head, scope: name})
-	if other := (contradiction{}); doubted != "" && errors.As(err, &other) { // a scope never changes a published report
-		return report("%v; release %s is not live as it was planned, or nobody knows it: look at the site, then change the branch, or publish the file with --page", err, doubted)
+	if other := (contradiction{}); why != "" && errors.As(err, &other) { // a scope never changes a published report
+		return report("%v; %s: look at the site, then change the branch, or publish the file with --page", err, why)
 	}
 	if err != nil {
 		return told(err)
 	}
-	if doubted != "" && len(p.Changes) == 0 {
+	if why != "" && len(p.Changes) == 0 {
 		fmt.Fprintln(a.out, "Nothing new.")
 		return nil
 	}
 	a.show(p)
 	// A page that a person took away on purpose must not come back by itself. So the first release behind one that is not as
-	// planned is the one of a person.
-	if doubted != "" || len(p.unproven) > 0 && len(p.Changes) > 0 {
+	// planned, or behind a lost line, is the one of a person.
+	if len(p.unproven) > 0 && len(p.Changes) > 0 {
+		why = cmp.Or(why, "the release of "+strings.Join(p.unproven, ", ")+" is not live as it was planned, or nobody knows it")
+	}
+	if why != "" {
 		var names []string
 		for _, c := range p.Changes {
 			names = append(names, c.Path)
 		}
-		return report("release %s is not live as it was planned, or nobody knows it, so nothing is published by itself; not live as in the branch: %s; look at the site, then use plan --scope %s and publish, or change the branch",
-			cmp.Or(doubted, "of "+strings.Join(p.unproven, ", ")), strings.Join(names, ", "), name)
+		return report("%s, so nothing is published by itself; look at the site, then use plan --scope %s: only publish --scope %s by a person ends this. If the files shall stay away, take them out of the branch. Not live as in the branch: %s",
+			why, name, name, strings.Join(names, ", "))
 	}
 	if len(p.Changes) == 0 || !send {
 		return nil

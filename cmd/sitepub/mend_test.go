@@ -1357,10 +1357,32 @@ func TestReleaseWithoutItsFiles(t *testing.T) {
 	})
 }
 
+const notes = "de/notizen/"
+
+// releaseOfTwoScopes publishes the pages of mip and of an invented second scope by hand, with --page. It returns the commit.
+func (w *rulesWorld) releaseOfTwoScopes() string {
+	w.t.Helper()
+	var copied map[string]any
+	check(json.Unmarshal(must(json.Marshal(w.config["scopes"].(map[string]any)["mip"])), &copied))
+	maps.Copy(copied, map[string]any{"source": notes, "prefix": "/" + notes, "landing": "start", "formats": []string{"html"},
+		"pages": `^n/\d{4}/index$`, "new": []string{"^n/"}, "change": []string{`^start\.html$`}, "withoutMarkers": []string{"start", "n/2026/index"}})
+	w.config["scopes"].(map[string]any)["notes"] = copied
+	files := finished()
+	files[notes+"start.html"], files[notes+"n/2026/index.html"] = str(`<p><a href="n/2026/">x</a></p>`), str(`<p><a href="../../start.html">x</a></p>`)
+	commit := w.commit(files)
+	args := []string{"--commit", commit}
+	for _, name := range slices.Sorted(maps.Keys(files)) {
+		if strings.HasSuffix(name, ".html") {
+			args = append(args, "--page", name)
+		}
+	}
+	w.release(args...)
+	return commit
+}
+
 // A person publishes single pages, takes them away again and accepts the site, once or several times and with either program. The
 // release still belongs to every scope that it was about: watch puts nothing back by itself, until a person publishes the scope.
 func TestReleaseKeepsItsPlan(t *testing.T) {
-	const notes = "de/notizen/"
 	both(t, func(t *testing.T, tool string) {
 		for _, one := range []struct {
 			name  string
@@ -1377,21 +1399,7 @@ func TestReleaseKeepsItsPlan(t *testing.T) {
 			t.Run(one.name, func(t *testing.T) {
 				w := newRulesWorld(t)
 				o := w.asOverlay(one.name)
-				var copied map[string]any
-				check(json.Unmarshal(must(json.Marshal(w.config["scopes"].(map[string]any)["mip"])), &copied))
-				maps.Copy(copied, map[string]any{"source": notes, "prefix": "/" + notes, "landing": "start", "formats": []string{"html"},
-					"pages": `^n/\d{4}/index$`, "new": []string{"^n/"}, "change": []string{`^start\.html$`}, "withoutMarkers": []string{"start", "n/2026/index"}})
-				w.config["scopes"].(map[string]any)["notes"] = copied
-				files := finished()
-				files[notes+"start.html"], files[notes+"n/2026/index.html"] = str(`<p><a href="n/2026/">x</a></p>`), str(`<p><a href="../../start.html">x</a></p>`)
-				commit := w.commit(files)
-				args := []string{"--commit", commit}
-				for _, name := range slices.Sorted(maps.Keys(files)) {
-					if strings.HasSuffix(name, ".html") {
-						args = append(args, "--page", name)
-					}
-				}
-				w.release(args...)
+				commit := w.releaseOfTwoScopes()
 				own := w.netlify.live
 				release := w.lastState()
 				if release.Scope != "" || len(release.Files) < 5 {
@@ -1440,6 +1448,104 @@ func TestReleaseKeepsItsPlan(t *testing.T) {
 			})
 		}
 	})
+}
+
+// A person takes the pages of a release away, and later the only line of this release is damaged. Nobody knows any more what it was
+// about, so the next release of each scope is one of a person. The word for this stays in every new journal, whichever program
+// makes it, until a release of the scope is live. If all pages are live, nobody hears anything.
+func TestReleaseOfALostLine(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		again := map[string]string{pageTool: overlayTool, overlayTool: pageTool}[tool]
+		for _, gone := range []bool{true, false} {
+			w := newRulesWorld(t)
+			o := w.asOverlay(fmt.Sprint("a lost line, pages gone ", gone))
+			commit := w.releaseOfTwoScopes()
+			own := w.netlify.live
+			if gone {
+				for file := range w.lastState().Files {
+					delete(w.netlify.deploys[own].Files, file)
+				}
+				o.mustRun(tool, "resolve", "--live", own, "--as-served")
+			}
+			anew := func(program string) {
+				t.Helper()
+				w.fillTo(settings.Limits.Journal/shrunk + 1)
+				o.expects(0, "journal begins anew", program, "resolve", "--live", w.netlify.live, "--new-journal")
+			}
+			watch := func(scope string, waits bool) {
+				t.Helper()
+				args := []string{"watch", "--scope", scope, "--publish"}
+				if !waits {
+					w.expect(0, "Nothing new", args...)
+					return
+				}
+				live, sent := w.netlify.live, len(w.writes())
+				w.expect(3, "a line of the journal is lost, and no release of scope "+scope+" has followed, so nothing is published by itself", args...)
+				if stop := w.stopFile(); !strings.Contains(stop, "publish --scope "+scope+" by a person ends this") {
+					t.Errorf("the way out is not named: %s", stop)
+				}
+				if w.lift(); w.netlify.live != live || len(w.writes()) != sent {
+					t.Fatalf("watch has sent %v", w.writes()[sent:])
+				}
+			}
+			anew(tool)
+			w.breakLine(slices.IndexFunc(w.records(), func(r record) bool { return r.Action == actionPublish }) + 1)
+			o.expects(0, "watch publishes nothing new of a scope by itself until a person has used publish --scope for it", tool, "resolve", "--live", own, "--mend-journal")
+			if last := w.lastState(); !last.Mended || last.Tool != tool {
+				t.Errorf("journal %+v", last)
+			}
+			watch("mip", gone)
+			anew(again)
+			watch("mip", gone)
+			watch("notes", gone)
+			if !gone {
+				continue
+			}
+			w.release("--commit", commit, "--scope", "mip")
+			anew(tool)
+			watch("mip", false)
+			watch("notes", true)
+			// The release of the person goes back, so nobody has answered for this scope any more.
+			w.expect(0, "Live again: "+own, "rollback")
+			w.lift()
+			watch("mip", true)
+			anew(again)
+			watch("mip", true)
+			watch("notes", true)
+			for _, scope := range []string{"mip", "notes"} {
+				w.release("--commit", commit, "--scope", scope)
+				watch(scope, false)
+			}
+			w.sound("a lost line")
+		}
+	})
+}
+
+// The release of a person can also be one that they had to accept, because its result was not clear.
+func TestLostSince(t *testing.T) {
+	at := func(state, deploy, scope string) record {
+		return record{Tool: pageTool, Action: actionPublish, State: state, Deploy: deploy, Previous: "x", Scope: scope}
+	}
+	mended := record{Tool: overlayTool, Action: actionResolve, State: accepted, Deploy: "x", Good: "g", Mended: true}
+	word := record{Tool: pageTool, Action: actionResolve, State: accepted, Deploy: "a", Good: "g"}
+	for name, one := range map[string]struct {
+		journal []record
+		lost    bool
+	}{
+		"nothing lost":                    {[]record{at(live, "a", "")}, false},
+		"lost":                            {[]record{at(live, "a", "mip"), mended}, true},
+		"then a release of the scope":     {[]record{mended, at(live, "a", "mip")}, false},
+		"then one of another scope":       {[]record{mended, at(live, "a", "notes")}, true},
+		"then one of single pages":        {[]record{mended, at(live, "a", "")}, true},
+		"then one without a result":       {[]record{mended, at(created, "a", "mip")}, true},
+		"then one that a person accepted": {[]record{mended, at(created, "a", "mip"), at(unclear, "a", "mip"), word}, false},
+		"then one that went back":         {[]record{mended, at(live, "a", "mip"), {Tool: pageTool, Action: actionRollback, State: rolledBack, Deploy: "a", Previous: "x"}}, true},
+		"lost twice":                      {[]record{mended, at(live, "a", "mip"), mended}, true},
+	} {
+		if got := lostSince(one.journal, pageTool, "mip"); got != one.lost {
+			t.Errorf("%s: %v", name, got)
+		}
+	}
 }
 
 // Both programs write that a live release has none of its files any more.
