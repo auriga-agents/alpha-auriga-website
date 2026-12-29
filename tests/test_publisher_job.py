@@ -214,6 +214,21 @@ class JobTest(unittest.TestCase):
         with self.assertRaises(ProcessLookupError):
             os.kill(int((self.dir / 'process').read_text()), 0)
 
+    def test_the_publisher_gets_only_the_named_variables(self):
+        self.program('copy/sitepub', '#!/bin/sh\nenv\n')
+        self.data['copy']['digest'] = job.digest(self.data['copy'])
+        self.data['environment'] = {'PATH': '/usr/bin:/bin', 'NAMED': 'yes'}
+        os.environ['AA_FOREIGN'] = 'x'
+        self.addCleanup(os.environ.pop, 'AA_FOREIGN')
+        self.run_pass()
+        self.assertIn('NAMED=yes', self.state['reason'])
+        self.assertNotIn('AA_FOREIGN', self.state['reason'])
+
+    def test_the_state_directory_is_private_with_any_umask(self):
+        self.addCleanup(os.umask, os.umask(stat.S_IWGRP | stat.S_IWOTH))
+        self.run_pass()
+        self.assertEqual(stat.S_IMODE((self.dir / 'job').stat().st_mode), stat.S_IRWXU)
+
     def test_a_changed_copy_never_starts(self):
         def changed(name, change):
             with self.subTest(name=name):
