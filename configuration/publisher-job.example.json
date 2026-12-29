@@ -1,0 +1,65 @@
+{
+  "$schema": "./publisher-job.schema.json",
+  "copy": {
+    "directory": "/private/path/publisher",
+    "program": "sitepub",
+    "configuration": "configuration/publisher.json",
+    "job": "tools/publisher_job.py",
+    "parts": ["sitepub", "configuration", "tools/publisher_job.py", "tools/settings.py"],
+    "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "host": "/private/path/host.json",
+  "arguments": ["watch", "--scope", "mip", "--publish"],
+  "environment": {
+    "HOME": "/path/to/home",
+    "PATH": "/usr/bin:/bin"
+  },
+  "limitSeconds": 3600,
+  "endSeconds": 30,
+  "codes": {
+    "fine": [0],
+    "refused": [1],
+    "busy": [75],
+    "stopped": [3]
+  },
+  "patienceSeconds": {
+    "fine": 600,
+    "refused": 600,
+    "busy": 1800,
+    "stopped": 0,
+    "broken": 0
+  },
+  "texts": {
+    "fine": "Website: Der Seiten-Publisher läuft wieder normal.",
+    "refused": "Website: Der Seiten-Publisher kommt seit mehreren Minuten nicht weiter. Es wurde nichts gesendet, und neue Berichte erscheinen so lange nicht.\n\n{reason}",
+    "busy": "Website: Eine andere Veröffentlichung hält den Seiten-Publisher ungewöhnlich lange auf.\n\n{reason}",
+    "stopped": "Website: Der Seiten-Publisher ist gestoppt. Neue Berichte erscheinen erst wieder, wenn jemand die Ursache geprüft und die Stoppdatei entfernt hat.\n\n{reason}",
+    "broken": "Website: Der Seiten-Publisher ist unerwartet ausgefallen. Neue Berichte erscheinen vorerst nicht.\n\n{reason}"
+  },
+  "reasonLength": 1200,
+  "alarm": {
+    "command": ["/path/to/openclaw", "message", "send", "--channel", "CHANNEL", "--account", "ACCOUNT", "--target", "TARGET", "--message", "{text}"],
+    "environment": {
+      "HOME": "/path/to/home",
+      "PATH": "/path/to/node-installation/bin:/usr/bin:/bin"
+    },
+    "limitSeconds": 120,
+    "retrySeconds": 600
+  },
+  "state": {
+    "directory": "/private/path/publisher-job",
+    "status": "status.json",
+    "lock": "job.lock",
+    "log": "passes.jsonl",
+    "olderLog": "passes.older.jsonl",
+    "logBytes": 1048576
+  },
+  "lateSeconds": 4500,
+  "agent": {
+    "label": "org.example.page-publisher",
+    "interpreter": ["/usr/bin/python3", "-I"],
+    "intervalSeconds": 60,
+    "processType": "Standard",
+    "output": "/private/path/publisher-job/errors.log"
+  }
+}
