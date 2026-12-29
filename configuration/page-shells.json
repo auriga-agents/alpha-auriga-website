@@ -1,19 +1,19 @@
 {
   "$schema": "./page-shells.schema.json",
-  "commit": "bc2bccd497882477e4b2d359e6d943413a67050bc792ea0c8967939dda2b8de8",
+  "commit": "a20be25e9a6fb33a84cb3466f32230c3c4c07b335849117f29f2d78335f03acc",
   "reading": {
-    "/events.html": "4a342335a9276f0c9d565c3dde42fb15b3c6af117093d4cf976ab4638ce222ff",
-    "/development.html": "3036a98826ae47bee442555c65fe3c06c0011eac2c07ec52d2f97e45c997855b",
-    "/meet.html": "7fad590c6516a24e3ef51bf1fdd4320a90c8c8a2f17ad00463588b3b9173ffa9",
-    "/de/events.html": "0d994c349fe72dd412db83293e93da01677ceb807e6ceffdbbcabd574c374d39",
-    "/de/development.html": "4605f0b9355b95d651095b4013ad98b194e7948f4816673c82f6faa52d5e7062",
-    "/de/meet.html": "baeeb35532bac1c909181d7f2f505da4eb021a127b437ac416cff8578484c162"
+    "/events.html": "5120d91a03fee0b87073c6eed1edd933c0625ec3039c3ca78a4b751c26755b2d",
+    "/development.html": "b03faaf84f1eec056a87204410a2c8de4f787f8320c90cce7f450d71a31d1863",
+    "/meet.html": "1d4be03d0affeb7785fc6e323166b07f39be20e28d824ee63e732f2e86ef7177",
+    "/de/events.html": "3789b890bba8522c47b765e2e228aa1e97f4f1dc6a038dfae5bd7bddd48dd539",
+    "/de/development.html": "10c380a9661720b67bfc59de8dc7d383643176882aa82e0e414f9de86b4b5f33",
+    "/de/meet.html": "cf70cdb1715a402cdcf3b4116c63e0cf9c97e432b1e85cfd37ddfcf185ddde66"
   },
   "collection": {
-    "/events.html": "4a342335a9276f0c9d565c3dde42fb15b3c6af117093d4cf976ab4638ce222ff",
-    "/de/events.html": "0d994c349fe72dd412db83293e93da01677ceb807e6ceffdbbcabd574c374d39",
-    "/bibliography.html": "2a736b8389cb7000fd9e2be0be94b481c51299491badd98ef3f799670cf13713",
-    "/de/bibliography.html": "b9dae94d2a164800030134bdafa66f81decc325ef64a9af5248b0aa6b08ef93f"
+    "/events.html": "5120d91a03fee0b87073c6eed1edd933c0625ec3039c3ca78a4b751c26755b2d",
+    "/de/events.html": "3789b890bba8522c47b765e2e228aa1e97f4f1dc6a038dfae5bd7bddd48dd539",
+    "/bibliography.html": "06309a5c801ac42391a124d3b571ebdc1c52ed28451bf14626fd0230789b7520",
+    "/de/bibliography.html": "01f156aa4c0cb8c703ddf8a7fb7e6c28aaad6e1e48f86abb157a637180366fde"
   },
   "scripts": {
     "/auto-lang-redirect.js": "189bcd23e4be74f7eb49d0871d6359c67b32c20e",

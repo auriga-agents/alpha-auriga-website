@@ -853,9 +853,9 @@ COLLECTION_ROOTS = {'/events.html': 'aa-history', '/de/events.html': 'aa-history
                     '/bibliography.html': 'aa-library', '/de/bibliography.html': 'aa-library'}
 # Published inventory SHA-1 of the styles and scripts, as for READING_SCRIPTS.
 COLLECTION_FILES = {
-    '/assets/history.css': 'c7d3408917934c6508dcd1c0e3bc94d8d47f5ca1',
+    '/assets/history.css': 'bcaea21c56e7827d0db566e6a85927fb61bc6934',
     '/assets/history.js': 'a13c84e6ff86cc7407c06835b56813ebf4ad72d6',
-    '/assets/library.css': 'fafbfc00861d354d47041f09543001174819427e',
+    '/assets/library.css': 'c2f5d7675255fe2f8236022627cf76839dadd260',
     '/assets/library.js': '37c3539ad28f8f0fd4f5fb4874ae5dfaa6a8678c',
 }
 # The first release adds these files and replaces exactly these paths.
