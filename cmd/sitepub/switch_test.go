@@ -54,7 +54,7 @@ func TestSwitchGuide(t *testing.T) {
 			for _, part := range []string{"functions", "state"} {
 				config[part] = old[part]
 			}
-			for _, part := range []string{"site", "times"} {
+			for _, part := range []string{"site", "times", "limits"} {
 				config[part] = maps.Clone(w.config[part].(map[string]any))
 				maps.DeleteFunc(config[part].(map[string]any), func(name string, _ any) bool { return old[part].(map[string]any)[name] == nil })
 			}

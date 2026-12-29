@@ -1136,7 +1136,7 @@ func TestOldProgram(t *testing.T) {
 	config["functions"], config["state"] = functions, state
 	known := map[string]any{}
 	check(json.Unmarshal(must(os.ReadFile(filepath.Join(source, "configuration/publisher.json"))), &known))
-	for _, part := range []string{"site", "times"} { // without the settings that came later
+	for _, part := range []string{"site", "times", "limits"} { // without the settings that came later
 		config[part] = maps.Clone(w.config[part].(map[string]any))
 		maps.DeleteFunc(config[part].(map[string]any), func(name string, _ any) bool { return known[part].(map[string]any)[name] == nil })
 	}
