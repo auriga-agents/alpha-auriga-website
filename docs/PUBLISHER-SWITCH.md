@@ -43,7 +43,7 @@ chmod 700 "$STATE"
 chmod 600 "$STATE/journal.jsonl" "$STATE/site.lock" "$STATE/STOP"
 ```
 
-If the first command shows a link (`->`), or another owner, stop here: `state` in the host file must name the directory itself. **Way back:** the rights that the first command has shown; the older programs work with both.
+If the first command shows a link (`->`), or another owner, stop here: `state` in the host file must name the directory itself. The number after the rights must be 1 for each of the three files. With 2 or more the file has another name somewhere (a hard link), and the new programs refuse it: find out who made that name, then make a copy under a temporary name and rename it, for example `cp -p "$STATE/journal.jsonl" "$STATE/journal.copy" && mv "$STATE/journal.copy" "$STATE/journal.jsonl"`. **Way back:** the rights that the first command has shown; the older programs work with both.
 
 ### 2. The host file fits the new programs (reads)
 
@@ -141,7 +141,7 @@ Look at the site first: this is your word that it is good.
 sitepub adopt --live DEPLOY
 ```
 
-Right: one line for each of the four functions, `version` with the package `a432303b…`, then `Accepted: DEPLOY`. It writes `good/DEPLOY.json`, four packages and one line in the journal, and sends nothing. **Way back:** step 6; the state may stay, nobody else reads it. **From here on there is no rollback behind this deploy,** because nobody kept a state of the one before. If the live site had a mistake, the way would be a corrected release. If it answers that the deploy is from before `site.oldestDeploy`, stop: then the wrong site is live.
+Right: one line for each of the four functions, `version` with the package `a432303b…`, then `Accepted: DEPLOY`. It writes `good/DEPLOY.DIGEST.json` (`DIGEST` is the SHA-256 of its content), four packages and one line in the journal, and sends nothing. **Way back:** step 6; the state may stay, nobody else reads it. **From here on there is no rollback behind this deploy,** because nobody kept a state of the one before. If the live site had a mistake, the way would be a corrected release. If it answers that the deploy is from before `site.oldestDeploy`, stop: then the wrong site is live.
 
 ### 8. Check (reads)
 
@@ -170,7 +170,7 @@ Without `--publish`, `watch` changes nothing on the site. But with `STOP` gone, 
 
 ### If a step after 6 ends in the middle
 
-Nothing is lost: every message names its way out, and `sitepub resolve --live DEPLOY` is the one that always works, see "At the keyboard" in `DEPLOYER-DESIGN.md`. It takes further options only when a message names them: `--as-served` if the live deploy is other than planned and good, `--back-despite FUNCTION` if a function is not approved any more or missing before its time, `--mend-journal` for a damaged line of the journal, and `--clock-is-right` for a line with a time in the future.
+Nothing is lost: every message names its way out, and `sitepub resolve --live DEPLOY` is the one that always works, see "At the keyboard" in `DEPLOYER-DESIGN.md`. It takes further options only when a message names them: `--as-served` if the live deploy is other than planned and good, `--back-despite FUNCTION` if a function is not approved any more or missing before its time, `--mend-journal` for a damaged line of the journal, `--new-journal` for a journal that is too large, and `--clock-is-right` for a line with a time in the future.
 
 ### 10. The first new publication: `version` (writes, needs its own approval)
 
