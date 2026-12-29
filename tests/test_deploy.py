@@ -926,7 +926,7 @@ class PlanTest(unittest.TestCase):
                         d.check_state(state, despite, NEW, mode)
                     if tool == 'pageTool':
                         with self.assertRaisesRegex(d.Refusal, 'since a publish of sitepub; resolve it there'):
-                            d.resolve(None, {'state': tmp}, NEW, NEW, False, (), False, False)
+                            d.resolve(None, {'state': tmp}, NEW, NEW, False, (), False, False, False, False)
                     self.entry(state, tool, NEW, 'accepted', 'resolve')
                     d.check_state(state, despite, NEW, mode)
 

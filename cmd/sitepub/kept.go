@@ -136,8 +136,12 @@ func openOwn(dir *os.Root, name string, flags int) (*os.File, error) {
 
 // limited reads a whole file, but not more than the limit for one file.
 func (c *config) limited(file io.Reader, name string) ([]byte, error) {
-	data, err := io.ReadAll(io.LimitReader(file, int64(c.Limits.File)+1))
-	if err == nil && len(data) > c.Limits.File {
+	return upTo(c.Limits.File, file, name)
+}
+
+func upTo(limit int, file io.Reader, name string) ([]byte, error) {
+	data, err := io.ReadAll(io.LimitReader(file, int64(limit)+1))
+	if err == nil && len(data) > limit {
 		err = refuse("%s is too large", name)
 	}
 	return data, err
@@ -199,6 +203,10 @@ func (c *config) ownDirectory(name string) (*os.Root, error) {
 
 // readOwn reads a file that the program has written: no link, only of the owner, and readable for nobody else.
 func (c *config) readOwn(directory, name string) ([]byte, error) {
+	return c.readOwnUpTo(c.Limits.File, directory, name)
+}
+
+func (c *config) readOwnUpTo(limit int, directory, name string) ([]byte, error) {
 	dir, err := c.ownDirectory(directory)
 	if err != nil {
 		return nil, err
@@ -209,7 +217,7 @@ func (c *config) readOwn(directory, name string) ([]byte, error) {
 		return nil, err
 	}
 	defer file.Close()
-	return c.limited(file, name)
+	return upTo(limit, file, name)
 }
 
 func syncDirectory(dir *os.Root) error {

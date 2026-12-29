@@ -18,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The table "States of the journal" in DEPLOYER-DESIGN.md, for both programs on one server and one journal: every
@@ -63,6 +64,25 @@ type stateWorld struct {
 }
 
 // journalLines reads the journal without the code under test, and without the first line, with the state of the first deploy.
+// shrunk makes the limits of the files smaller in some tests: a full journal of the real size takes long.
+const shrunk = 64
+
+// fillTo adds drafts to the journal until it has this size.
+func (w *world) fillTo(size int) {
+	w.set("limits", "file", settings.Limits.File/shrunk)
+	w.set("limits", "journal", settings.Limits.Journal/shrunk)
+	data, _ := os.ReadFile(w.state(settings.State.Journal))
+	line := record{Time: time.Now().UTC(), Tool: pageTool, Action: actionDraft, State: created, Previous: first}
+	line.Note = strings.Repeat("x", 1000)
+	long := append(must(json.Marshal(line)), '\n')
+	for len(data)+2*len(long) < size {
+		data = append(data, long...)
+	}
+	line.Note = ""
+	line.Note = strings.Repeat("x", size-len(data)-len(must(json.Marshal(line)))-1-len(`,"note":""`))
+	w.own(settings.State.Journal, append(append(data, must(json.Marshal(line))...), '\n'))
+}
+
 func (w *stateWorld) journalLines() (lines []map[string]any) {
 	data, _ := os.ReadFile(filepath.Join(w.dir, "state", settings.State.Journal))
 	for i, line := range bytes.Split(bytes.TrimSpace(data), []byte("\n")) {
@@ -411,6 +431,7 @@ type moment struct {
 	writes  bool
 	entries int  // lines in the journal when it arrives
 	open    bool // an entry has no result yet
+	earlier int  // so often the same request came before in this run
 }
 
 func (w *stateWorld) moments(tool string, args []string) (all []moment) {
@@ -421,13 +442,22 @@ func (w *stateWorld) moments(tool string, args []string) (all []moment) {
 			last := lines[len(lines)-1]["state"]
 			open = last == "started" || last == "created"
 		}
-		all = append(all, moment{r.Method + " " + r.URL.Path, r.Method != http.MethodGet, bytes.Count(data, []byte("\n")), open})
+		one := moment{request: requestOf(r), writes: r.Method != http.MethodGet, entries: bytes.Count(data, []byte("\n")), open: open}
+		for _, m := range all {
+			if m.request == one.request {
+				one.earlier++
+			}
+		}
+		all = append(all, one)
 		return false
 	}
 	w.start(tool, args, false)
 	w.netlify.hook = nil
 	return all
 }
+
+// requestOf says what a request is: its number would depend on everything that came before it.
+func requestOf(r *http.Request) string { return r.Method + " " + r.URL.Path }
 
 // strike starts a command and lets a fault hit one of its requests, or none if it has fewer. counts says which requests
 // count. later is the effect that is still to come.
@@ -497,11 +527,25 @@ func (w *stateWorld) heal() {
 	w.netlify.damage, w.netlify.complete = "", false
 }
 
-func (w *stateWorld) hit(s scenario, args []string, at int, f fault) {
+// hit lets a fault hit the request at this place of the undisturbed run, for example the first upload of a function in
+// production. Until then the run has to be the same.
+func (w *stateWorld) hit(s scenario, args []string, all []moment, at int, f fault) {
 	w.t.Helper()
-	hit, later, code, out := w.strike(s.tool, args, at, f, func(*http.Request) bool { return true })
-	if !hit {
-		w.t.Fatalf("%s: the run ended before the request: %d %s", w.name, code, out)
+	var began, want []string
+	for _, m := range all[:at+1] {
+		want = append(want, m.request)
+	}
+	reached := false
+	hit, later, code, out := w.strike(s.tool, args, all[at].earlier, f, func(r *http.Request) bool {
+		request := requestOf(r)
+		if !reached {
+			began = append(began, request)
+		}
+		reached = reached || request == all[at].request && slices.Equal(began, want)
+		return request == all[at].request
+	})
+	if !hit || !slices.Equal(began, want) {
+		w.t.Fatalf("%s: the run began in another way, hit %v, exit code %d\nrequests: %q\ninstead of: %q\n%s\njournal: %v", w.name, hit, code, began, want, out, w.journalLines())
 	}
 	stopped := w.stopFile() != ""
 	if code, out := w.step(pageTool, "check"); code == 0 && w.wrong() {
@@ -559,7 +603,7 @@ func TestStates(t *testing.T) {
 					t.Run(fmt.Sprintf("%d %s", at, f.name), func(t *testing.T) {
 						t.Parallel()
 						w, args := newStateWorld(t, s, fmt.Sprintf("%d %s: %s", at, m.request, f.name))
-						w.hit(s, args, at, f)
+						w.hit(s, args, all, at, f)
 					})
 				}
 			}

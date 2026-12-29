@@ -184,7 +184,7 @@ func TestStateFilesArePrivate(t *testing.T) {
 			check(syscall.Mkfifo(w.state(journal), 0o600))
 		}, journal + " must be"},
 		"journal is a directory": {func(w *rulesWorld) { check(os.Remove(w.state(journal))); check(os.Mkdir(w.state(journal), 0o600)) }, journal + " must be"},
-		"journal is too large":   {func(w *rulesWorld) { w.set("limits", "file", 500) }, journal + " is too large"},
+		"journal is too large":   {func(w *rulesWorld) { w.fillTo(settings.Limits.Journal/shrunk + 1) }, "resolve --live DEPLOY --new-journal"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := newRulesWorld(t)

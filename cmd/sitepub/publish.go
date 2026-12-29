@@ -85,6 +85,17 @@ func (a *app) readState(name string) ([]byte, error) {
 	return a.config.limited(file, name)
 }
 
+// journalBytes reads the whole journal. Its size is checked only once, at the start, see measure: a run that has begun may
+// always write how it ends.
+func (a *app) journalBytes() ([]byte, error) {
+	file, err := a.config.openState(a.config.State.Journal, os.O_RDONLY)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	return io.ReadAll(file)
+}
+
 // appendLine adds a line to the journal, as a whole or not at all. A last line without its end was never written: every step
 // comes only after its line is on the disk. The caller holds the site lock.
 func (a *app) appendLine(line []byte) error {
@@ -94,7 +105,7 @@ func (a *app) appendLine(line []byte) error {
 		return err
 	}
 	defer file.Close()
-	data, err := a.config.limited(file, a.config.State.Journal)
+	data, err := io.ReadAll(file)
 	if err != nil {
 		return err
 	}
@@ -120,7 +131,7 @@ func (a *app) journal() ([]record, error) {
 	if a.held != nil {
 		return slices.Clone(a.held.records), nil
 	}
-	data, err := a.readState(a.config.State.Journal)
+	data, err := a.journalBytes()
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
 	}
@@ -816,7 +827,7 @@ func (a *app) rollback() error {
 }
 
 // A word has the options of resolve.
-type word struct{ asServed, mends, clock bool }
+type word struct{ asServed, mends, anew, clock bool }
 
 // resolve closes what is open or in doubt with the word of a person, who names the live deploy after looking at the
 // site. It is the way out that always works, so it refuses only what is wrong with the live deploy itself. It sends nothing
@@ -930,8 +941,8 @@ func (a *app) resolve(named string, options word) error {
 			}
 		}
 	}
-	if a.mends() {
-		words, err := a.setAsideForMending()
+	if a.mends() || a.held.anew {
+		words, err := a.setAsideJournal()
 		if err != nil {
 			return err
 		}
@@ -963,7 +974,7 @@ func (a *app) resolve(named string, options word) error {
 		err = a.acceptLine(one, word)
 	}
 	if err == nil {
-		err = a.endDraft(current)
+		err = a.endDraft(current, closes)
 	}
 	if err != nil {
 		return err
@@ -1017,8 +1028,8 @@ func (a *app) readBack(base string, files map[string]string, all inventory) erro
 // readPages checks the content of served pages.
 func (a *app) readPages(base string, pages map[string]string, all inventory) error {
 	links := map[string]bool{}
-	for name, html := range pages {
-		s := a.config.scopeOf(name)
+	for _, name := range slices.Sorted(maps.Keys(pages)) { // always in the same order
+		html, s := pages[name], a.config.scopeOf(name)
 		if err := a.config.checkLinks(html, name, all, s != nil); err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
@@ -1053,7 +1064,7 @@ func (a *app) readPages(base string, pages map[string]string, all inventory) err
 			}
 		}
 	}
-	for link := range links {
+	for _, link := range slices.Sorted(maps.Keys(links)) {
 		if _, done := pages[link]; done {
 			continue
 		}
@@ -1153,6 +1164,9 @@ func (a *app) watch(name string, send bool) error {
 		return err
 	}
 	a.auto = true
+	if _, err := a.measure(false); err != nil {
+		return err
+	}
 	report := alarmed
 	if send {
 		report = a.alarm

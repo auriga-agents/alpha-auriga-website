@@ -11,7 +11,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -48,11 +50,15 @@ func TestSameStates(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "journals.json")
 	check(os.WriteFile(file, must(json.Marshal(journals)), 0o600))
 	python := exec.Command("python3", "-B", "-c", `import json, sys; sys.path.insert(0, sys.argv[1]); from tools import deploy
+journals = json.load(open(sys.argv[2]))
+left = [[int(line) for line in deploy.what_counts(journal, [str(number).encode() for number in range(len(journal))])] for journal in journals]
 names = 'tool', 'action', 'state', 'deploy', 'previous', 'fingerprint', 'good', 'manifest', 'settings', 'despite'
-print(json.dumps([['|'.join([*(entry.get(name) or '' for name in names), 'inferred' if entry.get('inferred') else '', ' '.join(f'{name}={digest}' for name, digest in sorted((entry.get('files') or {}).items()))]) for entry in deploy.operations(journal)] for journal in json.load(open(sys.argv[2]))]))`, must(filepath.Abs("../..")), file)
+print(json.dumps([left, [['|'.join([*(entry.get(name) or '' for name in names), 'inferred' if entry.get('inferred') else '', ' '.join(f'{name}={digest}' for name, digest in sorted((entry.get('files') or {}).items()))]) for entry in deploy.operations(journal)] for journal in journals]]))`, must(filepath.Abs("../..")), file)
 	python.Stderr = os.Stderr
+	var left [][]int
 	var theirs [][]string
-	check(json.Unmarshal(must(python.Output()), &theirs))
+	check(json.Unmarshal(must(python.Output()), &[]any{&left, &theirs}))
+	shorter := 0
 	for i, journal := range journals {
 		ours := []string{}
 		for _, r := range operations(journal) {
@@ -65,6 +71,32 @@ print(json.dumps([['|'.join([*(entry.get(name) or '' for name in names), 'inferr
 		if !slices.Equal(ours, theirs[i]) {
 			t.Fatalf("%+v\nsitepub:         %q\ntools/deploy.py: %q", journal, ours, theirs[i])
 		}
+		// A new journal has the same lines in both, and says the same as the old one.
+		var lines [][]byte
+		for number := range journal {
+			lines = append(lines, []byte(strconv.Itoa(number)))
+		}
+		var numbers []int
+		var counts []record
+		steps := 0
+		for _, line := range whatCounts(journal, lines) {
+			number := must(strconv.Atoi(string(line)))
+			numbers, counts = append(numbers, number), append(counts, journal[number])
+		}
+		for _, r := range journal {
+			if r.Action != actionDraft {
+				steps++
+			}
+		}
+		if steps > len(numbers) {
+			shorter++
+		}
+		if !slices.Equal(numbers, left[i]) || steps < len(numbers) || !reflect.DeepEqual(operations(counts), operations(journal)) {
+			t.Fatalf("%+v\nsitepub:         %v\ntools/deploy.py: %v", journal, numbers, left[i])
+		}
+	}
+	if shorter == 0 {
+		t.Error("no journal has a step that its next line overtakes")
 	}
 }
 

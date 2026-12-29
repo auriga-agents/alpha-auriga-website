@@ -1,5 +1,5 @@
 {
- "about": "Changes of \"functions\" in configuration/publisher.json. Both programs have to refuse the same ones when they start, with this text: cmd/sitepub (TestRulesOfTheConfiguration) and tools/deploy.py (tests/test_kept.py) read this file. An empty reason: it is right.",
+ "about": "Changes of \"functions\" and \"limits\" in configuration/publisher.json. Both programs have to refuse the same ones when they start, with this text: cmd/sitepub (TestRulesOfTheConfiguration) and tools/deploy.py (tests/test_kept.py) read this file. An empty reason: it is right.",
  "approved": {
   "taker": [
    {
@@ -724,6 +724,39 @@
      "2027-02-30T00:00:00Z"
     ]
    ]
+  },
+  {
+   "name": "A1: no more than a file",
+   "reason": "limits.journal must be larger than limits.file, and limits.journalShare less than 100",
+   "set": [],
+   "limits": {
+    "journal": 33554432
+   }
+  },
+  {
+   "name": "A1: the whole journal",
+   "reason": "limits.journal must be larger than limits.file, and limits.journalShare less than 100",
+   "set": [],
+   "limits": {
+    "journalShare": 100
+   }
+  },
+  {
+   "name": "A1: right",
+   "reason": "",
+   "set": [],
+   "limits": {
+    "journal": 33554433,
+    "journalShare": 99
+   }
+  },
+  {
+   "name": "A1: no share",
+   "reason": "Too small",
+   "set": [],
+   "limits": {
+    "journalShare": 0
+   }
   },
   {
    "name": "unknown runtime",

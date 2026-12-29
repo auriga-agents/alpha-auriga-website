@@ -32,7 +32,7 @@ func (w *stateWorld) leadOut(context string) {
 	}
 	live, requests := w.netlify.live, len(w.writes())
 	tool, options, excused := pageTool, []string{"--as-served"}, ""
-	for range 6 {
+	for range 7 {
 		code, out := say(tool, append([]string{"resolve", "--live", live}, options...)...)
 		if code != 0 { // the person adds the option that the message names, and nothing else
 			if named := regexp.MustCompile(`resolve --live DEPLOY (--[a-z-]+)`).FindStringSubmatch(out); named != nil && !slices.Contains(options, named[1]) {
@@ -96,6 +96,12 @@ var damages = map[string]func(w *stateWorld){
 	"line in the future": func(w *stateWorld) {
 		w.line(record{Time: time.Now().Add(48 * time.Hour), Tool: overlayTool, Action: actionDraft, State: started})
 	},
+	"journal is too large": (*stateWorld).fill,
+	"both lines, and too large": func(w *stateWorld) {
+		w.line(record{Time: time.Now().Add(48 * time.Hour), Tool: pageTool, Action: actionDraft, State: started})
+		w.breakMiddle()
+		w.fill()
+	},
 	"both lines": func(w *stateWorld) {
 		w.line(record{Time: time.Now().Add(48 * time.Hour), Tool: pageTool, Action: actionDraft, State: started})
 		w.breakMiddle()
@@ -110,6 +116,9 @@ func (w *stateWorld) another() {
 	d.Files["/search.json"], w.netlify.bytes[fileDigest(data)] = fileDigest(data), data
 	w.netlify.deploys[w.netlify.live] = &d
 }
+
+// fill adds drafts to the journal until it is too large.
+func (w *stateWorld) fill() { w.fillTo(settings.Limits.Journal / shrunk * 11 / 10) }
 
 // breakMiddle damages the line in the middle of the journal, if there is one.
 func (w *stateWorld) breakMiddle() {

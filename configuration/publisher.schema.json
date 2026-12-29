@@ -1441,6 +1441,16 @@
           "type": "integer",
           "minimum": 1
         },
+        "journal": {
+          "description": "Bytes of the journal, more than of one file. At this size, only resolve --new-journal goes on",
+          "type": "integer",
+          "minimum": 1
+        },
+        "journalShare": {
+          "description": "From so many percent of this size on, both programs say that the journal will be full, less than 100",
+          "type": "integer",
+          "minimum": 1
+        },
         "listPage": {
           "description": "Records per request of a file list",
           "type": "integer",
@@ -1459,6 +1469,8 @@
       },
       "required": [
         "file",
+        "journal",
+        "journalShare",
         "listPage",
         "path",
         "message"

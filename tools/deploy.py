@@ -288,7 +288,7 @@ def append(state, line):
     handle = open_state(state, SETTINGS['state']['journal'], os.O_CREAT | os.O_APPEND | os.O_RDWR)
     try:
         with os.fdopen(handle, 'rb', closefd=False) as file:
-            data = kept.limited(file, SETTINGS['state']['journal'], SETTINGS['limits']['file'])
+            data = file.read()
         whole = data.rfind(b'\n') + 1
         if whole < len(data):  # it was never written: every step comes only after its line is on the disk
             os.ftruncate(handle, whole)
@@ -358,13 +358,53 @@ def recorded(state, action, **fields):
     entry.note({'publish': 'live', 'rollback': 'rolled-back', 'draft': 'done'}[action])
 
 
+def measure(state, anew=False):
+    """Look at the size of the journal, once at the start: a run that has begun may always write how it ends.
+
+    Returns whether a new journal makes sense, if a person wants one.
+    """
+    size, limits = 0, SETTINGS['limits']
+    try:
+        handle = open_state(state, SETTINGS['state']['journal'], os.O_RDONLY)
+    except FileNotFoundError:
+        pass
+    else:
+        size = os.fstat(handle).st_size
+        os.close(handle)
+    limit = limits['journal']
+    early = size * kept.PERCENT < limit * limits['journalShare']
+    if early and anew:
+        print('--new-journal was not needed', file=sys.stderr)
+    elif not early and not anew:
+        require(size <= limit, f'the journal has {size} bytes, and {limit} are possible; look at the site, then use resolve --live DEPLOY --new-journal')
+        print(f'The journal has {size} of {limit} bytes; before it is full, look at the site and use resolve --live DEPLOY --new-journal', file=sys.stderr)
+    return anew and not early
+
+
+def what_counts(entries, lines):
+    """The lines of a new journal: without drafts, and without a step whose next line says what became of it.
+
+    It takes nothing else away, and says the same as the old one.
+    """
+    steps = [(entry, line) for entry, line in zip(entries, lines, strict=True) if entry['action'] != 'draft']
+    left = [step for i, step in enumerate(steps) if i + 1 == len(steps) or not overtaken(step[0], steps[i + 1][0])]
+    if operations([entry for entry, _line in left]) != operations([entry for entry, _line in steps]):
+        left = steps
+    return [line for _entry, line in left]
+
+
+def overtaken(entry, after):
+    return (entry['state'] in IN_DOUBT and all(after.get(name) == entry.get(name) for name in ('tool', 'action', 'previous')) and
+            after['state'] != 'started' and entry.get('deploy') in (None, '', after.get('deploy')))
+
+
 def journal_bytes(state):
     try:
         handle = open_state(state, SETTINGS['state']['journal'], os.O_RDONLY)
     except FileNotFoundError:
         return b''
     with os.fdopen(handle, 'rb') as file:
-        return kept.limited(file, SETTINGS['state']['journal'], SETTINGS['limits']['file'])
+        return file.read()
 
 
 def read_journal(data):
@@ -656,13 +696,18 @@ def compare_clock(api):
     require(abs(api.ahead) <= wait('clockDifference'), f'the clock of this computer differs by {round(abs(api.ahead or 0))}s from the one of Netlify; correct the clock')
 
 
-def mend(known, old, lost):
-    """Put aside the old journal and the states that no line names any more. Returns the words for the new line.
+def put_aside(known, old, lost, still):
+    """Put aside the old journal and, after a damage, the states that no line names any more. Returns the words for the new line.
+
+    still has the lines of a journal that begins anew.
 
     First a person hears the names and the times, and then the states are moved.
     """
-    place, names, moved = known.set_aside_for_mending(old)
-    words = f'{damaged_lines(lost)}; the whole old journal is {place}'
+    size, limit = len(b'\n'.join(still or ())), SETTINGS['limits']['journal']
+    require(size <= limit, f'the lines that still count have {size} bytes, and {limit} are possible, so the old journal stays; raise limits.journal in the configuration')
+    place, names, moved = known.set_aside_journal(old, bool(lost))
+    words = '; '.join([*([damaged_lines(lost)] if lost else []), *(['the journal begins anew with the lines that still count'] if still is not None else []),
+                       f'the whole old journal is {place}'])
     print(words, file=sys.stderr, flush=True)
     said = None
     for name, function, until in moved:
@@ -677,7 +722,7 @@ def mend(known, old, lost):
     return words
 
 
-def read_again(host, data, live):
+def read_again(host, data, live, closes):
     """Read a new journal as the next run would, with the states that it names."""
     entries, _lines, lost = read_journal(data)
     require(not lost, damaged_lines(lost or [0]))
@@ -685,11 +730,11 @@ def read_again(host, data, live):
     known.sound()
     require(live in known.kept, f'no kept state of deploy {live}')
     known.check_clock()
-    for tool in (SETTINGS['state']['pageTool'], SETTINGS['state']['overlayTool']):
+    for tool in (SETTINGS['state']['pageTool'], SETTINGS['state']['overlayTool']) if closes else ():  # otherwise the other one still has to
         require(not open_entry(entries, tool) and not doubtful(entries, tool), f'an entry of {tool} is open or in doubt')
 
 
-def resolve(api, host, live, named, as_served, despite, mends, clock):
+def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew):
     """Close what is open or in doubt with the word of a person, who names the live deploy after looking at the site.
 
     It is the way out that always works, so it refuses only what is wrong with the live deploy itself. The live deploy has a
@@ -717,7 +762,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock):
     closes = bool(theirs and live in known.kept or lost)
     if not mine and not closes:
         require(not theirs, f'The site is in doubt since a {theirs and theirs["action"]} of {theirs and theirs["tool"]}; resolve it there')
-        require(as_served or despite or mends or clock, 'Nothing is open or in doubt')
+        require(as_served or despite or mends or clock or full, 'Nothing is open or in doubt')
     for entry in (mine, theirs if closes else None):
         if entry and entry['state'] in OPEN and live == entry.get('deploy' if entry['action'] == 'rollback' else 'previous'):
             wait_for_effect(entry)
@@ -762,8 +807,8 @@ def resolve(api, host, live, named, as_served, despite, mends, clock):
     now = published(api)
     require(now == live, f'{live} was live, and now {now} is; look at the site again')
     known.save_live_packages(accepted['functions'])
-    if lost:
-        text = f'{text}; {mend(known, old, lost)}'
+    if lost or anew:
+        text = f'{text}; {put_aside(known, old, lost, what_counts(entries, lines) if anew else None)}'
     for tool, file, reason in known.wrong:
         if tool == other and not closes:
             print(f'Not touched, because {tool} still has to close its release: {reason}', file=sys.stderr)
@@ -778,10 +823,12 @@ def resolve(api, host, live, named, as_served, despite, mends, clock):
             print(f'The file is now {state / place}', file=sys.stderr)
     good = known.lines[live]['good'] if last and not difference else known.save_good(accepted)
     fields = {'deploy': live, 'good': good, 'manifest': kept.manifest(accepted), 'settings': kept.settings_digest(accepted['functions']), **fields, 'note': text}
-    if lost:  # the new journal takes the place of the damaged one, as a whole
-        new = b''.join(line + b'\n' for line in (*lines, encoded(new_line('resolve', 'accepted', **fields))))
+    if lost or anew:  # the new journal takes the place of the old one, as a whole
+        last = new_line('resolve', 'accepted', **fields)
+        entries, lines = [*entries, last], [*lines, encoded(last)]
+        new = b''.join(line + b'\n' for line in (what_counts(entries, lines) if anew else lines))
         try:
-            read_again(host, new, live)
+            read_again(host, new, live, closes)
         except (Refusal, LookupError, ValueError, TypeError) as error:
             raise Refusal(f'the next run could not use the new journal ({error}), so the old one stays') from None
         replace_file(state, names['journal'], new)
@@ -1577,6 +1624,7 @@ def parse_args(argv=None):
     accept.add_argument('--back-despite', metavar='FUNCTION', action='append', default=[],
                         help='this function may be live although it is not approved any more, or missing before its time; can be repeated')
     accept.add_argument('--mend-journal', action='store_true', help='go on without the damaged lines of the journal; the old one is kept')
+    accept.add_argument('--new-journal', action='store_true', help='begin a new journal with the lines that still count, because this one is too large; the old one is kept')
     accept.add_argument('--clock-is-right', action='store_true', help='a line of the journal has a time in the future, and the clock is right now')
     accept.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
     for name in ('draft', 'publish', 'rollback'):
@@ -1589,11 +1637,11 @@ def parse_args(argv=None):
     return args
 
 
-def change(api, args, host):
+def change(api, args, host, anew):
     """Run a command that changes the site. The caller holds the site lock."""
     state, live = Path(host['state']), published(api)
     if args.mode == 'resolve':
-        return resolve(api, host, live, args.live, args.as_served, args.back_despite, args.mend_journal, args.clock_is_right)
+        return resolve(api, host, live, args.live, args.as_served, args.back_despite, args.mend_journal, args.clock_is_right, args.new_journal, anew)
     if args.mode == 'rollback':
         if settle_rollback(api, host, live):
             tidy(host, live)
@@ -1644,6 +1692,7 @@ def main():
     host = host_file(args.host)
     state = Path(host['state'])
     api = Netlify(args.mode, host['secret'])
+    anew = measure(state, args.mode == 'resolve' and args.new_journal)
     if args.mode == 'plan':
         check_state(state, True, published(api), args.mode)
         result = plan(api, knowledge(host), args.source, args.overlay, args.for_publish, args.expect)[0]
@@ -1651,7 +1700,7 @@ def main():
         if args.mode == 'rollback':
             check_journal(state)
         with site_lock(state):
-            result = change(api, args, host)
+            result = change(api, args, host, anew)
     print(json.dumps(result, indent=2, sort_keys=True))
 
 

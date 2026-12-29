@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -335,23 +336,54 @@ func TestClockIsRight(t *testing.T) {
 	}
 }
 
-// It does not matter which line is damaged: releases of both programs, one on top of the other, and the first line, too.
+// It does not matter which line is damaged: releases of both programs, one on top of the other, and the first line, too. The
+// same after a release that a person accepted as it is served, after a rollback, and with two states of the same deploy.
 func TestAnyDamagedLine(t *testing.T) {
-	begin := func(t *testing.T, name string) *stateWorld {
-		w, args := newStateWorld(t, scenario{name: "any line", tool: pageTool, prepare: secondRelease}, name)
-		w.mustRun(overlayTool, w.publishOverlay()...)
-		w.mustRun(pageTool, args...)
-		w.mustRun(overlayTool, w.publishOverlay()...)
-		w.calm()
-		return w
+	asServed := func(w *stateWorld, tool string) {
+		w.another()
+		w.mustRun(tool, "resolve", "--live", w.netlify.live, "--as-served")
 	}
-	for number := range len(begin(t, "count").records()) {
-		t.Run(fmt.Sprint(number+1), func(t *testing.T) {
-			t.Parallel()
-			w := begin(t, fmt.Sprint("line ", number+1))
-			w.breakLine(number + 1)
-			w.leadOut(w.name)
-		})
+	for name, history := range map[string]func(w *stateWorld, args []string){
+		"releases": func(w *stateWorld, args []string) {
+			w.mustRun(overlayTool, w.publishOverlay()...)
+			w.mustRun(pageTool, args...)
+			w.mustRun(overlayTool, w.publishOverlay()...)
+		},
+		"as served": func(w *stateWorld, args []string) {
+			w.mustRun(pageTool, args...)
+			asServed(w, pageTool)
+			w.mustRun(overlayTool, w.publishOverlay()...)
+		},
+		"rollback": func(w *stateWorld, args []string) {
+			w.mustRun(pageTool, args...)
+			w.mustRun(pageTool, "rollback")
+			w.lift()
+			before := w.netlify.live
+			w.mustRun(overlayTool, w.publishOverlay()...)
+			w.mustRun(overlayTool, "rollback", "--expect", w.netlify.live, "--to", before)
+		},
+		"accepted twice": func(w *stateWorld, args []string) {
+			w.mustRun(overlayTool, w.publishOverlay()...)
+			asServed(w, pageTool)
+			w.netlify.deploys[w.netlify.live].Files["/another.html"] = fileDigest([]byte("Not planned"))
+			w.mustRun(overlayTool, "resolve", "--live", w.netlify.live, "--as-served")
+			w.mustRun(pageTool, args...)
+		},
+	} {
+		begin := func(t *testing.T, context string) *stateWorld {
+			w, args := newStateWorld(t, scenario{name: "any line, " + name, tool: pageTool, prepare: secondRelease}, context)
+			history(w, args)
+			w.calm()
+			return w
+		}
+		for number := range len(begin(t, "count").records()) {
+			t.Run(fmt.Sprint(name, " ", number+1), func(t *testing.T) {
+				t.Parallel()
+				w := begin(t, fmt.Sprint("line ", number+1))
+				w.breakLine(number + 1)
+				w.leadOut(w.name)
+			})
+		}
 	}
 }
 
@@ -505,7 +537,7 @@ func TestNewJournalIsReadBefore(t *testing.T) {
 		data := damage(w)
 		a := &app{config: must(loadWorld(w.world)), out: io.Discard, netlify: &netlify{}}
 		a.netlify.config = a.config
-		if err := a.readAgain(data, first); (err == nil) != (name == "right") {
+		if err := a.readAgain(data, first, true); (err == nil) != (name == "right") {
 			t.Errorf("%s: %v", name, err)
 		}
 		file := filepath.Join(w.dir, "new journal")
@@ -513,7 +545,7 @@ func TestNewJournalIsReadBefore(t *testing.T) {
 		out := string(python(t, fmt.Sprintf(`import json; from tools import deploy; from pathlib import Path
 deploy.SETTINGS.update(json.loads(Path(%q).read_text()))
 try:
-    deploy.read_again(json.loads(Path(%q).read_text()), Path(%q).read_bytes(), %q)
+    deploy.read_again(json.loads(Path(%q).read_text()), Path(%q).read_bytes(), %q, True)
     print('right')
 except deploy.Refusal as error:
     print(error)`, w.written("publisher.json"), w.written("host.json"), file, first)))
@@ -527,7 +559,7 @@ except deploy.Refusal as error:
 	a.netlify.config = a.config
 	before := good(w)
 	a.held = &draft{old: before, lines: [][]byte{[]byte("x")}, lost: []int{1}}
-	if err := a.endDraft(first); err == nil || !bytes.Equal(before, good(w)) {
+	if err := a.endDraft(first, true); err == nil || !bytes.Equal(before, good(w)) {
 		t.Errorf("%v %s", err, good(w))
 	}
 }
@@ -603,10 +635,167 @@ func TestInferredReleaseHasNoContent(t *testing.T) {
 				w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: later})
 				o.expects(0, "ccepted", tool, "resolve", "--live", own)
 				w.sound("accepted again")
+				for _, r := range operations(w.records()) {
+					if r.Deploy == own && r.Files[strings.TrimPrefix(name, "/")] == "" && r.Files[name] == "" {
+						t.Errorf("a file of it has no digest: %v", r.Files)
+					}
+				}
 				if out := w.expect(0, "are correct", "check"); strings.Contains(out, "is not known") {
 					t.Errorf("its content is known now: %s", out)
 				}
 			})
 		})
 	}
+}
+
+// The journal has a limit of its own. From a share of it on both programs say so, and at the limit no command goes on except
+// the one that begins a new journal: with the lines that still count, and the whole old one stays in set-aside.
+func TestJournalIsFull(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		limit, anew := settings.Limits.Journal/shrunk, func(w *rulesWorld) []string { return []string{"resolve", "--live", w.netlify.live, "--new-journal"} }
+		begin := func(size int) (*rulesWorld, *stateWorld) {
+			w := newRulesWorld(t)
+			o := w.asOverlay("full")
+			w.releasedBy(o, overlayTool)
+			w.releasedBy(o, pageTool)
+			w.fillTo(size)
+			return w, o
+		}
+		share := limit / 100 * settings.Limits.JournalShare
+		full := fmt.Sprintf("of %d bytes", limit)
+		for size, says := range map[int]bool{share - 5000: false, share + 5000: true, limit: true} {
+			w, o := begin(size)
+			for program, args := range map[string][]string{pageTool + " check": {"check"}, pageTool + " watch": {"watch", "--scope", "mip"}, overlayTool + " plan": {"plan", "--source", "live"}} {
+				program, _, _ = strings.Cut(program, " ")
+				if code, out := o.start(program, args, false); code != 0 || says != (strings.Contains(out, full) && strings.Contains(out, "resolve --live DEPLOY --new-journal")) {
+					t.Errorf("%d bytes, %s %v: %d %s", size, program, args, code, out)
+				}
+			}
+			if !says {
+				old := len(w.records())
+				o.expects(0, "--new-journal was not needed", tool, anew(w)...)
+				if len(w.records()) != old+1 || len(w.names(settings.State.WrongStates)) > 0 {
+					t.Error("a new journal without a reason")
+				}
+			}
+		}
+		w, o := begin(limit + 1)
+		w.refusedEverywhere(o, fmt.Sprintf("the journal has %d bytes, and %d are possible", limit+1, limit), "resolve --live DEPLOY --new-journal")
+		old, before := must(os.ReadFile(w.state(settings.State.Journal))), w.records()
+		o.expects(0, settings.State.WrongStates+"/"+settings.State.Journal+".1", tool, anew(w)...)
+		if !bytes.Equal(old, must(os.ReadFile(w.state(settings.State.WrongStates+"/"+settings.State.Journal+".1")))) || len(w.names(settings.State.WrongStates)) != 1 {
+			t.Errorf("set aside: %v", w.names(settings.State.WrongStates))
+		}
+		now := w.records()
+		for _, r := range now {
+			if r.Action == actionDraft || r.inDoubt() {
+				t.Errorf("not needed: %+v", r)
+			}
+		}
+		if left := len(now) - 1; left >= len(before) || !reflect.DeepEqual(operations(before), operations(now[:left])) || !reflect.DeepEqual(goodLines(before), goodLines(now[:left])) {
+			t.Errorf("the new journal says something else: %+v", now)
+		}
+		if last := now[len(now)-1]; last.State != accepted || last.Tool != tool || !strings.Contains(last.Note, settings.State.WrongStates+"/"+settings.State.Journal+".1") {
+			t.Errorf("journal %+v", last)
+		}
+		w.sound("new journal")
+		w.expect(0, "Fingerprint", general...)
+		o.expects(0, "planSha256", overlayTool, "plan", "--source", "live")
+		w.releasedBy(o, overlayTool)
+		w.releasedBy(o, pageTool)
+		w.expect(0, "Live again", "rollback")
+
+		// With a damaged line both options are needed. Open entries stay open, if this program cannot close them.
+		w, o = begin(limit + 1)
+		w.breakLine(len(w.records()) - 1)
+		o.expects(1, "resolve --live DEPLOY --new-journal", tool, "resolve", "--live", w.netlify.live, "--mend-journal")
+		o.expects(1, "resolve --live DEPLOY --mend-journal", tool, anew(w)...)
+		o.expects(0, "ccepted", tool, append(anew(w), "--mend-journal")...)
+		w.sound("mended and new")
+
+		// If the lines that still count are too many, only a person can give the journal more room.
+		w, o = begin(limit + limit/10)
+		lines := bytes.SplitAfter(must(os.ReadFile(w.state(settings.State.Journal))), []byte("\n"))
+		lines = lines[:len(lines)-1]
+		for i, line := range lines {
+			if bytes.Contains(line, []byte(`"action":"draft"`)) {
+				lines[i] = bytes.Replace(bytes.Replace(line, []byte(`"action":"draft"`), []byte(`"action":"publish"`), 1), []byte(`"state":"created"`), []byte(`"state":"abandoned"`), 1)
+			}
+		}
+		w.own(settings.State.Journal, append(bytes.Join(lines, nil), '\n'))
+		old = must(os.ReadFile(w.state(settings.State.Journal)))
+		o.expects(1, "limits.journal", tool, anew(w)...)
+		if !bytes.Equal(old, must(os.ReadFile(w.state(settings.State.Journal)))) {
+			t.Error("the journal has changed")
+		}
+		w.set("limits", "journal", 2*limit)
+		o.expects(0, "ccepted", tool, "resolve", "--live", w.netlify.live, "--as-served")
+	})
+}
+
+// What is open for the other program stays open in the new journal, if only that program can close it.
+func TestNewJournalKeepsWhatIsOpen(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		theirs := map[string]string{pageTool: overlayTool, overlayTool: pageTool}[tool]
+		w := newRulesWorld(t)
+		o := w.asOverlay("open")
+		live := w.releasedBy(o, theirs)
+		once(w.state("good/" + live + ".json")) // nobody knows any more what is live
+		w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: live})
+		w.line(record{Time: time.Now(), Tool: theirs, Action: actionRollback, State: unclear, Deploy: strings.Repeat("d", 24), Previous: strings.Repeat("e", 24)})
+		w.fillTo(settings.Limits.Journal/shrunk + 1)
+		for _, program := range []string{tool, theirs} {
+			o.expects(0, "ccepted", program, "resolve", "--live", live, "--as-served", "--new-journal")
+		}
+		w.sound("open")
+	})
+}
+
+// An end before each change on the disk leaves the old journal or the new one, and the other program goes on from there.
+func TestNewJournalEndsAtEachStep(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		variable := map[string]string{pageTool: "SITEPUB", overlayTool: "OVERLAY"}[tool]
+		again := map[string]string{pageTool: overlayTool, overlayTool: pageTool}[tool]
+		begin := func() (*rulesWorld, *stateWorld, []byte, []string) {
+			w := newRulesWorld(t)
+			o := w.asOverlay("ends")
+			w.releasedBy(o, overlayTool)
+			w.releasedBy(o, pageTool)
+			w.fillTo(settings.Limits.Journal/shrunk + 1)
+			return w, o, must(os.ReadFile(w.state(settings.State.Journal))), []string{"resolve", "--live", w.netlify.live, "--new-journal"}
+		}
+		w, o, _, args := begin()
+		list := filepath.Join(w.dir, "steps.txt")
+		put(list, "")
+		o.env = []string{variable + "_STEPS=" + list}
+		if code, out := o.start(tool, args, tool == pageTool); code != 0 {
+			t.Fatal(out)
+		}
+		steps := strings.Split(strings.TrimSpace(string(must(os.ReadFile(list)))), "\n")
+		if len(steps) < 4 {
+			t.Fatalf("steps: %v", steps)
+		}
+		for i, step := range steps {
+			t.Run(fmt.Sprintf("%d %s", i+1, strings.ReplaceAll(step, "/", "-")), func(t *testing.T) {
+				w, o, old, args := begin()
+				o.env = []string{variable + "_END=" + fmt.Sprint(i+1)}
+				if code, out := o.start(tool, args, tool == pageTool); code != -1 {
+					t.Fatalf("the program did not end: %d %s", code, out)
+				}
+				o.env = nil
+				if now := must(os.ReadFile(w.state(settings.State.Journal))); !bytes.Equal(now, old) {
+					if last := w.lastState(); last.State != accepted || last.Deploy != w.netlify.live || len(now) > len(old)/2 {
+						t.Errorf("neither the old journal nor the new one: %d bytes, %+v", len(now), last)
+					}
+				}
+				o.expects(0, "ccepted", again, args...)
+				w.sound(step)
+				// The whole old journal is there, and only once.
+				if names := w.names(settings.State.WrongStates); len(names) != 1 || !bytes.Equal(old, must(os.ReadFile(w.state(settings.State.WrongStates+"/"+names[0])))) {
+					t.Errorf("set aside: %v", names)
+				}
+				w.expect(0, "are correct", "check")
+			})
+		}
+	})
 }

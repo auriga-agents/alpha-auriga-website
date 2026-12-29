@@ -162,7 +162,7 @@ type config struct {
 		UnclearWait                     duration
 		ClockDifference                 duration
 	}
-	Limits struct{ File, ListPage, Path, Message int }
+	Limits struct{ File, Journal, JournalShare, ListPage, Path, Message int }
 
 	host hostConfig
 	dir  string // of the committed file
@@ -304,6 +304,9 @@ func loadConfig(file, hostFile string) (config, error) {
 	}
 	if err := c.host.check(hostFile); err != nil {
 		return c, err
+	}
+	if c.Limits.Journal <= c.Limits.File || c.Limits.JournalShare >= percent {
+		return c, refuse("limits.journal must be larger than limits.file, and limits.journalShare less than %d", percent)
 	}
 	if err := c.checkFunctions(); err != nil {
 		return c, err

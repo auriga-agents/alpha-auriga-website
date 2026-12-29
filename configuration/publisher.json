@@ -813,6 +813,8 @@
   },
   "limits": {
     "file": 33554432,
+    "journal": 67108864,
+    "journalShare": 80,
     "listPage": 100,
     "path": 400,
     "message": 800

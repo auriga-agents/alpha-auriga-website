@@ -383,6 +383,7 @@ func TestRulesOfTheConfiguration(t *testing.T) {
 		Approved map[string]any
 		Cases    []struct {
 			Name, Reason string
+			Limits       map[string]any
 			Set          [][2]any // the place of a value in "functions", and the value
 		}
 	}
@@ -394,6 +395,9 @@ func TestRulesOfTheConfiguration(t *testing.T) {
 		one, w := fresh.Cases[i], newWorld(t)
 		functions := w.config["functions"].(map[string]any)
 		functions["approved"] = fresh.Approved
+		for key, value := range one.Limits {
+			w.set("limits", key, value)
+		}
 		for _, change := range one.Set {
 			place := change[0].([]any)
 			var at any = functions

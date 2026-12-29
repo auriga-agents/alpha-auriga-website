@@ -254,6 +254,7 @@ class KeptTest(unittest.TestCase):
         text = (CASES / 'configuration-cases.json').read_text()
         for number, one in enumerate(json.loads(text)['cases']):
             config = json.loads(json.dumps(d.SETTINGS))
+            config['limits'] |= one.get('limits', {})
             config['functions'] |= {'approved': json.loads(text)['approved'], 'removed': {}}
             for place, value in json.loads(text)['cases'][number]['set']:
                 at = config['functions']

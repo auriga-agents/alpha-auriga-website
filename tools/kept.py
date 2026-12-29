@@ -237,8 +237,14 @@ def look(handle, kind, allowed, reason):
         raise Refusal(reason)
 
 
+PERCENT = 100
+
+
 def check_configuration(config):
     """The rules for the approved and removed functions that need only the configuration, as checkFunctions in cmd/sitepub."""
+    sizes = config['limits']
+    require(sizes['journal'] > sizes['file'] and sizes['journalShare'] < PERCENT,
+            f'limits.journal must be larger than limits.file, and limits.journalShare less than {PERCENT}')
     functions, limits = config['functions'], Known(config, None, None, [], [], ())
     closed = functions['closed']
     for name, entries in functions['approved'].items():
@@ -352,15 +358,18 @@ class Known:
         look(handle, stat.S_ISDIR, owned(stat.S_IRWXU), f'{name} in the state directory must be a directory that only its owner can use')
         return handle
 
-    def read(self, directory, name):
-        """The bytes of a file that a program has written: no link, only of the owner, and readable for nobody else."""
+    def read(self, directory, name, *limits):
+        """The bytes of a file that a program has written: no link, only of the owner, and readable for nobody else.
+
+        limits: another limit than the one for a file.
+        """
         place = self.directory(directory)
         try:
             handle = open_own(place, name, os.O_RDONLY)
         finally:
             os.close(place)
         with os.fdopen(handle, 'rb') as file:
-            return limited(file, name, self.config['limits']['file'])
+            return limited(file, name, *limits or (self.config['limits']['file'],))
 
     def write(self, directory, name, data):
         """Put a file into its place in a directory of the program."""
@@ -417,15 +426,15 @@ class Known:
         number, names = 1, self.listed_files(self.names['wrongStates'])
         while (name := self.aside_name(self.names['journal'], number)) in names:
             try:
-                if self.read(self.names['wrongStates'], name) == old:
+                if self.read(self.names['wrongStates'], name, len(old)) == old:
                     return number
             except Refusal:
                 pass
             number += 1
         return 0
 
-    def set_aside_for_mending(self, old):
-        """Put the whole old journal and the states that no line names any more into the directory for what cannot be trusted.
+    def set_aside_journal(self, old, damaged):
+        """Put the whole old journal and, after a damage, the states that no line names any more into the directory for what cannot be trusted.
 
         Returns the place of the journal, the names of the states, and the list with their times. Before a state is moved, the
         list stands beside the old journal: so a repetition after an end can say the times again. Nothing is moved here.
@@ -437,7 +446,7 @@ class Known:
             moved = json.loads(self.read(aside, listed))
         except FileNotFoundError:
             moved = []
-        names = self.unnamed()
+        names = self.unnamed() if damaged else []
         for name in names:
             moved = [one for one in moved if one[0] != name] + ([[name, function, until] for function, until in sorted(self.times(name).items())] or [[name, '', '']])
         if moved:

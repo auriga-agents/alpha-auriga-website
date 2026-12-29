@@ -26,6 +26,68 @@ type draft struct {
 	records []record
 	lost    []int // the numbers of the damaged lines
 	added   int   // so many lines are of this run
+	anew    bool  // a person wants a new journal, because this one is too large
+}
+
+const percent = 100
+
+// measure looks at the size of the journal, once at the start of a command. It returns whether a new one makes sense, if a
+// person wants it.
+func (a *app) measure(anew bool) (bool, error) {
+	file, err := a.config.openState(a.config.State.Journal, os.O_RDONLY)
+	if errors.Is(err, os.ErrNotExist) {
+		if anew {
+			fmt.Fprintln(a.out, "--new-journal was not needed")
+		}
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil {
+		return false, err
+	}
+	size, limit := info.Size(), int64(a.config.Limits.Journal)
+	early := size*percent < limit*int64(a.config.Limits.JournalShare)
+	switch {
+	case early && anew:
+		fmt.Fprintln(a.out, "--new-journal was not needed")
+	case early || anew:
+	case size > limit:
+		return false, refuse("the journal has %d bytes, and %d are possible; look at the site, then use resolve --live DEPLOY --new-journal", size, limit)
+	default:
+		fmt.Fprintf(a.out, "The journal has %d of %d bytes; before it is full, look at the site and use resolve --live DEPLOY --new-journal\n", size, limit)
+	}
+	return anew && !early, nil
+}
+
+// whatCounts returns the lines of a new journal: without drafts, and without a step whose next line says what became of it. It
+// takes nothing else away, and says the same as the old one.
+func whatCounts(records []record, lines [][]byte) [][]byte {
+	var steps []record
+	var all, left [][]byte
+	for i, r := range records {
+		if r.Action != actionDraft {
+			steps, all = append(steps, r), append(all, lines[i])
+		}
+	}
+	var counts []record
+	for i, r := range steps {
+		if i+1 < len(steps) && r.overtakenBy(steps[i+1]) {
+			continue
+		}
+		counts, left = append(counts, r), append(left, all[i])
+	}
+	if !reflect.DeepEqual(operations(counts), operations(steps)) {
+		return all
+	}
+	return left
+}
+
+func (r record) overtakenBy(next record) bool {
+	return r.inDoubt() && next.Tool == r.Tool && next.Action == r.Action && next.State != started && next.Previous == r.Previous && (r.Deploy == "" || r.Deploy == next.Deploy)
 }
 
 // timeRule is the one form in which both programs write a time.
@@ -107,8 +169,8 @@ func damagedLines(lost []int) string {
 }
 
 // beginDraft takes the journal into the memory, with the word of a person also without its damaged lines.
-func (a *app) beginDraft(options word) error {
-	data, err := a.readState(a.config.State.Journal)
+func (a *app) beginDraft(options word, anew bool) error {
+	data, err := a.journalBytes()
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
@@ -119,7 +181,7 @@ func (a *app) beginDraft(options word) error {
 	if len(lost) == 0 && options.mends {
 		fmt.Fprintln(a.out, "--mend-journal was not needed")
 	}
-	a.held = &draft{old: data, lines: lines, records: records, lost: lost}
+	a.held = &draft{old: data, lines: lines, records: records, lost: lost, anew: anew}
 	return nil
 }
 
@@ -138,10 +200,16 @@ func (m movedState) words() string {
 	return "function " + m[1] + " had to stay until " + m[2]
 }
 
-// setAsideForMending puts the whole old journal and the states that no line names any more into the directory for what
+// setAsideJournal puts the whole old journal and, after a damage, the states that no line names any more into the directory for what
 // cannot be trusted. It returns the words for the new line. Before a state is moved, a person hears its name and its times,
 // and a list beside the old journal has them: so a repetition after an end says them again.
-func (a *app) setAsideForMending() (string, error) {
+func (a *app) setAsideJournal() (string, error) {
+	if a.held.anew {
+		size, limit := len(bytes.Join(whatCounts(a.held.records, a.held.lines), []byte("\n"))), a.config.Limits.Journal
+		if size > limit {
+			return "", refuse("the lines that still count have %d bytes, and %d are possible, so the old journal stays; raise limits.journal in the configuration", size, limit)
+		}
+	}
 	place, earlier, err := a.earlierCopy()
 	if err != nil {
 		return "", err
@@ -151,12 +219,18 @@ func (a *app) setAsideForMending() (string, error) {
 			return "", err
 		}
 	}
-	words := damagedLines(a.held.lost) + "; the whole old journal is " + place
-	fmt.Fprintln(a.out, words)
-	names, err := a.unnamed()
-	if err != nil {
-		return "", err
+	words := "the whole old journal is " + place
+	if a.held.anew {
+		words = "the journal begins anew with the lines that still count; " + words
 	}
+	var names []string
+	if a.mends() {
+		words = damagedLines(a.held.lost) + "; " + words
+		if names, err = a.unnamed(); err != nil {
+			return "", err
+		}
+	}
+	fmt.Fprintln(a.out, words)
 	moved := earlier
 	for _, name := range names {
 		found := []movedState{{name}}
@@ -198,7 +272,7 @@ func (a *app) setAsideForMending() (string, error) {
 func (a *app) earlierCopy() (place string, moved []movedState, err error) {
 	for number := 1; ; number++ {
 		name := a.config.asideName(a.config.State.Journal, number)
-		data, err := a.config.readOwn(a.config.State.WrongStates, name)
+		data, err := a.config.readOwnUpTo(len(a.held.old), a.config.State.WrongStates, name)
 		if errors.Is(err, os.ErrNotExist) {
 			return "", nil, nil
 		}
@@ -267,13 +341,17 @@ func (a *app) unnamed() ([]string, error) {
 	return names, err
 }
 
-// endDraft writes the lines of this run behind the others, or puts the new journal into the place of a damaged one, as a
-// whole. current is live now.
-func (a *app) endDraft(current string) error {
+// endDraft writes the lines of this run behind the others, or puts the new journal into the place of the old one, as a whole.
+// current is live now. closes says that this run closes what is open or in doubt for both programs.
+func (a *app) endDraft(current string, closes bool) error {
 	one := a.held
-	if a.mends() {
-		data := append(bytes.Join(one.lines, []byte("\n")), '\n')
-		if err := a.readAgain(data, current); err != nil {
+	if a.mends() || one.anew {
+		lines := one.lines
+		if one.anew {
+			lines = whatCounts(one.records, one.lines)
+		}
+		data := append(bytes.Join(lines, []byte("\n")), '\n')
+		if err := a.readAgain(data, current, closes); err != nil {
 			return refuse("the next run could not use the new journal (%v), so the old one stays", err)
 		}
 		if err := a.replaceFile(a.config.State.Journal, data); err != nil {
@@ -292,7 +370,7 @@ func (a *app) endDraft(current string) error {
 }
 
 // readAgain reads a new journal as the next run would, with the states that it names.
-func (a *app) readAgain(data []byte, current string) error {
+func (a *app) readAgain(data []byte, current string, closes bool) error {
 	records, _, lost := readJournal(data)
 	if len(lost) > 0 {
 		return damaged(lost)
@@ -310,6 +388,9 @@ func (a *app) readAgain(data []byte, current string) error {
 	}
 	if err := next.checkClock(records, time.Now()); err != nil {
 		return err
+	}
+	if !closes { // the other program still has to close its entry
+		return nil
 	}
 	return next.clear(records, current)
 }

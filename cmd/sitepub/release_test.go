@@ -637,7 +637,7 @@ func TestLimits(t *testing.T) {
 	for key, c := range map[string]struct {
 		value  any
 		reason string
-	}{"times.render": {"1ms", "took longer than"}, "times.git": {"1ms", "took longer than"}, "limits.file": {100, "journal.jsonl is too large"}, "limits.path": {10, "unexpected path"},
+	}{"times.render": {"1ms", "took longer than"}, "times.git": {"1ms", "took longer than"}, "limits.file": {100, "incomplete answer"}, "limits.path": {10, "unexpected path"},
 		"rules.pageLimit": {500, "limit 500"}, "rules.figureLimit": {300, "limit 300"}} {
 		part, name, _ := strings.Cut(key, ".")
 		fields := w.config[part].(map[string]any)
