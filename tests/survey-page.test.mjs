@@ -1004,6 +1004,57 @@ each('text, links, edges and the ring of the keyboard stand out, also at the bri
   }
 })
 
+each('on paper everything is dark on white, and the images are gone', async () => {
+  for (const lang of LANGS) {
+    const {page, close} = await open('open', lang, {size: LANDSCAPE, results: [arrived]})
+    const weak = () => page.evaluate(() => {
+      const pen = Object.assign(document.createElement('canvas'), {width: 1, height: 1}).getContext('2d', {willReadFrequently: true})
+      const contrast = text => {
+        pen.fillStyle = 'white'
+        pen.fillRect(0, 0, 1, 1)
+        pen.fillStyle = text
+        pen.fillRect(0, 0, 1, 1)
+        const light = [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0)
+        return 1.05 / (light + .05)
+      }
+      const seen = [...document.querySelectorAll('[data-survey] *')].filter(e => e.checkVisibility() && !e.matches('option, script, style'))
+      const says = e => e.matches('select, input[type=text], textarea') || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())
+      return [getComputedStyle(document.body).backgroundImage, ...seen.filter(e => e.matches('img')
+        || says(e) && contrast(getComputedStyle(e).color) < 4.5
+        || e.matches('.choice, select, input[type=text], textarea, button') && contrast(getComputedStyle(e).borderTopColor) < 3
+        || !['rgba(0, 0, 0, 0)', 'transparent'].includes(getComputedStyle(e).backgroundColor) && contrast(getComputedStyle(e).backgroundColor) > 1.1).map(e => e.outerHTML.slice(0, 80))]
+    })
+    await page.locator('details').evaluate(e => { e.open = true })
+    await choose(page, 'kind', 'ai')
+    await choose(page, first.id, 'no')
+    await page.emulateMedia({media: 'print'})
+    assert.deepEqual(await weak(), ['none'], lang)
+    await page.emulateMedia({media: 'screen'})
+    await sendButton(page, 'first').click()
+    await page.locator('[data-second]').waitFor()
+    await page.emulateMedia({media: 'print'})
+    assert.deepEqual(await weak(), ['none'], lang)
+    await close()
+  }
+})
+
+each('letters twice as large: the footer is not wider than the page', async () => {
+  const words = {en: ['View source', 'Edit this page', 'Report an issue', 'Cookie preferences'], de: ['Quellcode anzeigen', 'Seite editieren', 'Problem melden', 'Cookie-Einstellungen']}
+  for (const lang of LANGS) for (const size of [SIZES[0], NARROW]) {
+    const {page, close} = await open('preview', lang, {size})
+    // The footer and the rules for its middle part, as Quarto makes them
+    await page.addStyleTag({content: 'footer { margin: 0 -26px } .nav-footer { display: flex; flex-wrap: wrap; padding: 0 1em; font-size: .825em } .nav-footer-center { flex: 100%; text-align: center } .toc-actions ul { display: flex; list-style: none; padding-left: 2rem } .toc-actions li { padding-right: 1.5em }'})
+    await page.evaluate(([link, ...items]) => document.body.insertAdjacentHTML('beforeend', `<footer><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul>${items.map(text => `<li><a href="#">${text}</a></li>`).join('')}</ul></div><a href="#">${link}</a></div></div></footer>`),
+      [words[lang][3], ...words[lang].slice(0, 3)])
+    const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    const rows = () => page.locator('.toc-actions li').evaluateAll(all => new Set(all.map(e => e.getBoundingClientRect().top)).size)
+    assert.deepEqual([await wide() <= 0, await rows()], [true, 1], `${lang} ${size.width}: normal letters`)
+    await page.addStyleTag({content: 'html { font-size: 32px !important } .nav-footer { font-size: .825rem }'})
+    assert.ok(await wide() <= 0, `${lang} ${size.width}: ${await wide()} px too wide`)
+    await close()
+  }
+})
+
 each('motion only if the system allows it', async () => {
   for (const [reducedMotion, moves] of [['reduce', false], ['no-preference', true]]) {
     const {page, close} = await open('open', 'en', {reducedMotion})

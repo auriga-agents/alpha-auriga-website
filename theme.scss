@@ -208,6 +208,75 @@ $soft: "#{$soft-areas}, #{$soft-boxes}, #{$soft-labels}";
 }
 
 /*────────────────────────────────────────────────────────────────────────
+  SURVEY ON PAPER
+
+  Dark on white, also if the reader does not print the backgrounds. The
+  images are light lines, which nobody could see there.
+─────────────────────────────────────────────────────────────────────────*/
+
+@media print {
+  body:has(.aa-survey) {
+    background: none;
+  }
+
+  main:has(.aa-survey) {
+    --clr-text-main: var(--clr-bg-main);
+    --clr-text-light: var(--clr-bg-main);
+    --clr-link: var(--clr-link-lightbg);
+    --clr-link-visited: var(--clr-link-lightbg);
+    --clr-panel: transparent;
+    --clr-panel-solid: transparent;
+    color: var(--clr-text-main);
+
+    :is(h1, h2, h3) {
+      color: inherit;
+    }
+
+    .aa-survey {
+      --edge: var(--clr-text-main);
+    }
+
+    /* Otherwise a choice could be printed on its way from one colour to the other */
+    .choice {
+      transition: none;
+    }
+
+    .question {
+      display: block;
+      break-inside: avoid;
+    }
+
+    .question img {
+      display: none;
+    }
+  }
+}
+
+/*────────────────────────────────────────────────────────────────────────
+  FOOTER WITH LARGE LETTERS
+
+  The width counts in letters, so with letters of the normal size nothing
+  changes.
+─────────────────────────────────────────────────────────────────────────*/
+
+.nav-footer {
+  container-type: inline-size;
+}
+
+@container (max-width: 16rem) {
+  .nav-footer-center {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .nav-footer-center .toc-actions ul {
+    flex-wrap: wrap;
+    padding: 0;
+  }
+}
+
+/*────────────────────────────────────────────────────────────────────────
   ARTICLE
 ─────────────────────────────────────────────────────────────────────────*/
 
