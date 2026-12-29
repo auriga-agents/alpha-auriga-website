@@ -20,8 +20,8 @@ from tools import settings, survey_page
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGURATION = ROOT / 'configuration/survey-2027.json'
 QUESTIONS = ROOT / 'data/survey-2027/questions.json'
-# The wording is approved, last with two changes on 2026-12-29. Whoever changes a text needs a new approval, and then this value.
-APPROVED = '8da8e069efb397bdd0933f0ea4045b411756b4339aa143990bcbc30ad3812c6b'
+# The wording is approved, last with seven shorter or clearer texts on 2026-12-29 (Telegram 19795). Whoever changes a text needs a new approval, and then this value.
+APPROVED = '7ff7b6d38a320af53b5ced9116627fd512a3d28498bdd22dfaf9c300dd3faef9'
 # Section 7 of the design.
 DESIGN = {
     'survey': '2027-1', 'format': 1, 'keyId': 'k1', 'infoPrefix': 'alpha-auriga/survey', 'apiPath': '/api/survey/v1', 'paddedBytes': 8192,
@@ -575,6 +575,15 @@ class PageTest(unittest.TestCase):
             self.assertEqual(len(ids), len(set(ids)))
             for name in re.findall(r'(?:aria-describedby|aria-labelledby|(?<![\w-])for)="([^"]+)"', html):
                 self.assertTrue(set(name.split()) <= set(ids), name)
+
+    def test_a_question_without_a_note_leaves_nothing_empty(self):
+        survey = self.survey
+        for lang in ('en', 'de'):
+            html = self.parts[lang]
+            self.assertEqual(re.findall(r'<p(?![^>]*data-progress)[^>]*>\s*</p>', html), [])
+            for name, q in {**survey.subject, **survey.details, **survey.second}.items():
+                block = re.search(rf'<fieldset id="aa-survey-{name}-group".*?</fieldset>', html, re.S)[0]
+                self.assertEqual((block.count('class="help"'), 'aria-describedby' in block), (len(survey.hints(q)), bool(survey.hints(q))), name)
 
     def test_the_preview_has_no_code_that_could_send(self):
         for lang in ('en', 'de'):
