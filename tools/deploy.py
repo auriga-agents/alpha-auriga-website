@@ -278,6 +278,12 @@ def new_line(action, result, **fields):
             'action': action, 'state': result, **fields}
 
 
+def sealed(line):
+    """The bytes of a new line. Its last field is the SHA-256 of all bytes before it."""
+    data = encoded(line)[:-1]
+    return data + f',"sum":"{sha256(data)}"}}'.encode()
+
+
 def note(state, action, result, **fields):
     """Add one line to the journal of the site. The caller holds the site lock."""
     append(state, new_line(action, result, **fields))
@@ -294,7 +300,7 @@ def append(state, line):
             os.ftruncate(handle, whole)
             print(f'The journal ended in the middle of a line; these {len(data) - whole} bytes were never valid and are gone now', file=sys.stderr)
         try:
-            kept.fill(handle, encoded(line) + b'\n')
+            kept.fill(handle, sealed(line) + b'\n')
         except OSError:  # for example a full disk: the line is there as a whole or not at all
             os.ftruncate(handle, whole)
             kept.sync(handle)
@@ -408,40 +414,56 @@ def journal_bytes(state):
 
 
 def read_journal(data):
-    """The entries, their lines, and the numbers of the damaged lines. A last line without its end was never written."""
-    entries, lines, lost = [], [], []
-    for number, line in enumerate(data.split(b'\n')[:-1], 1):
+    """The entries, their lines, and the numbers of the damaged lines.
+
+    Lines without a check of their bytes are from the time before the kept states: one behind a line with a check is damaged.
+    A last line without its end was never written.
+    """
+    entries, lines, lost, checked = [], [], [], False
+    *whole, rest = data.split(b'\n')
+    for number, line in enumerate(whole, 1):
         if line.strip():
             try:
-                entries.append(read_line(line))
+                entry, with_sum = read_line(line)
+                require(with_sum or not checked, 'no check of its bytes')
+                entries.append(entry)
                 lines.append(line)
-            except ValueError:
+                checked = with_sum
+            except (ValueError, Refusal):
                 lost.append(number)
+    if OVER.match(rest):
+        lost.append(len(whole) + 1)
     return entries, lines, lost
 
 
 def read_line(line):
-    """One entry, without its empty fields. Both programs refuse the same lines, see TestSameLines: one that only one of them can read would stop the other one."""
+    """One entry, without its empty fields, and whether it has the right check of its bytes. Both programs refuse the same lines, see TestSameLines: one that only one of them can read would stop the other one."""
     def wrong(_text):
         raise ValueError('no number of JSON')
 
     entry, texts = json.loads(line.decode(), object_pairs_hook=settings.unique, parse_constant=wrong), {**TEXTS, 'time': TIME}
-    known = {field.lower(): field for field in (*texts, *MAPS, 'clockIsRight')}
     if not isinstance(entry, dict):
         raise ValueError('no object')
+    checked = 'sum' in entry
+    parts = SUM.fullmatch(line)
+    if checked and not (parts and sha256(parts[1]) == parts[2].decode()):
+        raise ValueError('other bytes than written')
+    entry.pop('sum', None)
     for field, value in entry.items():
-        good = value is None or (isinstance(value, str) and texts[field].fullmatch(value) if field in texts else
+        good = (field in texts or field in MAPS or field == 'clockIsRight') if value is None else (isinstance(value, str) and texts[field].fullmatch(value) if field in texts else
                                  isinstance(value, dict) and all(isinstance(one, str) for one in value.values()) if field in MAPS else
-                                 isinstance(value, bool) if field == 'clockIsRight' else field.lower() not in known)
+                                 field == 'clockIsRight' and isinstance(value, bool))
         if not good:
             raise ValueError(f'unexpected {field}')
     kept.moment(entry.get('time'))
     entry = {field: value for field, value in entry.items() if value not in (None, '')}
     if not entry.keys() >= {'tool', 'action', 'state'} or entry['action'] != 'draft' and entry['state'] not in STATES.get(entry['action'], ()):
         raise ValueError('no known entry')
+    if entry['tool'] not in (SETTINGS['state']['pageTool'], SETTINGS['state']['overlayTool']) or 'time' not in entry or 'good' in entry and not checked:
+        raise ValueError('not a line of the two programs')
     if not usable(entry):
         raise ValueError('a field is missing')
-    return entry
+    return entry, checked
 
 
 def usable(entry):
@@ -474,6 +496,8 @@ def journal(state):
 TEXTS = dict.fromkeys(('tool', 'action', 'state', 'deploy', 'previous', 'commit', 'fingerprint', 'manifest', 'settings', 'good', 'scope', 'tree', 'despite', 'also', 'note'),
                       re.compile('.*', re.S))  # the fields of an entry
 MAPS = ('sources', 'files')
+SUM = re.compile(rb'(.*),"sum":"([0-9a-f]{64})"\}', re.S)  # the check of the bytes of a line, its last field
+OVER = re.compile(rb'.*,"sum":"[0-9a-f]{64}"\}.', re.S)  # a whole line with something else than an end
 TIME = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T(?!24)[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z')  # the one form in which both programs write a time
 OPEN = {'started', 'created'}  # an entry without a result
 IN_DOUBT = OPEN | {'unclear'}
@@ -768,7 +792,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
             wait_for_effect(entry)
     line = claimed(api, host, entries, live)
     if line:  # it goes to the disk at the end
-        entries, lines = [*entries, line], [*lines, encoded(line)]
+        entries, lines = [*entries, line], [*lines, sealed(line)]
     known = knowledge(host, despite, entries)
     known.clock_is_right = confirmed
     last = known.kept.get(live)
@@ -825,7 +849,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
     fields = {'deploy': live, 'good': good, 'manifest': kept.manifest(accepted), 'settings': kept.settings_digest(accepted['functions']), **fields, 'note': text}
     if lost or anew:  # the new journal takes the place of the old one, as a whole
         last = new_line('resolve', 'accepted', **fields)
-        entries, lines = [*entries, last], [*lines, encoded(last)]
+        entries, lines = [*entries, last], [*lines, sealed(last)]
         new = b''.join(line + b'\n' for line in (what_counts(entries, lines) if anew else lines))
         try:
             read_again(host, new, live, closes)

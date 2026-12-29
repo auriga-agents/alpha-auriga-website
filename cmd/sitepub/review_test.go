@@ -197,7 +197,7 @@ func (w *world) journalRecord() (record, func(func(*record))) {
 			r.Good = sha(data)
 			once(w.state("good/" + last.Deploy + ".json"))
 		}
-		check(os.WriteFile(file, append([]byte(strings.Join(lines[:from], "\n")+"\n"), append(must(json.Marshal(r)), '\n')...), 0o600))
+		check(os.WriteFile(file, append([]byte(strings.Join(lines[:from], "\n")+"\n"), append(must(r.line()), '\n')...), 0o600))
 	}
 }
 
@@ -410,8 +410,7 @@ func TestReviewLostReports(t *testing.T) {
 	w.netlify.live = own
 	w.expect(0, "Nothing new", "watch", "--scope", "mip", "--publish")
 	// An open entry of the other program stops this one.
-	journal := filepath.Join(w.dir, "state", settings.State.Journal)
-	check(os.WriteFile(journal, append(must(os.ReadFile(journal)), []byte(`{"tool":"tools/deploy.py","action":"publish","state":"started","previous":"`+own+`"}`+"\n")...), 0o600))
+	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionPublish, State: started, Previous: own})
 	w.expect(1, "tools/deploy.py", "watch", "--scope", "mip", "--publish")
 	w.expect(1, "tools/deploy.py", "rollback")
 }

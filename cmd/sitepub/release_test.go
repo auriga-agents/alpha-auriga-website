@@ -587,8 +587,7 @@ func TestRollback(t *testing.T) {
 	w.netlify.live = strings.Repeat("b", 24)
 	w.netlify.deploys[w.netlify.live] = w.netlify.deploys[first]
 	w.expect(1, "does not name the program", "rollback")
-	journal := w.dir + "/state/" + settings.State.Journal
-	put(journal, string(must(os.ReadFile(journal)))+`{"tool":"tools/deploy.py","action":"publish","state":"live","deploy":"`+w.netlify.live+`"}`+"\n")
+	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionPublish, State: live, Deploy: w.netlify.live})
 	w.expect(1, "it belongs to tools/deploy.py; use the rollback of tools/deploy.py", "rollback")
 	w.netlify.live = own
 	w.expect(0, "Live again: "+first, "rollback")
@@ -602,10 +601,8 @@ func TestReleaseComesBackFromTheOtherProgram(t *testing.T) {
 	w := newWorld(t)
 	w.release("--commit", w.commit(example("")), "--scope", "mip")
 	own, other := w.netlify.live, strings.Repeat("b", 24)
-	journal := w.dir + "/state/" + settings.State.Journal
 	add := func(action, state string) {
-		line := `{"tool":"tools/deploy.py","action":"` + action + `","state":"` + state + `","deploy":"` + other + `","previous":"` + own + `"}`
-		put(journal, string(must(os.ReadFile(journal)))+line+"\n")
+		w.line(record{Time: time.Now(), Tool: overlayTool, Action: action, State: state, Deploy: other, Previous: own})
 	}
 	w.netlify.deploys[other], w.netlify.live = w.netlify.deploys[own], other
 	for _, state := range []string{"started", "created", "live"} {

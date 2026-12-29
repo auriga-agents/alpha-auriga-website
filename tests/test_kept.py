@@ -247,6 +247,9 @@ class KeptTest(unittest.TestCase):
             line = bytes.fromhex(one['hex']) if 'hex' in one else one['line'].encode()
             with self.subTest(one['name']):
                 self.assertEqual(d.read_journal(line + b'\n')[2], [] if one['good'] else [1])
+        for one in json.loads((CASES / 'journal-lines.json').read_text())['journals']:
+            with self.subTest(one['name']):
+                self.assertEqual(d.read_journal(one['text'].encode())[2], one['damaged'])
 
     def test_the_rules_of_the_configuration(self):
         """The Go test of the same file is TestRulesOfTheConfiguration."""

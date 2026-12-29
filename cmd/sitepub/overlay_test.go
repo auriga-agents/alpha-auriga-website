@@ -509,7 +509,7 @@ func TestOverlayWithAnOldJournal(t *testing.T) {
 	lines := []byte{}
 	for _, r := range w.records() {
 		if r.Good, r.Settings, r.Manifest = "", "", ""; r.Action != actionResolve {
-			lines = append(append(lines, must(json.Marshal(r))...), '\n')
+			lines = append(append(lines, must(r.line())...), '\n')
 		}
 	}
 	w.own(settings.State.Journal, lines)

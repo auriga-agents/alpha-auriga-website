@@ -404,7 +404,7 @@ func TestAdopt(t *testing.T) {
 		lines := []byte{}
 		for _, r := range w.records() {
 			if r.Good, r.Settings = "", ""; r.Action != actionResolve {
-				lines = append(append(lines, must(json.Marshal(r))...), '\n')
+				lines = append(append(lines, must(r.line())...), '\n')
 			}
 		}
 		w.own(settings.State.Journal, lines)
@@ -708,7 +708,7 @@ func (w *rulesWorld) keepAsOther(deploy string, entries map[string]function) {
 	records[len(records)-1].Tool = overlayTool
 	data := []byte{}
 	for _, r := range records {
-		data = append(append(data, must(json.Marshal(r))...), '\n')
+		data = append(append(data, must(r.line())...), '\n')
 	}
 	w.own(settings.State.Journal, data)
 }
@@ -1161,13 +1161,19 @@ func TestOldProgram(t *testing.T) {
 	own := w.netlify.live
 	old(0, "are correct", "check")
 	old(0, "Nothing new", watchArgs...)
+	// Its lines have no check of their bytes, so behind a new line they are damaged ones. The way out is the usual one.
 	old(0, "Live again: "+first, "rollback")
 	w.lift()
-	w.expect(0, "Fingerprint", general...) // the line of the old program is a good one here
-	if last := w.lastState(); last.State != rolledBack || last.Deploy != own {
-		t.Errorf("journal %+v", last)
+	w.expect(1, "lines 6, 7 of the journal are damaged", general...)
+	w.set("times", "unclearWait", "0s")
+	w.expect(0, "Accepted: "+first, "resolve", "--live", first, "--mend-journal")
+	w.expect(0, "Fingerprint", general...)
+	if w.netlify.live != first || own == first {
+		t.Errorf("live: %s", w.netlify.live)
 	}
 	// The other direction: the old program publishes, and nobody has kept a state.
+	check(os.Remove(w.state(settings.State.Journal)))
+	check(os.RemoveAll(w.state("good")))
 	old(0, "Live: ", watchArgs...)
 	w.expect(1, "then use adopt --live "+w.netlify.live, "check")
 	w.expect(0, "Accepted: ", "adopt", "--live", w.netlify.live)
@@ -1175,8 +1181,7 @@ func TestOldProgram(t *testing.T) {
 	w.expect(0, "are correct", "check")
 	w.expect(0, "Nothing new", watchArgs...)
 	old(0, "are correct", "check")
-	w.expect(0, "Live again: "+first, "rollback")
-	w.lift()
+	w.expect(1, "no kept state of deploy "+first, "rollback") // nobody has kept one of the deploy before
 	// An old journal from the first line on.
 	w = newWorld(t)
 	check(os.Remove(w.state(settings.State.Journal)))

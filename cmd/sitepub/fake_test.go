@@ -626,7 +626,7 @@ func (w *world) own(name string, data []byte) {
 func (w *world) line(r record) {
 	r.Time = r.Time.UTC() // as the programs do
 	old, _ := os.ReadFile(w.state(settings.State.Journal))
-	w.own(settings.State.Journal, append(append(old, must(json.Marshal(r))...), '\n'))
+	w.own(settings.State.Journal, append(append(old, must(r.line())...), '\n'))
 }
 
 func asLoaded(e function) (loaded function) {

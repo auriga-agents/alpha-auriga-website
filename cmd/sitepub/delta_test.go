@@ -517,13 +517,9 @@ func TestInDoubt(t *testing.T) {
 	w.expect(0, "Nothing new", watchArgs...)
 	w.expect(0, "are correct", "check")
 	// The release of the other program is resolved there.
-	add := func(line string) {
-		journal := filepath.Join(w.dir, "state", settings.State.Journal)
-		check(os.WriteFile(journal, append(must(os.ReadFile(journal)), line+"\n"...), 0o600))
-	}
 	other := strings.Repeat("b", 24)
 	w.netlify.deploys[other], w.netlify.live = w.netlify.deploys[own], other
-	add(`{"tool":"tools/deploy.py","action":"publish","state":"unclear","deploy":"` + other + `","previous":"` + own + `"}`)
+	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionPublish, State: unclear, Deploy: other, Previous: own})
 	blocked(w, commit)
 	w.expect(1, "since a publish of tools/deploy.py; resolve it there", "resolve", "--live", other)
 
@@ -556,7 +552,7 @@ func TestInDoubt(t *testing.T) {
 	_, set = w.journalRecord()
 	set(func(r *record) { r.State, r.Deploy = started, "" })
 	w.netlify.deploys[other], w.netlify.live = w.netlify.deploys[first], other
-	add(`{"tool":"tools/deploy.py","action":"publish","state":"live","deploy":"` + other + `"}`)
+	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionPublish, State: live, Deploy: other})
 	w.expect(3, "it belongs to tools/deploy.py", "rollback")
 	w.lift()
 	if code, out := w.run("rollback"); code == 0 || w.netlify.live != other {
@@ -594,7 +590,7 @@ func TestAbandoned(t *testing.T) {
 	add := func(r record) {
 		r.Tool, r.State, r.Time = pageTool, started, time.Now().UTC().Add(-time.Hour)
 		file := filepath.Join(w.dir, "state", settings.State.Journal)
-		check(os.WriteFile(file, append(must(os.ReadFile(file)), append(must(json.Marshal(r)), '\n')...), 0o600))
+		check(os.WriteFile(file, append(must(os.ReadFile(file)), append(must(r.line()), '\n')...), 0o600))
 	}
 	add(record{Action: actionRollback, Deploy: own, Previous: first})
 	w.expect(0, "Nothing new", watchArgs...)

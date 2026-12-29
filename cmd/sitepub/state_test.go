@@ -74,13 +74,13 @@ func (w *world) fillTo(size int) {
 	data, _ := os.ReadFile(w.state(settings.State.Journal))
 	line := record{Time: time.Now().UTC(), Tool: pageTool, Action: actionDraft, State: created, Previous: first}
 	line.Note = strings.Repeat("x", 1000)
-	long := append(must(json.Marshal(line)), '\n')
+	long := append(must(line.line()), '\n')
 	for len(data)+2*len(long) < size {
 		data = append(data, long...)
 	}
 	line.Note = ""
-	line.Note = strings.Repeat("x", size-len(data)-len(must(json.Marshal(line)))-1-len(`,"note":""`))
-	w.own(settings.State.Journal, append(append(data, must(json.Marshal(line))...), '\n'))
+	line.Note = strings.Repeat("x", size-len(data)-len(must(line.line()))-1-len(`,"note":""`))
+	w.own(settings.State.Journal, append(append(data, must(line.line())...), '\n'))
 }
 
 func (w *stateWorld) journalLines() (lines []map[string]any) {
@@ -984,8 +984,7 @@ func TestDoubtAndOlderRelease(t *testing.T) {
 	w.appear()
 	w.expects(1, "has no good result", overlayTool, back...)
 	w.expects(0, "accepted", overlayTool, "resolve", "--live", w.netlify.live)
-	journal := filepath.Join(w.dir, "state", settings.State.Journal)
-	check(os.WriteFile(journal, append(must(os.ReadFile(journal)), `{"tool":"tools/deploy.py","action":"rollback","state":"unclear","deploy":"`+bad+`","previous":"`+first+`"}`+"\n"...), 0o600))
+	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionRollback, State: unclear, Deploy: bad, Previous: first})
 	for live, hint := range map[string]string{w.netlify.live: "resolve", bad: "rollback or resolve"} {
 		w.netlify.live = live
 		w.expects(1, live+" is live; look at the site, then use "+hint+" of tools/deploy.py", pageTool, "check")

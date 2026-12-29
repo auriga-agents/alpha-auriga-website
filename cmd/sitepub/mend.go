@@ -93,49 +93,87 @@ func (r record) overtakenBy(next record) bool {
 // timeRule is the one form in which both programs write a time.
 var timeRule = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z$`)
 
-// readJournal separates the lines that can be read from the damaged ones. A last line without its end was never written.
-func readJournal(data []byte) (records []record, lines [][]byte, lost []int) {
-	for i, line := range bytes.Split(wholeLines(data), []byte("\n")) {
+// A line carries a check of its own bytes, as the last field: the SHA-256 of everything before it. It is made and compared on
+// the bytes, so it does not matter how a program writes JSON. overRule finds a whole line with something else than an end.
+var (
+	sumRule  = regexp.MustCompile(`(?s)^(.*),"sum":"([0-9a-f]{64})"\}$`)
+	overRule = regexp.MustCompile(`(?s)^.*,"sum":"[0-9a-f]{64}"\}.`)
+)
+
+// line returns the bytes of a new line.
+func (r record) line() ([]byte, error) {
+	data, err := json.Marshal(r)
+	if err != nil {
+		return nil, err
+	}
+	data = data[:len(data)-1]
+	return fmt.Appendf(data, `,"sum":"%s"}`, sha(data)), nil
+}
+
+// readJournal separates the lines that can be read from the damaged ones. Lines without a check are from the time before the
+// kept states: one behind a line with a check is damaged. A last line without its end was never written.
+func (c *config) readJournal(data []byte) (records []record, lines [][]byte, lost []int) {
+	checked, whole := false, wholeLines(data)
+	for i, line := range bytes.Split(whole, []byte("\n")) {
 		if len(bytes.Trim(line, " \t\r\v\f")) == 0 {
 			continue
 		}
-		if r, ok := readLine(line); ok {
-			records, lines = append(records, r), append(lines, line)
+		if r, withSum, ok := c.readLine(line); ok && (withSum || !checked) {
+			records, lines, checked = append(records, r), append(lines, line), withSum
 		} else {
 			lost = append(lost, i+1)
 		}
+	}
+	if overRule.Match(data[len(whole):]) {
+		lost = append(lost, bytes.Count(whole, []byte("\n"))+1)
 	}
 	return records, lines, lost
 }
 
 // readLine reads one line. Both programs refuse the same ones, see TestSameLines: a line that only one of them can read
-// would stop the other one.
-func readLine(line []byte) (r record, ok bool) {
+// would stop the other one. checked says that the line has the right check of its bytes.
+func (c *config) readLine(line []byte) (r record, checked, ok bool) {
 	var fields map[string]any
 	if !utf8.Valid(line) || repeated(json.NewDecoder(bytes.NewReader(line))) != nil || json.Unmarshal(line, &fields) != nil || json.Unmarshal(line, &r) != nil {
-		return r, false
+		return r, false, false
 	}
-	form := reflect.TypeFor[record]()
-	if text, isText := fields["time"].(string); isText && (!timeRule.MatchString(text) || r.Time.Year() == 0) { // Go would take more
-		return r, false
+	if _, checked = fields["sum"]; checked {
+		if parts := sumRule.FindSubmatch(line); parts == nil || sha(parts[1]) != string(parts[2]) {
+			return r, false, false
+		}
+		delete(fields, "sum")
+	} else if r.Good != "" { // both programs write a check since they keep states
+		return r, false, false
+	}
+	if text, _ := fields["time"].(string); !timeRule.MatchString(text) || r.Time.Year() == 0 { // Go would take more
+		return r, false, false
 	}
 	for name, value := range fields {
-		for i := range form.NumField() {
-			known, _, _ := strings.Cut(form.Field(i).Tag.Get("json"), ",")
-			if name != known && strings.EqualFold(name, known) { // Go would take it, and Python not
-				return r, false
-			}
+		if !fieldNames[name] {
+			return r, false, false
 		}
 		if files, isMap := value.(map[string]any); isMap && (name == "files" || name == "sources") {
 			for _, digest := range files {
 				if _, isText := digest.(string); !isText {
-					return r, false
+					return r, false, false
 				}
 			}
 		}
 	}
-	return r, r.Tool != "" && r.State != "" && r.known() && r.usable()
+	mine := r.Tool == c.State.PageTool || r.Tool == c.State.OverlayTool
+	return r, checked, mine && r.State != "" && r.known() && r.usable()
 }
+
+// fieldNames has every field of a line. Another one makes the line damaged: so a new field needs both programs at once.
+var fieldNames = func() map[string]bool {
+	names, form := map[string]bool{}, reflect.TypeFor[record]()
+	for i := range form.NumField() {
+		if name, _, _ := strings.Cut(form.Field(i).Tag.Get("json"), ","); name != "" {
+			names[name] = true
+		}
+	}
+	return names
+}()
 
 // usable says whether a line has the fields without which no later step can use it. A line from before the kept states has no
 // digest of one.
@@ -174,7 +212,7 @@ func (a *app) beginDraft(options word, anew bool) error {
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	records, lines, lost := readJournal(data)
+	records, lines, lost := a.config.readJournal(data)
 	if len(lost) > 0 && !options.mends {
 		return damaged(lost)
 	}
@@ -371,7 +409,7 @@ func (a *app) endDraft(current string, closes bool) error {
 
 // readAgain reads a new journal as the next run would, with the states that it names.
 func (a *app) readAgain(data []byte, current string, closes bool) error {
-	records, _, lost := readJournal(data)
+	records, _, lost := a.config.readJournal(data)
 	if len(lost) > 0 {
 		return damaged(lost)
 	}

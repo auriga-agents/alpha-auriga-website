@@ -210,6 +210,10 @@ func TestSameLines(t *testing.T) {
 			Name, Line, Hex string
 			Good            bool
 		}
+		Journals []struct {
+			Name, Text string
+			Damaged    []int
+		}
 	}
 	check(json.Unmarshal(must(os.ReadFile("testdata/journal-lines.json")), &all))
 	for _, one := range all.Cases {
@@ -217,11 +221,114 @@ func TestSameLines(t *testing.T) {
 		if one.Hex != "" {
 			line = must(hex.DecodeString(one.Hex))
 		}
-		if _, _, lost := readJournal(append(line, '\n')); (len(lost) == 0) != one.Good {
+		if _, _, lost := settings.readJournal(append(line, '\n')); (len(lost) == 0) != one.Good {
 			t.Errorf("%s: damaged %v: %s", one.Name, lost, line)
 		}
 	}
-	t.Logf("%d lines", len(all.Cases))
+	for _, one := range all.Journals {
+		if _, _, lost := settings.readJournal([]byte(one.Text)); !slices.Equal(lost, one.Damaged) {
+			t.Errorf("%s: damaged %v instead of %v", one.Name, lost, one.Damaged)
+		}
+	}
+	t.Logf("%d lines, %d journals", len(all.Cases), len(all.Journals))
+}
+
+// A history with every kind of line that the two programs write. Whatever byte of a line changes, both readers call the line
+// damaged: no damage gives a line another meaning.
+func TestEveryByteCounts(t *testing.T) {
+	w := newRulesWorld(t)
+	o := w.asOverlay("bytes")
+	w.commit(finished())
+	o.mustRun(pageTool, watchArgs...)
+	before := w.netlify.live
+	o.mustRun(overlayTool, o.publishOverlay()...)
+	o.mustRun(overlayTool, "rollback", "--expect", w.netlify.live, "--to", before)
+	o.mustRun(pageTool, "rollback")
+	w.lift()
+	o.another()
+	for _, tool := range []string{pageTool, overlayTool} {
+		w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: first})
+		o.mustRun(tool, "resolve", "--live", first, "--as-served")
+	}
+	overlay := o.publishOverlay()[1:3]
+	_, out := o.start(overlayTool, append([]string{"plan"}, overlay...), false)
+	o.mustRun(overlayTool, append(append([]string{"draft"}, overlay...), "--confirm-plan", regexpFind(out, `"planSha256": "([0-9a-f]{64})"`))...)
+	kinds := map[string]bool{}
+	for _, r := range w.records() {
+		kinds[r.Tool+" "+r.Action+" "+r.State] = true
+	}
+	for _, kind := range []string{"publish started", "publish created", "publish live", "rollback started", "rollback rolled-back", "resolve accepted", "draft started", "draft created", "draft done"} {
+		for _, tool := range []string{pageTool, overlayTool} {
+			if !kinds[tool+" "+kind] && (tool == overlayTool || kind != "draft created" && kind != "draft done") { // sitepub writes one line for a draft
+				t.Errorf("no line %s %s in %v", tool, kind, slices.Sorted(maps.Keys(kinds)))
+			}
+		}
+	}
+	lines := bytes.SplitAfter(must(os.ReadFile(w.state(settings.State.Journal))), []byte("\n"))
+	lines = lines[:len(lines)-1]
+	from := 0
+	for !bytes.Contains(lines[from], []byte(`,"sum":"`)) {
+		from++
+	}
+	lines = lines[from:]
+	places := 0
+	for number, line := range lines {
+		alone := number == len(lines)-1
+		for at, old := range line {
+			for _, other := range []byte{old ^ 1, old ^ ' ', ' ', '"', '\n'} {
+				if other == old {
+					continue
+				}
+				changed := bytes.Clone(line)
+				changed[at] = other
+				if !alone {
+					changed = append(changed, lines[number+1]...)
+				}
+				if records, _, lost := settings.readJournal(changed); len(lost) == 0 {
+					t.Fatalf("line %d, byte %d, %q: %+v\n%s", number+1, at, other, records, changed)
+				}
+			}
+			places++
+		}
+	}
+	file := filepath.Join(w.dir, "lines")
+	check(os.WriteFile(file, bytes.Join(lines, nil), 0o600))
+	python := exec.Command("python3", "-B", "-c", `import sys; sys.path.insert(0, sys.argv[1]); from tools import deploy
+lines, places = open(sys.argv[2], 'rb').read().splitlines(True), 0
+for number, line in enumerate(lines):
+    after = b''.join(lines[number + 1:number + 2])
+    for at, old in enumerate(line):
+        for other in {old ^ 1, old ^ 32, 32, 34, 10} - {old}:
+            changed = line[:at] + bytes([other]) + line[at + 1:] + after
+            if not deploy.read_journal(changed)[2]:
+                sys.exit(f'line {number + 1}, byte {at}: {changed}')
+        places += 1
+print(places)`, must(filepath.Abs("../..")), file)
+	if out, err := python.CombinedOutput(); err != nil || strings.TrimSpace(string(out)) != fmt.Sprint(places) {
+		t.Errorf("tools/deploy.py: %v %s, and not %d places", err, out, places)
+	}
+	t.Logf("%d lines, %d places", len(lines), places)
+}
+
+// Enki's cases: one other letter in a name or in a tool makes a line damaged, and never one with another meaning.
+func TestOneOtherLetter(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for _, one := range [][2]string{{`"good":`, `"goof":`}, {`"time":`, `"tine":`}, {`"tool":"sitepub"`, `"tool":"sitepuc"`}, {`"sum":`, `"sun":`}} {
+			w := newRulesWorld(t)
+			o := w.asOverlay(one[1])
+			w.releasedBy(o, pageTool)
+			_, set := w.journalRecord()
+			set(func(r *record) { r.State = created })
+			w.netlify.live = first
+			o.wait = "30m"
+			o.expects(1, map[string]string{pageTool: "try again in", overlayTool: "can still have an effect"}[tool], tool, "resolve", "--live", first, "--as-served")
+			data := must(os.ReadFile(w.state(settings.State.Journal)))
+			at := bytes.LastIndex(data, []byte(one[0]))
+			copy(data[at:], one[1])
+			w.own(settings.State.Journal, data)
+			w.refusedEverywhere(o, "of the journal is damaged", "resolve --live DEPLOY --mend-journal")
+		}
+	})
 }
 
 // A line has a time in the future. Only a person can say that the clock is right now, and only if it is.
@@ -715,14 +822,14 @@ func TestJournalIsFull(t *testing.T) {
 
 		// If the lines that still count are too many, only a person can give the journal more room.
 		w, o = begin(limit + limit/10)
-		lines := bytes.SplitAfter(must(os.ReadFile(w.state(settings.State.Journal))), []byte("\n"))
-		lines = lines[:len(lines)-1]
-		for i, line := range lines {
-			if bytes.Contains(line, []byte(`"action":"draft"`)) {
-				lines[i] = bytes.Replace(bytes.Replace(line, []byte(`"action":"draft"`), []byte(`"action":"publish"`), 1), []byte(`"state":"created"`), []byte(`"state":"abandoned"`), 1)
+		var lines []byte
+		for _, r := range w.records() {
+			if r.Action == actionDraft {
+				r.Action, r.State = actionPublish, abandoned
 			}
+			lines = append(append(lines, must(r.line())...), '\n')
 		}
-		w.own(settings.State.Journal, append(bytes.Join(lines, nil), '\n'))
+		w.own(settings.State.Journal, lines)
 		old = must(os.ReadFile(w.state(settings.State.Journal)))
 		o.expects(1, "limits.journal", tool, anew(w)...)
 		if !bytes.Equal(old, must(os.ReadFile(w.state(settings.State.Journal)))) {

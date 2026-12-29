@@ -138,7 +138,7 @@ func (a *app) journal() ([]record, error) {
 	if err != nil {
 		return nil, err
 	}
-	records, _, lost := readJournal(data)
+	records, _, lost := a.config.readJournal(data)
 	if len(lost) > 0 {
 		return nil, damaged(lost)
 	}
@@ -147,7 +147,7 @@ func (a *app) journal() ([]record, error) {
 
 func (a *app) note(r record) error {
 	r.Time, r.Tool = time.Now().UTC(), a.config.State.PageTool
-	line, err := json.Marshal(r)
+	line, err := r.line()
 	if err != nil {
 		return err
 	}
