@@ -1025,8 +1025,8 @@ func TestStateWithoutALine(t *testing.T) {
 		w.line(record{Time: time.Now(), Tool: pageTool, Action: actionResolve, State: accepted, Deploy: other, Good: sha(must(os.ReadFile(w.state("good/" + name)))),
 			Manifest: w.good(other).inventory().digest(), Settings: settingsDigest(guarded)})
 		w.breakLine(1)
-		if _, out = o.start(again, []string{"resolve", "--live", first, "--mend-journal"}, false); strings.Contains(out, name+".1 was put there earlier") {
-			t.Errorf("it is back: %s", out)
+		if code, out = o.start(again, []string{"resolve", "--live", first, "--mend-journal", "--back-despite", "cleaner"}, false); code != 0 || strings.Contains(out, name+".1 was put there earlier") {
+			t.Errorf("it is back: %d %s", code, out)
 		}
 	})
 }
