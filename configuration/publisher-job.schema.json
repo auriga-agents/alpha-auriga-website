@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Schedule of the page publisher",
+  "description": "Private file of one computer. tools/publisher_job.py starts the publisher with it and tells a person if somebody has to look.",
+  "type": "object",
+  "properties": {
+    "$schema": {"type": "string", "pattern": "^(?:.+)$"},
+    "copy": {
+      "description": "The reviewed copy that runs. It lies outside every clone that somebody works in.",
+      "type": "object",
+      "properties": {
+        "directory": {"type": "string", "pattern": "^(?:/.+)$"},
+        "program": {"description": "The publisher in the copy", "type": "string", "pattern": "^(?:[^/].*)$"},
+        "configuration": {"description": "The settings of the publisher in the copy", "type": "string", "pattern": "^(?:[^/].*)$"},
+        "job": {"description": "tools/publisher_job.py in the copy", "type": "string", "pattern": "^(?:[^/].*)$"},
+        "parts": {
+          "description": "Files and directories that the digest covers: everything that a pass reads from the copy",
+          "type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^(?:[^/].*)$"}
+        },
+        "digest": {"description": "What the command digest prints for the reviewed copy", "type": "string", "pattern": "^(?:[0-9a-f]{64})$"}
+      },
+      "required": ["directory", "program", "configuration", "job", "parts", "digest"],
+      "additionalProperties": false
+    },
+    "host": {"description": "Private host file of the publisher", "type": "string", "pattern": "^(?:/.+)$"},
+    "arguments": {
+      "description": "The command of the publisher. Without --publish every pass is a dry run.",
+      "type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^(?:.+)$"}
+    },
+    "environment": {
+      "description": "All variables that the publisher gets",
+      "type": "object", "properties": {}, "required": [], "additionalProperties": {"type": "string", "pattern": "^(?:.*)$"}
+    },
+    "limitSeconds": {"description": "Longest time of one pass", "type": "integer", "minimum": 1},
+    "endSeconds": {"description": "Time to end after the limit, before the process is killed", "type": "integer", "minimum": 1},
+    "codes": {
+      "description": "Exit codes of the publisher. Every other end is broken.",
+      "type": "object",
+      "properties": {
+        "fine": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0}},
+        "refused": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0}},
+        "busy": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0}},
+        "stopped": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0}}
+      },
+      "required": ["fine", "refused", "busy", "stopped"],
+      "additionalProperties": false
+    },
+    "patienceSeconds": {
+      "description": "How long passes may fail without a break before a person is told, for each kind of result. fine: how long all must be well before the all-clear.",
+      "type": "object",
+      "properties": {
+        "fine": {"type": "integer", "minimum": 0},
+        "refused": {"type": "integer", "minimum": 0},
+        "busy": {"type": "integer", "minimum": 0},
+        "stopped": {"type": "integer", "minimum": 0},
+        "broken": {"type": "integer", "minimum": 0}
+      },
+      "required": ["fine", "refused", "busy", "stopped", "broken"],
+      "additionalProperties": false
+    },
+    "texts": {
+      "description": "What the person reads. {reason} is the text of the publisher. fine is the all-clear.",
+      "type": "object",
+      "properties": {
+        "fine": {"type": "string", "pattern": "^(?:.+)$"},
+        "refused": {"type": "string", "pattern": "^(?:[\\s\\S]*\\{reason\\}[\\s\\S]*)$"},
+        "busy": {"type": "string", "pattern": "^(?:[\\s\\S]*\\{reason\\}[\\s\\S]*)$"},
+        "stopped": {"type": "string", "pattern": "^(?:[\\s\\S]*\\{reason\\}[\\s\\S]*)$"},
+        "broken": {"type": "string", "pattern": "^(?:[\\s\\S]*\\{reason\\}[\\s\\S]*)$"}
+      },
+      "required": ["fine", "refused", "busy", "stopped", "broken"],
+      "additionalProperties": false
+    },
+    "reasonLength": {"description": "Longest reason in a message and in the log, in characters", "type": "integer", "minimum": 1},
+    "alarm": {
+      "type": "object",
+      "properties": {
+        "command": {"description": "Sends one message. One argument contains {text}.", "type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^(?:.+)$"}},
+        "environment": {"type": "object", "properties": {}, "required": [], "additionalProperties": {"type": "string", "pattern": "^(?:.*)$"}},
+        "limitSeconds": {"type": "integer", "minimum": 1},
+        "retrySeconds": {"description": "Pause after a message that could not be sent", "type": "integer", "minimum": 1}
+      },
+      "required": ["command", "environment", "limitSeconds", "retrySeconds"],
+      "additionalProperties": false
+    },
+    "state": {
+      "description": "What the job remembers. Not the state directory of the publisher.",
+      "type": "object",
+      "properties": {
+        "directory": {"type": "string", "pattern": "^(?:/.+)$"},
+        "status": {"type": "string", "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"},
+        "lock": {"type": "string", "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"},
+        "log": {"description": "One line for each pass with another result than the one before", "type": "string", "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"},
+        "olderLog": {"type": "string", "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"},
+        "logBytes": {"description": "From this size on, the log becomes the older log", "type": "integer", "minimum": 1}
+      },
+      "required": ["directory", "status", "lock", "log", "olderLog", "logBytes"],
+      "additionalProperties": false
+    },
+    "lateSeconds": {"description": "Without a finished pass for this time, the command state says late. More than one pass and its end can take.", "type": "integer", "minimum": 1},
+    "agent": {
+      "description": "The LaunchAgent that the command agent prints",
+      "type": "object",
+      "properties": {
+        "label": {"type": "string", "pattern": "^(?:[A-Za-z0-9.-]+)$"},
+        "interpreter": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^(?:.+)$"}},
+        "intervalSeconds": {"type": "integer", "minimum": 1},
+        "processType": {"description": "Not Background: with all cores busy, macOS almost stops such processes", "type": "string", "pattern": "^(?:Standard|Adaptive|Interactive)$"},
+        "output": {"description": "Errors of the job itself. Normally empty.", "type": "string", "pattern": "^(?:/.+)$"}
+      },
+      "required": ["label", "interpreter", "intervalSeconds", "processType", "output"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["$schema", "copy", "host", "arguments", "environment", "limitSeconds", "endSeconds", "codes", "patienceSeconds", "texts", "reasonLength", "alarm", "state", "lateSeconds", "agent"],
+  "additionalProperties": false
+}
