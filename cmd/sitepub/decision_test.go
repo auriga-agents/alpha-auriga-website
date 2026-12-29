@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // After a person has decided what is live, the next release of each scope is one of a person. Besides these cases, every pass of
@@ -233,6 +234,174 @@ func TestReleaseOfAMissingLine(t *testing.T) {
 	w.expect(0, "Live: ", watchArgs...)
 }
 
+// The word of the person is missing again, and this time the release that it was about has nothing to do with the scope. It can still
+// have been about the whole site: here the person had taken a report of the scope away. So every scope waits, whichever program
+// made that release, until a release of a person is live for this scope.
+func TestMissingResultIsAboutTheWholeSite(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		again := map[string]string{pageTool: overlayTool, overlayTool: pageTool}[tool]
+		w := newRulesWorld(t)
+		o := w.asOverlay("the whole site")
+		w.release("--commit", w.reports(), "--scope", "mip")
+		gone := maps.Clone(w.lastState().Files)
+		delete(gone, mipPrefix+"index.html")
+		inherits := w.releasedBy(o, overlayTool)
+		for _, live := range []string{first, inherits} { // so no release of the scope counts any more
+			w.netlify.live = live
+			o.mustRun(again, "resolve", "--live", live, "--as-served")
+		}
+		landing := func(space string) {
+			w.commit(map[string]*string{finishedHome: str(strings.TrimSpace(w.git("show", "HEAD:"+finishedHome)) + space)})
+		}
+		landing(" \n")
+		w.release("--commit", w.git("rev-parse", "HEAD"), "--scope", "mip") // only the landing page
+		own := w.releasedBy(o, tool)
+		_, set := w.journalRecord()
+		set(func(r *record) { r.State = created })
+		for file := range gone {
+			delete(w.netlify.deploys[own].Files, file)
+		}
+		o.mustRun(tool, "resolve", "--live", own, "--as-served")
+		lines := len(w.records())
+		w.releasedBy(o, again)
+		landing("  \n")
+		all := bytes.SplitAfter(must(os.ReadFile(w.state(settings.State.Journal))), []byte("\n"))
+		w.own(settings.State.Journal, bytes.Join(slices.Delete(all, lines-1, lines), nil))
+		for range 10 {
+			w.held("mip")
+		}
+		w.release("--commit", w.git("rev-parse", "HEAD"), "--scope", "mip")
+		for range 10 {
+			w.expect(0, "Nothing new", watchArgs...)
+		}
+		if records := w.records(); waits(records, pageTool, "mip") || !waits(records, pageTool, "notes") {
+			t.Error("the release of the person ends it for its own scope, and only for this one")
+		}
+		w.reports("2026/12/30")
+		w.expect(0, "Live: ", watchArgs...)
+		w.sound("the whole site")
+	})
+}
+
+// A person wants a report to stay away: they take it from the site, accept that, take it out of the branch and publish the scope. From
+// then on everything is as it should be. Nobody demands what was published before that decision and was gone at it.
+func TestReportStaysAway(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		again := map[string]string{pageTool: overlayTool, overlayTool: pageTool}[tool]
+		w := newRulesWorld(t)
+		o := w.asOverlay("stays away")
+		w.release("--commit", w.reports(), "--scope", "mip")
+		gone := maps.Clone(w.lastState().Files)
+		delete(gone, mipPrefix+"index.html")
+		w.reports("2026/12/30")
+		w.expect(0, "Live: ", watchArgs...)
+		for file := range gone {
+			delete(w.netlify.deploys[w.netlify.live].Files, file)
+		}
+		o.mustRun(tool, "resolve", "--live", w.netlify.live, "--as-served")
+		w.held("mip")
+		files := finished()
+		home := *files[finishedHome]
+		from, to := strings.Index(home, "<li class"), strings.Index(home, "</li>")+len("</li>")
+		digest := regexpFind(*files[finishedFile], `(sha256:[0-9a-f]{64})`)
+		for name := range files {
+			files[name] = nil
+		}
+		files[finishedHome] = &home
+		entry(files[finishedHome], "reports/2026/12/30/", digest)
+		*files[finishedHome] = strings.Replace(*files[finishedHome], home[from:to], "", 1)
+		w.release("--commit", w.commit(files), "--scope", "mip")
+		for _, program := range []string{"", again, tool} {
+			if program != "" {
+				w.fillTo(settings.Limits.Journal/shrunk + 1)
+				o.expects(0, "journal begins anew", program, "resolve", "--live", w.netlify.live, "--new-journal")
+			}
+			w.expect(0, "Nothing new", watchArgs...)
+		}
+		w.expect(0, "are correct", "check")
+		w.sound("stays away")
+	})
+}
+
+// The request of an earlier rollback had no effect, and a later run finds that. It is a decision all the same, so the run says so.
+func TestRollbackWithoutAnEffect(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("no effect")
+		w.reports()
+		w.expect(0, "Live: ", watchArgs...)
+		before := w.netlify.live
+		own := w.releasedBy(o, tool)
+		w.line(record{Tool: tool, Action: actionRollback, State: started, Deploy: own, Previous: before, Time: time.Now().Add(-time.Hour)})
+		args, code := []string{"watch", "--scope", "mip", "--publish"}, 0
+		if tool == overlayTool { // the new rollback is refused, so the sentence is about the earlier one
+			args, code = []string{"rollback", "--expect", own, "--to", strings.Repeat("9", 24)}, 1
+		}
+		o.expects(code, fromNowOn, tool, args...)
+		if w.netlify.live != own || !waits(w.records(), pageTool, "mip") || !slices.ContainsFunc(w.records(), func(r record) bool { return r.Action == actionRollback && r.State == abandoned }) {
+			t.Errorf("live %s, journal %+v", w.netlify.live, w.lastState())
+		}
+		w.reports("2026/12/30")
+		w.held("mip")
+	})
+}
+
+// The measure of what must be live begins anew at each decision. If its state is not kept any more, the first release behind it counts.
+func TestDemanded(t *testing.T) {
+	line := func(tool, action, state, deploy, previous string, files map[string]string) record {
+		return record{Tool: tool, Action: action, State: state, Deploy: deploy, Previous: previous, Files: files}
+	}
+	a, b := line(pageTool, actionPublish, live, "a", "x", map[string]string{"/m/1": "1", "/n": "1"}), line(pageTool, actionPublish, live, "b", "a", map[string]string{"/m/2": "2"})
+	states := map[string]kept{"a": {Files: map[string]string{"/m/1": "1", "/m/0": "0", "/n": "1"}}, "b": {Files: map[string]string{"/m/1": "1", "/m/2": "2"}}, "c": {Files: map[string]string{"/m/3": "3"}}}
+	for name, one := range map[string]struct {
+		journal []record
+		want    map[string]string
+	}{
+		"no decision":                  {[]record{a, b}, map[string]string{"/m/1": "1", "/m/2": "2"}},
+		"accepted":                     {[]record{a, b, line(pageTool, actionResolve, accepted, "c", "", nil)}, map[string]string{"/m/3": "3"}},
+		"and a release behind it":      {[]record{a, line(overlayTool, actionResolve, accepted, "c", "", nil), b}, map[string]string{"/m/3": "3", "/m/2": "2"}},
+		"a rollback":                   {[]record{a, b, line(pageTool, actionRollback, started, "b", "a", nil), line(pageTool, actionRollback, rolledBack, "b", "a", nil)}, map[string]string{"/m/0": "0", "/m/1": "1"}},
+		"a rollback without an effect": {[]record{a, b, line(pageTool, actionRollback, abandoned, "b", "a", nil)}, map[string]string{"/m/1": "1", "/m/2": "2"}},
+		"its state is not kept":        {[]record{a, line(pageTool, actionResolve, accepted, "d", "", nil), b, line(pageTool, actionPublish, live, "e", "b", map[string]string{"/m/4": "4"})}, map[string]string{"/m/1": "1", "/m/2": "2", "/m/4": "4"}},
+		"a missing result":             {[]record{line(pageTool, actionPublish, created, "a", "x", a.Files), line(overlayTool, actionPublish, live, "b", "a", nil)}, map[string]string{"/m/1": "1", "/m/2": "2"}},
+	} {
+		if got := demanded(one.journal, states, pageTool, "/m/"); !maps.Equal(got, one.want) {
+			t.Errorf("%s: %v instead of %v", name, got, one.want)
+		}
+	}
+}
+
+// What was live at the last decision, and what was published behind it, must stay live. Somebody puts an older deploy live in the
+// interface of the hosting service. It has a kept state, so it is a known one, and only this comparison finds what it lacks.
+func TestLossAfterADecision(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for _, lost := range []string{"from before the decision", "from behind it"} {
+			w := newRulesWorld(t)
+			o := w.asOverlay(lost)
+			landing := *finished()[finishedHome] + " \n"
+			d := *w.netlify.deploys[first]
+			d.Files = maps.Clone(d.Files)
+			d.Files[mipPrefix+"index.html"] = fileDigest([]byte(landing))
+			w.netlify.bytes[fileDigest([]byte(landing))] = []byte(landing)
+			w.netlify.deploys[other] = &d
+			w.keep(other, w.entries) // an older deploy with the same landing page as the last one, and without the report
+			w.keep(first, w.entries)
+			w.release("--commit", w.reports(), "--scope", "mip")
+			decided := w.netlify.live
+			o.mustRun(tool, "resolve", "--live", decided, "--as-served")
+			w.commit(map[string]*string{finishedHome: &landing})
+			w.release("--commit", w.git("rev-parse", "HEAD"), "--scope", "mip")
+			w.expect(0, "Nothing new", watchArgs...)
+			w.netlify.live = map[bool]string{true: other, false: decided}[lost == "from before the decision"]
+			sent := len(w.writes())
+			out := w.expect(3, "is not live any more", watchArgs...)
+			if file := map[bool]string{true: mipPrefix + "reports/", false: mipPrefix + "index.html"}[lost == "from before the decision"]; !strings.Contains(out, "the published file "+file) || len(w.writes()) != sent {
+				t.Errorf("%s: %s", lost, out)
+			}
+		}
+	})
+}
+
 // The order of the lines is enough.
 func TestWaits(t *testing.T) {
 	at := func(state, scope string) record {
@@ -244,23 +413,33 @@ func TestWaits(t *testing.T) {
 	back := func(state string) record {
 		return record{Tool: overlayTool, Action: actionRollback, State: state, Deploy: "a", Previous: "x"}
 	}
+	on := func(tool, state, scope string) record { // a release on top of the one above
+		return record{Tool: tool, Action: actionPublish, State: state, Deploy: "b", Previous: "a", Scope: scope}
+	}
 	for name, one := range map[string]struct {
 		journal []record
 		waits   bool
 	}{
-		"nothing":                        {nil, false},
-		"no decision":                    {[]record{at(live, "")}, false},
-		"a word":                         {[]record{ours, word}, true},
-		"then a release":                 {[]record{word, ours}, false},
-		"then one of another scope":      {[]record{word, at(live, "notes")}, true},
-		"then one of single pages":       {[]record{word, at(live, "")}, true},
-		"then one of the other program":  {[]record{word, theirs}, true},
-		"then one without a result":      {[]record{word, at(created, "mip")}, true},
-		"then one that a person accepts": {[]record{word, at(created, "mip"), word}, true},
-		"a rollback":                     {[]record{ours, back(rolledBack)}, true},
-		"a rollback without a result":    {[]record{ours, back(started)}, true},
-		"a rollback without an effect":   {[]record{ours, back(abandoned)}, true},
-		"a draft behind it":              {[]record{ours, back(rolledBack), {Tool: pageTool, Action: actionDraft, State: live, Scope: "mip"}}, true},
+		"a missing result":                        {[]record{ours, at(created, ""), on(overlayTool, started, "")}, true},
+		"a missing result of the other program":   {[]record{ours, {Tool: overlayTool, Action: actionPublish, State: created, Deploy: "a", Previous: "x"}, on(pageTool, live, "")}, true},
+		"then a release behind it":                {[]record{at(created, ""), on(overlayTool, started, ""), on(overlayTool, live, ""), at(live, "mip")}, false},
+		"a missing result, and this very release": {[]record{at(created, ""), on(pageTool, started, "mip"), on(pageTool, created, "mip"), on(pageTool, live, "mip")}, false},
+		"the same in a new journal":               {[]record{at(created, ""), on(pageTool, live, "mip")}, false},
+		"a release on top of one with its result": {[]record{ours, on(overlayTool, live, "")}, false},
+		"a missing result, and only one scope":    {[]record{at(created, "mip"), on(pageTool, live, "notes")}, true},
+		"nothing":                                 {nil, false},
+		"no decision":                             {[]record{at(live, "")}, false},
+		"a word":                                  {[]record{ours, word}, true},
+		"then a release":                          {[]record{word, ours}, false},
+		"then one of another scope":               {[]record{word, at(live, "notes")}, true},
+		"then one of single pages":                {[]record{word, at(live, "")}, true},
+		"then one of the other program":           {[]record{word, theirs}, true},
+		"then one without a result":               {[]record{word, at(created, "mip")}, true},
+		"then one that a person accepts":          {[]record{word, at(created, "mip"), word}, true},
+		"a rollback":                              {[]record{ours, back(rolledBack)}, true},
+		"a rollback without a result":             {[]record{ours, back(started)}, true},
+		"a rollback without an effect":            {[]record{ours, back(abandoned)}, true},
+		"a draft behind it":                       {[]record{ours, back(rolledBack), {Tool: pageTool, Action: actionDraft, State: live, Scope: "mip"}}, true},
 	} {
 		if got := waits(one.journal, pageTool, "mip"); got != one.waits {
 			t.Errorf("%s: %v", name, got)

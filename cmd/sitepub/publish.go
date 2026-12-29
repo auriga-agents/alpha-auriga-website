@@ -325,6 +325,9 @@ func (a *app) close(open *record, current string) (closed bool, err error) {
 		return err == nil, err
 	}
 	if current == open.before() {
+		if open.Action == actionRollback {
+			a.tell(fromNowOn)
+		}
 		return end(abandoned, "had no effect when a later run looked")
 	}
 	if open.Action == actionRollback && current == open.Previous {
@@ -1286,32 +1289,27 @@ func (a *app) pass(name string, send bool) error {
 	if err != nil {
 		return err
 	}
-	// Every release that touched the scope counts, also a correction by hand: its commit must still be in the branch,
-	// and its files must still be live.
-	published, last, held := map[string]string{}, "", false
+	// Every release that touched the scope counts, also a correction by hand: its commit must still be in the branch. And what must
+	// be live has to be there.
+	last := ""
 	for _, r := range releases(journal, a.config.State.PageTool) {
 		if !r.touches(name, scope.Prefix) {
 			continue
-		}
-		for file, digest := range r.Files {
-			if strings.HasPrefix(file, scope.Prefix) {
-				published[file] = cmp.Or(digest, now.Files[file]) // unknown: what is live, see nameUnknown
-			}
 		}
 		if ok, err := repo.contains(head, r.Commit); err != nil || !ok {
 			return errors.Join(refuse("the branch %s no longer has the published commit %s", scope.Branch, r.Commit), err)
 		}
 		if r.Scope == name {
-			last, held = r.Tree, false
+			last = r.Tree
 		}
-		held = held || r.inferred // the line with its result is gone, and it can have been a decision
 	}
+	published := demanded(journal, a.netlify.kept, a.config.State.PageTool, scope.Prefix)
 	for _, file := range slices.Sorted(maps.Keys(published)) {
 		if now.Files[file] != published[file] {
 			return report("the published file %s is not live any more; %s is live: %s", file, current, a.owner(journal, current))
 		}
 	}
-	held = held || waits(journal, a.config.State.PageTool, name)
+	held := waits(journal, a.config.State.PageTool, name)
 	why := "a person has decided what is live, or the journal has lost it, and no release of scope " + name + " has followed"
 	if tree == "" || last == tree && !held {
 		fmt.Fprintln(a.out, "Nothing new.")

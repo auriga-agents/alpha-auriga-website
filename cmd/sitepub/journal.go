@@ -72,7 +72,15 @@ func (r record) inDoubt() bool { return r.open() || r.State == unclear }
 // operations folds the journal: one record for each release and each rollback of both programs, in the state that counts
 // now, oldest first. Everything that reads "the last entry" reads it here.
 func operations(journal []record) []record {
-	var all []record
+	all, _ := fold(journal)
+	return all
+}
+
+// fold also says which lines are a decision about what is live: every word of a person and every rollback, whatever it was about.
+// The result of a release can be missing, and a later one is built on it. The missing line can have been the word of a person, and
+// that is about the whole site. So the first line of the later release counts as one.
+func fold(journal []record) (all []record, decided []bool) {
+	decided = make([]bool, len(journal))
 	add := func(r record) {
 		if len(r.Files) > 0 {
 			r.planned = r.Files
@@ -88,13 +96,15 @@ func operations(journal []record) []record {
 			}
 		}
 	}
-	for _, r := range journal {
+	for line, r := range journal {
+		decided[line] = r.State == accepted || r.Action == actionRollback
 		// Nobody releases on top of a deploy in doubt. So if one stands here, the line with its good result is lost. That is all
 		// that is known: a person may have accepted other files than the planned ones. So the content counts as unknown, and
 		// the files of this release have no digests.
 		for i := range all {
 			if o := &all[i]; r.Action == actionPublish && o.Action == actionPublish && o.inDoubt() && o.Deploy != "" && o.Deploy == r.Previous {
 				o.State, o.inferred, o.Good, o.Manifest, o.Settings, o.Files = live, true, "", "", "", maps.Clone(o.Files)
+				decided[line] = true
 				for name := range o.Files {
 					o.Files[name] = ""
 				}
@@ -162,7 +172,7 @@ func operations(journal []record) []record {
 			}
 		}
 	}
-	return slices.DeleteFunc(all, func(r record) bool { return r.State == abandoned || r.State == failed })
+	return slices.DeleteFunc(all, func(r record) bool { return r.State == abandoned || r.State == failed }), decided
 }
 
 // openEntry returns the last release or rollback of a program that has no result yet, or nil.
@@ -219,19 +229,53 @@ func (r record) touches(name, prefix string) bool {
 }
 
 // waits says whether the next release of a scope is one of a person: a person has decided what is live, and no release of this
-// scope has followed. Every word of a person and every rollback is such a decision, whatever it was about, because what was
-// taken away on purpose must not come back by itself. The order of the lines is enough: a release that is accepted or taken back
-// has a decision behind it, and so has every new journal.
+// scope has followed, see fold. What was taken away on purpose must not come back by itself. The order of the lines is enough: a
+// release that is accepted or taken back has a decision behind it, and so has every new journal.
 func waits(journal []record, tool, scope string) (yes bool) {
-	for _, r := range journal {
-		switch {
-		case r.State == accepted || r.Action == actionRollback:
-			yes = true
-		case r.Tool == tool && r.Action == actionPublish && r.State == live && r.Scope == scope:
-			yes = false
-		}
+	_, decided := fold(journal)
+	for i, r := range journal {
+		yes = (yes || decided[i]) && !(r.Tool == tool && r.Action == actionPublish && r.State == live && r.Scope == scope)
 	}
 	return yes
+}
+
+// demanded returns the files below a prefix that must be live now: those that were live at the last decision, by the kept state of the
+// deploy that was live then, and those that this program has published since. If this state is not kept any more, the one of the
+// first release behind the decision takes its place.
+func demanded(journal []record, states map[string]kept, tool, prefix string) map[string]string {
+	files, known := map[string]string{}, true
+	take := func(from map[string]string) {
+		for file, digest := range from {
+			if strings.HasPrefix(file, prefix) {
+				files[file] = digest
+			}
+		}
+	}
+	begin := func(deploy string) {
+		one, found := states[deploy]
+		take(one.Files)
+		known = found
+	}
+	_, decided := fold(journal)
+	for i, r := range journal {
+		if decided[i] {
+			clear(files)
+			if known = false; r.State == rolledBack {
+				begin(r.Previous)
+			} else if r.Action != actionPublish { // a rollback without an effect leaves its deploy live
+				begin(r.Deploy)
+			}
+		}
+		if r.Action == actionPublish && r.State == live {
+			if !known {
+				begin(r.Deploy)
+			}
+			if r.Tool == tool {
+				take(r.Files)
+			}
+		}
+	}
+	return files
 }
 
 // asPlanned says whether a release is live with the files that it planned, as far as anybody knows.

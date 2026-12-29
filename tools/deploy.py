@@ -773,6 +773,8 @@ def settle_rollback(api, host, live):
             doubt_back(state, {'deploy': entry['deploy'], 'previous': entry['previous'], **despite}, error)
             raise
     note(state, 'rollback', result, deploy=entry['deploy'], previous=entry['previous'], **despite, note=f'found {live} live')
+    if result == 'abandoned':  # it counts as a decision, too
+        print(FROM_NOW_ON, file=sys.stderr)
     require(result != 'unclear', f'The last rollback has no good result: {live} is live; look at the site, then run resolve')
     return result == 'rolled-back'
 

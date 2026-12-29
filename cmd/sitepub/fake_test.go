@@ -871,11 +871,15 @@ func (w *world) watched(args []string) func() {
 	}
 	before := len(read()) - 1
 	return func() {
-		decided := false
+		decided, open := false, map[string]bool{} // open: releases without a result
 		for i, line := range read() {
-			var r struct{ Tool, Action, State, Scope string }
+			var r struct{ Tool, Action, State, Scope, Deploy, Previous string }
 			if json.Unmarshal(line, &r) != nil {
 				continue
+			}
+			if r.Action == "publish" && open[r.Previous] { // a later one is built on it, so its result is missing: it can have been a decision
+				decided = true
+				delete(open, r.Previous)
 			}
 			if i >= before && decided && r.State == "started" && (r.Action == "draft" || r.Action == "publish") {
 				w.t.Errorf("watch has begun a release of scope %s behind the decision of a person, line %d: %s", scope, i+1, line)
@@ -884,6 +888,14 @@ func (w *world) watched(args []string) func() {
 				decided = true
 			} else if r.Tool == settings.State.PageTool && r.Action == "publish" && r.State == "live" && r.Scope == scope {
 				decided = false
+			}
+			switch {
+			case r.State == "accepted":
+				clear(open)
+			case r.State == "rolled-back":
+				delete(open, r.Deploy)
+			case r.Action == "publish" && r.Deploy != "":
+				open[r.Deploy] = r.State == "created" || r.State == "unclear"
 			}
 		}
 	}
