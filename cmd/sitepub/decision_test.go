@@ -424,6 +424,7 @@ func TestWaits(t *testing.T) {
 		"a missing result of the other program":   {[]record{ours, {Tool: overlayTool, Action: actionPublish, State: created, Deploy: "a", Previous: "x"}, on(pageTool, live, "")}, true},
 		"then a release behind it":                {[]record{at(created, ""), on(overlayTool, started, ""), on(overlayTool, live, ""), at(live, "mip")}, false},
 		"a missing result, and this very release": {[]record{at(created, ""), on(pageTool, started, "mip"), on(pageTool, created, "mip"), on(pageTool, live, "mip")}, false},
+		"it counts once":                          {[]record{at(created, ""), on(overlayTool, live, ""), {Tool: pageTool, Action: actionPublish, State: live, Deploy: "c", Previous: "b", Scope: "mip"}, on(overlayTool, live, "")}, false},
 		"the same in a new journal":               {[]record{at(created, ""), on(pageTool, live, "mip")}, false},
 		"a release on top of one with its result": {[]record{ours, on(overlayTool, live, "")}, false},
 		"a missing result, and only one scope":    {[]record{at(created, "mip"), on(pageTool, live, "notes")}, true},
