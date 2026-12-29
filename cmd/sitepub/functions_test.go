@@ -338,7 +338,7 @@ func TestThePackerWritesThisForm(t *testing.T) {
 				if _, err := os.Stat(filepath.Join(dir, f.Package+".zip")); err != nil {
 					continue
 				}
-				if _, err := one.packages(map[string]function{name: f}); err != nil {
+				if _, _, err := one.packages(map[string]function{name: f}); err != nil {
 					t.Errorf("%s %s: %v", name, f.Runtime, err)
 				}
 				read++

@@ -164,6 +164,39 @@ def owned(mode):
     return lambda info: stat.S_IMODE(info.st_mode) == mode and info.st_uid == os.geteuid()
 
 
+def state_directory(path):
+    """The state directory, open: no link, and only its owner can use it."""
+    reason = 'the state directory must be a directory that only its owner can use'
+    try:
+        handle = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except FileNotFoundError:
+        raise
+    except OSError:
+        raise Refusal(reason) from None
+    look(handle, stat.S_ISDIR, owned(stat.S_IRWXU), reason)
+    return handle
+
+
+def open_own(place, name, flags):
+    """Open a file of the program: no link, only of the owner, and readable for nobody else. A pipe must not block."""
+    reason = f'{name} must be a regular file that only its owner can use'
+    try:
+        handle = os.open(name, flags | os.O_NOFOLLOW | os.O_NONBLOCK, stat.S_IRUSR | stat.S_IWUSR, dir_fd=place)
+    except FileNotFoundError:
+        raise
+    except OSError:
+        raise Refusal(reason) from None
+    look(handle, stat.S_ISREG, owned(stat.S_IRUSR | stat.S_IWUSR), reason)
+    return handle
+
+
+def limited(file, name, limit):
+    """The whole file, but not more than the limit for one file."""
+    data = file.read(limit + 1)
+    require(len(data) <= limit, f'{name} is too large')
+    return data
+
+
 def fill(handle, data):
     """Write everything: the system may take less at once than it gets."""
     rest = memoryview(data)
@@ -256,7 +289,7 @@ class Known:
 
     def directory(self, name):
         """Open a directory of the program in the state directory. No link is followed."""
-        top = os.open(self.host['state'], os.O_RDONLY | os.O_DIRECTORY)
+        top = state_directory(self.host['state'])
         try:
             handle = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=top)
         except FileNotFoundError:
@@ -272,18 +305,11 @@ class Known:
         """The bytes of a file that a program has written: no link, only of the owner, and readable for nobody else."""
         place = self.directory(directory)
         try:
-            handle = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=place)  # a pipe must not block
-        except FileNotFoundError:
-            raise
-        except OSError:
-            raise Refusal(f'{name} cannot be opened as a file') from None
+            handle = open_own(place, name, os.O_RDONLY)
         finally:
             os.close(place)
-        look(handle, stat.S_ISREG, owned(stat.S_IRUSR | stat.S_IWUSR), f'{name} must be a regular file that only its owner can use')
         with os.fdopen(handle, 'rb') as file:
-            data = file.read(self.config['limits']['file'] + 1)
-        require(len(data) <= self.config['limits']['file'], f'{name} is too large')
-        return data
+            return limited(file, name, self.config['limits']['file'])
 
     def write(self, directory, name, data):
         """Put a file into its place in a directory of the program."""
@@ -425,23 +451,43 @@ class Known:
 
     # Packages
 
-    def package(self, name, f):
-        """The bytes of a package: from the approved directory, and what is not there any more from the one of the program."""
-        file = self.package_file(f['package'])
+    def approved_package(self, package):
+        """A package from the directory of a person. Nobody else can change this directory, and no link counts."""
+        file, reason = self.package_file(package), 'its directory must be one that only its owner can change'
         try:
-            handle = os.open(Path(self.host['packages']) / file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            place = os.open(self.host['packages'], os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         except FileNotFoundError:
-            try:
-                data = self.read(self.names['packages'], file)
-            except (FileNotFoundError, Refusal):
-                raise Refusal(f'no approved package for function {name}') from None
+            raise
         except OSError:
-            raise Refusal(f'no approved package for function {name}') from None
-        else:
-            look(handle, stat.S_ISREG, lambda _info: True, f'no approved package for function {name}')  # it belongs to a person
-            with os.fdopen(handle, 'rb') as opened:
-                data = opened.read()
-        require(sha256(data) == f['package'], f'the package of function {name} is not the published one')
+            raise Refusal(reason) from None
+        look(place, stat.S_ISDIR, lambda info: not info.st_mode & (stat.S_IWGRP | stat.S_IWOTH), reason)
+        try:
+            handle = os.open(file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=place)
+        except FileNotFoundError:
+            raise
+        except OSError:
+            raise Refusal('it is no regular file') from None
+        finally:
+            os.close(place)
+        look(handle, stat.S_ISREG, lambda _info: True, 'it is no regular file')
+        with os.fdopen(handle, 'rb') as opened:
+            data = limited(opened, file, self.config['limits']['file'])
+        require(sha256(data) == package, 'it is not the published one')
+        return data
+
+    def package(self, name, f):
+        """The bytes of a package: from the approved directory, and what is not there any more or broken from the one of the program."""
+        try:
+            data = self.approved_package(f['package'])
+        except (FileNotFoundError, Refusal) as error:
+            broken = '' if isinstance(error, FileNotFoundError) else f': {error}'
+            try:
+                data = self.read(self.names['packages'], self.package_file(f['package']))
+                require(sha256(data) == f['package'], 'damaged')
+            except (FileNotFoundError, Refusal):
+                raise Refusal(f'no approved package for function {name}{broken}') from None
+            if broken:
+                print(f'The approved package of function {name} cannot be used{broken}. The copy of this program counts', file=sys.stderr)
         kind = self.functions['kinds'].get(f['runtime'])
         require(kind, f'function {name} has an unknown runtime')
         try:
@@ -600,9 +646,10 @@ class Known:
         crons = {cron['name']: cron['cron'] for cron in info['function_schedules'] or ()}
         require(len(crons) == len(info['function_schedules'] or ()), f'a function of deploy {deploy} has two schedules')
         for listed in info['available_functions']:
-            name = listed['n']
+            name = listed.get('n')
+            require(isinstance(name, str) and re.fullmatch(self.functions['names'], name), f'a function of deploy {deploy} has an unexpected name')
             # Both are effective values. Netlify refuses an explicit region on this plan, so nobody sends them.
-            require(listed.get('rg') in (None, '', site['region']) and listed.get('m') in (None, self.functions['memory']),
+            require(listed.get('rg') in (None, site['region']) and listed.get('m') in (None, self.functions['memory']),
                     f'function {name} has its own region or memory; review required')
             old = last and last['functions'].get(name)
             leaving = [f for state in self.states() if (f := state['functions'].get(name)) and (name in self.despite or self.is_removed(name, f) and not self.guarded(name))]
@@ -705,15 +752,20 @@ class Known:
     def tidy(self, current):
         """Take away what nobody needs any more, after a result, with a fresh view of the journal.
 
-        These stay: the newest states, those of the live deploy and of the one before, the pending ones of releases without a
+        These stay: the newest states of releases that nobody took back, those of the live deploy and of the one before, the pending ones of releases without a
         result, all with a keepUntil that is still to come, and every package that one of them or the configuration names. If a
         state cannot be read, everything stays.
         """
         self.sound()
         before = [entry.get('previous') for entry in self.changes if entry.get('deploy') == current and entry['action'] != 'rollback' and entry.get('previous')]
+        # A release that was taken back does not count: otherwise some of them would push the way back of the live one out.
+        gone, newest, counted = {entry['deploy'] for entry in self.changes if entry['action'] == 'publish' and entry['state'] == 'rolled-back'}, set(), 0
+        for deploy in reversed(self.lines):
+            if counted < self.names['goodStates']:
+                newest.add(deploy)
+            counted += deploy not in gone
         protecting = {deploy for deploy, state in self.kept.items() if any(map(coming, state['functions'].values()))}
-        deploys = [deploy for i, deploy in enumerate(self.lines)
-                   if i >= len(self.lines) - self.names['goodStates'] or deploy in (current, *before[-1:]) or deploy in protecting]
+        deploys = [deploy for deploy in self.lines if deploy in newest or deploy in (current, *before[-1:]) or deploy in protecting]
         states = [*(self.kept[deploy] for deploy in deploys if deploy in self.kept), *self.pending.values()]
         functions = [*(f for entries in self.functions['approved'].values() for f in entries), *(f for state in states for f in state['functions'].values())]
         self.remove_others(self.names['good'], {*map(self.good_file, deploys), *map(self.pending_file, self.pending)})

@@ -31,6 +31,8 @@ type app struct {
 	mend         *mending
 	clockIsRight bool
 
+	told map[string]bool // lines about packages that this run has written already
+
 	// What this computer knows, see know.
 	states []kept            // good and pending ones
 	wrong  []wrongState      // files that cannot be trusted
@@ -55,7 +57,7 @@ func (a *app) lock() (release func(), err error) {
 	if err := os.MkdirAll(a.config.host.State, 0o700); err != nil {
 		return nil, err
 	}
-	file, err := os.OpenFile(a.stateFile(a.config.State.Lock), os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW, 0o600)
+	file, err := a.config.openState(a.config.State.Lock, os.O_CREATE|os.O_RDWR)
 	if err != nil {
 		return nil, err
 	}
@@ -75,53 +77,24 @@ func (a *app) lock() (release func(), err error) {
 
 // readState reads a file of the state directory without following a link.
 func (a *app) readState(name string) ([]byte, error) {
-	file, err := os.OpenFile(a.stateFile(name), os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	file, err := a.config.openState(name, os.O_RDONLY)
 	if err != nil {
 		return nil, err
 	}
 	defer file.Close()
-	return io.ReadAll(file)
-}
-
-// replaceFile puts a file of the state directory into its place as a whole, so that a full disk never takes anything from an
-// older one.
-func (a *app) replaceFile(name string, data []byte) error {
-	unfinished := strings.ReplaceAll(a.config.State.Temporary, "{name}", name)
-	step("write " + unfinished)
-	if err := os.Remove(a.stateFile(unfinished)); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
-	}
-	file, err := os.OpenFile(a.stateFile(unfinished), os.O_CREATE|os.O_EXCL|os.O_WRONLY|syscall.O_NOFOLLOW, 0o600)
-	if err != nil {
-		return err
-	}
-	_, err = file.Write(data)
-	if err = cmp.Or(err, file.Sync(), file.Close()); err != nil {
-		os.Remove(a.stateFile(unfinished))
-		return err
-	}
-	step("rename " + unfinished)
-	if err := os.Rename(a.stateFile(unfinished), a.stateFile(name)); err != nil {
-		return err
-	}
-	top, err := os.OpenRoot(a.config.host.State)
-	if err != nil {
-		return err
-	}
-	defer top.Close()
-	return syncDirectory(top)
+	return a.config.limited(file, name)
 }
 
 // appendLine adds a line to the journal, as a whole or not at all. A last line without its end was never written: every step
 // comes only after its line is on the disk. The caller holds the site lock.
 func (a *app) appendLine(line []byte) error {
 	step("write " + a.config.State.Journal)
-	file, err := os.OpenFile(a.stateFile(a.config.State.Journal), os.O_CREATE|os.O_RDWR|os.O_APPEND|syscall.O_NOFOLLOW, 0o600)
+	file, err := a.config.openState(a.config.State.Journal, os.O_CREATE|os.O_RDWR|os.O_APPEND)
 	if err != nil {
 		return err
 	}
 	defer file.Close()
-	data, err := io.ReadAll(file)
+	data, err := a.config.limited(file, a.config.State.Journal)
 	if err != nil {
 		return err
 	}
@@ -190,7 +163,10 @@ func (a *app) stopped() (string, bool) {
 	if errors.Is(err, os.ErrNotExist) {
 		return "", false
 	}
-	return strings.TrimSpace(string(data)), true // an unreadable stop file also stops
+	if err != nil { // it stops all the same
+		return err.Error(), true
+	}
+	return strings.TrimSpace(string(data)), true
 }
 
 // alarm stops watch and reports.
@@ -264,11 +240,19 @@ func (a *app) settle() error {
 	}
 }
 
-// claim gives an open release without an ID the live deploy, if that is not the one from before and the journal does not
-// name who made it. From then on it is the deploy of this release, whatever it contains.
+// claim gives an open release without an ID the live deploy, if that is not the one from before, the journal does not name
+// who made it, and it has exactly the files and functions of this release. Otherwise somebody else could have made it.
 func (a *app) claim(journal []record, open *record, current string) error {
 	if open.Action != actionPublish || open.Deploy != "" || current == open.Previous || maker(journal, current) != "" {
 		return nil
+	}
+	now, err := a.netlify.inventory(current)
+	var other unapproved
+	if errors.As(err, &other) || err == nil && (now.digest() != open.Manifest || settingsDigest(now.Entries) != open.Settings) {
+		return nil
+	}
+	if err != nil {
+		return err
 	}
 	open.Deploy, open.State, open.Note = current, created, "found live; the answer with the ID was lost"
 	return a.note(*open)
@@ -310,7 +294,12 @@ func (a *app) close(open *record, current string) (closed bool, err error) {
 	}
 	end := func(state, note string) (bool, error) {
 		open.State, open.Note = state, note
-		err := a.finish(*open, current)
+		var err error
+		if state == unclear { // whatever is there could still be needed
+			err = a.note(*open)
+		} else {
+			err = a.finish(*open, current)
+		}
 		return err == nil, err
 	}
 	if current == open.before() {
@@ -752,7 +741,7 @@ func (a *app) mayReturn(journal []record, release record, current string) (runni
 		return nil, false, err
 	}
 	back := a.netlify.kept[release.Previous].Functions
-	if _, err := a.config.packages(back); err != nil {
+	if _, err := a.packages(back); err != nil {
 		return nil, false, err
 	}
 	_, there := back[name]
@@ -773,6 +762,9 @@ func (a *app) rollback() error {
 	current, err := a.netlify.published()
 	if err != nil {
 		return err
+	}
+	if r := doubtful(journal, a.config.State.OverlayTool); r != nil {
+		return refuse("the site is in doubt since a %s of %s (%s); look at the site, put a good deploy live if this one is wrong, then use resolve --live %s", r.Action, r.Tool, r.Note, current)
 	}
 	// Never send a request before the result of the last one is clear. Below a closed rollback, its release can be open.
 	for open := openEntry(journal, a.config.State.PageTool); open != nil; open = openEntry(journal, a.config.State.PageTool) {
@@ -898,7 +890,7 @@ func (a *app) resolve(named string, options word) error {
 	}
 	// The deploy is live, with or without the package. But the next release needs it.
 	for _, name := range slices.Sorted(maps.Keys(one.Functions)) {
-		packages, missing := a.config.packages(map[string]function{name: one.Functions[name]})
+		packages, missing := a.packages(map[string]function{name: one.Functions[name]})
 		if missing != nil {
 			fmt.Fprintf(a.out, "Before the next release: %v\n", missing)
 		} else if err := a.config.savePackages(packages); err != nil {

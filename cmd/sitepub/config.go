@@ -375,6 +375,11 @@ func (h *hostConfig) check(hostFile string) error {
 			if slices.ContainsFunc(append(list, private...), func(p string) bool { return within(dir, p) }) {
 				return refuse("the sandbox may not read %s: private files are below it", dir)
 			}
+			for _, p := range []string{private[0], private[1], list[0]} { // state, packages, repository
+				if within(p, dir) {
+					return refuse("the sandbox may not read %s: it is a part of %s", dir, p)
+				}
+			}
 		}
 	}
 	return nil

@@ -22,6 +22,7 @@ var (
 	deployRule = regexp.MustCompile(`^[a-f0-9]{24}$`)
 	sha1Rule   = regexp.MustCompile(`^[a-f0-9]{40}$`)
 	sha256Rule = regexp.MustCompile(`^[a-f0-9]{64}$`)
+	tokenRule  = regexp.MustCompile(`^[!-~]+$`) // what a header can have
 )
 
 // Netlify names static files by SHA-1 and function packages by SHA-256.
@@ -80,7 +81,7 @@ func connect(c config, write bool) (*netlify, error) {
 	if errors.As(err, &known) {
 		return nil, err
 	}
-	if err != nil || strings.TrimSpace(token) == "" {
+	if err != nil || !tokenRule.MatchString(token) {
 		return nil, refuse("cannot read the token")
 	}
 	return &netlify{config: c, token: token, client: webClient(c.Times.Request.Duration), write: write}, nil

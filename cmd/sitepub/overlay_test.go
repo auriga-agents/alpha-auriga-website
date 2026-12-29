@@ -212,6 +212,7 @@ func TestOverlayRules(t *testing.T) {
 		"other files":       {func(w *rulesWorld) { w.netlify.deploys[first].Files["/x.html"] = fileDigest([]byte("x")) }, "has other files than its kept state"},
 		"another package": {func(w *rulesWorld) {
 			put(filepath.Join(w.dir, "packages", w.entries["taker"].Package+".zip"), "x")
+			check(os.RemoveAll(w.state("packages"))) // otherwise the own copy counts
 		}, "not the published one"},
 		"no package": {func(w *rulesWorld) {
 			check(os.Remove(filepath.Join(w.dir, "packages", w.entries["taker"].Package+".zip")))

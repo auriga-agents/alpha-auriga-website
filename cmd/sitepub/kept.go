@@ -80,9 +80,97 @@ func owned(info os.FileInfo, mode os.FileMode) bool {
 	return ok && int(system.Uid) == os.Geteuid() && info.Mode().Perm() == mode
 }
 
+// stateRoot opens the state directory. It is no link, and only its owner can use it.
+func (c *config) stateRoot() (*os.Root, error) {
+	info, err := os.Lstat(c.host.State)
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() || !owned(info, 0o700) {
+		return nil, refuse("the state directory must be a directory that only its owner can use")
+	}
+	top, err := os.OpenRoot(c.host.State)
+	if err != nil {
+		return nil, err
+	}
+	if opened, err := top.Stat("."); err != nil || !os.SameFile(info, opened) {
+		top.Close()
+		return nil, refuse("the state directory has changed")
+	}
+	return top, nil
+}
+
+// openState opens a file directly in the state directory, which tools/deploy.py shares.
+func (c *config) openState(name string, flags int) (*os.File, error) {
+	top, err := c.stateRoot()
+	if err != nil {
+		return nil, err
+	}
+	defer top.Close()
+	return openOwn(top, name, flags)
+}
+
+// openOwn opens a file of the program: no link, only of the owner, and readable for nobody else. A pipe must not block.
+func openOwn(dir *os.Root, name string, flags int) (*os.File, error) {
+	private := func(info os.FileInfo) bool { return info.Mode().IsRegular() && owned(info, 0o600) }
+	if info, err := dir.Lstat(name); err == nil && !private(info) {
+		return nil, refuse("%s must be a regular file that only its owner can use", name)
+	} else if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, err
+	}
+	file, err := dir.OpenFile(name, flags|syscall.O_NONBLOCK, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	opened, err := file.Stat()
+	if named, gone := dir.Lstat(name); err != nil || gone != nil || !private(opened) || !os.SameFile(named, opened) {
+		file.Close()
+		return nil, refuse("%s has changed", name)
+	}
+	return file, nil
+}
+
+// limited reads a whole file, but not more than the limit for one file.
+func (c *config) limited(file io.Reader, name string) ([]byte, error) {
+	data, err := io.ReadAll(io.LimitReader(file, int64(c.Limits.File)+1))
+	if err == nil && len(data) > c.Limits.File {
+		err = refuse("%s is too large", name)
+	}
+	return data, err
+}
+
+// replaceFile puts a file of the state directory into its place as a whole, so that a full disk never takes anything from an
+// older one.
+func (a *app) replaceFile(name string, data []byte) error {
+	top, err := a.config.stateRoot()
+	if err != nil {
+		return err
+	}
+	defer top.Close()
+	unfinished := strings.ReplaceAll(a.config.State.Temporary, "{name}", name)
+	step("write " + unfinished)
+	if err := top.Remove(unfinished); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	file, err := top.OpenFile(unfinished, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	_, err = file.Write(data)
+	if err = cmp.Or(err, file.Sync(), file.Close()); err != nil {
+		top.Remove(unfinished)
+		return err
+	}
+	step("rename " + unfinished)
+	if err := top.Rename(unfinished, name); err != nil {
+		return err
+	}
+	return syncDirectory(top)
+}
+
 // ownDirectory opens a directory of the program in the state directory. It follows no link.
 func (c *config) ownDirectory(name string) (*os.Root, error) {
-	top, err := os.OpenRoot(c.host.State)
+	top, err := c.stateRoot()
 	if err != nil {
 		return nil, err
 	}
@@ -112,26 +200,12 @@ func (c *config) readOwn(directory, name string) ([]byte, error) {
 		return nil, err
 	}
 	defer dir.Close()
-	info, err := dir.Lstat(name)
-	if err != nil {
-		return nil, err
-	}
-	if !info.Mode().IsRegular() || !owned(info, 0o600) {
-		return nil, refuse("%s must be a regular file that only its owner can use", name)
-	}
-	file, err := dir.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+	file, err := openOwn(dir, name, os.O_RDONLY)
 	if err != nil {
 		return nil, err
 	}
 	defer file.Close()
-	if opened, err := file.Stat(); err != nil || !os.SameFile(info, opened) {
-		return nil, refuse("%s has changed", name)
-	}
-	data, err := io.ReadAll(io.LimitReader(file, int64(c.Limits.File)+1))
-	if err == nil && len(data) > c.Limits.File {
-		err = refuse("%s is too large", name)
-	}
-	return data, err
+	return c.limited(file, name)
 }
 
 func syncDirectory(dir *os.Root) error {
@@ -352,7 +426,7 @@ func (a *app) known(current string) (inventory, error) {
 		}
 		return inventory{}, concern{refuse("no kept state of deploy %s; look at the site, then use %s --live %s", current, way, current)}
 	}
-	if _, err := a.config.packages(one.Functions); err != nil {
+	if _, err := a.packages(one.Functions); err != nil {
 		return inventory{}, concern{err}
 	}
 	return a.netlify.inventory(current)
@@ -397,7 +471,7 @@ func (a *app) tidy(current string) {
 	}
 }
 
-// tidyUp keeps the newest states, those of the live deploy and of the one before, the pending ones of releases without a
+// tidyUp keeps the newest states of releases that nobody took back, those of the live deploy and of the one before, the pending ones of releases without a
 // result, all with a keepUntil that is still to come, and every package that one of them or the configuration names. If a
 // state cannot be read, everything stays.
 func (a *app) tidyUp(current string) error {
@@ -427,10 +501,18 @@ func (a *app) tidyUp(current string) error {
 			protects[line.Deploy] = protects[line.Deploy] || f.KeepUntil.After(now)
 		}
 	}
-	newest := len(lines) - a.config.State.GoodStates
-	lines = slices.DeleteFunc(slices.Clone(lines), func(line record) bool {
-		at := slices.IndexFunc(lines, func(r record) bool { return r.Deploy == line.Deploy })
-		return at < newest && line.Deploy != current && line.Deploy != before && !protects[line.Deploy]
+	// A release that was taken back does not count: otherwise some of them would push the way back of the live one out.
+	newest, counted := map[string]bool{}, 0
+	for _, line := range slices.Backward(lines) {
+		newest[line.Deploy] = counted < a.config.State.GoodStates
+		if !slices.ContainsFunc(operations(journal), func(r record) bool {
+			return r.Deploy == line.Deploy && r.Action == actionPublish && r.State == rolledBack
+		}) {
+			counted++
+		}
+	}
+	lines = slices.DeleteFunc(lines, func(line record) bool {
+		return !newest[line.Deploy] && line.Deploy != current && line.Deploy != before && !protects[line.Deploy]
 	})
 	for _, line := range append(lines, pendingEntries(journal)...) {
 		if line.inDoubt() {
@@ -439,7 +521,7 @@ func (a *app) tidyUp(current string) error {
 			states[a.config.goodFile(line.Deploy)] = true
 		}
 		one, err := a.config.stateOf(line)
-		if err != nil && !errors.Is(err, os.ErrNotExist) {
+		if err != nil && (line.inDoubt() || !errors.Is(err, os.ErrNotExist)) { // nobody knows which packages a lost pending state needs
 			return err
 		}
 		for _, f := range one.Functions {
@@ -497,7 +579,7 @@ func (c *config) setAside(name string) (string, error) {
 		}
 		dir.Close()
 	}
-	top, err := os.OpenRoot(c.host.State)
+	top, err := c.stateRoot()
 	if err != nil {
 		return "", err
 	}
@@ -741,7 +823,7 @@ func (a *app) adopt(named string) error {
 	if err != nil {
 		return err
 	}
-	packages, err := a.config.packages(one.Functions)
+	packages, err := a.packages(one.Functions)
 	if err != nil {
 		return err
 	}

@@ -6,14 +6,15 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"hash/crc32"
 	"io"
 	"maps"
 	"net/url"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 )
 
 // The forms of a function package that the program can read.
@@ -179,29 +180,82 @@ func (c *config) checkFunctions() error {
 	return c.checkNames()
 }
 
-// packages reads the packages of these functions, by their digest, and only in the form of their runtime: from the approved
-// directory, and what is not there any more from the one of the program.
-func (c *config) packages(entries map[string]function) (map[string][]byte, error) {
-	found := map[string][]byte{}
-	for name, f := range entries {
-		file := filepath.Join(c.host.Packages, c.packageFile(f.Package))
-		info, err := os.Lstat(file)
-		var data []byte
-		if errors.Is(err, os.ErrNotExist) {
-			if data, err = c.readOwn(c.State.Packages, c.packageFile(f.Package)); err != nil {
-				return nil, refuse("no approved package for function %s", name)
-			}
-		} else if err != nil || !info.Mode().IsRegular() {
-			return nil, refuse("no approved package for function %s", name)
-		} else {
-			data, err = os.ReadFile(file)
+// packages reads the packages of these functions. A person hears of each one in the approved directory that cannot be used.
+func (a *app) packages(entries map[string]function) (map[string][]byte, error) {
+	found, broken, err := a.config.packages(entries)
+	for _, text := range broken {
+		if !a.told[text] {
+			fmt.Fprintln(a.out, text)
 		}
-		if err != nil || sha(data) != f.Package {
-			return nil, refuse("the package of function %s is not the published one", name)
+		if a.told == nil {
+			a.told = map[string]bool{}
+		}
+		a.told[text] = true
+	}
+	return found, err
+}
+
+// approvedPackage reads a package from the directory of a person. Nobody else can change this directory, and no link counts.
+func (c *config) approvedPackage(digest string) ([]byte, error) {
+	info, err := os.Lstat(c.host.Packages)
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() || info.Mode().Perm()&0o022 != 0 {
+		return nil, refuse("its directory must be one that only its owner can change")
+	}
+	dir, err := os.OpenRoot(c.host.Packages)
+	if err != nil {
+		return nil, err
+	}
+	defer dir.Close()
+	if opened, err := dir.Stat("."); err != nil || !os.SameFile(info, opened) {
+		return nil, refuse("its directory has changed")
+	}
+	name := c.packageFile(digest)
+	if info, err = dir.Lstat(name); err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, refuse("it is no regular file")
+	}
+	file, err := dir.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	if opened, err := file.Stat(); err != nil || !os.SameFile(info, opened) {
+		return nil, refuse("it has changed")
+	}
+	data, err := c.limited(file, name)
+	if err == nil && sha(data) != digest {
+		err = refuse("it is not the published one")
+	}
+	return data, err
+}
+
+// packages reads the packages of these functions, by their digest, and only in the form of their runtime: from the approved
+// directory, and what is not there any more or broken from the one of the program. broken has a line for each broken one.
+func (c *config) packages(entries map[string]function) (found map[string][]byte, broken []string, err error) {
+	found = map[string][]byte{}
+	for _, name := range slices.Sorted(maps.Keys(entries)) {
+		f := entries[name]
+		data, err := c.approvedPackage(f.Package)
+		if err != nil {
+			reason := err
+			if data, err = c.readOwn(c.State.Packages, c.packageFile(f.Package)); err != nil || sha(data) != f.Package {
+				if errors.Is(reason, os.ErrNotExist) {
+					return nil, broken, refuse("no approved package for function %s", name)
+				}
+				return nil, broken, refuse("no approved package for function %s: %v", name, reason)
+			}
+			if !errors.Is(reason, os.ErrNotExist) {
+				broken = append(broken, fmt.Sprintf("The approved package of function %s cannot be used: %v. The copy of this program counts", name, reason))
+			}
 		}
 		kind, known := c.Functions.Kinds[f.Runtime]
 		if !known { // possible for a kept state
-			return nil, refuse("function %s has an unknown runtime", name)
+			return nil, broken, refuse("function %s has an unknown runtime", name)
 		}
 		if kind.Form == formPacked {
 			names := []string{}
@@ -213,11 +267,11 @@ func (c *config) packages(entries map[string]function) (map[string][]byte, error
 			err = readBinary(data, kind.Files[0], c.Limits.File)
 		}
 		if err != nil {
-			return nil, refuse("the package of function %s: %v", name, err)
+			return nil, broken, refuse("the package of function %s: %v", name, err)
 		}
 		found[name] = data
 	}
-	return found, nil
+	return found, broken, nil
 }
 
 // archive writes a zip in the only form of tools/pack_functions.py: sorted names, no compression, 1980-01-01, mode 0644.

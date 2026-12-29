@@ -165,7 +165,7 @@ func (a *app) plan(s selection) (*plan, error) {
 	if err := a.checkFunctionRules(result, journal); err != nil {
 		return nil, concern{err}
 	}
-	if result.packages, err = a.config.packages(live.Entries); err != nil {
+	if result.packages, err = a.packages(live.Entries); err != nil {
 		return nil, concern{err}
 	}
 	result.Print = result.fingerprint()

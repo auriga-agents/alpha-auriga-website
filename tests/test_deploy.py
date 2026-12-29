@@ -903,7 +903,7 @@ class PlanTest(unittest.TestCase):
 
     def test_nothing_builds_on_a_deploy_in_doubt(self):
         for tool, mode, allowed in (('pageTool', 'publish', False), ('pageTool', 'draft', False), ('overlayTool', 'publish', False),
-                                    ('overlayTool', 'draft', False), ('overlayTool', 'rollback', True), ('pageTool', 'rollback', True)):
+                                    ('overlayTool', 'draft', False), ('overlayTool', 'rollback', True), ('pageTool', 'rollback', False)):
             for despite in (False, True):
                 with self.subTest(tool=tool, mode=mode, despite=despite), tempfile.TemporaryDirectory() as tmp:
                     state = Path(tmp)
@@ -914,11 +914,8 @@ class PlanTest(unittest.TestCase):
                             d.check_state(state, despite, DEPLOY, mode)
                     if allowed:
                         d.check_state(state, despite, NEW, mode)
-                        if tool == 'pageTool':  # the next check refuses it, with the name of the other tool
-                            with self.assertRaisesRegex(d.Refusal, 'use the rollback of sitepub'):
-                                d.check_owner(state, NEW, DEPLOY)
                         continue
-                    with self.assertRaisesRegex(d.Refusal, 'is in doubt since a publish of .* of ' + d.SETTINGS['state'][tool]):
+                    with self.assertRaisesRegex(d.Refusal, 'is in doubt since a publish of ' + d.SETTINGS['state'][tool]):
                         d.check_state(state, despite, NEW, mode)
                     if tool == 'pageTool':
                         with self.assertRaisesRegex(d.Refusal, 'since a publish of sitepub; resolve it there'):
@@ -983,6 +980,29 @@ class PlanTest(unittest.TestCase):
             host.write_text(json.dumps(whole | {'state': str(inside / 'state')}))
             with self.assertRaisesRegex(d.Refusal, 'outside the repository'):
                 d.host_file(host)
+            host.write_text(json.dumps(whole | {'secret': whole['secret'] | {'file': str(inside / 'secrets.json')}}))
+            with self.assertRaisesRegex(d.Refusal, 'the token must be outside the repository'):
+                d.host_file(host)
+
+    def test_a_token_is_never_in_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / 'secrets.json'
+            for token in ('secret\n', 'secret\r\nX: y', 'a secret', 'sécret', '', ' ', 1, None):
+                file.write_text(json.dumps({'netlify': {'pat': token}}))
+                file.chmod(0o600)
+                with self.subTest(token=token), self.assertRaisesRegex(d.Refusal, '^Cannot read the token$'):
+                    d.Netlify('plan', {'address': d.SETTINGS['service']['api'], 'file': str(file), 'field': ['netlify', 'pat']})
+
+    def test_the_name_of_a_function_stays_a_name_in_the_address(self):
+        review = self.plan(publish=True)[0]
+        server = Server(review, context='production')
+        name = 'a/../b?c'
+        functions = {name: LIVE['chat']}
+        server.reply['required_functions'] = [LIVE['chat']['package']]
+        review['functions'], review['manifest']['functions'] = functions, {name: LIVE['chat']['package']}
+        with patch.object(d, 'check'), patch.object(d, 'verify'), redirect_stderr(io.StringIO()):
+            d.send(server, self.known(), review, {}, {name: ZIPS['chat']}, review['planSha256'])
+        self.assertIn(('PUT', f'/deploys/{NEW}/functions/a%2F..%2Fb%3Fc?runtime={RUNTIME}'), server.writes)
 
     def test_the_shared_settings_are_not_in_the_source(self):
         text = (d.ROOT / 'tools/deploy.py').read_text()
@@ -1148,7 +1168,7 @@ class PlanTest(unittest.TestCase):
             d.uploads(['missing'], {}, [])
 
     def test_no_special_files(self):
-        for path in ['../x', 'a//b', '.forgejo/x', 'a/_redirects', 'a/.git/x', 'results.qmd']:
+        for path in ['../x', 'a//b', '.forgejo/x', 'a/_redirects', 'a/.git/x', 'results.qmd', '_headers', 'x/_Headers', 'NETLIFY.TOML', 'de/_REDIRECTS']:
             with self.subTest(path=path), self.assertRaises(d.Refusal):
                 d.check_path(path)
 

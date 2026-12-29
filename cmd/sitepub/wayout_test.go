@@ -148,12 +148,7 @@ func TestTheWayOut(t *testing.T) {
 								if w.netlify.live == first {
 									return
 								}
-								for _, line := range slices.Backward(w.journalLines()) {
-									if line["deploy"] == w.netlify.live && line["previous"] != nil {
-										w.netlify.live = line["previous"].(string)
-										break
-									}
-								}
+								w.goBack()
 							}
 							damage(w)
 							w.leadOut(context)

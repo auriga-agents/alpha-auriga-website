@@ -17,7 +17,7 @@ import sys
 import time
 import types
 import unicodedata
-from urllib.parse import unquote, urlencode, urlsplit
+from urllib.parse import quote, unquote, urlencode, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 if 'tools' not in sys.modules:  # this program runs with -I, so Python does not find the package of the tools
@@ -83,7 +83,7 @@ class Netlify:
             self.token = json.loads(private_file(secret['file']))
             for name in secret['field']:
                 self.token = self.token[name]
-            require(isinstance(self.token, str) and self.token.strip(), 'Missing token')
+            require(isinstance(self.token, str) and re.fullmatch('[!-~]+', self.token), 'Cannot read the token')  # what a header can have
         except (OSError, ValueError, TypeError, KeyError):
             raise Refusal('Cannot read the token') from None
 
@@ -196,7 +196,7 @@ def verify(base, functions):
 
 def check_path(path):
     require(re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*', path)
-            and Path(path).name not in {'_redirects', '_headers', 'netlify.toml'}
+            and not re.search(SETTINGS['site']['forbiddenPaths'], path, re.I)
             and not path.endswith('.qmd'), f'Unexpected public file: {path!r}')
 
 
@@ -222,8 +222,8 @@ def host_file(path):
     except ValueError as error:
         raise Refusal(f'The host file: {error}') from None
     state, approved = Path(host['state']), Path(host['packages']).resolve()
-    for place in (state, approved):
-        require(not place.resolve().is_relative_to(ROOT.resolve()), 'The state and the packages must be outside the repository')
+    for place in (state, approved, Path(host['secret']['file'])):
+        require(not place.resolve().is_relative_to(ROOT.resolve()), 'The state, the packages and the token must be outside the repository')
     own = (state / SETTINGS['state']['packages']).resolve()  # tidying up takes files away there
     require(not own.is_relative_to(approved) and not approved.is_relative_to(own),
             'the approved packages need a directory of their own, not the one of the program in the state directory')
@@ -248,7 +248,7 @@ def tidy(host, current):
 def site_lock(state):
     """Only one program may change the site at a time. The system releases the lock when the process ends."""
     state.mkdir(mode=0o700, parents=True, exist_ok=True)
-    handle = os.open(state / SETTINGS['state']['lock'], os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    handle = open_state(state, SETTINGS['state']['lock'], os.O_CREAT | os.O_RDWR)
     try:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -263,6 +263,15 @@ def site_lock(state):
         os.close(handle)
 
 
+def open_state(state, name, flags):
+    """Open a file directly in the state directory, which cmd/sitepub shares."""
+    place = kept.state_directory(state)
+    try:
+        return kept.open_own(place, name, flags)
+    finally:
+        os.close(place)
+
+
 def new_line(action, result, **fields):
     return {'time': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'tool': SETTINGS['state']['overlayTool'],
             'action': action, 'state': result, **fields}
@@ -275,10 +284,10 @@ def note(state, action, result, **fields):
 
 def append(state, line):
     kept.step('write ' + SETTINGS['state']['journal'])
-    handle = os.open(state / SETTINGS['state']['journal'], os.O_CREAT | os.O_APPEND | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    handle = open_state(state, SETTINGS['state']['journal'], os.O_CREAT | os.O_APPEND | os.O_RDWR)
     try:
         with os.fdopen(handle, 'rb', closefd=False) as file:
-            data = file.read()
+            data = kept.limited(file, SETTINGS['state']['journal'], SETTINGS['limits']['file'])
         whole = data.rfind(b'\n') + 1
         if whole < len(data):  # it was never written: every step comes only after its line is on the disk
             os.ftruncate(handle, whole)
@@ -295,7 +304,7 @@ def append(state, line):
 
 def replace_file(state, name, data):
     """Put a file of the state directory into its place as a whole, so that a full disk never takes anything from an older one."""
-    place = os.open(state, os.O_RDONLY | os.O_DIRECTORY)
+    place = kept.state_directory(state)
     try:
         kept.put(place, name, SETTINGS['state']['temporary'].replace('{name}', name), data)
     finally:
@@ -306,7 +315,7 @@ def stop(state, reason):
     """Halt sitepub and this tool until a person has removed the file."""
     try:
         replace_file(state, SETTINGS['state']['stop'], (time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()) + f' {reason}\n').encode())
-    except OSError:
+    except (OSError, Refusal):
         print('Cannot write the stop file', file=sys.stderr)
 
 
@@ -350,11 +359,11 @@ def recorded(state, action, **fields):
 
 def journal_bytes(state):
     try:
-        handle = os.open(state / SETTINGS['state']['journal'], os.O_RDONLY | os.O_NOFOLLOW)
+        handle = open_state(state, SETTINGS['state']['journal'], os.O_RDONLY)
     except FileNotFoundError:
         return b''
     with os.fdopen(handle, 'rb') as file:
-        return file.read()
+        return kept.limited(file, SETTINGS['state']['journal'], SETTINGS['limits']['file'])
 
 
 def read_journal(data):
@@ -490,10 +499,20 @@ def maker(entries, deploy):
                  if entry['action'] == action and entry.get('deploy') == deploy), None)
 
 
-def claimed(entries, live):
-    """The line that gives an open release without an ID the live deploy, if that is not the one from before and has no other maker."""
+def claimed(api, host, entries, live):
+    """The line that gives an open release without an ID the live deploy.
+
+    Only if that is not the one from before, has no other maker, and has exactly the files and functions of this release.
+    Otherwise somebody else could have made it.
+    """
     entry = open_entry(entries, SETTINGS['state']['overlayTool'])
     if entry and entry['action'] == 'publish' and not entry.get('deploy') and live != entry['previous'] and not maker(entries, live):
+        try:
+            files, functions = served(api, live, knowledge(host, (), entries))
+        except kept.OtherFunction:
+            return None
+        if (kept.manifest({'files': files, 'functions': functions}), kept.settings_digest(functions)) != (entry.get('manifest'), entry.get('settings')):
+            return None
         own = {field: value for field, value in entry.items() if field not in ('time', 'tool', 'action', 'state')}
         return new_line('publish', 'created', **{**own, 'deploy': live, 'note': 'found live; the answer with the ID was lost'})
     return None
@@ -513,6 +532,9 @@ def check_state(state, despite_stop, live, mode):
     require(not other, other and f'The last {other["action"]} of {names["pageTool"]} has no result yet; let a run of it that may publish '
             'read the result, or ' + way_out(other, 'use its rollback or resolve', 'use its resolve'))
     own, doubt = open_entry(entries, names['overlayTool']), doubtful(entries)
+    theirs = doubtful(entries, names['pageTool'])
+    require(mode != 'rollback' or not theirs, theirs and f'The site is in doubt since a {theirs["action"]} of {theirs["tool"]}; look at the site, '
+            f'put a good deploy live if this one is wrong, then use resolve --live {live}')
     # The way back from an own release stays open. A request is never sent before the result of the last one is clear.
     back = mode == 'rollback' and own and own['action'] == 'publish' and own.get('deploy') == live
     require(not own or back, own and f'The last {own["action"]} of this tool has no result yet; ' +
@@ -653,7 +675,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock):
     for entry in (mine, theirs if closes else None):
         if entry and entry['state'] in OPEN and live == entry.get('deploy' if entry['action'] == 'rollback' else 'previous'):
             wait_for_effect(entry)
-    line = claimed(entries, live)
+    line = claimed(api, host, entries, live)
     if line and not lost:
         append(state, line)
     if line:
@@ -731,7 +753,7 @@ def check_owner(state, expected, target):
         require(tool, f'The journal does not name the program that made {deploy}, so no rollback')
         require(tool == names['overlayTool'], f'Deploy {deploy} belongs to {tool}; use the rollback of {tool}')
         require(before, f'The journal does not say what {expected} replaced, so no rollback')
-    after = max((i for i, entry in enumerate(changes) if entry['action'] == 'publish' and entry.get('deploy') == target), default=-1)
+    after = max((i for i, entry in enumerate(changes) if entry['action'] != 'rollback' and entry.get('deploy') == target), default=-1)
     lost = sorted({entry['deploy'] for entry in changes[after + 1:] if entry['tool'] == names['pageTool'] and
                    entry['action'] == 'publish' and entry.get('deploy') and entry['state'] != 'rolled-back'})
     require(not lost, f'This rollback would remove releases of {names["pageTool"]}: {", ".join(lost)}')
@@ -1422,7 +1444,7 @@ def send(api, known, review, assets, packages, approval, entry=None):
         for name in functions:
             f = review['functions'][name]
             query = {'runtime': f['runtime']} | ({'invocation_mode': f['invocationMode']} if f['invocationMode'] else {})
-            api.request(f'/deploys/{deploy}/functions/{name}?{urlencode(query)}', 'PUT', packages[name])
+            api.request(f'/deploys/{deploy}/functions/{quote(name, safe="")}?{urlencode(query)}', 'PUT', packages[name])
         check(api, known, review, deploy)
         if publish:
             wait_for_publication(api, deploy, review['previous'])
@@ -1512,7 +1534,7 @@ def change(api, args, host):
         if settle_rollback(api, host, live):
             tidy(host, live)
             return {'deploy': live, 'status': 'the earlier rollback worked; nothing was sent now'}
-        line = claimed(journal(state), live)
+        line = claimed(api, host, journal(state), live)
         if line:
             append(state, line)
     check_state(state, args.despite_stop, live, args.mode)

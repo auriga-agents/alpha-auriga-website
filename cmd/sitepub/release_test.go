@@ -164,10 +164,10 @@ func TestPackages(t *testing.T) {
 	w := newWorld(t)
 	commit := w.commit(example(""))
 	file := filepath.Join(w.dir, "packages", goFunction("chat").Package+".zip")
+	check(os.RemoveAll(w.state("packages"))) // otherwise the own copy counts, see TestBrokenApprovedPackage
 	put(file, "other")
 	w.expect(1, "not the published one", "plan", "--commit", commit, "--scope", "mip")
 	check(os.Remove(file))
-	check(os.RemoveAll(w.state("packages")))
 	w.expect(1, "no approved package", "plan", "--commit", commit, "--scope", "mip")
 	put(file+".other", string(goPackage("chat")))
 	check(os.Symlink(file+".other", file)) // the right bytes, but a link
@@ -630,10 +630,14 @@ func TestReleaseComesBackFromTheOtherProgram(t *testing.T) {
 func TestLimits(t *testing.T) {
 	w := newWorld(t)
 	commit := w.commit(example(""))
+	// The answers of the hosting service are larger than the kept state.
+	w.set("limits", "file", len(must(os.ReadFile(w.state("good/"+first+".json"))))+50)
+	w.expect(1, "incomplete answer", "plan", "--commit", commit, "--scope", "mip")
+	w.set("limits", "file", settings.Limits.File)
 	for key, c := range map[string]struct {
 		value  any
 		reason string
-	}{"times.render": {"1ms", "took longer than"}, "times.git": {"1ms", "took longer than"}, "limits.file": {100, "incomplete answer"}, "limits.path": {10, "unexpected path"},
+	}{"times.render": {"1ms", "took longer than"}, "times.git": {"1ms", "took longer than"}, "limits.file": {100, "journal.jsonl is too large"}, "limits.path": {10, "unexpected path"},
 		"rules.pageLimit": {500, "limit 500"}, "rules.figureLimit": {300, "limit 300"}} {
 		part, name, _ := strings.Cut(key, ".")
 		fields := w.config[part].(map[string]any)

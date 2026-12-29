@@ -571,9 +571,11 @@ func TestCheckAsksTheFunctions(t *testing.T) {
 func TestUnknownRuntime(t *testing.T) {
 	w := newRulesWorld(t)
 	c, taker := must(loadWorld(w.world)), w.entries["taker"]
-	must(c.packages(map[string]function{"taker": taker}))
+	if _, _, err := c.packages(map[string]function{"taker": taker}); err != nil {
+		t.Fatal(err)
+	}
 	taker.Runtime = "nodejs22.x"
-	if _, err := c.packages(map[string]function{"taker": taker}); err == nil || !strings.Contains(err.Error(), "unknown runtime") {
+	if _, _, err := c.packages(map[string]function{"taker": taker}); err == nil || !strings.Contains(err.Error(), "unknown runtime") {
 		t.Error(err)
 	}
 }

@@ -234,6 +234,16 @@ func (w *stateWorld) publishOverlay() []string {
 	return []string{"publish", "--overlay", dir, "--confirm-plan", regexp.MustCompile(`"planSha256": "([0-9a-f]{64})"`).FindStringSubmatch(out)[1]}
 }
 
+// goBack puts the deploy before the last release live, in the interface of the hosting service.
+func (w *stateWorld) goBack() {
+	for _, line := range slices.Backward(w.journalLines()) {
+		if line["action"] == "publish" && line["previous"] != nil && (line["deploy"] == w.netlify.live || line["deploy"] == nil) {
+			w.netlify.live = line["previous"].(string)
+			return
+		}
+	}
+}
+
 var watchArgs = []string{"watch", "--scope", "mip", "--publish"}
 
 // recover acts like a person: it reads the message, looks at the site and uses the documented command.
@@ -265,6 +275,10 @@ func (w *stateWorld) recover() {
 			if w.doubtElsewhere() { // the good release from before is live again, and it must stay
 				w.step(pageTool, "rollback")
 			}
+			continue
+		}
+		if w.wrong() && maker(must((&app{config: must(loadWorld(w.world))}).journal()), live) == "" {
+			w.goBack() // the ID was lost, and nobody knows who made it: no program takes it back
 			continue
 		}
 		theirs := strings.Contains(out, "of "+overlayTool)
@@ -772,11 +786,17 @@ func TestRollbackWorkedLater(t *testing.T) {
 	}
 }
 
-// A wrong release gets live, and the program ends before it knows the ID. The next rollback must know that this deploy
-// is its own, or nobody could take it back.
+// A release gets live, and the program ends before it knows the ID. If the deploy is exactly the planned one, the next
+// rollback knows that it is its own. If something in it is other, nobody knows who made it: no program takes it back. A
+// person puts the good deploy live at Netlify, and the way out works.
 func TestLostIDAfterAnEnd(t *testing.T) {
-	for tool, request := range map[string]int{pageTool: 1, overlayTool: 0} { // sitepub makes its draft first
-		w, _ := newStateWorld(t, scenario{tool: tool, damage: "list", complete: true, prepare: func(w *stateWorld) []string { w.commit(finished()); return nil }}, "rollback after the end")
+	for _, one := range []struct {
+		tool    string
+		request int
+		damage  string
+	}{{pageTool, 1, "list"}, {pageTool, 1, "pages"}, {overlayTool, 0, "list"}, {overlayTool, 0, ""}} { // sitepub makes its draft first
+		tool, request := one.tool, one.request
+		w, _ := newStateWorld(t, scenario{tool: tool, damage: one.damage, complete: true, prepare: func(w *stateWorld) []string { w.commit(finished()); return nil }}, "rollback after the end")
 		args := watchArgs
 		if tool == overlayTool {
 			args = w.publishOverlay()
@@ -794,6 +814,19 @@ func TestLostIDAfterAnEnd(t *testing.T) {
 		}
 		w.start(tool, back, false)
 		lines := w.journalLines()
+		if one.damage == "list" {
+			if w.netlify.live != made || slices.ContainsFunc(lines, func(line map[string]any) bool { return line["deploy"] == made }) {
+				t.Errorf("%s: live %s, journal %v", w.name, w.netlify.live, lines)
+			}
+			w.netlify.live = first
+			w.calm()
+			if w.stopFile() != "" {
+				w.lift()
+			}
+			w.expects(0, "ccepted", tool, "resolve", "--live", first)
+			w.expects(0, "Live: ", pageTool, watchArgs...)
+			continue
+		}
 		own := slices.ContainsFunc(lines, func(line map[string]any) bool { return line["state"] == "created" && line["deploy"] == made })
 		if !own || w.netlify.live != first || lines[len(lines)-1]["state"] != "rolled-back" {
 			t.Errorf("%s: live %s, journal %v", w.name, w.netlify.live, lines)
@@ -840,11 +873,14 @@ func TestCreatedNotWritten(t *testing.T) {
 				t.Errorf("%s: %s", w.name, out)
 			}
 			w.lift()
-			if made := w.netlify.live; complete { // it is live and wrong, and its program can take it back
-				w.expects(0, "", tool, map[string][]string{pageTool: {"rollback"}, overlayTool: {"rollback", "--expect", made, "--to", first}}[tool]...)
-				if w.netlify.live != first || made == first {
-					t.Errorf("%s: %s is live after the rollback of %s", w.name, w.netlify.live, made)
+			if made := w.netlify.live; complete { // it is live and other than planned, so no program calls it its own
+				if code, out := w.start(tool, map[string][]string{pageTool: {"rollback"}, overlayTool: {"rollback", "--expect", made, "--to", first}}[tool], false); code == 0 || w.netlify.live != made || made == first {
+					t.Errorf("%s: %s is live after the rollback of %s: %s", w.name, w.netlify.live, made, out)
 				}
+				w.netlify.live = first // at Netlify
+				w.calm()
+				once(w.state(settings.State.Stop))
+				w.expects(0, "ccepted", tool, "resolve", "--live", first)
 			}
 		}
 	}

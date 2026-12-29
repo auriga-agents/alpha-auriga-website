@@ -373,7 +373,10 @@ func TestWatchTellsAboutRules(t *testing.T) {
 			w.entries["cleaner"] = w.changed("cleaner", func(e *function) { e.KeepUntil = future })
 			w.keep(other, w.entries)
 		}, "keepUntil of function cleaner"},
-		"package": {func(w *rulesWorld) { put(filepath.Join(w.dir, "packages", w.entries["taker"].Package+".zip"), "x") }, "not the published one"},
+		"package": {func(w *rulesWorld) {
+			put(filepath.Join(w.dir, "packages", w.entries["taker"].Package+".zip"), "x")
+			check(os.RemoveAll(w.state("packages"))) // otherwise the own copy counts
+		}, "not the published one"},
 	} {
 		w := newRulesWorld(t)
 		w.commit(example(""))
@@ -607,8 +610,9 @@ func TestLostIDWithStates(t *testing.T) {
 		}
 		w.expect(3, "no clear result of the release", args...)
 		w.lift()
-		w.expect(3, "differs from the plan", watchArgs...)
-		if last := w.lastState(); last.State != unclear || last.Deploy != w.netlify.live {
+		// Nobody knows who made a deploy that is not exactly the planned one, so the release does not get it.
+		w.expect(3, w.netlify.live+" is live: the journal does not name the program that made it", watchArgs...)
+		if last := w.lastState(); last.State != unclear || last.Deploy != "" {
 			t.Errorf("journal %+v", last)
 		}
 	}
@@ -911,8 +915,8 @@ func TestPackagesOfTheProgram(t *testing.T) {
 	page := w.page()
 	check(os.Remove(approved))
 	w.release(page...)
-	put(approved, "x") // wrong bytes there are not passed over in silence
-	w.expect(1, "not the published one", append([]string{"plan"}, w.page()...)...)
+	put(approved, "x") // wrong bytes there are not passed over in silence, see TestBrokenApprovedPackage
+	w.expect(0, "cannot be used: it is not the published one", append([]string{"plan"}, w.page()...)...)
 	check(os.Remove(approved))
 	check(os.Chmod(w.state("packages/"+filepath.Base(approved)), 0o644))
 	w.expect(1, "no approved package for function taker", general...)

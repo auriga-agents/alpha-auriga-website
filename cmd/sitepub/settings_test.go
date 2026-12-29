@@ -35,7 +35,7 @@ var exceptions = map[string]string{
 }
 
 var numberExceptions = map[string]string{
-	"0o600": "file mode", "0o077": "file mode", "0o700": "file mode", "100": "HTTP status classes", "75": "exit code of the command line, EX_TEMPFAIL", "3": "exit code of the command line; fields of git ls-tree; groups of a match",
+	"0o600": "file mode", "0o077": "file mode", "0o022": "file mode", "0o700": "file mode", "100": "HTTP status classes", "75": "exit code of the command line, EX_TEMPFAIL", "3": "exit code of the command line; fields of git ls-tree; groups of a match",
 	"4": "groups of a match", "5": "groups of a match", "6": "groups of a match", "7": "groups of a match", "16": "base of a hexadecimal number", "32": "bits of a character",
 	"20": "version 2.0 in a zip header", "0x21": "the first of January 1980 in a zip header", "0x0314": "made on Unix, in a zip header", "0o100644": "file mode in a zip", "0o755": "file mode in a zip",
 	"18": "place of the size in a zip header", "26": "place of the length of the name in a zip header", "30": "length of a zip header", "22": "length of the end of a zip",

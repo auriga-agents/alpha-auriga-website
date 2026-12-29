@@ -306,7 +306,7 @@ func (a *app) planFunctions() (*plan, error) {
 	if err := a.checkFunctionRules(p, journal); err != nil {
 		return nil, err
 	}
-	if p.packages, err = a.config.packages(p.Want.Entries); err != nil {
+	if p.packages, err = a.packages(p.Want.Entries); err != nil {
 		return nil, err
 	}
 	p.Print = p.fingerprint()

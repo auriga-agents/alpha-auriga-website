@@ -59,7 +59,7 @@ class KeptTest(unittest.TestCase):
         (self.good / 'link.json').symlink_to('x.json')
         (self.good / 'directory.json').mkdir(mode=0o700)
         os.mkfifo(self.good / 'pipe.json', 0o600)
-        for name, reason in (('link.json', 'cannot be opened'), ('directory.json', 'regular file'), ('pipe.json', 'regular file')):
+        for name, reason in (('link.json', 'regular file'), ('directory.json', 'regular file'), ('pipe.json', 'regular file')):
             with self.subTest(name=name), self.assertRaisesRegex(kept.Refusal, reason):
                 self.known.read('good', name)
         self.good.rename(self.computer.state / 'elsewhere')
@@ -128,12 +128,16 @@ class KeptTest(unittest.TestCase):
         file.unlink()
         self.assertEqual(self.known.package('chat', f), ZIPS['chat'])
         (self.own / file.name).write_bytes(program('other'))  # another package with the right form under this name
-        with self.assertRaisesRegex(kept.Refusal, 'not the published one'):
+        with self.assertRaisesRegex(kept.Refusal, 'no approved package for function chat$'):
             self.known.package('chat', f)
         self.known.save_packages(ZIPS)  # writes it again
         self.assertEqual(self.known.package('chat', f), ZIPS['chat'])
-        file.symlink_to(self.own / file.name)  # the right bytes, but a link
-        with self.assertRaisesRegex(kept.Refusal, 'no approved package for function chat'):
+        file.symlink_to(self.own / file.name)  # the right bytes, but a link: the own copy counts, and a person hears of it
+        with patch('sys.stderr', new_callable=io.StringIO) as out:
+            self.assertEqual(self.known.package('chat', f), ZIPS['chat'])
+        self.assertIn('The approved package of function chat cannot be used: it is no regular file', out.getvalue())
+        (self.own / file.name).unlink()
+        with self.assertRaisesRegex(kept.Refusal, 'no approved package for function chat: it is no regular file'):
             self.known.package('chat', f)
         with self.assertRaisesRegex(kept.Refusal, 'unknown runtime'):
             self.known.package('version', LIVE['version'] | {'runtime': 'x'})
@@ -205,7 +209,9 @@ class KeptTest(unittest.TestCase):
         for change, reason in (({'id': NEW}, 'shows another one'), ({'site_id': 'x'}, 'shows another one'), ({'state': 'error'}, 'not ready'), ({'created_at': None}, 'is from before'), ({'created_at': '2026-12-23T21:01:00.123Z'}, 'is from before'), ({'functions_region': 'x'}, 'unsupported settings'),
                                ({'functions_region_overrides': ['x']}, 'unsupported settings'), ({'functions_config': {'x': {}}}, 'unsupported settings'),
                                ({'function_schedules': [cron]}, 'a schedule without a function'), ({'function_schedules': [cron, cron]}, 'two schedules'),
-                               ({'available_functions': [*info['available_functions'], info['available_functions'][0]]}, 'unexpected function')):
+                               ({'available_functions': [*info['available_functions'], info['available_functions'][0]]}, 'unexpected function'),
+                               ({'available_functions': [{'d': 'x'}]}, 'unexpected name'), ({'available_functions': [{'n': 1}]}, 'unexpected name'), ({'available_functions': [{'n': '../x'}]}, 'unexpected name'),
+                               ({'available_functions': [info['available_functions'][0] | {'rg': ''}]}, 'its own region or memory')):
             with self.subTest(change=change), self.assertRaisesRegex(kept.Refusal, reason):
                 self.known.listed(info | change, DEPLOY)
 
