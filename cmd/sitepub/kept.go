@@ -127,6 +127,10 @@ func openOwn(dir *os.Root, name string, flags int) (*os.File, error) {
 		file.Close()
 		return nil, refuse("%s has changed", name)
 	}
+	if system, ok := opened.Sys().(*syscall.Stat_t); !ok || system.Nlink > 1 { // a change would also be one under the other name
+		file.Close()
+		return nil, refuse("%s has more than one name; make a copy under a temporary name and rename it", name)
+	}
 	return file, nil
 }
 
@@ -825,6 +829,9 @@ func (a *app) adopt(named string) error {
 	}
 	packages, err := a.packages(one.Functions)
 	if err != nil {
+		return err
+	}
+	if err := a.stillLive(current); err != nil {
 		return err
 	}
 	if err := a.config.savePackages(packages); err != nil {

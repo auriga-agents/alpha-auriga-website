@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -216,6 +217,38 @@ func TestStateFilesArePrivate(t *testing.T) {
 		for name, mode := range map[string]os.FileMode{"": 0o700, lock: 0o600, journal: 0o600, "good": 0o700} {
 			if info := must(os.Lstat(w.state(name))); info.Mode().Perm() != mode {
 				t.Errorf("%q has %v", name, info.Mode())
+			}
+		}
+	})
+	// A file with a second name is refused, and nothing changes under either name.
+	both(t, func(t *testing.T, tool string) {
+		plan := map[string][]string{pageTool: general, overlayTool: {"plan", "--source", "live"}}[tool]
+		for _, name := range []string{journal, lock, "good/" + first + ".json"} {
+			w := newRulesWorld(t)
+			o := w.asOverlay("two names")
+			w.own(lock, nil)
+			second := filepath.Join(w.dir, "second name")
+			check(os.Link(w.state(name), second))
+			before, data := tree(w.state("")), must(os.ReadFile(second))
+			args := plan
+			if name == lock {
+				args = []string{"resolve", "--live", first, "--as-served"}
+			}
+			o.expects(1, filepath.Base(w.state(name))+" has more than one name; make a copy under a temporary name and rename it", tool, args...)
+			if name == journal { // the program that would write a line
+				o.expects(1, "has more than one name", tool, "resolve", "--live", first, "--as-served")
+			}
+			if !maps.Equal(before, tree(w.state(""))) || !bytes.Equal(data, must(os.ReadFile(second))) {
+				t.Errorf("%s: something changed", name)
+			}
+			// As the message says.
+			copied := w.state(name) + ".copy"
+			check(os.WriteFile(copied, data, 0o600))
+			check(os.Rename(copied, w.state(name)))
+			o.expects(0, "", tool, args...)
+			o.expects(0, "ccepted", tool, "resolve", "--live", first, "--as-served")
+			if !bytes.Equal(data, must(os.ReadFile(second))) {
+				t.Errorf("%s: the other name has changed", name)
 			}
 		}
 	})

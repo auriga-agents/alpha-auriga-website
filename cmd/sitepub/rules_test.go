@@ -378,66 +378,39 @@ func TestRule5(t *testing.T) {
 
 // Rules 6, 7 and 9: what the configuration may not have.
 func TestRulesOfTheConfiguration(t *testing.T) {
-	w := newRulesWorld(t)
-	taker, cleaner := w.entries["taker"], w.entries["cleaner"]
-	limit := func(change func(*function)) func() { return func() { w.approves("taker", w.changed("taker", change)) } }
-	clean := func(change func(*function)) func() {
-		return func() { w.approves("cleaner", w.changed("cleaner", change)) }
-	}
-	for name, one := range map[string]struct {
-		set    func()
-		reason string
-	}{
-		"6: a route":          {clean(func(e *function) { e.Routes = []string{"/api/clean"} }), "function cleaner has a schedule together with a route or a limit"},
-		"6: a limit":          {clean(func(e *function) { e.Limit = taker.Limit }), "function cleaner has a schedule together with a route or a limit"},
-		"6: no probe":         {clean(func(e *function) { e.Probe = nil }), "function cleaner has a schedule and needs exactly one probe"},
-		"6: two probes":       {clean(func(e *function) { e.Probe = append(e.Probe, e.Probe[0]) }), "needs exactly one probe"},
-		"6: another address":  {clean(func(e *function) { e.Probe[0].Address = "/.netlify/functions/taker" }), "needs exactly one probe"},
-		"6: another status":   {clean(func(e *function) { e.Probe[0].Status = 200 }), "needs exactly one probe"},
-		"6: another schedule": {clean(func(e *function) { e.Schedule = "* * * * *" }), "Unexpected value"},
-		"6: only a limit":     {limit(func(e *function) { e.Routes = []string{} }), "function taker has a limit without a route"},
-		"7: two limits":       {limit(func(e *function) { e.Limit = append(e.Limit, e.Limit[0]) }), "function taker has more than one limit"},
-		"7: long window":      {limit(func(e *function) { e.Limit[0].WindowSize = 181 }), "function taker has a limit that would be dropped"},
-		"7: no window":        {limit(func(e *function) { e.Limit[0].WindowSize = 0 }), "Too small"},
-		"7: no request":       {limit(func(e *function) { e.Limit[0].WindowLimit = 0 }), "Too small"},
-		"7: another key":      {limit(func(e *function) { e.Limit[0].AggregateBy = []string{"header"} }), "Unexpected value"},
-		"7: the same twice":   {limit(func(e *function) { e.Limit[0].AggregateBy = []string{"ip", "ip"} }), "a limit that would be dropped"},
-		"9: a capital":        {func() { w.approves("Status", taker) }, `unexpected name of a function: "Status"`},
-		"9: background":       {func() { w.approves("taker-background", taker) }, "unexpected name of a function"},
-		"9: a removed name":   {func() { w.removes("x-y", strings.Repeat("0", 64)) }, `unexpected name of a function: "x-y"`},
-		"9: almost the same": {func() {
-			w.approves("tak_er", w.changed("taker", func(e *function) { e.Package = strings.Repeat("0", 64) }))
-		}, "functions tak_er and taker have almost the same name"},
-		"9: almost, removed": {func() { w.removes("clean_er", strings.Repeat("0", 64)) }, "functions clean_er and cleaner have almost the same name"},
-		"9: the same package": {func() {
-			w.approves("status", w.changed("cleaner", func(e *function) { e.Schedule, e.Probe = "", nil }))
-		}, "functions cleaner and status have the same package"},
-		"approved and removed": {func() { w.removes("taker", taker.Package) }, "a package of function taker is approved and removed"},
-		"the same twice":       {func() { w.approves("taker", taker, w.changed("taker", func(e *function) { e.KeepUntil = future })) }, "function taker has the same entry twice"},
-		"no time":              {clean(func(e *function) {}), ""},
-	} {
-		one.set()
-		if name == "no time" {
-			w.config["functions"].(map[string]any)["approved"].(map[string]any)["cleaner"].([]any)[0].(map[string]any)["keepUntil"] = "2027-02-30T00:00:00Z"
-			one.reason = "invalid configuration"
+	data := must(os.ReadFile("testdata/configuration-cases.json"))
+	type file struct {
+		Approved map[string]any
+		Cases    []struct {
+			Name, Reason string
+			Set          [][2]any // the place of a value in "functions", and the value
 		}
-		if _, err := loadWorld(w.world); err == nil || !strings.Contains(err.Error(), one.reason) {
-			t.Errorf("%s: %v, want %q", name, err, one.reason)
-		}
-		for _, name := range []string{"Status", "taker-background", "tak_er", "status"} {
-			w.approves(name)
-		}
-		w.approves("taker", taker)
-		w.approves("cleaner", cleaner)
-		w.set("functions", "removed", map[string]any{})
 	}
-	must(loadWorld(w.world))
-	// The configuration can allow less than the schema.
-	limits := w.config["functions"].(map[string]any)["limits"].(map[string]any)
-	limits["aggregateBy"] = []any{"ip"}
-	if _, err := loadWorld(w.world); err == nil || !strings.Contains(err.Error(), "a limit that would be dropped") {
-		t.Error(err)
+	var all file
+	check(json.Unmarshal(data, &all))
+	for i := range all.Cases {
+		var fresh file // a case changes it
+		check(json.Unmarshal(data, &fresh))
+		one, w := fresh.Cases[i], newWorld(t)
+		functions := w.config["functions"].(map[string]any)
+		functions["approved"] = fresh.Approved
+		for _, change := range one.Set {
+			place := change[0].([]any)
+			var at any = functions
+			for _, step := range place[:len(place)-1] {
+				if number, isNumber := step.(float64); isNumber {
+					at = at.([]any)[int(number)]
+				} else {
+					at = at.(map[string]any)[step.(string)]
+				}
+			}
+			at.(map[string]any)[place[len(place)-1].(string)] = change[1]
+		}
+		if _, err := loadWorld(w); one.Reason == "" && err != nil || one.Reason != "" && (err == nil || !strings.Contains(err.Error(), one.Reason)) {
+			t.Errorf("%s: %v, want %q", one.Name, err, one.Reason)
+		}
 	}
+	t.Logf("%d cases", len(all.Cases))
 }
 
 // Rule 7: all functions together have a number of routes with a limit.

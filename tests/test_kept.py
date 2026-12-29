@@ -10,9 +10,10 @@ import zipfile
 
 from tests import test_literals as literals
 from tests.test_deploy import Computer, DEPLOY, FILES, LIVE, NEW, ZIPS, function, program
-from tools import deploy as d, kept, pack_functions
+from tools import deploy as d, kept, pack_functions, settings
 
 NODE = 'nodejs24.x'
+CASES = d.ROOT / 'cmd/sitepub/testdata'  # cases that the Go tests read, too
 
 
 def zipped(name, *more, mode=0o100755, size=10):
@@ -235,9 +236,39 @@ class KeptTest(unittest.TestCase):
             self.assertIn('Cannot tidy up', out.getvalue())
             self.assertTrue((self.good / f'{NEW}.json.new').exists())
 
+    def test_the_same_lines_are_damaged(self):
+        """The Go test of the same file is TestSameLines."""
+        for one in json.loads((CASES / 'journal-lines.json').read_text())['cases']:
+            line = bytes.fromhex(one['hex']) if 'hex' in one else one['line'].encode()
+            with self.subTest(one['name']):
+                self.assertEqual(d.read_journal(line + b'\n')[2], [] if one['good'] else [1])
+
+    def test_the_rules_of_the_configuration(self):
+        """The Go test of the same file is TestRulesOfTheConfiguration."""
+        kept.check_configuration(d.SETTINGS)
+        text = (CASES / 'configuration-cases.json').read_text()
+        for number, one in enumerate(json.loads(text)['cases']):
+            config = json.loads(json.dumps(d.SETTINGS))
+            config['functions'] |= {'approved': json.loads(text)['approved'], 'removed': {}}
+            for place, value in json.loads(text)['cases'][number]['set']:
+                at = config['functions']
+                for step in place[:-1]:
+                    at = at[step]
+                at[place[-1]] = value
+
+            def load():
+                settings.check(config, d.SCHEMA, 'configuration')
+                kept.check_configuration(config)
+            with self.subTest(one['name']):
+                if one['reason']:
+                    with self.assertRaisesRegex((kept.Refusal, settings.ConfigurationError), one['reason']):
+                        load()
+                else:
+                    load()
+
     def test_no_settings_in_the_code(self):
         known = set(literals.values(d.SETTINGS)) | set(d.SETTINGS['functions']['approved']) | set(d.SETTINGS['functions']['kinds'])
-        fields = {'packages', 'good', 'packed', 'version', 'file', 'form', 'files', 'index', 'live', 'html', 'domain', 'ip', 'line'}  # also names of fields and of a form
+        fields = {'packages', 'good', 'packed', 'version', 'file', 'form', 'files', 'index', 'live', 'html', 'domain', 'ip', 'line', 'closed'}  # also names of fields and of a form
         modes = {0o755: 'mode of a program', 16: 'place of the mode in a zip'}
         code = Path(kept.__file__).read_text()
         self.assertEqual([x for x in literals.findings('kept.py', code, known - fields) if x[1] not in modes], [])

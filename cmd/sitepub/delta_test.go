@@ -552,7 +552,7 @@ func TestAbandoned(t *testing.T) {
 	w.expect(0, "Live: ", watchArgs...)
 	own := w.netlify.live
 	add := func(r record) {
-		r.Tool, r.State, r.Time = pageTool, started, time.Now().Add(-time.Hour)
+		r.Tool, r.State, r.Time = pageTool, started, time.Now().UTC().Add(-time.Hour)
 		file := filepath.Join(w.dir, "state", settings.State.Journal)
 		check(os.WriteFile(file, append(must(os.ReadFile(file)), append(must(json.Marshal(r)), '\n')...), 0o600))
 	}

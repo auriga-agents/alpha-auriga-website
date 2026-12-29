@@ -151,8 +151,8 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 		}
 		defer release()
 	}
-	if word.mends {
-		if err := a.beginMending(); err != nil {
+	if name == "resolve" {
+		if err := a.beginDraft(word); err != nil {
 			return err
 		}
 	}

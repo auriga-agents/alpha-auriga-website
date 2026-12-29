@@ -28,7 +28,7 @@ type app struct {
 	despite []string // --back-despite: what a person allows for these functions in this run. Only resolve takes several
 
 	// Only for resolve, with the word of a person, see mend.go.
-	mend         *mending
+	held         *draft
 	clockIsRight bool
 
 	told map[string]bool // lines about packages that this run has written already
@@ -117,8 +117,8 @@ func (a *app) appendLine(line []byte) error {
 func wholeLines(data []byte) []byte { return data[:bytes.LastIndexByte(data, '\n')+1] }
 
 func (a *app) journal() ([]record, error) {
-	if a.mend != nil {
-		return slices.Clone(a.mend.records), nil
+	if a.held != nil {
+		return slices.Clone(a.held.records), nil
 	}
 	data, err := a.readState(a.config.State.Journal)
 	if errors.Is(err, os.ErrNotExist) {
@@ -129,7 +129,7 @@ func (a *app) journal() ([]record, error) {
 	}
 	records, _, lost := readJournal(data)
 	if len(lost) > 0 {
-		return nil, refuse("%s; look at the site, then use resolve --live DEPLOY --mend-journal", damagedLines(lost))
+		return nil, damaged(lost)
 	}
 	return records, nil
 }
@@ -140,8 +140,8 @@ func (a *app) note(r record) error {
 	if err != nil {
 		return err
 	}
-	if a.mend != nil { // it goes to the disk with all others
-		a.mend.lines, a.mend.records = append(a.mend.lines, line), append(a.mend.records, r)
+	if a.held != nil { // it goes to the disk at the end
+		a.held.lines, a.held.records, a.held.added = append(a.held.lines, line), append(a.held.records, r), a.held.added+1
 		return nil
 	}
 	return a.appendLine(line)
@@ -400,7 +400,7 @@ func (a *app) draft(p *plan) (entry record, err error) {
 func (a *app) stillLive(deploy string) error {
 	current, err := a.netlify.published()
 	if err == nil && current != deploy {
-		return refuse("%s was live, and during the read-back %s came", deploy, current)
+		return refuse("%s was live, and during the read-back %s came; look at the site again", deploy, current)
 	}
 	return err
 }
@@ -853,7 +853,7 @@ func (a *app) resolve(named string, options word) error {
 	own, theirs := unfinished(a.config.State.PageTool), unfinished(a.config.State.OverlayTool)
 	// Without a kept state only the program that made the release knows what the live deploy should be. But a damaged line could
 	// have been the result of a release of either program, so mending closes everything.
-	closes := theirs != nil && found || a.mend != nil
+	closes := theirs != nil && found || a.mends()
 	if own == nil && !closes {
 		if theirs != nil {
 			return refuse("the site is in doubt since a %s of %s; resolve it there", theirs.Action, theirs.Tool)
@@ -887,6 +887,10 @@ func (a *app) resolve(named string, options word) error {
 		if !slices.Contains(needed, name) {
 			fmt.Fprintf(a.out, "--back-despite %s was not needed\n", name)
 		}
+	}
+	// Until here nothing on the disk has changed. Somebody could have put another deploy live in the meantime.
+	if err := a.stillLive(current); err != nil {
+		return err
 	}
 	// The deploy is live, with or without the package. But the next release needs it.
 	for _, name := range slices.Sorted(maps.Keys(one.Functions)) {
@@ -926,7 +930,7 @@ func (a *app) resolve(named string, options word) error {
 			}
 		}
 	}
-	if a.mend != nil {
+	if a.mends() {
 		words, err := a.setAsideForMending()
 		if err != nil {
 			return err
@@ -954,8 +958,8 @@ func (a *app) resolve(named string, options word) error {
 	} else {
 		err = a.acceptLine(one, word)
 	}
-	if err == nil && a.mend != nil {
-		err = a.endMending()
+	if err == nil {
+		err = a.endDraft()
 	}
 	if err != nil {
 		return err

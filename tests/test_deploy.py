@@ -5,7 +5,10 @@ import io
 import json
 import os
 import re
+import shutil
 import signal
+import subprocess
+import sys
 import tempfile
 from contextlib import redirect_stderr, redirect_stdout
 import unittest
@@ -997,6 +1000,20 @@ class PlanTest(unittest.TestCase):
                 d.stop(state, 'the newer reason')
             self.assertIn('Cannot write the stop file', out.getvalue())
             self.assertEqual((os.listdir(state), (state / 'STOP').read_bytes()), (['STOP'], before))
+
+    def test_the_configuration_is_checked_before_anything_else(self):
+        """A copy of the program with an hourly function whose address is not closed does not even start."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for part in ('tools', 'configuration'):
+                shutil.copytree(d.ROOT / part, Path(tmp) / part, ignore=shutil.ignore_patterns('__pycache__'))
+            file = Path(tmp) / 'configuration/publisher.json'
+            config = json.loads(file.read_text())
+            for schedule, code in (('', 2), ('@hourly', 1)):
+                config['functions']['approved']['chat'][0]['schedule'] = schedule
+                file.write_text(json.dumps(config))
+                done = subprocess.run([sys.executable, '-I', '-B', str(Path(tmp) / 'tools/deploy.py')], capture_output=True, text=True, check=False)
+                with self.subTest(schedule=schedule):
+                    self.assertEqual((done.returncode, 'function chat has a schedule and needs exactly one probe' in done.stderr), (code, code == 1))
 
     def test_a_token_is_never_in_an_error(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,744 @@
+{
+ "about": "Changes of \"functions\" in configuration/publisher.json. Both programs have to refuse the same ones when they start, with this text: cmd/sitepub (TestRulesOfTheConfiguration) and tools/deploy.py (tests/test_kept.py) read this file. An empty reason: it is right.",
+ "approved": {
+  "taker": [
+   {
+    "package": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "runtime": "nodejs24.x",
+    "invocationMode": "stream",
+    "bootstrapVersion": "2.33.0",
+    "apiVersion": 2,
+    "priority": 10,
+    "routes": [
+     "/api/survey/v1/answers"
+    ],
+    "limit": [
+     {
+      "windowLimit": 60,
+      "windowSize": 60,
+      "aggregateBy": [
+       "ip",
+       "domain"
+      ]
+     }
+    ],
+    "schedule": "",
+    "keepUntil": "",
+    "probe": []
+   }
+  ],
+  "cleaner": [
+   {
+    "package": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "runtime": "nodejs24.x",
+    "invocationMode": "stream",
+    "bootstrapVersion": "2.33.0",
+    "apiVersion": 2,
+    "priority": 10,
+    "routes": [],
+    "limit": [],
+    "schedule": "@hourly",
+    "keepUntil": "",
+    "probe": [
+     {
+      "address": "/.netlify/functions/cleaner",
+      "status": 403,
+      "headers": {},
+      "bodies": [
+       ""
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "right",
+   "reason": "",
+   "set": []
+  },
+  {
+   "name": "right: another function",
+   "reason": "",
+   "set": [
+    [
+     [
+      "approved",
+      "status"
+     ],
+     [
+      {
+       "package": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "runtime": "nodejs24.x",
+       "invocationMode": "stream",
+       "bootstrapVersion": "2.33.0",
+       "apiVersion": 2,
+       "priority": 10,
+       "routes": [],
+       "limit": [],
+       "schedule": "",
+       "keepUntil": "",
+       "probe": []
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "right: a removed package",
+   "reason": "",
+   "set": [
+    [
+     [
+      "removed",
+      "taker"
+     ],
+     [
+      "0000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "right: a removed function",
+   "reason": "",
+   "set": [
+    [
+     [
+      "removed",
+      "gone"
+     ],
+     [
+      "0000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "6: a route",
+   "reason": "function cleaner has a schedule together with a route or a limit",
+   "set": [
+    [
+     [
+      "approved",
+      "cleaner",
+      0,
+      "routes"
+     ],
+     [
+      "/api/clean"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "6: a limit",
+   "reason": "function cleaner has a schedule together with a route or a limit",
+   "set": [
+    [
+     [
+      "approved",
+      "cleaner",
+      0,
+      "limit"
+     ],
+     [
+      {
+       "windowLimit": 60,
+       "windowSize": 60,
+       "aggregateBy": [
+        "ip",
+        "domain"
+       ]
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "6: no probe",
+   "reason": "function cleaner has a schedule and needs exactly one probe",
+   "set": [
+    [
+     [
+      "approved",
+      "cleaner",
+      0,
+      "probe"
+     ],
+     []
+    ]
+   ]
+  },
+  {
+   "name": "6: two probes",
+   "reason": "needs exactly one probe",
+   "set": [
+    [
+     [
+      "approved",
+      "cleaner",
+      0,
+      "probe"
+     ],
+     [
+      {
+       "address": "/.netlify/functions/cleaner",
+       "status": 403,
+       "headers": {},
+       "bodies": [
+        ""
+       ]
+      },
+      {
+       "address": "/.netlify/functions/cleaner",
+       "status": 403,
+       "headers": {},
+       "bodies": [
+        ""
+       ]
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "6: another address",
+   "reason": "needs exactly one probe",
+   "set": [
+    [
+     [
+      "approved",
+      "cleaner",
+      0,
+      "probe",
+      0,
+      "address"
+     ],
+     "/.netlify/functions/taker"
+    ]
+   ]
+  },
+  {
+   "name": "6: another status",
+   "reason": "needs exactly one probe",
+   "set": [
+    [
+     [
+      "approved",
+      "cleaner",
+      0,
+      "probe",
+      0,
+      "status"
+     ],
+     200
+    ]
+   ]
+  },
+  {
+   "name": "6: another schedule",
+   "reason": "Unexpected value",
+   "set": [
+    [
+     [
+      "approved",
+      "cleaner",
+      0,
+      "schedule"
+     ],
+     "* * * * *"
+    ]
+   ]
+  },
+  {
+   "name": "6: only a limit",
+   "reason": "function taker has a limit without a route",
+   "set": [
+    [
+     [
+      "approved",
+      "taker",
+      0,
+      "routes"
+     ],
+     []
+    ]
+   ]
+  },
+  {
+   "name": "6: the second entry",
+   "reason": "function taker has a schedule together with a route or a limit",
+   "set": [
+    [
+     [
+      "approved",
+      "taker"
+     ],
+     [
+      {
+       "package": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "runtime": "nodejs24.x",
+       "invocationMode": "stream",
+       "bootstrapVersion": "2.33.0",
+       "apiVersion": 2,
+       "priority": 10,
+       "routes": [
+        "/api/survey/v1/answers"
+       ],
+       "limit": [
+        {
+         "windowLimit": 60,
+         "windowSize": 60,
+         "aggregateBy": [
+          "ip",
+          "domain"
+         ]
+        }
+       ],
+       "schedule": "",
+       "keepUntil": "",
+       "probe": []
+      },
+      {
+       "package": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "runtime": "nodejs24.x",
+       "invocationMode": "stream",
+       "bootstrapVersion": "2.33.0",
+       "apiVersion": 2,
+       "priority": 10,
+       "routes": [
+        "/api/survey/v1/answers"
+       ],
+       "limit": [
+        {
+         "windowLimit": 60,
+         "windowSize": 60,
+         "aggregateBy": [
+          "ip",
+          "domain"
+         ]
+        }
+       ],
+       "schedule": "@hourly",
+       "keepUntil": "",
+       "probe": []
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "7: two limits",
+   "reason": "function taker has more than one limit",
+   "set": [
+    [
+     [
+      "approved",
+      "taker",
+      0,
+      "limit"
+     ],
+     [
+      {
+       "windowLimit": 60,
+       "windowSize": 60,
+       "aggregateBy": [
+        "ip",
+        "domain"
+       ]
+      },
+      {
+       "windowLimit": 60,
+       "windowSize": 60,
+       "aggregateBy": [
+        "ip",
+        "domain"
+       ]
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "7: long window",
+   "reason": "function taker has a limit that would be dropped",
+   "set": [
+    [
+     [
+      "approved",
+      "taker",
+      0,
+      "limit"
+     ],
+     [
+      {
+       "windowLimit": 60,
+       "windowSize": 181,
+       "aggregateBy": [
+        "ip",
+        "domain"
+       ]
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "7: no window",
+   "reason": "Too small",
+   "set": [
+    [
+     [
+      "approved",
+      "taker",
+      0,
+      "limit"
+     ],
+     [
+      {
+       "windowLimit": 60,
+       "windowSize": 0,
+       "aggregateBy": [
+        "ip",
+        "domain"
+       ]
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "7: no request",
+   "reason": "Too small",
+   "set": [
+    [
+     [
+      "approved",
+      "taker",
+      0,
+      "limit"
+     ],
+     [
+      {
+       "windowLimit": 0,
+       "windowSize": 60,
+       "aggregateBy": [
+        "ip",
+        "domain"
+       ]
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "7: another key",
+   "reason": "Unexpected value",
+   "set": [
+    [
+     [
+      "approved",
+      "taker",
+      0,
+      "limit"
+     ],
+     [
+      {
+       "windowLimit": 60,
+       "windowSize": 60,
+       "aggregateBy": [
+        "header"
+       ]
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "7: the same twice",
+   "reason": "a limit that would be dropped",
+   "set": [
+    [
+     [
+      "approved",
+      "taker",
+      0,
+      "limit"
+     ],
+     [
+      {
+       "windowLimit": 60,
+       "windowSize": 60,
+       "aggregateBy": [
+        "ip",
+        "ip"
+       ]
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "7: less than the schema",
+   "reason": "a limit that would be dropped",
+   "set": [
+    [
+     [
+      "limits",
+      "aggregateBy"
+     ],
+     [
+      "ip"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "9: a capital",
+   "reason": "unexpected name of a function",
+   "set": [
+    [
+     [
+      "approved",
+      "Status"
+     ],
+     [
+      {
+       "package": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "runtime": "nodejs24.x",
+       "invocationMode": "stream",
+       "bootstrapVersion": "2.33.0",
+       "apiVersion": 2,
+       "priority": 10,
+       "routes": [],
+       "limit": [],
+       "schedule": "",
+       "keepUntil": "",
+       "probe": []
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "9: background",
+   "reason": "unexpected name of a function",
+   "set": [
+    [
+     [
+      "approved",
+      "taker-background"
+     ],
+     [
+      {
+       "package": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "runtime": "nodejs24.x",
+       "invocationMode": "stream",
+       "bootstrapVersion": "2.33.0",
+       "apiVersion": 2,
+       "priority": 10,
+       "routes": [],
+       "limit": [],
+       "schedule": "",
+       "keepUntil": "",
+       "probe": []
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "9: a removed name",
+   "reason": "unexpected name of a function",
+   "set": [
+    [
+     [
+      "removed",
+      "x-y"
+     ],
+     [
+      "0000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "9: almost the same",
+   "reason": "functions tak_er and taker have almost the same name",
+   "set": [
+    [
+     [
+      "approved",
+      "tak_er"
+     ],
+     [
+      {
+       "package": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "runtime": "nodejs24.x",
+       "invocationMode": "stream",
+       "bootstrapVersion": "2.33.0",
+       "apiVersion": 2,
+       "priority": 10,
+       "routes": [],
+       "limit": [],
+       "schedule": "",
+       "keepUntil": "",
+       "probe": []
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "9: almost, removed",
+   "reason": "functions clean_er and cleaner have almost the same name",
+   "set": [
+    [
+     [
+      "removed",
+      "clean_er"
+     ],
+     [
+      "0000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "9: the same package",
+   "reason": "functions cleaner and status have the same package",
+   "set": [
+    [
+     [
+      "approved",
+      "status"
+     ],
+     [
+      {
+       "package": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "runtime": "nodejs24.x",
+       "invocationMode": "stream",
+       "bootstrapVersion": "2.33.0",
+       "apiVersion": 2,
+       "priority": 10,
+       "routes": [],
+       "limit": [],
+       "schedule": "",
+       "keepUntil": "",
+       "probe": []
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "9: approved and removed",
+   "reason": "a package of function taker is approved and removed",
+   "set": [
+    [
+     [
+      "removed",
+      "taker"
+     ],
+     [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "the same twice",
+   "reason": "function taker has the same entry twice",
+   "set": [
+    [
+     [
+      "approved",
+      "taker"
+     ],
+     [
+      {
+       "package": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "runtime": "nodejs24.x",
+       "invocationMode": "stream",
+       "bootstrapVersion": "2.33.0",
+       "apiVersion": 2,
+       "priority": 10,
+       "routes": [
+        "/api/survey/v1/answers"
+       ],
+       "limit": [
+        {
+         "windowLimit": 60,
+         "windowSize": 60,
+         "aggregateBy": [
+          "ip",
+          "domain"
+         ]
+        }
+       ],
+       "schedule": "",
+       "keepUntil": "",
+       "probe": []
+      },
+      {
+       "package": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "runtime": "nodejs24.x",
+       "invocationMode": "stream",
+       "bootstrapVersion": "2.33.0",
+       "apiVersion": 2,
+       "priority": 10,
+       "routes": [
+        "/api/survey/v1/answers"
+       ],
+       "limit": [
+        {
+         "windowLimit": 60,
+         "windowSize": 60,
+         "aggregateBy": [
+          "ip",
+          "domain"
+         ]
+        }
+       ],
+       "schedule": "",
+       "keepUntil": "2027-01-01T00:00:00Z",
+       "probe": []
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "no such day",
+   "reason": "2027-02-30T00:00:00Z",
+   "set": [
+    [
+     [
+      "approved",
+      "cleaner",
+      0,
+      "keepUntil"
+     ],
+     "2027-02-30T00:00:00Z"
+    ]
+   ]
+  },
+  {
+   "name": "unknown runtime",
+   "reason": "function taker has an unknown runtime",
+   "set": [
+    [
+     [
+      "approved",
+      "taker",
+      0,
+      "runtime"
+     ],
+     "nodejs22.x"
+    ]
+   ]
+  }
+ ]
+}

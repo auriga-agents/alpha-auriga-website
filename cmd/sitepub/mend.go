@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -16,14 +17,17 @@ import (
 
 // The journal line by line: which ones can be read, the word of a person for one that cannot, and the time that counts.
 
-// mending has the journal while a person mends it. Until the last step it is only here, and the damaged one stays in its
-// place.
-type mending struct {
+// A draft has the journal while resolve works. Until the last step it is only here, and the old one stays as it is.
+type draft struct {
 	old     []byte
 	lines   [][]byte // what can be read, and then what this run adds
 	records []record
 	lost    []int // the numbers of the damaged lines
+	added   int   // so many lines are of this run
 }
+
+// timeRule is the one form in which both programs write a time.
+var timeRule = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z$`)
 
 // readJournal separates the lines that can be read from the damaged ones. A last line without its end was never written.
 func readJournal(data []byte) (records []record, lines [][]byte, lost []int) {
@@ -48,7 +52,7 @@ func readLine(line []byte) (r record, ok bool) {
 		return r, false
 	}
 	form := reflect.TypeFor[record]()
-	if text, _ := fields["time"].(string); strings.Contains(text, ",") { // Go would take this, too
+	if text, isText := fields["time"].(string); isText && (!timeRule.MatchString(text) || r.Time.Year() == 0) { // Go would take more
 		return r, false
 	}
 	for name, value := range fields {
@@ -77,29 +81,38 @@ func damagedLines(lost []int) string {
 	return "lines " + strings.Trim(strings.ReplaceAll(fmt.Sprint(lost), " ", ", "), "[]") + " of the journal are damaged"
 }
 
-// beginMending takes the readable lines of a damaged journal as the whole one, with the word of a person.
-func (a *app) beginMending() error {
+// beginDraft takes the journal into the memory, with the word of a person also without its damaged lines.
+func (a *app) beginDraft(options word) error {
 	data, err := a.readState(a.config.State.Journal)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	records, lines, lost := readJournal(data)
-	if len(lost) == 0 {
-		fmt.Fprintln(a.out, "--mend-journal was not needed")
-		return nil
+	if len(lost) > 0 && !options.mends {
+		return damaged(lost)
 	}
-	a.mend = &mending{data, lines, records, lost}
+	if len(lost) == 0 && options.mends {
+		fmt.Fprintln(a.out, "--mend-journal was not needed")
+	}
+	a.held = &draft{old: data, lines: lines, records: records, lost: lost}
 	return nil
 }
+
+func damaged(lost []int) error {
+	return refuse("%s; look at the site, then use resolve --live DEPLOY --mend-journal", damagedLines(lost))
+}
+
+// mends says that a person goes on without damaged lines in this run.
+func (a *app) mends() bool { return a.held != nil && len(a.held.lost) > 0 }
 
 // setAsideForMending puts the whole old journal and the states that no line names any more into the directory for what
 // cannot be trusted. It returns the words for the new line. Nothing that was there is lost, whatever happens next.
 func (a *app) setAsideForMending() (string, error) {
-	place, err := a.config.keepAside(a.config.State.Journal, a.mend.old)
+	place, err := a.config.keepAside(a.config.State.Journal, a.held.old)
 	if err != nil {
 		return "", err
 	}
-	words := damagedLines(a.mend.lost) + "; the whole old journal is " + place
+	words := damagedLines(a.held.lost) + "; the whole old journal is " + place
 	fmt.Fprintln(a.out, words)
 	names, err := a.unnamed()
 	if err != nil {
@@ -124,10 +137,10 @@ func (a *app) setAsideForMending() (string, error) {
 // unnamed returns the states that no line of the journal names. One that is not finished is none.
 func (a *app) unnamed() ([]string, error) {
 	named := map[string]bool{}
-	for _, line := range goodLines(a.mend.records) {
+	for _, line := range goodLines(a.held.records) {
 		named[a.config.goodFile(line.Deploy)] = true
 	}
-	for _, r := range a.mend.records {
+	for _, r := range a.held.records {
 		named[a.config.pendingFile(r.Print)] = true
 	}
 	dir, err := a.config.ownDirectory(a.config.State.Good)
@@ -152,13 +165,23 @@ func (a *app) unnamed() ([]string, error) {
 	return names, err
 }
 
-// endMending puts the new journal into the place of the damaged one, as a whole.
-func (a *app) endMending() error {
-	all := append(bytes.Join(a.mend.lines, []byte("\n")), '\n')
-	if err := a.replaceFile(a.config.State.Journal, all); err != nil {
-		return err
+// endDraft writes the lines of this run behind the others, or puts the new journal into the place of a damaged one, as a
+// whole.
+func (a *app) endDraft() error {
+	one := a.held
+	if a.mends() {
+		if err := a.replaceFile(a.config.State.Journal, append(bytes.Join(one.lines, []byte("\n")), '\n')); err != nil {
+			return err
+		}
+		a.held = nil
+		return nil
 	}
-	a.mend = nil
+	a.held = nil
+	for _, line := range one.lines[len(one.lines)-one.added:] {
+		if err := a.appendLine(line); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 

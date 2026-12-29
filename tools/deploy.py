@@ -27,6 +27,7 @@ from tools import kept, settings  # noqa: E402
 
 # The settings of cmd/sitepub. Its scopes, for example the market reports, stay here as they are live.
 SETTINGS = settings.load(ROOT / 'configuration/publisher.json')
+kept.check_configuration(SETTINGS)
 SCHEMA = settings.read(ROOT / 'configuration' / SETTINGS['$schema'])
 HOST_SCHEMA = settings.read(ROOT / 'configuration' / SETTINGS['hostSchema'])
 PREFIXES = tuple(scope['prefix'] for scope in SETTINGS['scopes'].values())
@@ -415,7 +416,7 @@ def journal(state):
 TEXTS = dict.fromkeys(('tool', 'action', 'state', 'deploy', 'previous', 'commit', 'fingerprint', 'manifest', 'settings', 'good', 'scope', 'tree', 'despite', 'also', 'note'),
                       re.compile('.*', re.S))  # the fields of an entry
 MAPS = ('sources', 'files')
-TIME = re.compile(r'\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})')
+TIME = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T(?!24)[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z')  # the one form in which both programs write a time
 OPEN = {'started', 'created'}  # an entry without a result
 IN_DOUBT = OPEN | {'unclear'}
 STATES = {'publish': OPEN | {'live', 'abandoned', 'failed', 'unclear'},
@@ -556,7 +557,7 @@ def wait_for_effect(entry):
     """Refuse while a request without an effect can still have one."""
     at = kept.moment(entry.get('time'))
     # The clock was compared before: an entry with a time in the future is from another clock, and nobody waits for it.
-    require(not at or at > kept.now() or (kept.now() - at).total_seconds() >= wait('unclearWait'), 'The last request can still have an effect; try again later')
+    require(not at or at.replace(microsecond=0) > kept.now() or (kept.now() - at).total_seconds() >= wait('unclearWait'), 'The last request can still have an effect; try again later')
 
 
 def running(api, known, deploy):
@@ -676,9 +677,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock):
         if entry and entry['state'] in OPEN and live == entry.get('deploy' if entry['action'] == 'rollback' else 'previous'):
             wait_for_effect(entry)
     line = claimed(api, host, entries, live)
-    if line and not lost:
-        append(state, line)
-    if line:
+    if line:  # it goes to the disk at the end
         entries, lines = [*entries, line], [*lines, encoded(line)]
     known = knowledge(host, despite, entries)
     known.clock_is_right = confirmed
@@ -713,6 +712,10 @@ def resolve(api, host, live, named, as_served, despite, mends, clock):
         text = f'{text} as it is served: {difference}'
         made = [entry for entry in known.changes if entry.get('deploy') == live and entry['action'] == 'publish']
         fields['files'] = {file: files[file] for file in (made[-1].get('files') or {} if made else {}) if file in files}
+    # Until here nothing on the disk has changed. Somebody could have put another deploy live in the meantime.
+    now = published(api)
+    require(now == live, f'{live} was live, and now {now} is; look at the site again')
+    known.save_live_packages(accepted['functions'])
     if lost:
         text = f'{text}; {mend(known, old, lost)}'
     for tool, file, reason in known.wrong:
@@ -726,6 +729,8 @@ def resolve(api, host, live, named, as_served, despite, mends, clock):
     if lost:  # the new journal takes the place of the damaged one, as a whole
         replace_file(state, names['journal'], b''.join(line + b'\n' for line in (*lines, encoded(new_line('resolve', 'accepted', **fields)))))
     else:
+        if line:
+            append(state, line)
         note(state, 'resolve', 'accepted', **fields)
     tidy(host, live)
     if theirs and not closes:

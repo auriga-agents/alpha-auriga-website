@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -189,35 +190,26 @@ func TestMendingEndsAtEachStep(t *testing.T) {
 	})
 }
 
-// Both programs call the same lines damaged. Otherwise one of them would mend what the other one cannot read.
+// Both programs call the same lines damaged. Otherwise one of them would mend what the other one cannot read. The Python test
+// of the same file is in tests/test_kept.py.
 func TestSameLines(t *testing.T) {
-	good := `{"time":"2026-12-28T10:00:00Z","tool":"sitepub","action":"publish","state":"live","deploy":"a"}`
-	change := func(from, to string) string { return strings.Replace(good, from, to, 1) }
-	lines := map[string]string{
-		"good": good, "good: without a time": change(`"time":"2026-12-28T10:00:00Z",`, ``), "good: parts of a second": change(`00Z`, `00.123456789Z`), "good: another zone": change(`00Z`, `00+01:00`),
-		"good: unknown field": change(`"deploy"`, `"x":[1],"deploy"`), "good: null is nothing": change(`"a"`, `null`), "good: empty": change(`"a"`, `""`), "good: spaces": " " + good + "\t",
-		"good: draft": `{"tool":"sitepub","action":"draft","state":"done"}`, "good: files": change(`"a"`, `"a","files":{"/x":"y"}`), "good: clock": change(`"a"`, `"a","clockIsRight":true`),
-		"no object": `[]`, "text": `x`, "half": good[:40], "two": good + good, "null": `null`, "no tool": change(`"tool":"sitepub",`, ``), "empty tool": change(`"sitepub"`, `""`), "draft without a tool": `{"action":"draft","state":"done"}`,
-		"no action": change(`"action":"publish",`, ``), "no state": change(`"state":"live",`, ``), "draft without a state": `{"tool":"sitepub","action":"draft"}`, "unknown state": change(`live`, `done`), "unknown action": change(`publish`, `move`),
-		"time": change(`2026-12-28T10:00:00Z`, `yesterday`), "only a day": change(`T10:00:00Z`, ``), "no zone": change(`00Z`, `00`), "month 13": change(`-12-28`, `-13-28`), "hour 24": change(`T10`, `T24`), "small t": change(`T10`, `t10`), "comma": change(`00Z`, `00,5Z`), "empty time": change(`2026-12-28T10:00:00Z`, ``),
-		"number": change(`"a"`, `1`), "list": change(`"a"`, `["a"]`), "files as a list": change(`"a"`, `"a","files":[]`), "file with a number": change(`"a"`, `"a","files":{"/x":1}`), "file with null": change(`"a"`, `"a","files":{"/x":null}`),
-		"capital": change(`"deploy"`, `"Deploy"`), "clock as a text": change(`"a"`, `"a","clockIsRight":"yes"`), "not UTF-8": change(`"a"`, "\"\xff\""), "control sign": change(`"a"`, "\"\x01\""), "NaN": change(`"a"`, `"a","x":NaN`), "mark at the start": "\ufeff" + good,
-		"twice": change(`"deploy"`, `"deploy":"b","deploy"`), "twice below": change(`"a"`, `"a","files":{"/x":"y","/x":"z"}`),
-	}
-	names := slices.Sorted(maps.Keys(lines))
-	file := filepath.Join(t.TempDir(), "journal")
-	theirs := map[string]bool{}
-	for _, name := range names {
-		check(os.WriteFile(file, []byte(lines[name]+"\n"), 0o600))
-		_, _, lost := readJournal(must(os.ReadFile(file)))
-		cmd := exec.Command("python3", "-B", "-c", `import sys; sys.path.insert(0, sys.argv[1]); from tools import deploy
-print(len(deploy.read_journal(open(sys.argv[2], 'rb').read())[2]))`, must(filepath.Abs("../..")), file)
-		cmd.Stderr = os.Stderr
-		theirs[name] = strings.TrimSpace(string(must(cmd.Output()))) == "0"
-		if ours := len(lost) == 0; ours != strings.HasPrefix(name, "good") || theirs[name] != ours {
-			t.Errorf("%s: sitepub reads it: %v, tools/deploy.py: %v", name, ours, theirs[name])
+	var all struct {
+		Cases []struct {
+			Name, Line, Hex string
+			Good            bool
 		}
 	}
+	check(json.Unmarshal(must(os.ReadFile("testdata/journal-lines.json")), &all))
+	for _, one := range all.Cases {
+		line := []byte(one.Line)
+		if one.Hex != "" {
+			line = must(hex.DecodeString(one.Hex))
+		}
+		if _, _, lost := readJournal(append(line, '\n')); (len(lost) == 0) != one.Good {
+			t.Errorf("%s: damaged %v: %s", one.Name, lost, line)
+		}
+	}
+	t.Logf("%d lines", len(all.Cases))
 }
 
 // A line has a time in the future. Only a person can say that the clock is right now, and only if it is.
@@ -349,5 +341,111 @@ func TestAnyDamagedLine(t *testing.T) {
 			w.breakLine(number + 1)
 			w.leadOut(w.name)
 		})
+	}
+}
+
+// The live deploy changes while resolve or adopt compares it, or nobody can say any more which one is live. Then nothing is
+// changed on the disk, and a person has to look again.
+func TestLiveChangesDuringResolve(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for name, begin := range map[string]func(w *rulesWorld, o *stateWorld) []string{
+			"resolve": func(w *rulesWorld, o *stateWorld) []string {
+				w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: first})
+				return nil
+			},
+			"claim": func(w *rulesWorld, o *stateWorld) []string {
+				w.releasedBy(o, tool)
+				_, set := w.journalRecord()
+				set(func(r *record) { r.State, r.Deploy = started, "" })
+				return nil
+			},
+			"mend": func(w *rulesWorld, o *stateWorld) []string {
+				w.keep(other, w.entries)
+				w.breakLine(len(w.records()))
+				return []string{"--mend-journal"}
+			},
+			"damaged state": func(w *rulesWorld, o *stateWorld) []string {
+				w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: first})
+				o.truncate("")
+				return nil
+			},
+		} {
+			for _, answers := range []bool{true, false} {
+				w := newRulesWorld(t)
+				o := w.asOverlay(name)
+				more := begin(w, o)
+				check(os.RemoveAll(w.state("packages")))
+				live := w.netlify.live
+				d := *w.netlify.deploys[live]
+				w.netlify.deploys[strings.Repeat("9", 24)] = &d
+				changed, before := false, tree(w.state(""))
+				w.netlify.hook = func(rw http.ResponseWriter, r *http.Request, _ func()) bool {
+					if strings.HasSuffix(r.URL.Path, "/deploys/"+live) {
+						changed = true
+						if answers {
+							w.netlify.live = strings.Repeat("9", 24)
+						}
+					}
+					if changed && !answers && strings.HasSuffix(r.URL.Path, "/sites/"+siteID) {
+						rw.WriteHeader(http.StatusBadGateway)
+						return true
+					}
+					return false
+				}
+				code, out := o.start(tool, append([]string{"resolve", "--live", live}, more...), false)
+				w.netlify.hook = nil
+				after := tree(w.state(""))
+				delete(before, settings.State.Lock)
+				delete(after, settings.State.Lock)
+				if code != 1 || !changed || !maps.Equal(before, after) || answers && !strings.Contains(out, strings.Repeat("9", 24)) {
+					t.Errorf("%s, answers %v: %d %s\n%v instead of %v", name, answers, code, out, slices.Sorted(maps.Keys(after)), slices.Sorted(maps.Keys(before)))
+				}
+			}
+		}
+	})
+	w := newRulesWorld(t)
+	d := *w.netlify.deploys[first]
+	w.netlify.deploys[other], w.netlify.live = &d, other
+	before := tree(w.state(""))
+	w.netlify.hook = func(_ http.ResponseWriter, r *http.Request, _ func()) bool {
+		if strings.HasSuffix(r.URL.Path, "/deploys/"+other) {
+			w.netlify.live = first
+		}
+		return false
+	}
+	w.expect(1, first, "adopt", "--live", other)
+	after := tree(w.state(""))
+	delete(before, settings.State.Lock)
+	delete(after, settings.State.Lock)
+	if !maps.Equal(before, after) {
+		t.Errorf("adopt: %v", slices.Sorted(maps.Keys(after)))
+	}
+}
+
+// The clock of the reader is a little behind, in the same second as an open release: nobody says that the clock is wrong, so
+// the wait holds in both programs.
+func TestWaitInTheSameSecond(t *testing.T) {
+	w := newRulesWorld(t)
+	w.set("times", "unclearWait", "30m")
+	w.write()
+	now := time.Now().UTC().Truncate(time.Second)
+	entry := record{Time: now.Add(850 * time.Millisecond), Tool: pageTool, Action: actionPublish, State: started, Previous: first}
+	w.line(entry)
+	before := must(os.ReadFile(w.state(settings.State.Journal)))
+	cmd := exec.Command("python3", "-B", "-c", `import datetime, runpy, sys; root, when, *args = sys.argv[1:]; sys.path.insert(0, root); from tools import kept
+kept.now = lambda: datetime.datetime.fromisoformat(when)
+sys.argv = [root + '/cmd/sitepub/testdata/overlay_tool.py', root, *args]; runpy.run_path(sys.argv[0])`,
+		must(filepath.Abs("../..")), now.Format(time.RFC3339), w.file("publisher.json"), "resolve", "--live", first, "--host", w.file("host.json"))
+	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + filepath.Join(w.dir, "home")}
+	if out, err := cmd.CombinedOutput(); err == nil || !strings.Contains(string(out), "can still have an effect") || !bytes.Equal(before, must(os.ReadFile(w.state(settings.State.Journal)))) {
+		t.Errorf("%v %s", err, out)
+	}
+	a := &app{config: must(loadWorld(w.world))}
+	for time.Now().Nanosecond() > 100e6 { // so that the entry is ahead of the clock, and still in the same second
+		time.Sleep(time.Millisecond)
+	}
+	entry.Time = time.Now().Truncate(time.Second).Add(999 * time.Millisecond)
+	if err := a.tooEarly(&entry, first); err == nil {
+		t.Error("sitepub does not wait")
 	}
 }

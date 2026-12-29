@@ -187,6 +187,8 @@ def open_own(place, name, flags):
     except OSError:
         raise Refusal(reason) from None
     look(handle, stat.S_ISREG, owned(stat.S_IRUSR | stat.S_IWUSR), reason)
+    look(handle, stat.S_ISREG, lambda info: info.st_nlink <= 1,  # a change would also be one under the other name
+         f'{name} has more than one name; make a copy under a temporary name and rename it')
     return handle
 
 
@@ -235,6 +237,39 @@ def look(handle, kind, allowed, reason):
         raise Refusal(reason)
 
 
+def check_configuration(config):
+    """The rules for the approved and removed functions that need only the configuration, as checkFunctions in cmd/sitepub."""
+    functions, limits = config['functions'], Known(config, None, None, [], [], ())
+    closed = functions['closed']
+    for name, entries in functions['approved'].items():
+        for i, f in enumerate(entries):
+            require(f['runtime'] in functions['kinds'], f'function {name} has an unknown runtime')
+            require(not any(same(f, other) for other in entries[:i]), f'function {name} has the same entry twice')
+            try:
+                moment(f['keepUntil'])
+            except ValueError as error:
+                raise Refusal(f'keepUntil of function {name}: {f["keepUntil"]}: {error}') from None
+            if f['schedule']:  # rule 6
+                require(not f['routes'] and not f['limit'], f'function {name} has a schedule together with a route or a limit')
+                address = closed['address'].replace('{name}', name)
+                require([(probe['address'], probe['status']) for probe in f['probe']] == [(address, closed['status'])],
+                        f'function {name} has a schedule and needs exactly one probe: {closed["status"]} at {address}')
+            else:
+                require(not f['limit'] or f['routes'], f'function {name} has a limit without a route')
+            limits.check_limit(name, f)
+    known, packages = {}, {}
+    for name in sorted({*functions['approved'], *functions['removed']}):  # rule 9
+        require(re.fullmatch(functions['names'], name), f'unexpected name of a function: {name}')
+        plain = name.replace('_', '')
+        require(plain not in known, f'functions {known.get(plain)} and {name} have almost the same name')
+        known[plain] = name
+        for f in functions['approved'].get(name) or ():
+            owner = packages.get(f['package'])
+            require(owner in (None, name), f'functions {owner} and {name} have the same package')
+            packages[f['package']] = name
+            require(not limits.is_removed(name, f), f'a package of function {name} is approved and removed')
+
+
 def difference_of(planned, served):
     """What a served deploy has other than planned, in words. Without a plan nobody knows it any more."""
     if not planned:
@@ -257,7 +292,7 @@ class Known:
 
     def __init__(self, config, schema, host, entries, changes, despite):
         self.config, self.names, self.functions, self.host = config, config['state'], config['functions'], host
-        self.entry = schema['properties']['functions']['properties']['approved']['additionalProperties']['items']
+        self.entry = schema and schema['properties']['functions']['properties']['approved']['additionalProperties']['items']
         self.entries, self.changes, self.despite = entries, changes, tuple(despite)  # the functions of --back-despite
         self.unplanned = None  # a deploy that a person takes as it is served
         self.clock_is_right = False  # a person has said so, and Netlify too
@@ -569,16 +604,19 @@ class Known:
 
     def check_limits(self, functions):
         """Rule 7. Netlify drops a limit beyond these values without an error."""
-        possible, routes = self.functions['limits'], 0
+        possible = self.functions['limits']['rules']
         for name in sorted(functions):
-            f = functions[name]
-            require(len(f['limit']) <= 1, f'function {name} has more than one limit')
-            for limit in f['limit']:
-                keys = set(limit['aggregateBy'])
-                require(1 <= limit['windowSize'] <= possible['window'] and limit['windowLimit'] >= 1 and keys and len(keys) == len(limit['aggregateBy']) and
-                        keys <= set(possible['aggregateBy']), f'function {name} has a limit that would be dropped')
-                routes += len(f['routes'])
-        require(routes <= possible['rules'], f'{routes} routes have a limit, and {possible["rules"]} are possible')
+            self.check_limit(name, functions[name])
+        routes = sum(len(f['routes']) for f in functions.values() if f['limit'])
+        require(routes <= possible, f'{routes} routes have a limit, and {possible} are possible')
+
+    def check_limit(self, name, f):
+        possible = self.functions['limits']
+        require(len(f['limit']) <= 1, f'function {name} has more than one limit')
+        for limit in f['limit']:
+            keys = set(limit['aggregateBy'])
+            require(1 <= limit['windowSize'] <= possible['window'] and limit['windowLimit'] >= 1 and keys and len(keys) == len(limit['aggregateBy']) and
+                    keys <= set(possible['aggregateBy']), f'function {name} has a limit that would be dropped')
 
     def check_routes(self, files, functions):
         """Rule 5: a route belongs to one function and hides no file. Netlify does not care about capitals there."""
@@ -741,13 +779,15 @@ class Known:
         state['functions'] = {name: old[name] if name in old and same(old[name], f) else f for name, f in functions.items()}
         for name, reason in self.unguarded(self.kept.values(), state['functions']):
             require(name in self.despite, f'{reason}; if the site is good all the same: resolve --live {deploy} --back-despite {name}')
-        # The deploy is live, with or without the package. But the next release needs it.
-        for name in sorted(state['functions']):
+        return (last if last and not differs else state), difference
+
+    def save_live_packages(self, functions):
+        """The deploy is live, with or without the package. But the next release needs it."""
+        for name in sorted(functions):
             try:
-                self.save_packages({name: self.package(name, state['functions'][name])})
+                self.save_packages({name: self.package(name, functions[name])})
             except Refusal as error:
                 print(f'Before the next release: {error}', file=sys.stderr)
-        return (last if last and not differs else state), difference
 
     def tidy(self, current):
         """Take away what nobody needs any more, after a result, with a fresh view of the journal.

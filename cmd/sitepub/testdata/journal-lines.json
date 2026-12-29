@@ -1,0 +1,295 @@
+{
+ "about": "Lines of the journal. Both programs have to call the same ones damaged: cmd/sitepub (TestSameLines) and tools/deploy.py (tests/test_kept.py) read this file. hex: bytes that are no text.",
+ "cases": [
+  {
+   "name": "all fields",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "without a time",
+   "good": true,
+   "line": "{\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "parts of a second",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00.123456789Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "the zero time of Go",
+   "good": true,
+   "line": "{\"time\":\"0001-01-01T00:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "the last time",
+   "good": true,
+   "line": "{\"time\":\"9999-12-31T23:59:59Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "unknown field",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"x\":[1],\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "null is nothing",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"commit\":null,\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "empty",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"commit\":\"\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "spaces",
+   "good": true,
+   "line": " {\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\t"
+  },
+  {
+   "name": "draft",
+   "good": true,
+   "line": "{\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"done\"}"
+  },
+  {
+   "name": "files",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":{\"/x\":\"y\"}}"
+  },
+  {
+   "name": "clock",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"clockIsRight\":true}"
+  },
+  {
+   "name": "no object",
+   "good": false,
+   "line": "[]"
+  },
+  {
+   "name": "text",
+   "good": false,
+   "line": "x"
+  },
+  {
+   "name": "half",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"s"
+  },
+  {
+   "name": "two",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "null",
+   "good": false,
+   "line": "null"
+  },
+  {
+   "name": "no tool",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "empty tool",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "draft without a tool",
+   "good": false,
+   "line": "{\"action\":\"draft\",\"state\":\"done\"}"
+  },
+  {
+   "name": "no action",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "no state",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "draft without a state",
+   "good": false,
+   "line": "{\"tool\":\"sitepub\",\"action\":\"draft\"}"
+  },
+  {
+   "name": "unknown state",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"done\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "unknown action",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"move\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: a word",
+   "good": false,
+   "line": "{\"time\":\"yesterday\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: only a day",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: no zone",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: another zone",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00+01:00\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: month 13",
+   "good": false,
+   "line": "{\"time\":\"2026-13-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: day 31 of November",
+   "good": false,
+   "line": "{\"time\":\"2026-11-31T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: hour 24",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T24:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: minute 60",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:60:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: second 60",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:60Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: small t",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28t10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: small z",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: comma",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00,5Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: ten digits of a second",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00.1234567891Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: empty",
+   "good": false,
+   "line": "{\"time\":\"\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: a number",
+   "good": false,
+   "line": "{\"time\":1,\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: other digits",
+   "good": false,
+   "line": "{\"time\":\"２026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: hour with one digit",
+   "good": false,
+   "line": "{\"time\":\"2026-12-25T1:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: zone with minute 60",
+   "good": false,
+   "line": "{\"time\":\"2026-12-25T10:00:00+00:60\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: year 0",
+   "good": false,
+   "line": "{\"time\":\"0000-01-01T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "time: zone of a day",
+   "good": false,
+   "line": "{\"time\":\"2026-12-25T10:00:00+24:00\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "number",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":1}"
+  },
+  {
+   "name": "list",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":[\"a\"]}"
+  },
+  {
+   "name": "files as a list",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[]}"
+  },
+  {
+   "name": "file with a number",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":{\"/x\":1}}"
+  },
+  {
+   "name": "file with null",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":{\"/x\":null}}"
+  },
+  {
+   "name": "capital",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"Deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "clock as a text",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"clockIsRight\":\"yes\"}"
+  },
+  {
+   "name": "control sign",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"\u0001\"}"
+  },
+  {
+   "name": "NaN",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"x\":NaN}"
+  },
+  {
+   "name": "mark at the start",
+   "good": false,
+   "line": "﻿{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "twice",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"b\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "twice below",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":{\"/x\":\"y\",\"/x\":\"z\"}}"
+  },
+  {
+   "name": "not UTF-8",
+   "good": false,
+   "hex": "7b2274696d65223a22323032362d31322d32385431303a30303a30305a222c22746f6f6c223a2273697465707562222c22616374696f6e223a227075626c697368222c227374617465223a226c697665222c226465706c6f79223a22ff227d"
+  }
+ ]
+}
