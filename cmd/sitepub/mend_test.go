@@ -1092,6 +1092,74 @@ func TestStateWithoutALine(t *testing.T) {
 	})
 }
 
+// A run ends between its pending state and the line that names it. The draft before it has the same fingerprint, and so has the line
+// of an earlier attempt that is settled. Both name another thing: a time in the state never goes in silence. The state of the
+// settled attempt itself goes as always.
+func TestPendingStateWithoutItsLine(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for _, name := range []string{"a draft", "an earlier attempt", "settled"} {
+			begin := func() (*rulesWorld, *stateWorld, []string) {
+				w := newRulesWorld(t)
+				o := w.asOverlay(name)
+				cleaner := w.changed("cleaner", func(e *function) { e.KeepUntil = future })
+				w.without(first, "cleaner")
+				delete(w.entries, "cleaner")
+				w.approves("cleaner", cleaner)
+				return w, o, w.confirmed("--back-despite", "cleaner")
+			}
+			w, o, args := begin()
+			list := filepath.Join(w.dir, "steps")
+			put(list, "")
+			o.env = []string{"SITEPUB_STEPS=" + list}
+			if code, out := o.start(pageTool, args, true); code != 0 {
+				t.Fatal(out)
+			}
+			at := 0 // the step that writes the line behind the pending state
+			for i, step := range strings.Split(string(must(os.ReadFile(list))), "\n") {
+				if strings.HasPrefix(step, "sync ") && strings.HasSuffix(step, ".pending") {
+					at = -1
+				} else if at < 0 && step == "write "+settings.State.Journal {
+					at = i + 1
+				}
+			}
+			if at <= 0 {
+				t.Fatalf("no such step in %s", must(os.ReadFile(list)))
+			}
+			w, o, args = begin()
+			o.env = []string{fmt.Sprintf("SITEPUB_END=%d", at)}
+			if code, out := o.start(pageTool, args, true); code != -1 {
+				t.Fatalf("the program did not end: %d %s", code, out)
+			}
+			o.env = nil
+			last := w.lastState()
+			pending := last.Print + ".pending"
+			if last.Action != actionDraft || !slices.Contains(w.names("good"), pending) {
+				t.Fatalf("journal %+v, states %v", last, w.names("good"))
+			}
+			if name != "a draft" {
+				last.Action, last.State, last.Good = actionPublish, started, strings.Repeat("9", 64)
+				if name == "settled" {
+					last.Good = sha(must(os.ReadFile(w.state("good/" + pending))))
+				}
+				last.Time = time.Now()
+				w.line(last)
+				last.State = abandoned
+				w.line(last)
+			}
+			code, out := o.start(tool, []string{"resolve", "--live", first, "--as-served"}, false)
+			const words = "In it, function cleaner had to stay until "
+			silent := name == "settled"
+			if code != 0 || strings.Contains(out, words+future.String()) == silent || strings.Contains(out, "No line of the journal names "+pending) == silent {
+				t.Errorf("%s: %d %s", name, code, out)
+			}
+			if slices.Contains(w.names("good"), pending) || slices.Contains(w.names(settings.State.WrongStates), pending+".1") == silent {
+				t.Errorf("%s: good %v, set aside %v", name, w.names("good"), w.names(settings.State.WrongStates))
+			}
+			w.sound(name)
+		}
+	})
+}
+
 // A journal that begins anew has room for the line of this run, too.
 func TestNewJournalFits(t *testing.T) {
 	both(t, func(t *testing.T, tool string) {

@@ -423,19 +423,31 @@ func (c *config) formerName(name string) string {
 	return ""
 }
 
-// unnamed returns the states that no line of the journal names. One that is not finished is none.
+// unnamed returns the states that no line of the journal names. One that is not finished is none. The same fingerprint alone names
+// no pending state: a draft has it, too, and an earlier attempt of the same release had a state of its own. So the line of a
+// release that is settled counts only for the state with its digest.
 func (a *app) unnamed(journal []record) ([]string, error) {
 	named := map[string]bool{}
 	for _, line := range append(goodLines(journal), earlierLines(journal)...) {
 		named[a.config.goodFile(line.Deploy, line.Good)] = true
 	}
-	for _, r := range journal {
+	for _, r := range pendingEntries(journal) {
 		named[a.config.pendingFile(r.Print)] = true
+	}
+	settled := map[string]bool{} // names and digests
+	for _, r := range journal {
+		if r.Action == actionPublish && r.inDoubt() && r.Good != "" {
+			settled[a.config.pendingFile(r.Print)+r.Good] = true
+		}
 	}
 	names, err := a.config.namesIn(a.config.State.Good)
 	unfinished := strings.ReplaceAll(a.config.State.Temporary, "{name}", "")
 	return slices.DeleteFunc(names, func(name string) bool {
-		return named[name] || !a.config.hasForm(name) || strings.HasSuffix(name, unfinished)
+		if named[name] || !a.config.hasForm(name) || strings.HasSuffix(name, unfinished) {
+			return true
+		}
+		data, err := a.config.readOwn(a.config.State.Good, name)
+		return err == nil && settled[name+sha(data)]
 	}), err
 }
 

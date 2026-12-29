@@ -488,10 +488,23 @@ class Known:
             os.close(place)
 
     def unnamed(self):
-        """The states that no line of the journal names. One that is not finished is none."""
-        named = {*map(self.good_file, (*self.lines.values(), *self.earlier.values())), *(self.pending_file(entry['fingerprint']) for entry in self.entries if entry.get('fingerprint'))}
+        """The states that no line of the journal names. One that is not finished is none.
+
+        The same fingerprint alone names no pending state: a draft has it, too, and an earlier attempt of the same release had a
+        state of its own. So the line of a release that is settled counts only for the state with its digest.
+        """
+        named = {*map(self.good_file, (*self.lines.values(), *self.earlier.values())), *(self.pending_file(entry.get('fingerprint') or '') for entry in self.unfinished())}
+        settled = {(self.pending_file(entry.get('fingerprint') or ''), entry['good']) for entry in self.entries
+                   if entry['action'] == 'publish' and entry['state'] in IN_DOUBT and entry.get('good')}
         return [name for name in self.listed_files(self.names['good'])
-                if name not in named and self.has_form(name) and not name.endswith(self.names['temporary'].replace('{name}', ''))]
+                if name not in named and self.has_form(name) and not name.endswith(self.names['temporary'].replace('{name}', '')) and not self.has_digest(name, settled)]
+
+    def has_digest(self, name, settled):
+        """Whether a file is one of these pending states: names with their digests."""
+        try:
+            return (name, sha256(self.read(self.names['good'], name))) in settled
+        except (FileNotFoundError, Refusal):
+            return False
 
     def good_file(self, entry):
         """The name of a state. It has the digest of the content, so no state ever takes the place of another one."""

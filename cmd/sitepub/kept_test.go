@@ -1103,6 +1103,11 @@ func TestFunctionReleaseEndsAtEachStep(t *testing.T) {
 				t.Fatalf("the program did not end: %d %s", code, out)
 			}
 			w.env = nil
+			if w.lastState().Action == actionDraft && slices.ContainsFunc(w.names("good"), func(name string) bool { return strings.HasSuffix(name, ".pending") }) {
+				// No line names this state, so nobody knows whether its time counts: a person hears of it, and only once.
+				w.expects(3, "function cleaner had to stay until "+future.String(), pageTool, watchArgs...)
+				once(w.state(settings.State.Stop))
+			}
 			w.expects(0, "Nothing new", pageTool, watchArgs...)
 			w.sound(step)
 			if w.netlify.live != first {
