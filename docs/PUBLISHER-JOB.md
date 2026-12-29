@@ -17,7 +17,7 @@
 | `stopped` | exit code 3, or a stop file | at once, and again for each new or rewritten stop file |
 | `broken` | every other end, the time limit, a changed or missing file | at once |
 
-"If it stays" and "for a while" are `patienceSeconds`. Until the all-clear, each kind of result is told once, so a fault that comes and goes sends no message each minute. A message that could not be sent stays owed, also if all is well again, and is tried again after `retrySeconds`. Until then no other message is sent either, so "at once" can become that long. The oldest one comes first, one in each pass. If the job ends during a message, the message can come twice.
+"If it stays" and "for a while" are `patienceSeconds`. Until the all-clear, each kind of result is told once, so a fault that comes and goes sends no message each minute. A message that could not be sent stays owed, also if all is well again, and is tried again after `retrySeconds`. Until then no other message is sent either, so "at once" can become that long. One is sent in each pass, and after a failure the next one has its turn, so a text that is never accepted holds back no other. If the job ends during a message, the message can come twice.
 
 ## Settings
 
@@ -56,7 +56,7 @@ Never end the LaunchAgent while a pass may publish: that leaves a release in dou
 3. Wait until `state` shows exactly this reason and nothing beside it, `told` is not empty, and `owed` is empty. `"kind": "stopped"` alone is not enough: it can be an older stop, while a pass that began before your file still publishes. When your reason is there, that pass is over, and every later one ends at the stop file. If there is more text, the publisher has said something beside it, for example an alarm: look into it first.
 4. `launchctl bootout "gui/$(id -u)/LABEL"`.
 
-**Exchange:** first compare `state.stop` in the settings of the old and the new copy, and `state` in the private host file. If one of them changes, the new copy would not see your stop file: then make it at the new place, too. Put the new copy in place and write its digest into the private file. Run one `pass` by hand while the stop file is still there: it ends with 1, and `state` shows exactly your reason again. Then load the LaunchAgent as above. Check that the stop file still has your reason, and remove it. The next pass is `fine`, and the all-clear comes when all passes were good for `patienceSeconds.fine`; until then `state` still ends with 1.
+**Exchange:** first compare `state.stop` in the settings of the old and the new copy, and `state` in the private host file. If one of them changes, the new copy would not see your stop file: then make it at the new place, too. Put the new copy in place and write its digest into the private file. Run one `pass` by hand while the stop file is still there: it ends with 1, and `state` shows exactly your reason again. Then load the LaunchAgent as above, and wait until `passed` in `state` is younger than that: now the LaunchAgent has made a pass, too. Check that the stop file still has your reason, and remove it. The next pass is `fine`, and the all-clear comes when all passes were good for `patienceSeconds.fine`; until then `state` still ends with 1.
 
 **Remove:** delete the file of the LaunchAgent. No all-clear comes then. Leave the stop file until another way of publishing takes over.
 

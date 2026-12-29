@@ -109,7 +109,7 @@ class JobTest(unittest.TestCase):
 
     def test_an_alarm_is_told_once_although_every_later_pass_ends_well(self):
         self.orders(3, 'ALARM: other bytes', '2026-12-29T13:00:00Z other bytes')
-        self.assertEqual(self.run_pass(), [self.text('stopped', '2026-12-29T13:00:00Z other bytes\nALARM: other bytes')])
+        self.assertEqual(self.run_pass(), [self.text('stopped', '2026-12-29T13:00:00Z other bytes\nExit code 3. ALARM: other bytes')])
         self.orders(0, 'Stopped: other bytes')
         for _ in range(3):
             self.assertEqual(self.run_pass(), [])
@@ -299,7 +299,7 @@ class JobTest(unittest.TestCase):
         self.orders(1, 'y')
         self.assertEqual(self.run_pass(20), [])  # it fails again, and not yet long enough for a message
         self.stop.write_text('new')
-        self.assertEqual([self.run_pass(20), self.run_pass(20)], [[self.text('stopped', 'new\ny')], []])
+        self.assertEqual([self.run_pass(20), self.run_pass(20)], [[self.text('stopped', 'new\nExit code 1. y')], []])
 
     def test_no_owed_message_is_lost_to_another_one(self):
         (self.dir / 'mute').touch()
@@ -311,8 +311,32 @@ class JobTest(unittest.TestCase):
         self.run_pass()
         self.orders()
         (self.dir / 'mute').unlink()
-        self.assertEqual([self.run_pass(20) for _ in range(5)], [[self.text('stopped', 'ALARM: something was sent')], [self.text('refused', 'Refused: x')],
-                                                                 [self.text('broken', 'Exit code 9. y')], [self.text('fine')], []])
+        told = [self.run_pass(20) for _ in range(5)]
+        self.assertEqual([len(sent) for sent in told], [1, 1, 1, 1, 0])
+        self.assertEqual(sorted(sum(told[:3], [])), sorted([self.text('stopped', 'ALARM: something was sent'), self.text('refused', 'Refused: x'), self.text('broken', 'Exit code 9. y')]))
+        self.assertEqual(told[3], [self.text('fine')])
+
+    def test_a_text_that_is_never_accepted_holds_no_other_back(self):
+        self.program('send', '#!/bin/sh\ncase "$2" in *bad*) exit 1;; esac\nprintf \'%s\\0\' "$2" >> "$(dirname "$0")/sent"\n')
+        self.orders(9, 'bad')
+        self.run_pass()
+        self.orders()
+        self.stop.write_text('good')
+        self.assertEqual([self.run_pass(20), self.run_pass(20), self.run_pass(20)], [[], [self.text('stopped', 'good')], []])
+        self.assertEqual(len(self.state['owed']), 1)
+        self.assertEqual(self.show(1), 1)
+
+    def test_an_end_without_a_text_beside_a_stop_file_is_visible(self):
+        self.program('copy/sitepub', '#!/bin/sh\nkill -9 $$\n')
+        self.data['copy']['digest'] = job.digest(self.data['copy'])
+        self.stop.write_text('pause')
+        self.assertEqual(self.run_pass(), [self.text('stopped', 'pause\nExit code -9.')])
+
+    def test_a_long_text_does_not_cut_off_the_stop_file_or_the_exit_code(self):
+        long = 'ü' * self.data['reasonLength']
+        self.orders(3, long)
+        self.stop.write_text('pause')
+        self.assertEqual(self.run_pass(), [self.text('stopped', f'pause\nExit code 3. {long}')])
 
     def test_an_all_clear_without_an_answer_makes_no_later_trouble_silent(self):
         self.orders(1, 'x')

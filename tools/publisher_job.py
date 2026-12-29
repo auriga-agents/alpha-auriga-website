@@ -35,7 +35,7 @@ require = settings.require
 
 # What a pass leaves behind. Times are seconds since 1970, 0 is "not".
 # passed: end of the last pass; fine, failing: since when all passes are good, or none is; told: what a person knows of the
-# trouble that is not over; owed: matter and text of each message that was not sent yet, the oldest first; clear: the all-clear
+# trouble that is not over; owed: matter and text of each message that was not sent yet, the next one first; clear: the all-clear
 # was not sent yet; tried: the last message of which nobody knows that it was sent. The file also has a check of these fields.
 NOTHING = {'passed': 0, 'kind': '', 'reason': '', 'fine': 0, 'failing': 0, 'told': [], 'owed': [], 'clear': False, 'tried': 0}
 
@@ -128,8 +128,8 @@ def attempt(c):
         if info:
             # Only a person takes it away, so each file is a matter of its own, also with the same text. What the publisher
             # says beside it stays visible: the file can be a pause that somebody else has made.
-            said = content(stop).decode(errors='replace').strip()
-            return 'stopped', clean(said if code in c['codes']['fine'] else f'{said}\n{text}', length), f'stopped {info.st_ino} {info.st_mtime_ns}'
+            said = clean(content(stop).decode(errors='replace'), length)
+            return 'stopped', said if code in c['codes']['fine'] else f'{said}\nExit code {code}. {text}'.strip(), f'stopped {info.st_ino} {info.st_mtime_ns}'
         kind = next((kind for kind, codes in c['codes'].items() if code in codes), 'broken')
         return kind, f'Exit code {code}. {text}' if kind == 'broken' else text, kind
     except Exception as error:  # whatever it is: without this, nobody would hear of it
@@ -227,12 +227,13 @@ def one_pass(c, clock):
         if ready:
             state['tried'] = now
         write(file, state)  # before the message: if this pass ends now, the next one knows what is owed, and waits
-        if ready and send(c, text):
-            if state['owed']:
-                state['told'].append(state['owed'].pop(0)[0])
+        if ready:
+            sent, first = send(c, text), state['owed'][:1]
+            del state['owed'][:1]
+            if sent:
+                state |= {'tried': 0, 'told': state['told'] + [matter for matter, _ in first], 'clear': state['clear'] and bool(first)}
             else:
-                state['clear'] = False
-            state['tried'] = 0
+                state['owed'] += first  # now the last one: a text that is never accepted must not hold back the others
             write(file, state)
         if (kind, reason) != (before['kind'], before['reason']):
             log(c, {'end': now, 'seconds': now - begin, 'kind': kind, 'text': reason})
