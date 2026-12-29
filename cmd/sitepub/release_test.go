@@ -368,7 +368,7 @@ func TestLock(t *testing.T) {
 		t.Errorf("tools/deploy.py got the lock: %v %s", err, out)
 	}
 	release()
-	cmd := python("with d.site_lock(state):\n d.note(state, 'publish', 'live', deploy='x'); print('held', flush=True); sys.stdin.read()")
+	cmd := python("with d.site_lock(state):\n d.note(state, 'publish', 'live', deploy='c' * 24); print('held', flush=True); sys.stdin.read()")
 	stdin, stdout := must(cmd.StdinPipe()), must(cmd.StdoutPipe())
 	check(cmd.Start())
 	must(stdout.Read(make([]byte, 4)))
