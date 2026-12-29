@@ -777,6 +777,21 @@
    "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"good\":\"x\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
   },
   {
+   "name": "publish unclear, deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaax\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live, previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "accepted, previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"previous\":\"x\"}"
+  },
+  {
    "name": "a release without a result and without an ID",
    "good": true,
    "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"

@@ -91,9 +91,9 @@ func TestMendJournal(t *testing.T) {
 		w, o, reason := brokenWorld(t)
 		w.refusedEverywhere(o, reason, "resolve --live DEPLOY --mend-journal")
 		old, own := must(os.ReadFile(w.state(settings.State.Journal))), w.netlify.live
+		aside, moved := settings.State.WrongStates+"/", filepath.Base(w.state("good/"+other+".json"))
 		code, out := o.start(tool, []string{"resolve", "--live", own, "--mend-journal"}, false)
-		aside := settings.State.WrongStates + "/"
-		for _, text := range []string{"ccepted", reason, aside + settings.State.Journal + ".1", other + ".json", aside + other + ".json.1", "function cleaner had to stay until " + future.String()} {
+		for _, text := range []string{"ccepted", reason, aside + settings.State.Journal + ".1", moved, aside + moved + ".1", "function cleaner had to stay until " + future.String()} {
 			if code != 0 || !strings.Contains(out, text) {
 				t.Errorf("%d, no %q in %s", code, text, out)
 			}
@@ -487,6 +487,11 @@ func TestNewJournalIsReadBefore(t *testing.T) {
 		"a damaged line":              func(w *rulesWorld) []byte { return append(good(w), "x\n"...) },
 		"no state of the live deploy": func(w *rulesWorld) []byte { return []byte("\n") },
 		"a damaged state":             func(w *rulesWorld) []byte { check(os.Truncate(w.state("good/"+first+".json"), 30)); return good(w) },
+		"another damaged state": func(w *rulesWorld) []byte {
+			w.keep(other, w.entries)
+			check(os.Truncate(w.state("good/"+other+".json"), 30))
+			return good(w)
+		},
 		"an open entry": func(w *rulesWorld) []byte {
 			w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionPublish, State: started, Previous: first})
 			return good(w)

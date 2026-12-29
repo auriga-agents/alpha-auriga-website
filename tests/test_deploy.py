@@ -82,7 +82,7 @@ class Computer:
         """The state of a deploy on the disk, and the line of the journal that names it."""
         self.state.mkdir(mode=0o700, exist_ok=True)
         known = self.known(files, deploy, functions)
-        good = known.save(f'{deploy}.json', known.kept[deploy])
+        good = known.save_good(known.kept[deploy])
         d.note(self.state, 'resolve', 'accepted', deploy=deploy, good=good, manifest=kept.manifest(known.kept[deploy]), settings=kept.settings_digest(functions))
 
 

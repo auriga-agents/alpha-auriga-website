@@ -766,7 +766,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock):
         place = known.set_aside(file)
         if place:
             print(f'The file is now {state / place}', file=sys.stderr)
-    good = known.lines[live]['good'] if last and not difference else known.save(known.good_file(live), accepted)
+    good = known.lines[live]['good'] if last and not difference else known.save_good(accepted)
     fields = {'deploy': live, 'good': good, 'manifest': kept.manifest(accepted), 'settings': kept.settings_digest(accepted['functions']), **fields, 'note': text}
     if lost:  # the new journal takes the place of the damaged one, as a whole
         new = b''.join(line + b'\n' for line in (*lines, encoded(new_line('resolve', 'accepted', **fields))))

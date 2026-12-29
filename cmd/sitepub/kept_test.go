@@ -40,7 +40,7 @@ func (w *world) names(dir string) (names []string) {
 		return nil
 	}
 	for _, e := range entries {
-		names = append(names, e.Name())
+		names = append(names, longState.ReplaceAllString(e.Name(), "$1.")) // the short name, see state
 	}
 	return names
 }
@@ -219,7 +219,7 @@ func TestWrongStates(t *testing.T) {
 	}
 	for name, damage := range map[string]func(*rulesWorld){
 		"missing":          func(w *rulesWorld) { once(file(w)) },
-		"other bytes":      func(w *rulesWorld) { w.own("good/"+w.netlify.live+".json", append(must(os.ReadFile(file(w))), '\n')) },
+		"other bytes":      func(w *rulesWorld) { check(os.WriteFile(file(w), append(must(os.ReadFile(file(w))), '\n'), 0o600)) },
 		"half":             func(w *rulesWorld) { check(os.Truncate(file(w), 100)) },
 		"readable for all": func(w *rulesWorld) { check(os.Chmod(file(w), 0o644)) },
 		"an unusual mode":  func(w *rulesWorld) { check(os.Chmod(file(w), 0o400)) },

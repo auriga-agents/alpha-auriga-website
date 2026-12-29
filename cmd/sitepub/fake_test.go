@@ -568,6 +568,9 @@ func (w *world) keep(deploy string, entries map[string]function) {
 		}
 	}
 	data := must(json.Marshal(one))
+	for _, old := range must(filepath.Glob(filepath.Join(w.dir, "state/good", deploy+".*.json"))) { // as if there had never been another one
+		check(os.Remove(old))
+	}
 	w.own("good/"+deploy+".json", data)
 	w.line(record{Time: one.Time, Tool: one.Tool, Action: actionResolve, State: accepted, Deploy: deploy, Good: sha(data), Manifest: digestOf([]any{one.Files, packages}), Settings: settingsDigest(one.Functions)})
 }
@@ -578,15 +581,46 @@ func (w *world) good(deploy string) (one kept) {
 	return one
 }
 
-func (w *world) state(name string) string { return filepath.Join(w.dir, "state", name) }
+// state is the path of a file in the state directory. The name of a good state has the digest of its content. The tests write
+// good/DEPLOY.json for the one that the journal names last, or for the last one that is there.
+func (w *world) state(name string) string {
+	short := shortState.FindStringSubmatch(name)
+	if short == nil {
+		return filepath.Join(w.dir, "state", name)
+	}
+	full := func(digest string) string {
+		return filepath.Join(w.dir, "state/good", short[1]+"."+digest+".json"+short[2])
+	}
+	data, _ := os.ReadFile(filepath.Join(w.dir, "state", settings.State.Journal))
+	digest := strings.Repeat("0", 64)
+	for _, line := range bytes.Split(data, []byte("\n")) {
+		var r record
+		if json.Unmarshal(line, &r) == nil && r.Deploy == short[1] && r.Good != "" && (r.State == live || r.State == accepted) {
+			digest = r.Good
+		}
+	}
+	if there, _ := filepath.Glob(full("*")); len(there) > 0 && !slices.Contains(there, full(digest)) {
+		return there[len(there)-1]
+	}
+	return full(digest)
+}
+
+var (
+	shortState = regexp.MustCompile(`^good/([0-9a-f]{24})\.json(\.new)?$`)
+	longState  = regexp.MustCompile(`^([0-9a-f]{24})\.[0-9a-f]{64}\.`)
+)
 
 // own writes a file of the state directory with the rights that the program wants.
 func (w *world) own(name string, data []byte) {
-	check(os.MkdirAll(filepath.Dir(w.state(name)), 0o700))
-	if err := os.Remove(w.state(name)); err != nil && !errors.Is(err, os.ErrNotExist) {
+	file := w.state(name)
+	if short := shortState.FindStringSubmatch(name); short != nil {
+		file = w.state("good/" + short[1] + "." + sha(data) + ".json" + short[2])
+	}
+	check(os.MkdirAll(filepath.Dir(file), 0o700))
+	if err := os.Remove(file); err != nil && !errors.Is(err, os.ErrNotExist) {
 		panic(err)
 	}
-	check(os.WriteFile(w.state(name), data, 0o600))
+	check(os.WriteFile(file, data, 0o600))
 }
 
 func (w *world) line(r record) {

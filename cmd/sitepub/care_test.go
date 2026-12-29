@@ -344,3 +344,124 @@ func TestNamesAreNoPaths(t *testing.T) {
 		}
 	}
 }
+
+// The same deploy is accepted twice, the second time without a function that has to stay until a time to come. The first state
+// stays, and everything names the function until it is back: also after an end at any step.
+func TestAcceptedTwice(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		begin := func(t *testing.T, until deadline) (*rulesWorld, *stateWorld, []string) {
+			w := newRulesWorld(t)
+			w.t = t
+			w.set("state", "goodStates", 1)
+			w.entries["cleaner"] = w.changed("cleaner", func(e *function) { e.KeepUntil = until })
+			w.approves("cleaner", w.entries["cleaner"])
+			w.keep(first, w.entries)
+			d := *w.netlify.deploys[first]
+			d.Functions, d.config = maps.Clone(d.Functions), maps.Clone(d.config)
+			delete(d.Functions, "cleaner")
+			delete(d.config, "cleaner")
+			d.schedules = []any{}
+			w.netlify.deploys[first] = &d
+			return w, w.asOverlay("twice"), []string{"resolve", "--live", first, "--as-served", "--back-despite", "cleaner"}
+		}
+		w, o, args := begin(t, future)
+		before := w.state("good/" + first + ".json")
+		data := must(os.ReadFile(before))
+		o.expects(1, "--back-despite cleaner", tool, args[:4]...)
+		o.expects(0, "ccepted", tool, args...)
+		named := func(w *rulesWorld, o *stateWorld) {
+			t.Helper()
+			const reason = "function cleaner may not disappear before"
+			w.expect(1, reason, append([]string{"plan"}, w.page()...)...)
+			w.expect(1, reason, general...)
+			o.expects(1, reason, overlayTool, "plan", "--source", "live")
+			count := len(w.writes())
+			if code, out := o.start(overlayTool, []string{"publish", "--source", "live", "--confirm-plan", unplanned}, false); code != 1 || !strings.Contains(out, reason) || len(w.writes()) != count {
+				t.Errorf("%d %s", code, out)
+			}
+		}
+		if w.state("good/"+first+".json") == before || !bytes.Equal(data, must(os.ReadFile(before))) {
+			t.Error("the first state was written over")
+		}
+		named(w, o)
+		cleaner := w.entries["cleaner"]
+		w.approves("cleaner") // nobody can take the duty away with the configuration
+		w.expect(1, "cleaner", general...)
+		o.expects(1, "function cleaner may not disappear before", overlayTool, "plan", "--source", "live")
+		w.approves("cleaner", cleaner)
+		w.expect(0, "Live: ", w.confirmed("--back-despite", "cleaner")...)
+		w.expect(0, "Fingerprint", general...)
+		o.expects(0, "planSha256", overlayTool, "plan", "--source", "live")
+		must(os.Stat(before)) // it still has a time to come
+		// A state whose time is over goes like every other one.
+		w, o, args = begin(t, past)
+		before = w.state("good/" + first + ".json")
+		o.expects(0, "ccepted", tool, args[:4]...)
+		if _, err := os.Stat(before); err == nil {
+			t.Error("a state that nobody needs stays")
+		}
+		// An end at any step.
+		variable := map[string]string{pageTool: "SITEPUB", overlayTool: "OVERLAY"}[tool]
+		w, o, args = begin(t, future)
+		list := filepath.Join(w.dir, "steps.txt")
+		put(list, "")
+		o.env = []string{variable + "_STEPS=" + list}
+		if code, out := o.start(tool, args, tool == pageTool); code != 0 {
+			t.Fatal(out)
+		}
+		steps := strings.Split(strings.TrimSpace(string(must(os.ReadFile(list)))), "\n")
+		if len(steps) < 4 {
+			t.Fatalf("steps: %v", steps)
+		}
+		for i, step := range steps {
+			t.Run(fmt.Sprintf("%d %s", i+1, strings.ReplaceAll(step, "/", "-")), func(t *testing.T) {
+				w, o, args := begin(t, future)
+				before := w.state("good/" + first + ".json")
+				o.env = []string{variable + "_END=" + fmt.Sprint(i+1)}
+				if code, out := o.start(tool, args, tool == pageTool); code != -1 {
+					t.Fatalf("the program did not end: %d %s", code, out)
+				}
+				o.env = nil
+				if !bytes.Equal(data[:40], must(os.ReadFile(before))[:40]) {
+					t.Error("the first state is gone")
+				}
+				o.expects(0, "ccepted", tool, args...)
+				must(os.Stat(before))
+				w.expect(1, "function cleaner may not disappear before", general...)
+				o.expects(1, "function cleaner may not disappear before", overlayTool, "plan", "--source", "live")
+			})
+		}
+	})
+}
+
+// An earlier state of the live deploy with a time to come: mending leaves it in its place, and a damaged one stops everything
+// until a person has looked.
+func TestMendingKeepsAnEarlierState(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("earlier")
+		guarded := maps.Clone(w.entries)
+		guarded["cleaner"] = cleaning(future)
+		w.keep(first, guarded)
+		earlier := w.state("good/" + first + ".json")
+		aside := filepath.Join(w.dir, "earlier.json")
+		check(os.Rename(earlier, aside))
+		w.keep(first, w.entries) // the last one
+		check(os.Rename(aside, earlier))
+		const reason = "keepUntil of function cleaner may not end before"
+		w.expect(1, reason, general...)
+		w.line(record{Time: time.Now(), Tool: tool, Action: actionDraft, State: started})
+		w.breakLine(len(w.records()))
+		args := []string{"resolve", "--live", first, "--mend-journal", "--back-despite", "cleaner"}
+		o.expects(0, "ccepted", tool, args...)
+		must(os.Stat(earlier))
+		w.expect(1, reason, general...)
+		o.expects(1, reason, overlayTool, "plan", "--source", "live")
+		check(os.Truncate(earlier, 60))
+		w.expect(1, "is damaged; look at the site, then use resolve", general...)
+		o.expects(1, "is damaged; look at the site, then use resolve", overlayTool, "plan", "--source", "live")
+		o.expects(0, "ccepted", tool, "resolve", "--live", first, "--as-served")
+		w.expect(0, "Fingerprint", general...)
+		o.expects(0, "planSha256", overlayTool, "plan", "--source", "live")
+	})
+}

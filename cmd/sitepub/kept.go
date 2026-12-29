@@ -254,8 +254,10 @@ func (c *config) writeOwn(directory, name string, data []byte) error {
 	return syncDirectory(dir)
 }
 
-func (c *config) goodFile(deploy string) string {
-	return strings.ReplaceAll(c.State.GoodFile, "{deploy}", deploy)
+// goodFile is the name of a state. It has the digest of the content, so no state ever takes the place of another one: what an
+// earlier one says about a time to come stays, also when a person accepts the same deploy again.
+func (c *config) goodFile(deploy, digest string) string {
+	return strings.NewReplacer("{deploy}", deploy, "{digest}", digest).Replace(c.State.GoodFile)
 }
 
 func (c *config) pendingFile(print string) string {
@@ -269,12 +271,26 @@ func (c *config) packageFile(digest string) string {
 // hasForm says whether the program gives such a name to a file, also to one that is not finished.
 func (c *config) hasForm(name string) bool {
 	name = strings.TrimSuffix(name, strings.ReplaceAll(c.State.Temporary, "{name}", ""))
-	for _, id := range strings.Split(name, ".") {
-		if deployRule.MatchString(id) && name == c.goodFile(id) || sha256Rule.MatchString(id) && (name == c.pendingFile(id) || name == c.packageFile(id)) {
+	parts := strings.Split(name, ".")
+	for i, id := range parts {
+		if deployRule.MatchString(id) && slices.ContainsFunc(parts[i:], func(digest string) bool { return sha256Rule.MatchString(digest) && name == c.goodFile(id, digest) }) || sha256Rule.MatchString(id) && (name == c.pendingFile(id) || name == c.packageFile(id)) {
 			return true
 		}
 	}
 	return false
+}
+
+// saveGood writes the state of a good release and returns its digest for the journal.
+func (c *config) saveGood(one kept) (string, error) {
+	data, err := json.Marshal(one)
+	if err != nil {
+		return "", err
+	}
+	name := c.goodFile(one.Deploy, sha(data))
+	if old, err := c.readOwn(c.State.Good, name); err == nil && bytes.Equal(old, data) {
+		return sha(data), nil
+	}
+	return sha(data), c.writeOwn(c.State.Good, name, data)
 }
 
 // save writes a state and returns its digest for the journal.
@@ -304,7 +320,7 @@ func (c *config) savePackages(packages map[string][]byte) error {
 // the digest of this line, and its content must be what the line says. A file that is not there is os.ErrNotExist. With an
 // error the state is empty, so that nobody uses one that cannot be trusted.
 func (c *config) stateOf(line record) (one kept, err error) {
-	what, file, deploy := "the kept state of deploy "+line.Deploy, c.goodFile(line.Deploy), line.Deploy
+	what, file, deploy := "the kept state of deploy "+line.Deploy, c.goodFile(line.Deploy, line.Good), line.Deploy
 	if line.inDoubt() {
 		what, file, deploy = "the pending state of the release "+cmp.Or(line.Deploy, "without an ID"), c.pendingFile(line.Print), ""
 	}
@@ -352,6 +368,31 @@ func goodLines(journal []record) (lines []record) {
 	return lines
 }
 
+// earlierLines returns the lines that name another state of a deploy than its last one, each state once. Such a state counts
+// only for the times in it that are still to come.
+func earlierLines(journal []record) (lines []record) {
+	last, seen := map[string]string{}, map[string]bool{}
+	for _, r := range goodLines(journal) {
+		last[r.Deploy] = r.Good
+	}
+	for _, r := range journal {
+		if r.Good != "" && (r.Action == actionPublish && r.State == live || r.State == accepted) && last[r.Deploy] != r.Good && !seen[r.Deploy+r.Good] {
+			lines, seen[r.Deploy+r.Good] = append(lines, r), true
+		}
+	}
+	return lines
+}
+
+// protects says whether a function of a state has to stay until a time that is still to come.
+func (k kept) protects(now time.Time) bool {
+	for _, f := range k.Functions {
+		if f.KeepUntil.After(now) {
+			return true
+		}
+	}
+	return false
+}
+
 // pendingEntries returns the releases without a result that have a pending state.
 func pendingEntries(journal []record) []record {
 	return slices.DeleteFunc(operations(journal), func(r record) bool {
@@ -384,10 +425,18 @@ func (a *app) know() error {
 			continue // an old one. The live deploy and a way back need theirs, and they say so
 		}
 		if err != nil {
-			a.wrong = append(a.wrong, wrongState{a.config.goodFile(line.Deploy), "", err})
+			a.wrong = append(a.wrong, wrongState{a.config.goodFile(line.Deploy, line.Good), "", err})
 			continue
 		}
 		a.states, n.kept[one.Deploy] = append(a.states, one), one
+	}
+	for _, line := range earlierLines(journal) {
+		one, err := a.config.stateOf(line)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			a.wrong = append(a.wrong, wrongState{a.config.goodFile(line.Deploy, line.Good), "", err})
+		} else if one.protects(now) {
+			a.states = append(a.states, one)
+		}
 	}
 	for _, r := range pendingEntries(journal) {
 		one, err := a.config.stateOf(r)
@@ -452,7 +501,7 @@ func (a *app) keepLive(entry record) error {
 		return err
 	}
 	one.Deploy = entry.Deploy
-	if entry.Good, err = a.config.save(a.config.goodFile(one.Deploy), one); err != nil {
+	if entry.Good, err = a.config.saveGood(one); err != nil {
 		return err
 	}
 	entry.State = live
@@ -501,9 +550,7 @@ func (a *app) tidyUp(current string) error {
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
-		for _, f := range one.Functions {
-			protects[line.Deploy] = protects[line.Deploy] || f.KeepUntil.After(now)
-		}
+		protects[line.Deploy] = one.protects(now)
 	}
 	// A release that was taken back does not count: otherwise some of them would push the way back of the live one out.
 	newest, counted := map[string]bool{}, 0
@@ -518,11 +565,20 @@ func (a *app) tidyUp(current string) error {
 	lines = slices.DeleteFunc(lines, func(line record) bool {
 		return !newest[line.Deploy] && line.Deploy != current && line.Deploy != before && !protects[line.Deploy]
 	})
+	for _, line := range earlierLines(journal) {
+		one, err := a.config.stateOf(line)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		if one.protects(now) {
+			lines = append(lines, line)
+		}
+	}
 	for _, line := range append(lines, pendingEntries(journal)...) {
 		if line.inDoubt() {
 			states[a.config.pendingFile(line.Print)] = true
 		} else {
-			states[a.config.goodFile(line.Deploy)] = true
+			states[a.config.goodFile(line.Deploy, line.Good)] = true
 		}
 		one, err := a.config.stateOf(line)
 		if err != nil && (line.inDoubt() || !errors.Is(err, os.ErrNotExist)) { // nobody knows which packages a lost pending state needs
@@ -789,7 +845,7 @@ func differenceOf(planned, served kept) string {
 
 // acceptLine writes the state and the word of the person into the journal, in this order.
 func (a *app) acceptLine(one kept, line record) error {
-	good, err := a.config.save(a.config.goodFile(one.Deploy), one)
+	good, err := a.config.saveGood(one)
 	if err != nil {
 		return err
 	}

@@ -297,17 +297,29 @@ class Known:
         self.unplanned = None  # a deploy that a person takes as it is served
         self.clock_is_right = False  # a person has said so, and Netlify too
         self.lines, self.kept, self.pending, self.wrong = {}, {}, {}, []
+        self.earlier, self.guards = {}, []  # other states of a deploy than its last one, and those with a time to come
         for entry in entries:
             if entry.get('good') and (entry['action'] == 'publish' and entry['state'] == 'live' or entry['state'] == 'accepted'):
                 self.lines.pop(entry['deploy'], None)
                 self.lines[entry['deploy']] = entry
+                self.earlier[entry['deploy'], entry['good']] = entry
         for deploy, entry in self.lines.items():
+            del self.earlier[deploy, entry['good']]
             try:
                 self.kept[deploy] = self.state(entry)
             except FileNotFoundError:
                 pass  # an old one. The live deploy and a way back need theirs, and they say so
             except Refusal as error:
-                self.wrong.append(('', self.good_file(deploy), error))
+                self.wrong.append(('', self.good_file(entry), error))
+        for entry in self.earlier.values():
+            try:
+                state = self.state(entry)
+                if any(map(coming, state['functions'].values())):
+                    self.guards.append((entry, state))
+            except FileNotFoundError:
+                pass
+            except Refusal as error:
+                self.wrong.append(('', self.good_file(entry), error))
         for entry in self.unfinished():
             try:
                 self.pending[entry.get('fingerprint')] = self.state(entry)
@@ -317,8 +329,12 @@ class Known:
     def unfinished(self):
         return [entry for entry in self.changes if entry['action'] == 'publish' and entry['state'] in IN_DOUBT and entry.get('good')]
 
+    def good_states(self):
+        """The last state of each deploy, and the earlier ones that have a time to come."""
+        return [*self.kept.values(), *(state for _entry, state in self.guards)]
+
     def states(self):
-        return [*self.kept.values(), *self.pending.values()]
+        return [*self.good_states(), *self.pending.values()]
 
     # Reading and writing
 
@@ -440,7 +456,7 @@ class Known:
 
     def unnamed(self):
         """The states that no line of the journal names. One that is not finished is none."""
-        named = {*map(self.good_file, self.lines), *(self.pending_file(entry['fingerprint']) for entry in self.entries if entry.get('fingerprint'))}
+        named = {*map(self.good_file, (*self.lines.values(), *self.earlier.values())), *(self.pending_file(entry['fingerprint']) for entry in self.entries if entry.get('fingerprint'))}
         return [name for name in self.listed_files(self.names['good'])
                 if name not in named and self.has_form(name) and not name.endswith(self.names['temporary'].replace('{name}', ''))]
 
@@ -452,8 +468,9 @@ class Known:
             return {}
         return {name: f['keepUntil'] for name, f in functions.items() if coming(f)}
 
-    def good_file(self, deploy):
-        return self.names['goodFile'].replace('{deploy}', deploy)
+    def good_file(self, entry):
+        """The name of a state. It has the digest of the content, so no state ever takes the place of another one."""
+        return self.names['goodFile'].replace('{deploy}', entry['deploy']).replace('{digest}', entry['good'])
 
     def pending_file(self, fingerprint):
         return self.names['pendingFile'].replace('{fingerprint}', fingerprint)
@@ -464,8 +481,9 @@ class Known:
     def has_form(self, name):
         """Whether a program gives such a name to a file, also to one that is not finished."""
         name = name.removesuffix(self.names['temporary'].replace('{name}', ''))
-        return any(DEPLOY.fullmatch(part) and name == self.good_file(part) or
-                   FINGERPRINT.fullmatch(part) and name in (self.pending_file(part), self.package_file(part)) for part in name.split('.'))
+        parts = name.split('.')
+        return any(DEPLOY.fullmatch(part) and name in [self.good_file({'deploy': part, 'good': digest}) for digest in parts[i:] if FINGERPRINT.fullmatch(digest)] or
+                   FINGERPRINT.fullmatch(part) and name in (self.pending_file(part), self.package_file(part)) for i, part in enumerate(parts))
 
     def encoded(self, state):
         functions = {name: ordered(state['functions'][name], self.entry) for name in sorted(state['functions'])}
@@ -495,9 +513,9 @@ class Known:
         """
         doubt = entry['state'] in IN_DOUBT
         what = f'the pending state of the release {entry.get("deploy") or "without an ID"}' if doubt else f'the kept state of deploy {entry["deploy"]}'
-        file = self.pending_file(entry.get('fingerprint') or '') if doubt else self.good_file(entry['deploy'])
         if not entry.get('good'):
             raise FileNotFoundError(what)
+        file = self.pending_file(entry.get('fingerprint') or '') if doubt else self.good_file(entry)
         require(self.has_form(file), f'{what} has an unexpected name')
         try:
             data = self.read(self.names['good'], file)
@@ -513,6 +531,18 @@ class Known:
         require(state['deploy'] == ('' if doubt else entry['deploy']) and manifest(state) == entry.get('manifest') and
                 settings_digest(state['functions']) == entry.get('settings'), f'{what} is not the one that the journal describes')
         return state
+
+    def save_good(self, state):
+        """Write the state of a good release and return its digest for the journal."""
+        data = self.encoded(state)
+        entry = {'deploy': state['deploy'], 'good': sha256(data)}
+        try:
+            if self.read(self.names['good'], self.good_file(entry)) == data:
+                return entry['good']
+        except (FileNotFoundError, Refusal):
+            pass
+        self.write(self.names['good'], self.good_file(entry), data)
+        return entry['good']
 
     def save(self, file, state):
         """Write a state and return its digest for the journal."""
@@ -684,7 +714,7 @@ class Known:
 
     def breaks(self, functions):
         """The functions of a live deploy that a person has to excuse: not approved any more, or not as a kept state wants them until a time."""
-        early = {name for name, _reason in self.unguarded(self.kept.values(), functions)}
+        early = {name for name, _reason in self.unguarded(self.good_states(), functions)}
         return [name for name in self.despite if name in early or name in functions and not self.allows(name, functions[name])]
 
     def changes_back(self, live, back):
@@ -788,7 +818,7 @@ class Known:
 
     def keep(self, state, deploy):
         """The state of a release that is live and good, before the journal says so."""
-        return self.save(self.good_file(deploy), {**state, 'deploy': deploy})
+        return self.save_good({**state, 'deploy': deploy})
 
     def accept(self, tool, deploy, files, functions, last, as_served, hint):
         """The state of the live deploy with the word of a person, and in words what is other than planned.
@@ -813,7 +843,7 @@ class Known:
         require(as_served or not differs, f'{deploy} is not the one that was released: {difference}; use rollback, or {hint}')
         old = planned['functions'] if planned else {}
         state['functions'] = {name: old[name] if name in old and same(old[name], f) else f for name, f in functions.items()}
-        for name, reason in self.unguarded(self.kept.values(), state['functions']):
+        for name, reason in self.unguarded(self.good_states(), state['functions']):
             require(name in self.despite, f'{reason}; if the site is good all the same: resolve --live {deploy} --back-despite {name}')
         return (last if last and not differs else state), difference
 
@@ -842,9 +872,10 @@ class Known:
             counted += deploy not in gone
         protecting = {deploy for deploy, state in self.kept.items() if any(map(coming, state['functions'].values()))}
         deploys = [deploy for deploy in self.lines if deploy in newest or deploy in (current, *before[-1:]) or deploy in protecting]
-        states = [*(self.kept[deploy] for deploy in deploys if deploy in self.kept), *self.pending.values()]
+        states = [*(self.kept[deploy] for deploy in deploys if deploy in self.kept), *(state for _entry, state in self.guards), *self.pending.values()]
+        lines = [*(self.lines[deploy] for deploy in deploys), *(entry for entry, _state in self.guards)]
         functions = [*(f for entries in self.functions['approved'].values() for f in entries), *(f for state in states for f in state['functions'].values())]
-        self.remove_others(self.names['good'], {*map(self.good_file, deploys), *map(self.pending_file, self.pending)})
+        self.remove_others(self.names['good'], {*map(self.good_file, lines), *map(self.pending_file, self.pending)})
         self.remove_others(self.names['packages'], {self.package_file(f['package']) for f in functions})
 
     def remove_others(self, directory, needed):

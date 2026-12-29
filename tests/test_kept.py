@@ -107,14 +107,17 @@ class KeptTest(unittest.TestCase):
         self.computer.keep(FILES)
         entry = d.journal(self.computer.state)[-1]
         self.assertEqual(self.known.state(entry)['files'], FILES)
-        file = self.good / f'{DEPLOY}.json'
-        file.rename(self.good / f'{NEW}.json')
+        file = self.good / f'{DEPLOY}.{entry["good"]}.json'
+        for digest in (entry['good'], '0' * 64):
+            (self.good / f'{NEW}.{digest}.json').write_bytes(file.read_bytes())
+            (self.good / f'{NEW}.{digest}.json').chmod(0o600)
         for change, reason in (({'good': '0' * 64}, 'is damaged'), ({'manifest': '0' * 64}, 'not the one that the journal describes'), ({'settings': '0' * 64}, 'not the one that the journal describes'),
                                ({}, 'not the one that the journal describes')):  # the last one has only another ID
             with self.subTest(change=change), self.assertRaisesRegex(kept.Refusal, f'the kept state of deploy {NEW} {reason}|the kept state of deploy {NEW} is {reason}'):
                 self.known.state(entry | {'deploy': NEW} | change)
-        (self.good / f'{NEW}.json').rename(file)
-        for field in ('good', 'manifest', 'settings'):
+        with self.assertRaises(FileNotFoundError):  # the name has the digest, so another one is another file
+            self.known.state(entry | {'good': '0' * 64})
+        for field in ('manifest', 'settings'):
             with self.subTest(field=field), self.assertRaises(kept.Refusal):
                 self.known.state(entry | {field: '0' * 64})
         with self.assertRaises(FileNotFoundError):
@@ -167,9 +170,9 @@ class KeptTest(unittest.TestCase):
 
     def test_names_of_the_program(self):
         long = 'a' * 64
-        for name in (f'{DEPLOY}.json', f'{long}.pending', f'{long}.zip', f'{DEPLOY}.json.new', f'{long}.zip.new'):
+        for name in (f'{DEPLOY}.{long}.json', f'{long}.pending', f'{long}.zip', f'{DEPLOY}.{long}.json.new', f'{long}.zip.new'):
             self.assertTrue(self.known.has_form(name), name)
-        for name in ('notes.txt', f'{DEPLOY}.zip', f'{long}.json', 'x.json', f'{DEPLOY}.json.old', f'x{DEPLOY}.json', DEPLOY, ''):
+        for name in ('notes.txt', f'{DEPLOY}.zip', f'{DEPLOY}.json', f'{long}.json', f'{long}.{DEPLOY}.json', 'x.json', f'{DEPLOY}.{long}.json.old', f'x{DEPLOY}.{long}.json', DEPLOY, ''):
             self.assertFalse(self.known.has_form(name), name)
 
     def test_the_limits_of_a_function(self):
@@ -220,21 +223,23 @@ class KeptTest(unittest.TestCase):
         ids = [f'{number:024x}' for number in range(1, 5)]
         for deploy in ids:
             self.computer.keep(FILES, deploy)
-        for name in ('notes.txt', f'{"0" * 64}.pending', f'{NEW}.json.new'):
+        unfinished = f'{NEW}.{"0" * 64}.json.new'
+        for name in ('notes.txt', f'{"0" * 64}.pending', unfinished):
             (self.good / name).write_text('x')
         self.known.save_packages(ZIPS)
         (self.own / f'{"0" * 64}.zip').write_text('x')
         with patch.dict(d.SETTINGS['state'], goodStates=1):
             d.note(self.computer.state, 'publish', 'live', deploy=ids[1], previous=ids[0])
             d.tidy(self.computer.host, ids[1])
-            self.assertEqual(sorted(os.listdir(self.good)), [f'{ids[0]}.json', f'{ids[1]}.json', f'{ids[3]}.json', 'notes.txt'])
+            left = sorted(os.listdir(self.good))
+            self.assertEqual([name.split('.')[0] for name in left], [ids[0], ids[1], ids[3], 'notes'])
             self.assertEqual(len(os.listdir(self.own)), len(ZIPS))
-            (self.good / f'{ids[3]}.json').write_text('damaged')
-            (self.good / f'{NEW}.json.new').write_text('x')
+            (self.good / left[2]).write_text('damaged')
+            (self.good / unfinished).write_text('x')
             with patch('sys.stderr', new_callable=io.StringIO) as out:
                 d.tidy(self.computer.host, ids[1])
             self.assertIn('Cannot tidy up', out.getvalue())
-            self.assertTrue((self.good / f'{NEW}.json.new').exists())
+            self.assertTrue((self.good / unfinished).exists())
 
     def test_the_same_lines_are_damaged(self):
         """The Go test of the same file is TestSameLines."""

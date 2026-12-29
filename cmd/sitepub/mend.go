@@ -239,8 +239,8 @@ func (c *config) timesOf(name string) (times []movedState) {
 // unnamed returns the states that no line of the journal names. One that is not finished is none.
 func (a *app) unnamed() ([]string, error) {
 	named := map[string]bool{}
-	for _, line := range goodLines(a.held.records) {
-		named[a.config.goodFile(line.Deploy)] = true
+	for _, line := range append(goodLines(a.held.records), earlierLines(a.held.records)...) {
+		named[a.config.goodFile(line.Deploy, line.Good)] = true
 	}
 	for _, r := range a.held.records {
 		named[a.config.pendingFile(r.Print)] = true

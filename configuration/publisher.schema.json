@@ -473,9 +473,9 @@
           "pattern": "^(?:[A-Za-z0-9_-]+)$"
         },
         "goodFile": {
-          "description": "State of a good release; {deploy} stands for its ID",
+          "description": "State of a good release; {deploy} stands for its ID, {digest} for the SHA-256 of the file. So no state ever takes the place of another one",
           "type": "string",
-          "pattern": "^(?:\\{deploy\\}\\.[a-z]+)$"
+          "pattern": "^(?:\\{deploy\\}\\.\\{digest\\}\\.[a-z]+)$"
         },
         "pendingFile": {
           "description": "State of a release without a result; {fingerprint} stands for the one of its plan",
