@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	"slices"
 	"time"
 )
@@ -47,6 +48,8 @@ type record struct {
 	Also     string            `json:"also,omitempty"`    // the other program, if a person closed its entries with the same word
 	Note     string            `json:"note,omitempty"`
 
+	inferred bool // see operations: nobody knows the content of this release
+
 	ClockIsRight bool `json:"clockIsRight,omitempty"` // a person has confirmed the clock: times before this line do not count
 }
 
@@ -77,10 +80,15 @@ func operations(journal []record) []record {
 		}
 	}
 	for _, r := range journal {
-		// Nobody releases on top of a deploy in doubt. So if one stands here, the line with its good result is lost.
+		// Nobody releases on top of a deploy in doubt. So if one stands here, the line with its good result is lost. That is all
+		// that is known: a person may have accepted other files than the planned ones. So the content counts as unknown, and
+		// the files of this release have no digests.
 		for i := range all {
 			if o := &all[i]; r.Action == actionPublish && o.Action == actionPublish && o.inDoubt() && o.Deploy != "" && o.Deploy == r.Previous {
-				o.State = live
+				o.State, o.inferred, o.Good, o.Manifest, o.Settings, o.Files = live, true, "", "", "", maps.Clone(o.Files)
+				for name := range o.Files {
+					o.Files[name] = ""
+				}
 			}
 		}
 		switch {
@@ -114,7 +122,7 @@ func operations(journal []record) []record {
 				at, all = len(all), append(all, record{Time: r.Time, Tool: r.Tool, Action: actionResolve, State: live, Deploy: r.Deploy})
 			}
 			if !all[at].inDoubt() { // otherwise it names the pending state, until its own program closes it
-				all[at].Good, all[at].Manifest, all[at].Settings = r.Good, r.Manifest, r.Settings
+				all[at].Good, all[at].Manifest, all[at].Settings, all[at].inferred = r.Good, r.Manifest, r.Settings, false
 				if len(r.Files) > 0 { // accepted as it is served
 					all[at].Files = r.Files
 				}

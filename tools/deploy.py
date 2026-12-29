@@ -457,10 +457,12 @@ def operations(entries):
         deploy = entry.get('deploy')
         if entry['action'] == 'draft':
             continue
-        # Nobody releases on top of a deploy in doubt. So if one stands here, the line with its good result is lost.
+        # Nobody releases on top of a deploy in doubt. So if one stands here, the line with its good result is lost. That is
+        # all that is known: a person may have accepted other files than the planned ones. So the content counts as unknown,
+        # and the files of this release have no digests.
         for old in result:
             if entry['action'] == old['action'] == 'publish' and old['state'] in IN_DOUBT and old.get('deploy') and old['deploy'] == entry.get('previous'):
-                old['state'] = 'live'
+                old |= {'state': 'live', 'inferred': True, 'good': None, 'manifest': None, 'settings': None, 'files': dict.fromkeys(old.get('files') or (), '')}
         doubt = [old for old in result if old['tool'] == entry['tool'] and old['state'] in IN_DOUBT]
         if entry['state'] == 'accepted':
             doubt = [old for old in result if old['tool'] in (entry['tool'], entry.get('also')) and old['state'] in IN_DOUBT]
@@ -480,7 +482,7 @@ def operations(entries):
                     own = [{'time': entry.get('time'), 'tool': entry['tool'], 'action': 'resolve', 'state': 'live', 'deploy': deploy}]
                     result.extend(own)
                 if own[-1]['state'] not in IN_DOUBT:  # otherwise it names the pending state, until its own program closes it
-                    own[-1].update({field: entry.get(field) for field in ('good', 'manifest', 'settings')})
+                    own[-1].update({field: entry.get(field) for field in ('good', 'manifest', 'settings')} | {'inferred': False})
                     if entry.get('files'):  # accepted as it is served
                         own[-1]['files'] = entry['files']
                     if own[-1]['state'] == 'rolled-back':
@@ -499,6 +501,13 @@ def operations(entries):
         if entry['state'] == 'rolled-back':
             take_back(entry)
     return [entry for entry in result if entry['state'] not in ('abandoned', 'failed')]
+
+
+def name_unknown(changes, live):
+    """Name each release whose content nobody knows, see operations."""
+    for entry in changes:
+        if entry.get('inferred'):
+            print(f'The content of release {entry["deploy"]} is not known, because the line with its result is lost; what is live comes from the kept state of {live}', file=sys.stderr)
 
 
 def open_entry(entries, tool):
@@ -746,7 +755,8 @@ def resolve(api, host, live, named, as_served, despite, mends, clock):
         text, fields['clockIsRight'] = f'{text}; the clock is right, and the times before this line do not count', True
     if difference:
         text = f'{text} as it is served: {difference}'
-        made = [entry for entry in known.changes if entry.get('deploy') == live and entry['action'] == 'publish']
+    made = [entry for entry in known.changes if entry.get('deploy') == live and entry['action'] == 'publish']
+    if difference or made and made[-1].get('inferred'):  # from now on the files of the release are the served ones
         fields['files'] = {file: files[file] for file in (made[-1].get('files') or {} if made else {}) if file in files}
     # Until here nothing on the disk has changed. Somebody could have put another deploy live in the meantime.
     now = published(api)
@@ -780,6 +790,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock):
             append(state, line)
         note(state, 'resolve', 'accepted', **fields)
     tidy(host, live)
+    name_unknown(operations(journal(state)), live)
     if theirs and not closes:
         print(f'The last {theirs["action"]} of {other} is still open or in doubt; use resolve once more', file=sys.stderr)
     return {'live': live, 'status': 'accepted', **({'asServed': difference} if difference else {})}
@@ -1396,6 +1407,7 @@ def plan(api, known, source, patch=None, publish=False, expect=None):
     require(expect in (None, previous), f'{previous} is live, not {expect}; review the release again for the site that is live now')
     known.check_live(previous)
     live, functions = served(api, previous, known)
+    name_unknown(known.changes, previous)
     # Netlify can ask for the bytes of every function again (seen on 2026-12-23), so all of them must be there.
     packages = known.packages(functions)
     require(source == 'live' or patch is None, 'Overlay needs --source live')

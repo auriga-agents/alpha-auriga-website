@@ -184,13 +184,7 @@ func (c *config) checkFunctions() error {
 func (a *app) packages(entries map[string]function) (map[string][]byte, error) {
 	found, broken, err := a.config.packages(entries)
 	for _, text := range broken {
-		if !a.told[text] {
-			fmt.Fprintln(a.out, text)
-		}
-		if a.told == nil {
-			a.told = map[string]bool{}
-		}
-		a.told[text] = true
+		a.tell(text)
 	}
 	return found, err
 }

@@ -531,3 +531,82 @@ except deploy.Refusal as error:
 		t.Errorf("%v %s", err, good(w))
 	}
 }
+
+// A release was accepted as it was served, and a later one was built on it. Then exactly the line with that word is lost.
+// That a later one was built on it says that it was good, and nothing about its content: nobody may take the planned bytes
+// for the served ones. What is live comes from the state of the later release, and a person reads that.
+func TestInferredReleaseHasNoContent(t *testing.T) {
+	for _, history := range []string{"as served", "with a rollback", "as planned"} {
+		t.Run(history, func(t *testing.T) {
+			both(t, func(t *testing.T, tool string) {
+				w := newRulesWorld(t)
+				o := w.asOverlay("inferred")
+				w.commit(finished())
+				o.mustRun(pageTool, watchArgs...)
+				own := w.netlify.live
+				_, set := w.journalRecord()
+				set(func(r *record) { r.State = created })
+				d := w.netlify.deploys[own]
+				name := finishedPage
+				if d.Files[name] == "" {
+					t.Fatalf("no %s in %v", name, slices.Sorted(maps.Keys(d.Files)))
+				}
+				if history != "as planned" {
+					served := append(slices.Clone(w.netlify.bytes[d.Files[name]]), ' ')
+					d.Files[name] = fileDigest(served)
+					w.netlify.bytes[d.Files[name]] = served
+				}
+				o.mustRun(pageTool, "resolve", "--live", own, "--as-served")
+				lost := len(w.records())
+				if history == "with a rollback" {
+					o.mustRun(overlayTool, o.publishOverlay()...)
+					o.mustRun(overlayTool, "rollback", "--expect", w.netlify.live, "--to", own)
+				}
+				o.mustRun(overlayTool, o.publishOverlay()...)
+				w.expect(0, "are correct", "check")
+				w.expect(0, "", "watch", "--scope", "mip")
+				w.breakLine(lost)
+				later := w.netlify.live
+				o.expects(0, "ccepted", tool, "resolve", "--live", later, "--mend-journal")
+				var found record
+				for _, r := range operations(w.records()) {
+					if r.Deploy == own && r.Action == actionPublish {
+						found = r
+					}
+				}
+				if found.State != live || !found.inferred || found.Good != "" || found.Manifest != "" || found.Settings != "" || slices.ContainsFunc(slices.Collect(maps.Values(found.Files)), func(digest string) bool { return digest != "" }) {
+					t.Errorf("the entry has a content: %+v", found)
+				}
+				const words = "what is live comes from the kept state"
+				for _, args := range [][]string{{"check"}, {"check", "--all"}, {"watch", "--scope", "mip"}, append([]string{"plan"}, w.page()...)} {
+					if out := w.expect(0, "", args...); !strings.Contains(out, "The content of release "+own+" is not known") || !strings.Contains(out, words) {
+						t.Errorf("%v does not say it: %s", args, out)
+					}
+				}
+				o.expects(0, "The content of release "+own+" is not known", overlayTool, "plan", "--source", "live")
+				// A change of a file that this release brought is still seen.
+				changed := w.netlify.deploys[later]
+				old := changed.Files[name]
+				changed.Files[name] = fileDigest([]byte("x"))
+				w.expect(1, "other files than its kept state", "check")
+				changed.Files[name] = old
+				w.netlify.public = func(file string, data []byte) []byte {
+					if file == name {
+						return append(slices.Clone(data), '!')
+					}
+					return data
+				}
+				w.expect(1, "other bytes than planned", "check")
+				w.netlify.public = nil
+				// It is live again, by hand: a person accepts it, and from then on its content is known.
+				w.netlify.live = own
+				w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: later})
+				o.expects(0, "ccepted", tool, "resolve", "--live", own)
+				w.sound("accepted again")
+				if out := w.expect(0, "are correct", "check"); strings.Contains(out, "is not known") {
+					t.Errorf("its content is known now: %s", out)
+				}
+			})
+		})
+	}
+}

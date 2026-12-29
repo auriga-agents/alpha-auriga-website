@@ -31,7 +31,7 @@ type app struct {
 	held         *draft
 	clockIsRight bool
 
-	told map[string]bool // lines about packages that this run has written already
+	told map[string]bool // lines that this run has written already, see tell
 
 	// What this computer knows, see know.
 	states []kept            // good and pending ones
@@ -919,13 +919,13 @@ func (a *app) resolve(named string, options word) error {
 	if difference != "" {
 		fmt.Fprintf(a.out, "Accepted as it is served: %s\n", difference)
 		word.Note += " as it is served: " + difference
-		for _, r := range operations(journal) {
-			if r.Deploy == current && r.Action == actionPublish {
-				word.Files = map[string]string{}
-				for name := range r.Files {
-					if digest, there := one.Files[name]; there {
-						word.Files[name] = digest
-					}
+	}
+	for _, r := range operations(journal) { // from now on the files of the release are the served ones
+		if r.Deploy == current && r.Action == actionPublish && (difference != "" || r.inferred) {
+			word.Files = map[string]string{}
+			for name := range r.Files {
+				if digest, there := one.Files[name]; there {
+					word.Files[name] = digest
 				}
 			}
 		}
@@ -970,6 +970,9 @@ func (a *app) resolve(named string, options word) error {
 	}
 	a.tidy(current)
 	fmt.Fprintf(a.out, "Accepted: %s\n", current)
+	if journal, err := a.journal(); err == nil {
+		a.nameUnknown(journal, current)
+	}
 	if theirs != nil && !closes {
 		fmt.Fprintf(a.out, "The last %s of %s is still open or in doubt; use resolve once more\n", theirs.Action, theirs.Tool)
 	}
@@ -1079,6 +1082,26 @@ func (a *app) fetch(base, name string) ([]byte, error) {
 	return data, nil
 }
 
+// tell writes a line once in this run.
+func (a *app) tell(text string) {
+	if a.told == nil {
+		a.told = map[string]bool{}
+	}
+	if !a.told[text] {
+		fmt.Fprintln(a.out, text)
+	}
+	a.told[text] = true
+}
+
+// nameUnknown names each release whose content nobody knows, see operations.
+func (a *app) nameUnknown(journal []record, current string) {
+	for _, r := range operations(journal) {
+		if r.inferred {
+			a.tell("The content of release " + r.Deploy + " is not known, because the line with its result is lost; what is live comes from the kept state of " + current)
+		}
+	}
+}
+
 // checkPublic opens the files of the last release, or of all releases of this program.
 func (a *app) checkPublic(everything bool) error {
 	journal, err := a.journal()
@@ -1103,10 +1126,13 @@ func (a *app) checkPublic(everything bool) error {
 	if !everything {
 		all = all[len(all)-1:]
 	}
+	a.nameUnknown(journal, current)
 	files := map[string]string{}
 	for _, r := range all {
 		for name, digest := range r.Files {
-			files[name] = digest
+			if files[name] = cmp.Or(digest, now.Files[name]); files[name] == "" { // unknown, and a later release took it away
+				delete(files, name)
+			}
 		}
 	}
 	if err := a.verify(a.config.Service.PublicAddress, files, now); err != nil {
@@ -1178,6 +1204,7 @@ func (a *app) watch(name string, send bool) error {
 	if err != nil {
 		return told(err)
 	}
+	a.nameUnknown(journal, current)
 	for _, name := range slices.Sorted(maps.Keys(now.Entries)) { // for example after a rollback
 		if a.config.isRemoved(name, now.Entries[name]) {
 			fmt.Fprintf(a.out, "Function %s runs and stands in removed; plan --functions takes it away\n", name)
@@ -1197,7 +1224,7 @@ func (a *app) watch(name string, send bool) error {
 		touched := r.Scope == name
 		for file, digest := range r.Files {
 			if strings.HasPrefix(file, scope.Prefix) {
-				touched, published[file] = true, digest
+				touched, published[file] = true, cmp.Or(digest, now.Files[file]) // unknown: what is live, see nameUnknown
 			}
 		}
 		if !touched {

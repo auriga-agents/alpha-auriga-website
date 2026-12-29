@@ -107,7 +107,9 @@ func (a *app) base() (previous string, live inventory, journal []record, err err
 	if err = a.clear(journal, previous); err != nil {
 		return
 	}
-	live, err = a.known(previous)
+	if live, err = a.known(previous); err == nil {
+		a.nameUnknown(journal, previous)
+	}
 	return
 }
 
