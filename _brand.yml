@@ -25,7 +25,6 @@ color:
     panel: "#2B3035"
     chat-window: "#212529"
     line: "#555555"
-    fieldset-line: "#444444"
     submit: "#283250"
     submit-hover: "#374664"
     gold: "#FFD700"

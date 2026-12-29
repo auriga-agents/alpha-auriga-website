@@ -46,6 +46,7 @@ class Survey:
         self.subject = {q['id']: q for q in self.texts['questions']}
         self.details = {q['id']: q for group in self.groups for q in group['questions']}
         self.second = {q['id']: q for q in self.texts['second']}
+        self.pictures = {picture['question']: picture['file'] for picture in self.page['pictures']['of']}
         self.kinds = [*(c['id'] for c in self.texts['first']['choices']), self.page['noKind']]
         self.check()
 
@@ -99,6 +100,9 @@ class Survey:
         require(set(self.texts['enough']) <= set(self.subject), 'enough names a question that does not exist')
         every = [self.texts['first']['id'], *self.subject, *self.details, *self.second]
         require(len(every) == len(set(every)), 'An ID stands for two questions')
+        require(sorted(picture['question'] for picture in page['pictures']['of']) == sorted(every), f'pictures must name each question once: {sorted(set(self.pictures) ^ set(every))}')
+        for name, file in self.pictures.items():
+            require((ROOT / page['pictures']['folder'] / file).is_file(), f'The picture of {name} does not exist: {file}')
         for name, said in page['results'].items():
             for message in (*said['first'], *said['second']):
                 require(message in self.texts['messages'] or message in self.own, f'Unknown message for {name}: {message}')
@@ -228,8 +232,17 @@ class Survey:
     def hints(self, q):
         return [*q['help'], *([self.own['shortHelp']] if q['control'] == SHORT else [])]
 
+    def picture_html(self, name):
+        """The picture of a question. It says nothing that the question does not say, so a screen reader leaves it out.
+
+        No picture loads late: the time of such a request would tell Netlify how far somebody has come, and from the length of the page above it
+        also something about an answer.
+        """
+        shown = self.page['pictures']
+        return f'<img src="{escape(shown["folder"] + self.pictures[name])}" width="{shown["width"]}" height="{shown["height"]}" alt="">'
+
     def question_html(self, q, lang, number):
-        """One group: question, help, choices or text field, and a way to take an answer back."""
+        """One block: the picture, and the group with question, help, choices or text field, and a way to take an answer back."""
         name, said = q['id'], []
         legend = self.name(name, 'question')
         shown = f'<span class="number">{number}.</span> ' if number else ''
@@ -251,7 +264,7 @@ class Survey:
             body += [f'<label class="choice"><input type="radio" name="{self.name(name)}" value="{code}"> <span>{text}</span></label>' for code, text in rows]
         if control == CHOSEN[0] and not none:
             body.append(f'<button type="button" class="remove" data-remove disabled>{self.own_text("remove", lang)}</button>')
-        return f'<fieldset id="{self.name(name, "group")}" data-question="{name}"{"" if writes else described}>' + '\n'.join(body) + '</fieldset>'
+        return f'<div class="question">{self.picture_html(name)}\n<fieldset id="{self.name(name, "group")}" data-question="{name}"{"" if writes else described}>' + '\n'.join(body) + '</fieldset></div>'
 
     def notice_html(self, lang):
         return '\n'.join(f'<p>{self.say(text, lang)}</p>' for text in self.texts['notice']['paragraphs'])

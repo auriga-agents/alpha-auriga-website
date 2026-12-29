@@ -2,6 +2,7 @@
 title: "Umfrage zum KI-Bewusstsein"
 page-layout: full
 anchor-sections: false
+image: false
 ---
 
 {{< include _survey-2027.qmd >}}

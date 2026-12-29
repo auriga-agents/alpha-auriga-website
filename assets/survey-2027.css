@@ -1,10 +1,12 @@
 /* The form of the survey. Colours are the names of the theme; sizes and times are settings of the configuration. */
-/* The survey lies on a panel of its own, because the picture of the page can be bright. On a small screen the panel takes its room from the edge of the page. */
-.aa-survey { --edge: color-mix(in srgb, var(--clr-text-main) ${edgeShare}, transparent); max-width: calc(${readable} + 2 * ${gap}); margin: ${gap} calc(-1 * ${gap}); padding: ${gap}; border-radius: var(--radius); background: color-mix(in srgb, var(--clr-bg-main) ${panelShare}, transparent); overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: ${longWord}; }
+/* The survey lies on an area of its own, because the picture of the page can be bright. The theme gives the area its soft edge. */
+.aa-survey { --edge: color-mix(in srgb, var(--clr-text-main) ${edgeShare}, transparent); --soft-color: color-mix(in srgb, var(--clr-bg-main) ${panelShare}, transparent); max-width: ${readable}; margin: ${wideGap} 0; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: ${longWord}; }
 .aa-survey [hidden] { display: none; }
 .aa-survey h2 { margin-top: ${wideGap}; font-size: ${heading}; }
-.aa-survey fieldset { min-width: 0; margin: 0 0 ${wideGap}; padding: ${gap}; background: var(--clr-panel); }
-/* A floating legend stands inside the frame, not on its line */
+/* A question has no frame and no area of its own: room and its picture hold it together. The picture stands before the question, never among the choices. */
+.aa-survey .question { margin: 0 0 ${questionGap}; }
+.aa-survey .question img { display: block; width: ${picture}; height: auto; margin: 0 0 ${gap}; }
+.aa-survey fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .aa-survey legend { float: left; width: 100%; padding: 0; font-size: ${legend}; line-height: ${lines}; }
 .aa-survey legend + * { clear: both; }
 .aa-survey .help { font-size: ${help}; }
@@ -26,8 +28,7 @@
 .aa-survey fieldset:not(:has(:checked)) > .remove { display: none; }
 .aa-survey summary { min-height: ${touch}; padding: ${gap} 0; color: var(--clr-text-light); cursor: pointer; }
 
-.aa-survey .preview, .aa-survey .missing, .aa-survey .message { margin: ${gap} 0; padding: ${gap}; border: ${thick} solid var(--clr-link); border-radius: var(--radius); background: var(--clr-panel-solid); }
-.aa-survey .preview, .aa-survey .missing { border-style: dashed; }
+.aa-survey .preview, .aa-survey .missing, .aa-survey .message { margin: ${control} 0; padding: ${gap}; --soft-color: color-mix(in srgb, var(--clr-link) ${noteShare}, var(--clr-panel-solid)); }
 .aa-survey .message p:last-child { margin-bottom: 0; }
 .aa-survey .error { padding-left: ${gap}; border-left: ${thick} solid var(--clr-link); font-weight: ${bold}; }
 /* The empty line stays in the page, otherwise a screen reader misses its first text */
@@ -46,5 +47,8 @@
 .aa-survey .sources { overflow-wrap: anywhere; hyphens: none; }
 .aa-survey .sources li { margin-bottom: ${gap}; }
 
-@media (min-width: ${wide}) { .aa-survey fieldset { padding: ${control}; } }
+@media (min-width: ${wide}) {
+  .aa-survey .question { display: grid; grid-template-columns: ${pictureWide} 1fr; gap: ${control}; align-items: start; }
+  .aa-survey .question img { width: 100%; }
+}
 @media (prefers-reduced-motion: no-preference) { .aa-survey .choice { transition: background ${change}, box-shadow ${change}; } }

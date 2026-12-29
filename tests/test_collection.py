@@ -89,6 +89,13 @@ class ContentTest(unittest.TestCase):
             introduction = patch.object(l, 'T', earlier_words.introduction(l.T))
             introduction.start()
             self.addCleanup(introduction.stop)
+            # The styles have changed since this release: it is built with its own.
+            shutil.copytree(d.ROOT / 'assets', Path(tmp) / 'assets')
+            shutil.copy(RELEASE / 'assets/library.css', Path(tmp) / 'assets')
+            for module, name, value in ((c, 'ROOT', Path(tmp)), (h, 'stylesheet', (RELEASE / 'assets/history.css').read_text)):
+                patched = patch.object(module, name, value)
+                patched.start()
+                self.addCleanup(patched.stop)
             for name in ('one', 'two'):
                 c.build_with(Path(tmp) / name, include_earlier=True)
                 built = tree(Path(tmp) / name)

@@ -39,10 +39,19 @@ $theme: "cyborg";
   --radius: .25rem;
   --choices-width: 28rem;
 
+  /* Soft edges: how far an area, a box or a label fades to nothing around itself */
+  --soft-wide: 3rem;
+  --soft-area: 1.5rem;
+  --soft-box: .75rem;
+  --soft-label: .35rem;
+  /* The line at the left of a box that says which group it belongs to */
+  --soft-accent: 3px;
+
   /* Z-layers */
   --z-dropdown: 999;
   --z-chatbot: 999;
 }
+
 
 /*────────────────────────────────────────────────────────────────────────
   GLOBAL ELEMENTS
@@ -81,6 +90,193 @@ h2 {
 }
 
 /*────────────────────────────────────────────────────────────────────────
+  SOFT EDGES
+
+  No area on the picture of the page has a hard edge. It has its full
+  opacity where its text stands and fades outside of its box, so no mask
+  touches a text, a control or its ring. An area names its colour in
+  --soft-color (a page style can do that too) and is in one of the lists
+  below. Controls keep a border: they must be recognizable.
+─────────────────────────────────────────────────────────────────────────*/
+
+$soft-areas: ".aa-survey, .aa-wide, .nav-footer, #posts-container, .chat-window, .callout-note.appearance-simple, .aa-history .lane, .aa-history .spot, .aa-history .board, .aa-projects .arm-group";
+$soft-boxes: ".aa-survey .preview, .aa-survey .missing, .aa-survey .message, .callout-note blockquote, .post-card, .aa-history .tiles a, .aa-history .filter, .aa-history .entry, .aa-history .era, .aa-history .info, .aa-history .person[open], .aa-history .saying, .aa-history .warn, .aa-history .others > summary, .aa-library .panel, .aa-library .shelf, .aa-library .works, .aa-library .works tr, .aa-projects .tiles a, .aa-projects .controls, .aa-projects .card, .aa-projects .empty-note";
+$soft-labels: ".aa-history .score li, .aa-history .tie-note, .aa-library .basis, .aa-library .start, .aa-projects .badge";
+$soft-pictures: ".aa-history .atlas, .aa-projects .atlas";
+$soft: "#{$soft-areas}, #{$soft-boxes}, #{$soft-labels}";
+
+#{$soft-areas} {
+  --soft: var(--soft-area);
+}
+
+/* On a wide screen there is room beside the survey for a slower edge */
+@media (min-width: 1400px) {
+  .aa-survey {
+    --soft: var(--soft-wide);
+  }
+}
+
+#{$soft-boxes} {
+  --soft: var(--soft-box);
+}
+
+#{$soft-labels} {
+  --soft: var(--soft-label);
+}
+
+/* The shadow has the colour of the area and grows by half of the edge, so its blur begins at the box and ends at the edge */
+#{$soft} {
+  --soft-color: var(--clr-panel);
+  --soft-line: none;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--soft-color) var(--soft-line) left / var(--soft-accent) 100% no-repeat;
+  box-shadow: 0 0 calc(var(--soft) / 2) calc(var(--soft) / 2) var(--soft-color);
+}
+
+/* An area with a picture or a gradient of its own: it lies behind the contents, and only it has a mask */
+#{$soft-pictures} {
+  --soft: var(--soft-area);
+  position: relative;
+  isolation: isolate;
+}
+
+#{$soft-pictures} {
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--soft));
+    background: var(--soft-picture);
+    mask: linear-gradient(to right, transparent, #{$brand-shade} var(--soft) calc(100% - var(--soft)), transparent),
+    linear-gradient(transparent, #{$brand-shade} var(--soft) calc(100% - var(--soft)), transparent);
+    mask-composite: intersect;
+  }
+}
+
+.nav-footer {
+  --soft-color: #{$brand-shade};
+  border-radius: 0;
+}
+
+/* Who asks for less transparency gets closed areas */
+@media (prefers-reduced-transparency: reduce) {
+  #{$soft} {
+    background-color: var(--clr-bg-main);
+    background-image: var(--soft-line), linear-gradient(var(--soft-color), var(--soft-color));
+    background-size: var(--soft-accent) 100%, 100% 100%;
+    box-shadow: none;
+  }
+
+  #{$soft-pictures} {
+    background: var(--clr-bg-main);
+
+    &::before {
+      inset: 0;
+      mask: none;
+    }
+  }
+}
+
+/* The colours of the reader have no opacity, so a line shows where an area ends */
+@media (forced-colors: active) {
+  #{$soft} {
+    border: 1px solid CanvasText;
+  }
+
+  #{$soft-pictures} {
+    background: Canvas;
+    border: 1px solid CanvasText;
+
+    &::before {
+      content: none;
+    }
+  }
+}
+
+@media print {
+  #{$soft} {
+    background: none;
+    box-shadow: none;
+  }
+
+  #{$soft-pictures} {
+    &::before {
+      content: none;
+    }
+  }
+}
+
+/*────────────────────────────────────────────────────────────────────────
+  SURVEY ON PAPER
+
+  Dark on white, also if the reader does not print the backgrounds. The
+  images are light lines, which nobody could see there.
+─────────────────────────────────────────────────────────────────────────*/
+
+@media print {
+  body:has(.aa-survey) {
+    background: none;
+  }
+
+  main:has(.aa-survey) {
+    --clr-text-main: var(--clr-bg-main);
+    --clr-text-light: var(--clr-bg-main);
+    --clr-link: var(--clr-link-lightbg);
+    --clr-link-visited: var(--clr-link-lightbg);
+    --clr-panel: transparent;
+    --clr-panel-solid: transparent;
+    color: var(--clr-text-main);
+
+    :is(h1, h2, h3) {
+      color: inherit;
+    }
+
+    .aa-survey {
+      --edge: var(--clr-text-main);
+    }
+
+    /* Otherwise a choice could be printed on its way from one colour to the other */
+    .choice {
+      transition: none;
+    }
+
+    .question {
+      display: block;
+      break-inside: avoid;
+    }
+
+    .question img {
+      display: none;
+    }
+  }
+}
+
+/*────────────────────────────────────────────────────────────────────────
+  FOOTER WITH LARGE LETTERS
+
+  The width counts in letters, so with letters of the normal size nothing
+  changes.
+─────────────────────────────────────────────────────────────────────────*/
+
+.nav-footer {
+  container-type: inline-size;
+}
+
+@container (max-width: 16rem) {
+  .nav-footer-center {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .nav-footer-center .toc-actions ul {
+    flex-wrap: wrap;
+    padding: 0;
+  }
+}
+
+/*────────────────────────────────────────────────────────────────────────
   ARTICLE
 ─────────────────────────────────────────────────────────────────────────*/
 
@@ -106,8 +302,37 @@ main.content:has(> #chat-notice) {
 
 .navbar {
   background: transparent;
-  backdrop-filter: blur(.5rem) brightness(.70);
   font-size: var(--fs-navbar);
+}
+
+/* What lies behind the header fades below it. The filter has a layer of its own, so the mask does not touch the menu. */
+.navbar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 calc(-1 * var(--soft-area));
+  backdrop-filter: blur(.5rem) brightness(.70);
+  mask: linear-gradient(#{$brand-shade} calc(100% - var(--soft-area)), transparent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .navbar::before {
+    inset: 0;
+    background: var(--clr-bg-main);
+    mask: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .navbar {
+    background: Canvas;
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .navbar::before {
+    content: none;
+  }
 }
 
 /* Dim inactive navbar links more to highlight the active link */
@@ -157,8 +382,6 @@ main.content:has(> #chat-notice) {
 fieldset {
   margin-bottom: .5rem;
   padding: .5rem;
-  border: 1px solid $brand-fieldset-line;
-  border-radius: var(--radius);
 }
 
 fieldset legend {
@@ -260,17 +483,8 @@ input[type="radio"]:focus-visible {
   color: var(--clr-text-main);
 }
 
-/* Darken the note panel a bit so it stands out */
-.callout-note.appearance-simple {
-  background-color: var(--clr-panel);
-  border-color: var(--clr-border);
-}
-
 .callout-note blockquote {
-  background-color: var(--clr-panel);
   color: var(--clr-text-main);
-  border: solid var(--clr-border);
-  border-radius: var(--radius);
   padding: .5rem 1rem;
   margin: 0 0 1rem 0;
 }
@@ -397,17 +611,7 @@ input[type="radio"]:focus-visible {
 .post-card {
   font-size: .8rem;
   padding: var(--pad-y) var(--pad-x);
-  border: solid var(--clr-border);
-  border-radius: var(--radius);
-  margin-bottom: .5rem;
-}
-
-#posts-container,
-.post-card,
-.post-card header,
-.post-card .timestamp,
-.post-card .body {
-  background-color: var(--clr-panel);
+  margin-bottom: var(--soft-box);
 }
 
 .post-card header,
@@ -553,11 +757,8 @@ form button[type="submit"]:hover {
   max-width: 90vw;
   height: 70vh;
   max-height: 600px;
-  background-color: rgba($brand-chat-window, .70);
-  backdrop-filter: blur(.5rem);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius);
-  box-shadow: 0 5px 20px rgba($brand-shade, .40);
+  /* Closed enough to read without the filter, which would end in a hard edge */
+  --soft-color: #{rgba($brand-chat-window, .94)};
   display: flex;
   flex-direction: column;
   overflow: hidden;

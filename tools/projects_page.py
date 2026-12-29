@@ -208,7 +208,7 @@ class Catalog:
             for g in self.arms
         )
         badge_rules = '\n'.join(
-            f'.{root_cls} .badge-{name} {{ background: {style["background"]}; border-color: {style["border"]}; }}'
+            f'.{root_cls} .badge-{name} {{ --soft-color: {style["background"]}; }}'
             for name, style in self.config['badgeStyles'].items()
         )
         edge_dash_rules = '\n'.join(

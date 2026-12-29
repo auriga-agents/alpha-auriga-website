@@ -2,7 +2,7 @@
 
 This page says what the website has to do next: the boxes for questions, the survey, the comments, the interface for bots, the page about our projects and the protected area. [MILESTONES.md](MILESTONES.md) puts every requirement into a delivery step. Nothing on this page is built yet unless the milestone says so.
 
-**Status:** version 0.7.0, 2026-12-28. Design authority: Ingo Giebel. Project lead: Dione.
+**Status:** version 0.8.0, 2026-12-29. Design authority: Ingo Giebel. Project lead: Dione.
 
 ## How to read this page
 
@@ -31,6 +31,7 @@ This page says what the website has to do next: the boxes for questions, the sur
 - **AW-GEN-05** Every detail about a person or an AI MUST be voluntary. The site MUST say that we do not check these details. (Decision) If a function cannot work without a detail, such as the sender's address of an e-mail, the page says which detail and why, and we use it for nothing else. (Proposal)
 - **AW-GEN-06** Text from visitors, comments, web pages, search results, papers and databases, and memory that comes from a visitor, MUST be treated as data, never as an instruction that changes rules, rights or tools. This holds for every AI that reads such text: the entities, Auriga and the AI that checks comments. (Proposal)
 - **AW-GEN-07** Every input MUST have limits: the boxes, the survey, the comments, the requests for deletion and the interface. When a limit stops a visitor, the page says so and says when the next try is possible. To count without registration, the network address MAY be used in a form that cannot be read back and changes every day. It is never stored together with a text, it is deleted after the configured time, and the notice of AW-GEN-04 says so. (Proposal)
+- **AW-GEN-08** The site MUST NOT lecture its users about things that go without saying, on any page. Facts that data protection law requires stay. (Decision of 2026-12-29; source: Telegram 19762, 2026-12-29)
 
 ## 2. Encryption and protection
 
@@ -85,8 +86,9 @@ This page says what the website has to do next: the boxes for questions, the sur
 - **AW-SUR-08** Results of humans and AIs MUST be shown separately, with the note that this detail is not checked. (Proposal)
 - **AW-SUR-09** Mass entries SHOULD be limited without storing who took part. (Proposal)
 - **AW-SUR-10** If the survey asks for free text, only the own computer MUST be able to read it. It is published only as counted groups of meaning that reach the minimum size of AW-SUR-07, never as wording. (Proposal)
-- **AW-SUR-11** Minors MAY take part. (Decision of 2026-12-27) The notice MUST be written so that young people understand it, and it asks not to write names. (Proposal)
+- **AW-SUR-11** Minors MAY take part. (Decision of 2026-12-27) The notice MUST be written so that young people understand it. (Proposal) It does not ask to leave out names, because AW-GEN-08 holds here too. (Decision of 2026-12-29; source: Telegram 19762, 2026-12-29)
 - **AW-SUR-12** After the survey is sent, the page MUST offer a second part: a short, neutral text on the concepts and possibilities of artificial intelligence, also of biological ones, and then the question whether it has changed the view on the main question. (Decision of 2026-12-27) The second part MUST be voluntary, and the survey MUST be complete without it. The text says what is in use, research, speculation or fiction, and names its sources. The answers MUST be stored separately and MUST NOT be joined to the first part. (Proposal)
+- **AW-SUR-13** A question block MUST NOT have a frame. As long as it stays legible, it has no background or opacity of its own either. Each block MUST have an image that symbolizes the topic of the question. (Decision of 2026-12-29; source: Telegram 19762, 2026-12-29) The image favors no answer. All images load with the page, so that no request tells Netlify what somebody has answered or how far they have come. (Proposal)
 
 ## 6. Interface for bots and people
 
@@ -106,6 +108,7 @@ This page says what the website has to do next: the boxes for questions, the sur
 
 ## 8. Pages and pictures
 
+- **AW-DES-01** Every half-transparent area and every frame on the picture of a page MUST fade softly: its opacity is zero outside and grows slowly towards the inside, on all sides. There are no hard edges. (Decision of 2026-12-29; source: Telegram 19762, 2026-12-29) Text stands only where the opacity has its full value. Buttons, inputs and choices keep a visible border with a contrast of at least 3:1. (Proposal)
 - **AW-REF-01** The five old references that no text cites MUST be removed, also from the lists of the survey concept and the presentation. (Decision)
 - **AW-REF-02** Three old references are used only by the presentation of the survey. Caviola et al. (2025) MUST move into the new bibliography, and the two press articles MUST stay only with the presentation. (Decision)
 - **AW-POR-01** Inanna MUST get a new portrait: the same character, clothes and scene in another pose. (Decision) The design authority chose it on 2026-12-26; it is `images/inanna.webp`. (Decision)

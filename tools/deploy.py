@@ -68,6 +68,7 @@ SAFE_ROLLBACKS = frozenset({
     '6b3158c8bf560f97d6f9bf12',  # 2026-12-27-literature, published by cmd/sitepub
     '6b31c957ef7f593c0e8043af',  # 2026-12-28-complete
     '6b321d580fabb2020f22013e',  # 2026-12-28-survey-preview
+    '6b331e499bad754b34ee24dc',  # 2026-12-29-soft-edges
 })
 
 Refusal, require, sha256 = kept.Refusal, kept.require, kept.sha256
@@ -918,9 +919,9 @@ COLLECTION_ROOTS = {'/events.html': 'aa-history', '/de/events.html': 'aa-history
                     '/bibliography.html': 'aa-library', '/de/bibliography.html': 'aa-library'}
 # Published inventory SHA-1 of the styles and scripts, as for READING_SCRIPTS.
 COLLECTION_FILES = {
-    '/assets/history.css': '57e774229f48b1946964ddecd1a3eafb2d92ed5d',
+    '/assets/history.css': 'bcaea21c56e7827d0db566e6a85927fb61bc6934',
     '/assets/history.js': 'a13c84e6ff86cc7407c06835b56813ebf4ad72d6',
-    '/assets/library.css': '1c66365eb07adcf68eedea6a850182a516ce7b4b',
+    '/assets/library.css': 'c2f5d7675255fe2f8236022627cf76839dadd260',
     '/assets/library.js': '37c3539ad28f8f0fd4f5fb4874ae5dfaa6a8678c',
 }
 # The first release adds these files and replaces exactly these paths.
