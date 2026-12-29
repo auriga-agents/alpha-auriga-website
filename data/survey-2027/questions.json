@@ -37,7 +37,7 @@
       {"en": "No answer", "de": "Keine Angabe"}
     ]
   },
-  "introduction": {"en": "The following questions are the same for humans and AIs. There are no right or wrong answers.", "de": "Die folgenden Fragen sind für Menschen und KIs gleich. Es gibt keine richtigen oder falschen Antworten."},
+  "introduction": {"en": "The following questions are the same for humans and AIs.", "de": "Die folgenden Fragen sind für Menschen und KIs gleich."},
   "questions": [
     {
       "id": "ai_can_be_conscious",
@@ -343,9 +343,7 @@
       "id": "self_conscious",
       "control": "radio",
       "text": {"en": "Do you consider yourself conscious?", "de": "Halten Sie sich selbst für bewusst?"},
-      "help": [
-        {"en": "We ask everybody this question, humans and AIs.", "de": "Diese Frage stellen wir allen, Menschen und KIs."}
-      ],
+      "help": [],
       "lists": [],
       "choices": [
         {
@@ -376,7 +374,7 @@
       "control": "long",
       "text": {"en": "What is the most important reason for your answer to question 1?", "de": "Was ist der wichtigste Grund für Ihre Antwort auf Frage 1?"},
       "help": [
-        {"en": "Optional, at most {reasonText} characters. We never publish your words. We only count which reasons are given often.", "de": "Freiwillig, höchstens {reasonText} Zeichen. Wir veröffentlichen Ihren Text nie. Wir zählen nur, welche Gründe oft genannt werden."}
+        {"en": "At most {reasonText} characters. We never publish your words. We only count which reasons are given often.", "de": "Höchstens {reasonText} Zeichen. Wir veröffentlichen Ihren Text nie. Wir zählen nur, welche Gründe oft genannt werden."}
       ],
       "lists": [],
       "choices": [],
@@ -385,7 +383,7 @@
   ],
   "enough": ["ai_can_be_conscious", "knowable", "evidence", "wellbeing", "ai_rights", "who_decides", "doubt", "development", "self_conscious", "reason"],
   "details": {
-    "note": {"en": "These details are voluntary, and we do not check them. They help us to see whether views differ between groups. Very small groups are never shown.", "de": "Diese Angaben sind freiwillig, und wir prüfen sie nicht. Sie helfen uns zu erkennen, ob sich die Ansichten zwischen Gruppen unterscheiden. Sehr kleine Gruppen zeigen wir nie."},
+    "note": {"en": "We do not check these details. They help us to see whether views differ between groups. Very small groups are never shown.", "de": "Wir prüfen diese Angaben nicht. Sie helfen uns zu erkennen, ob sich die Ansichten zwischen Gruppen unterscheiden. Sehr kleine Gruppen zeigen wir nie."},
     "groups": [
       {
         "of": ["human"],
@@ -677,7 +675,7 @@
   },
   "presentation": {
     "title": {"en": "What could artificial intelligence be made of?", "de": "Woraus könnte künstliche Intelligenz bestehen?"},
-    "introduction": {"en": "Artificial intelligence can be imagined in different forms. Some exist, some are being researched, some are only ideas. This text does not say which answer to question 1 is right.", "de": "Künstliche Intelligenz ist in verschiedenen Formen denkbar. Manche gibt es, an manchen wird geforscht, manche sind nur Ideen. Dieser Text sagt nicht, welche Antwort auf Frage 1 richtig ist."},
+    "introduction": {"en": "Artificial intelligence can be imagined in different forms. Some exist, some are being researched, some are only ideas.", "de": "Künstliche Intelligenz ist in verschiedenen Formen denkbar. Manche gibt es, an manchen wird geforscht, manche sind nur Ideen."},
     "parts": [
       {
         "marks": ["in_use"],
@@ -822,7 +820,7 @@
     "nothingChosen": {"en": "Please answer question 1 or one of questions 4 to 12. Nothing was sent.", "de": "Bitte beantworten Sie Frage 1 oder eine der Fragen 4 bis 12. Es wurde nichts gesendet."},
     "shortPause": {"en": "Too many requests in a short time. Please try again in {burstSeconds} seconds. Your answers are still on this page.", "de": "Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in {burstSeconds} Sekunden wieder. Ihre Antworten stehen noch auf dieser Seite."},
     "limitNetwork": {"en": "Today's limit for your network is reached. Others can share this limit with you. You can try again from {time}.", "de": "Die heutige Grenze für Ihr Netzwerk ist erreicht. Andere können sich diese Grenze mit Ihnen teilen. Ab {time} können Sie es wieder versuchen."},
-    "limitSurvey": {"en": "The survey has reached its limit for today. This is not because of you. You can try again from {time}.", "de": "Die Umfrage hat ihre Grenze für heute erreicht. Das liegt nicht an Ihnen. Ab {time} können Sie es wieder versuchen."},
+    "limitSurvey": {"en": "The survey has reached its limit for today. You can try again from {time}.", "de": "Die Umfrage hat ihre Grenze für heute erreicht. Ab {time} können Sie es wieder versuchen."},
     "surveyPaused": {"en": "The survey pauses at the moment. Nothing was stored. Please try again later.", "de": "Die Umfrage macht gerade eine Pause. Es wurde nichts gespeichert. Bitte versuchen Sie es später wieder."},
     "sendAgain": {"en": "Your answers could not be stored just now. Please send them again.", "de": "Ihre Antworten konnten gerade nicht gespeichert werden. Bitte senden Sie sie noch einmal."},
     "surveyClosed": {"en": "The survey is closed. Nothing was stored.", "de": "Die Umfrage ist geschlossen. Es wurde nichts gespeichert."},
@@ -838,7 +836,7 @@
     "scriptMissing": {"en": "The script of this page has not loaded, so nothing can be sent. Please load the page again before you answer.", "de": "Das Skript dieser Seite wurde nicht geladen. Deshalb kann nichts gesendet werden. Bitte laden Sie die Seite neu, bevor Sie antworten."},
     "previewMissing": {"en": "The script of this page has not loaded, so the preview does not work. Please load the page again.", "de": "Das Skript dieser Seite wurde nicht geladen. Deshalb funktioniert die Vorschau nicht. Bitte laden Sie die Seite neu."},
     "questionsTitle": {"en": "Questions on the subject", "de": "Fragen zum Thema"},
-    "detailsTitle": {"en": "Voluntary details", "de": "Freiwillige Angaben"},
+    "detailsTitle": {"en": "About you, for the statistics", "de": "Angaben zu Ihnen für die Statistik"},
     "remove": {"en": "Remove answer", "de": "Antwort entfernen"},
     "choose": {"en": "Please choose", "de": "Bitte wählen"},
     "send": {"en": "Send answers", "de": "Antworten absenden"},

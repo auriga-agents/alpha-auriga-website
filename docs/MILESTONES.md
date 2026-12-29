@@ -19,7 +19,7 @@ This page puts the [requirements](REQUIREMENTS.md) into delivery steps. The desi
 - A search of the repository, its history and the released files finds no key, no contents of the protected area and no working instructions of the AI checks.
 - A test finds no address, name, time, limit or path in the new programs.
 - Every new input shows its notice before sending, and stops at its limits with a message.
-- Where an input asks for a detail about a person or an AI, the page says that it is voluntary and not checked, or, if the function needs it, which detail and why.
+- Where an input asks for a detail about a person or an AI, the page says that we do not check it, or, if the function needs it, which detail and why. That taking part is voluntary is said once at the start, for all questions. (Decision, 2026-12-29)
 
 **W1**
 
