@@ -860,9 +860,12 @@ func (w *world) byAPerson() {
 
 // watched holds each pass of watch in all tests against the rule, without the code under test: it begins a release only if a
 // release of its scope is live behind the last decision of a person or the last rollback, or if there is no such decision.
-func (w *world) watched(args []string) func() {
+//
+// It also holds each good pass against the baseline: the state of the deploy that was live at the last decision is there, or the pass
+// ends with an alarm.
+func (w *world) watched(args []string) func(code int, out string) {
 	if args[0] != "watch" {
-		return func() {}
+		return func(int, string) {}
 	}
 	scope := args[slices.Index(args, "--scope")+1]
 	read := func() [][]byte {
@@ -870,15 +873,16 @@ func (w *world) watched(args []string) func() {
 		return bytes.SplitAfter(data, []byte("\n"))
 	}
 	before := len(read()) - 1
-	return func() {
+	return func(code int, out string) {
 		decided, open := false, map[string]bool{} // open: releases without a result
+		baseline, wanted, states := "", false, map[string]string{}
 		for i, line := range read() {
-			var r struct{ Tool, Action, State, Scope, Deploy, Previous string }
+			var r struct{ Tool, Action, State, Scope, Deploy, Previous, Good string }
 			if json.Unmarshal(line, &r) != nil {
 				continue
 			}
 			if r.Action == "publish" && open[r.Previous] { // a later one is built on it, so its result is missing: it can have been a decision
-				decided = true
+				decided, baseline, wanted = true, "", true
 				delete(open, r.Previous)
 			}
 			if i >= before && decided && r.State == "started" && (r.Action == "draft" || r.Action == "publish") {
@@ -897,6 +901,22 @@ func (w *world) watched(args []string) func() {
 			case r.Action == "publish" && r.Deploy != "":
 				open[r.Deploy] = r.State == "created" || r.State == "unclear"
 			}
+			good := r.State == "accepted" || r.Action == "publish" && r.State == "live"
+			switch {
+			case r.State == "rolled-back":
+				baseline, wanted = r.Previous, false
+			case r.State == "accepted" || r.Action == "rollback" || wanted && good:
+				baseline, wanted = r.Deploy, false
+			}
+			if good && r.Good != "" {
+				states[r.Deploy] = r.Good
+			}
+		}
+		if code != 0 || baseline == "" || strings.Contains(out, "Stopped: ") {
+			return
+		}
+		if data, err := os.ReadFile(filepath.Join(w.dir, "state/good", baseline+"."+states[baseline]+".json")); err != nil || sha(data) != states[baseline] {
+			w.t.Errorf("a good pass, and the state of %s, which was live at the last decision, is not there: %v\n%s", baseline, err, out)
 		}
 	}
 }
@@ -905,8 +925,9 @@ func (w *world) watched(args []string) func() {
 func (w *world) run(args ...string) (int, string) {
 	w.write()
 	var out bytes.Buffer
-	defer w.watched(args)()
+	watched := w.watched(args)
 	code := command(append([]string{args[0], "--config", w.file("publisher.json"), "--host", w.file("host.json")}, args[1:]...), &out, &out)
+	watched(code, out.String())
 	if strings.Contains(out.String(), testToken) {
 		w.t.Errorf("the token is in the output of %v", args)
 	}

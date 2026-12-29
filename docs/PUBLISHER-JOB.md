@@ -24,6 +24,7 @@
 | Answer | What to do |
 |---|---|
 | `a person has decided what is live, … so nothing is published by itself` | it comes after each `rollback`, `resolve` and `adopt`, also after the automatic way back, for each scope whose branch has something that is not live. The next step is either `plan --scope` and `publish --scope`, or a change of the branch. If it says `another source than the live one`: `publish` with `--page FILE`, or change the branch |
+| `the kept state of deploy … is missing, and only it says what must be live …` | look at the site, then `resolve --live DEPLOY --as-served` with the live deploy that it names; `publish --scope` does not end it |
 | `line … of the journal is damaged` | look at the site, then `resolve --live DEPLOY --mend-journal`. It refuses until `times.unclearWait` has passed since the journal was written last, and says how many seconds are left. Nothing reminds you: run it again then |
 | `the journal has … bytes, and … are possible` | look at the site, then `resolve --live DEPLOY --new-journal` |
 | `no line of the journal named a kept state, so its times protect nothing any more` | look at the functions that it names; the state is in `set-aside` |

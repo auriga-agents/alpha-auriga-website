@@ -74,7 +74,7 @@ class Computer:
 
     def known(self, files, deploy=DEPLOY, functions=LIVE):
         """What the program knows when only this state is kept, without the disk."""
-        known = kept.Known(d.SETTINGS, d.SCHEMA, self.host, [], [], ())
+        known = kept.Known(d.SETTINGS, d.SCHEMA, self.host, [], [], None, ())
         known.kept[deploy] = known.new('sitepub', '', files, functions) | {'deploy': deploy}
         return known
 

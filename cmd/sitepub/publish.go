@@ -1303,7 +1303,12 @@ func (a *app) pass(name string, send bool) error {
 			last = r.Tree
 		}
 	}
-	published := demanded(journal, a.netlify.kept, a.config.State.PageTool, scope.Prefix)
+	deploy, since := baseline(journal)
+	decided, found := a.netlify.kept[deploy]
+	if deploy != "" && !found {
+		return report("the kept state of deploy %s is missing, and only it says what must be live since the last decision of a person, so nothing is published by itself; look at the site, then use resolve --live %s --as-served: only this ends it", deploy, current)
+	}
+	published := demanded(decided.Files, since, a.config.State.PageTool, scope.Prefix)
 	for _, file := range slices.Sorted(maps.Keys(published)) {
 		if now.Files[file] != published[file] {
 			return report("the published file %s is not live any more; %s is live: %s", file, current, a.owner(journal, current))

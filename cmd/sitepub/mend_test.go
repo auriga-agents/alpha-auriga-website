@@ -218,6 +218,7 @@ func TestSameLines(t *testing.T) {
 		Journals []struct {
 			Name, Text string
 			Damaged    []int
+			Baseline   *string
 			Behind     int // the first line without a check behind a damaged one of which nobody can say that it had one
 		}
 	}
@@ -237,6 +238,12 @@ func TestSameLines(t *testing.T) {
 		}
 		if behind := settings.behindDamage([]byte(one.Text), one.Damaged); behind != one.Behind {
 			t.Errorf("%s: behind it %d instead of %d", one.Name, behind, one.Behind)
+		}
+		if one.Baseline != nil {
+			records, _, _ := settings.readJournal([]byte(one.Text))
+			if deploy, _ := baseline(records); deploy != *one.Baseline {
+				t.Errorf("%s: %q instead of %q", one.Name, deploy, *one.Baseline)
+			}
 		}
 	}
 	t.Logf("%d lines, %d journals", len(all.Cases), len(all.Journals))

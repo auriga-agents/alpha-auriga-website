@@ -247,7 +247,7 @@ def check_configuration(config):
     sizes = config['limits']
     require(sizes['journal'] > sizes['file'] and sizes['journalShare'] < PERCENT,
             f'limits.journal must be larger than limits.file, and limits.journalShare less than {PERCENT}')
-    functions, limits = config['functions'], Known(config, None, None, [], [], ())
+    functions, limits = config['functions'], Known(config, None, None, [], [], None, ())
     closed = functions['closed']
     for name, entries in functions['approved'].items():
         for i, f in enumerate(entries):
@@ -304,13 +304,15 @@ def say(times, unread):
 class Known:
     """What this computer knows about the site: the kept states, the packages, and the journal that names them.
 
-    entries are the lines of the journal, changes the releases and rollbacks in the state that counts now.
+    entries are the lines of the journal, changes the releases and rollbacks in the state that counts now,
+    baseline the deploy that was live at the last decision.
     """
 
-    def __init__(self, config, schema, host, entries, changes, despite):
+    def __init__(self, config, schema, host, entries, changes, baseline, despite):
         self.config, self.names, self.functions, self.host = config, config['state'], config['functions'], host
         self.entry = schema and schema['properties']['functions']['properties']['approved']['additionalProperties']['items']
         self.entries, self.changes, self.despite = entries, changes, tuple(despite)  # the functions of --back-despite
+        self.baseline = baseline
         self.unplanned = None  # a deploy that a person takes as it is served
         self.clock_is_right = False  # a person has said so, and Netlify too
         self.written = None  # when the journal was written last, if a line of it cannot be read any more
@@ -907,7 +909,7 @@ class Known:
         """Take away what nobody needs any more, after a result, with a fresh view of the journal.
 
         These stay: the newest states of releases that nobody took back, those of the live deploy and of the one before, the
-        pending ones of releases without a result, all with a keepUntil that is still to come, and every package that one of
+        one of the deploy that was live at the last decision, the pending ones of releases without a result, all with a keepUntil that is still to come, and every package that one of
         them or the configuration names. If a state cannot be read, everything stays.
         """
         self.sound()
@@ -919,7 +921,7 @@ class Known:
                 newest.add(deploy)
             counted += deploy not in gone
         protecting = {deploy for deploy, state in self.kept.items() if any(map(coming, state['functions'].values()))}
-        deploys = [deploy for deploy in self.lines if deploy in newest or deploy in (current, *before[-1:]) or deploy in protecting]
+        deploys = [deploy for deploy in self.lines if deploy in newest or deploy in (current, self.baseline, *before[-1:]) or deploy in protecting]
         states = [*(self.kept[deploy] for deploy in deploys if deploy in self.kept), *(state for _entry, state in self.guards), *self.pending.values()]
         lines = [*(self.lines[deploy] for deploy in deploys), *(entry for entry, _state in self.guards)]
         functions = [*(f for entries in self.functions['approved'].values() for f in entries), *(f for state in states for f in state['functions'].values())]

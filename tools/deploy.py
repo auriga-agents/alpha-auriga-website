@@ -236,7 +236,7 @@ def host_file(path):
 def knowledge(host, despite=(), entries=None):
     """What this computer knows now: the kept states and the journal. entries is the journal while a person mends it."""
     entries = journal(Path(host['state'])) if entries is None else entries
-    return kept.Known(SETTINGS, SCHEMA, host, entries, operations(entries), despite)
+    return kept.Known(SETTINGS, SCHEMA, host, entries, operations(entries), baseline(entries), despite)
 
 
 def tidy(host, current):
@@ -563,7 +563,32 @@ def operations(entries):
 
     planned has the files of its first line. Nothing replaces them: they say which scopes of cmd/sitepub it was about.
     """
-    result = []
+    return fold(entries)[0]
+
+
+def baseline(entries):
+    """The deploy that was live at the last decision, or None. The same rule as in cmd/sitepub.
+
+    Its kept state says what must be live from then on. Only the lines say which one it is, so tidying up can keep its state.
+    Behind a missing result it is the first release that is live.
+    """
+    deploy, wanted = None, False
+    for entry, decided in zip(entries, fold(entries)[1], strict=True):
+        if decided:  # a rollback without an effect leaves its deploy live
+            wanted = entry['action'] == 'publish'
+            deploy = None if wanted else entry.get('previous' if entry['state'] == 'rolled-back' else 'deploy')
+        if wanted and entry['action'] == 'publish' and entry['state'] == 'live':
+            deploy, wanted = entry.get('deploy'), False
+    return deploy or None
+
+
+def fold(entries):
+    """The operations, and for each line whether it is a decision about what is live.
+
+    Such a line is every word of a person and every rollback. The result of a release can be missing, and a later one is built on it.
+    The missing line can have been the word of a person, so the first line of the later release counts as one.
+    """
+    result, decided = [], [entry['state'] == 'accepted' or entry['action'] == 'rollback' for entry in entries]
 
     def take_back(back):
         for entry in result:
@@ -572,7 +597,7 @@ def operations(entries):
             elif entry['action'] == 'publish' and entry.get('deploy') == back.get('previous') and entry['state'] == 'rolled-back':
                 entry['state'] = 'live'  # it is back
 
-    for entry in entries:
+    for line, entry in enumerate(entries):
         entry = {field: value for field, value in entry.items() if value not in (None, '')}  # an empty field is none, as in Go
         deploy = entry.get('deploy')
         if entry['action'] == 'draft':
@@ -583,6 +608,7 @@ def operations(entries):
         for old in result:
             if entry['action'] == old['action'] == 'publish' and old['state'] in IN_DOUBT and old.get('deploy') and old['deploy'] == entry.get('previous'):
                 old |= {'state': 'live', 'inferred': True, 'good': None, 'manifest': None, 'settings': None, 'files': dict.fromkeys(old.get('files') or (), '')}
+                decided[line] = True
         doubt = [old for old in result if old['tool'] == entry['tool'] and old['state'] in IN_DOUBT]
         if entry['state'] == 'accepted':
             doubt = [old for old in result if old['tool'] in (entry['tool'], entry.get('also')) and old['state'] in IN_DOUBT]
@@ -623,7 +649,7 @@ def operations(entries):
             result.append({**entry, 'planned': entry.get('files') or {}})
         if entry['state'] == 'rolled-back':
             take_back(entry)
-    return [entry for entry in result if entry['state'] not in ('abandoned', 'failed')]
+    return [entry for entry in result if entry['state'] not in ('abandoned', 'failed')], decided
 
 
 def again(entry):

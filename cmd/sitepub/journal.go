@@ -239,11 +239,32 @@ func waits(journal []record, tool, scope string) (yes bool) {
 	return yes
 }
 
-// demanded returns the files below a prefix that must be live now: those that were live at the last decision, by the kept state of the
-// deploy that was live then, and those that this program has published since. If this state is not kept any more, the one of the
-// first release behind the decision takes its place.
-func demanded(journal []record, states map[string]kept, tool, prefix string) map[string]string {
-	files, known := map[string]string{}, true
+// baseline returns the deploy that was live at the last decision: its kept state says what must be live from then on. since has the lines
+// from that decision on. Only the lines of the journal say which deploy it is, so tidying up can keep its state, and no other state
+// ever takes its place. tools/deploy.py has the same rule. Without a decision there is none. Behind a missing result it is the first
+// release that is live; as long as there is none, there is no baseline, and every scope waits anyway.
+func baseline(journal []record) (deploy string, since []record) {
+	_, decided := fold(journal)
+	since, wanted := journal, false
+	for i, r := range journal {
+		if decided[i] {
+			since, deploy, wanted = journal[i:], r.Deploy, false // a rollback without an effect leaves its deploy live
+			if r.State == rolledBack {
+				deploy = r.Previous
+			} else if r.Action == actionPublish {
+				deploy, wanted = "", true
+			}
+		}
+		if wanted && r.Action == actionPublish && r.State == live {
+			deploy, wanted = r.Deploy, false
+		}
+	}
+	return deploy, since
+}
+
+// demanded returns the files below a prefix that must be live now: those of the baseline, and those that this program has published since.
+func demanded(before map[string]string, since []record, tool, prefix string) map[string]string {
+	files := map[string]string{}
 	take := func(from map[string]string) {
 		for file, digest := range from {
 			if strings.HasPrefix(file, prefix) {
@@ -251,28 +272,10 @@ func demanded(journal []record, states map[string]kept, tool, prefix string) map
 			}
 		}
 	}
-	begin := func(deploy string) {
-		one, found := states[deploy]
-		take(one.Files)
-		known = found
-	}
-	_, decided := fold(journal)
-	for i, r := range journal {
-		if decided[i] {
-			clear(files)
-			if known = false; r.State == rolledBack {
-				begin(r.Previous)
-			} else if r.Action != actionPublish { // a rollback without an effect leaves its deploy live
-				begin(r.Deploy)
-			}
-		}
-		if r.Action == actionPublish && r.State == live {
-			if !known {
-				begin(r.Deploy)
-			}
-			if r.Tool == tool {
-				take(r.Files)
-			}
+	take(before)
+	for _, r := range since {
+		if r.Tool == tool && r.Action == actionPublish && r.State == live {
+			take(r.Files)
 		}
 	}
 	return files

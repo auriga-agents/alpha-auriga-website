@@ -251,6 +251,8 @@ class KeptTest(unittest.TestCase):
             with self.subTest(one['name']):
                 self.assertEqual(d.read_journal(one['text'].encode())[2], one['damaged'])
                 self.assertEqual(d.behind_damage(one['text'].encode(), one['damaged']), one.get('behind', 0))
+                if 'baseline' in one:
+                    self.assertEqual(d.baseline(d.read_journal(one['text'].encode())[0]) or '', one['baseline'])
 
     def test_a_line_never_has_half_a_character(self):
         """A name of the system with wrong bytes gets into the text of an error. The line must stay one that both programs read."""

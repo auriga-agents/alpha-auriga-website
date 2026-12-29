@@ -346,26 +346,24 @@ func TestRollbackWithoutAnEffect(t *testing.T) {
 	})
 }
 
-// The measure of what must be live begins anew at each decision. If its state is not kept any more, the first release behind it counts.
+// What must be live: the files of the baseline, and what sitepub has published since. TestSameLines has the cases of the baseline itself.
 func TestDemanded(t *testing.T) {
-	line := func(tool, action, state, deploy, previous string, files map[string]string) record {
-		return record{Tool: tool, Action: action, State: state, Deploy: deploy, Previous: previous, Files: files}
+	line := func(tool, action, state, deploy string, files map[string]string) record {
+		return record{Tool: tool, Action: action, State: state, Deploy: deploy, Files: files}
 	}
-	a, b := line(pageTool, actionPublish, live, "a", "x", map[string]string{"/m/1": "1", "/n": "1"}), line(pageTool, actionPublish, live, "b", "a", map[string]string{"/m/2": "2"})
-	states := map[string]kept{"a": {Files: map[string]string{"/m/1": "1", "/m/0": "0", "/n": "1"}}, "b": {Files: map[string]string{"/m/1": "1", "/m/2": "2"}}, "c": {Files: map[string]string{"/m/3": "3"}}}
+	a, b := line(pageTool, actionPublish, live, "a", map[string]string{"/m/1": "1", "/n": "1"}), line(pageTool, actionPublish, live, "b", map[string]string{"/m/2": "2"})
+	word := line(overlayTool, actionResolve, accepted, "c", nil)
 	for name, one := range map[string]struct {
 		journal []record
 		want    map[string]string
 	}{
-		"no decision":                  {[]record{a, b}, map[string]string{"/m/1": "1", "/m/2": "2"}},
-		"accepted":                     {[]record{a, b, line(pageTool, actionResolve, accepted, "c", "", nil)}, map[string]string{"/m/3": "3"}},
-		"and a release behind it":      {[]record{a, line(overlayTool, actionResolve, accepted, "c", "", nil), b}, map[string]string{"/m/3": "3", "/m/2": "2"}},
-		"a rollback":                   {[]record{a, b, line(pageTool, actionRollback, started, "b", "a", nil), line(pageTool, actionRollback, rolledBack, "b", "a", nil)}, map[string]string{"/m/0": "0", "/m/1": "1"}},
-		"a rollback without an effect": {[]record{a, b, line(pageTool, actionRollback, abandoned, "b", "a", nil)}, map[string]string{"/m/1": "1", "/m/2": "2"}},
-		"its state is not kept":        {[]record{a, line(pageTool, actionResolve, accepted, "d", "", nil), b, line(pageTool, actionPublish, live, "e", "b", map[string]string{"/m/4": "4"})}, map[string]string{"/m/1": "1", "/m/2": "2", "/m/4": "4"}},
-		"a missing result":             {[]record{line(pageTool, actionPublish, created, "a", "x", a.Files), line(overlayTool, actionPublish, live, "b", "a", nil)}, map[string]string{"/m/1": "1", "/m/2": "2"}},
+		"no decision":                          {[]record{a, b}, map[string]string{"/m/0": "0", "/m/1": "1", "/m/2": "2"}},
+		"nothing since":                        {[]record{a, b, word}, map[string]string{"/m/0": "0"}},
+		"a release since":                      {[]record{a, word, b}, map[string]string{"/m/0": "0", "/m/2": "2"}},
+		"one without a result, and an overlay": {[]record{word, line(pageTool, actionPublish, created, "b", b.Files), line(overlayTool, actionPublish, live, "b", b.Files)}, map[string]string{"/m/0": "0"}},
 	} {
-		if got := demanded(one.journal, states, pageTool, "/m/"); !maps.Equal(got, one.want) {
+		_, since := baseline(one.journal)
+		if got := demanded(map[string]string{"/m/0": "0", "/n": "0"}, since, pageTool, "/m/"); !maps.Equal(got, one.want) {
 			t.Errorf("%s: %v instead of %v", name, got, one.want)
 		}
 	}
@@ -398,6 +396,126 @@ func TestLossAfterADecision(t *testing.T) {
 			if file := map[bool]string{true: mipPrefix + "reports/", false: mipPrefix + "index.html"}[lost == "from before the decision"]; !strings.Contains(out, "the published file "+file) || len(w.writes()) != sent {
 				t.Errorf("%s: %s", lost, out)
 			}
+		}
+	})
+}
+
+// lossWorld has a loss that only the baseline finds: an older deploy, known and with the landing page of the last release, is live
+// again, and it lacks a report that was live when a person decided. It returns the deploy of that decision and the lost files.
+func lossWorld(t *testing.T, tool string) (w *rulesWorld, o *stateWorld, decided string, gone map[string]string) {
+	w = newRulesWorld(t)
+	o = w.asOverlay("the baseline")
+	landing := *finished()[finishedHome] + " \n"
+	d := *w.netlify.deploys[first]
+	d.Files = maps.Clone(d.Files)
+	d.Files[mipPrefix+"index.html"] = fileDigest([]byte(landing))
+	w.netlify.bytes[fileDigest([]byte(landing))] = []byte(landing)
+	w.netlify.deploys[other] = &d
+	w.keep(other, w.entries)
+	w.keep(first, w.entries)
+	w.release("--commit", w.reports(), "--scope", "mip")
+	gone = maps.Clone(w.lastState().Files)
+	delete(gone, mipPrefix+"index.html")
+	decided = w.netlify.live
+	o.mustRun(tool, "resolve", "--live", decided, "--as-served")
+	w.release("--commit", w.commit(map[string]*string{finishedHome: &landing}), "--scope", "mip")
+	w.expect(0, "Nothing new", watchArgs...)
+	return w, o, decided, gone
+}
+
+// The state of the deploy that was live at the last decision stays, however many releases of either program follow that have nothing
+// to do with it. So the loss is still found, and no later state takes its place. The next decision makes a new baseline, and the old one goes.
+func TestBaselineStays(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		again := map[string]string{pageTool: overlayTool, overlayTool: pageTool}[tool]
+		w, o, decided, gone := lossWorld(t, tool)
+		w.netlify.live = other
+		for i := range settings.State.GoodStates + 3 {
+			w.releasedBy(o, []string{tool, again}[i%2])
+			if !slices.Contains(w.names("good"), decided+".json") {
+				t.Errorf("the state is gone after %d releases: %v", i+1, w.names("good"))
+				break
+			}
+		}
+		lost := func() {
+			t.Helper()
+			live, sent := w.netlify.live, len(w.writes())
+			w.expect(3, "is not live any more", watchArgs...)
+			if once(w.state(settings.State.Stop)); w.netlify.live != live || len(w.writes()) != sent {
+				t.Fatalf("watch has sent %v", w.writes()[sent:])
+			}
+		}
+		lost()
+		w.commit(map[string]*string{finishedHome: str(w.git("show", "HEAD:"+finishedHome) + " \n \n")})
+		lost()
+		for file := range gone {
+			if w.liveFiles()[file] != "" {
+				t.Errorf("%s is back", file)
+			}
+		}
+		// A person accepts the site as it is. This is the new baseline, in every new journal.
+		for _, program := range []string{tool, again} {
+			w.fillTo(settings.Limits.Journal/shrunk + 1)
+			o.expects(0, "journal begins anew", program, "resolve", "--live", w.netlify.live, "--new-journal")
+			w.held("mip")
+			if good := w.names("good"); slices.Contains(good, decided+".json") || !slices.Contains(good, w.netlify.live+".json") || len(good) > settings.State.GoodStates+2 {
+				t.Errorf("states after a new decision: %v", good)
+			}
+		}
+		w.sound("a new baseline")
+	})
+}
+
+// Somebody has taken the state of the baseline away, or it is damaged. Nothing takes its place: watch raises an alarm that names the
+// deploy and the command, until a person decides again. A release of the scope says nothing about the other files, so it does not end it.
+func TestBaselineIsLost(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for _, damaged := range []bool{false, true} {
+			w, o, decided, _ := lossWorld(t, tool)
+			file := w.state("good/" + decided + ".json")
+			alarm := func() {
+				t.Helper()
+				live, sent := w.netlify.live, len(w.writes())
+				if damaged {
+					w.expect(3, "the kept state of deploy "+decided+" is damaged; look at the site, then use resolve", watchArgs...)
+				} else {
+					w.expect(3, "the kept state of deploy "+decided+" is missing", watchArgs...)
+					if stop := w.stopFile(); !strings.Contains(stop, "resolve --live "+live+" --as-served") {
+						t.Errorf("the way out is not named: %s", stop)
+					}
+				}
+				if w.lift(); w.netlify.live != live || len(w.writes()) != sent {
+					t.Fatalf("watch has sent %v", w.writes()[sent:])
+				}
+			}
+			if damaged {
+				check(os.WriteFile(file, []byte("{}"), 0o600))
+			} else {
+				check(os.Remove(file))
+			}
+			alarm()
+			w.reports("2026/12/30")
+			alarm()
+			if !damaged { // otherwise no command goes on except resolve
+				w.release("--commit", w.git("rev-parse", "HEAD"), "--scope", "mip")
+				alarm()
+				w.releasedBy(o, overlayTool)
+				alarm()
+			}
+			o.mustRun(tool, "resolve", "--live", w.netlify.live, "--as-served")
+			if damaged {
+				w.held("mip")
+				w.release("--commit", w.git("rev-parse", "HEAD"), "--scope", "mip")
+			}
+			w.expect(0, "Nothing new", watchArgs...)
+			w.reports("2026/12/30", "2026/12/31")
+			if !damaged {
+				w.held("mip")
+				w.release("--commit", w.git("rev-parse", "HEAD"), "--scope", "mip")
+			}
+			w.reports("2026/12/30", "2026/12/31", "2027/01/01")
+			w.expect(0, "Live: ", watchArgs...)
+			w.sound("a new baseline")
 		}
 	})
 }

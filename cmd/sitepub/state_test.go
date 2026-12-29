@@ -158,6 +158,7 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 		defer w.netlify.Unlock()
 	}()
 	var cmd *exec.Cmd
+	var out bytes.Buffer
 	host := w.file("host.json")
 	w.set("times", "unclearWait", w.wait)
 	if tool == settings.State.PageTool {
@@ -165,7 +166,8 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 			return w.run(args...)
 		}
 		w.write()
-		defer w.watched(args)()
+		watched := w.watched(args)
+		defer func() { watched(cmd.ProcessState.ExitCode(), out.String()) }()
 		cmd = exec.Command(filepath.Join(w.dir, "bin/sitepub"), append([]string{args[0], "--config", w.file("publisher.json"), "--host", host}, args[1:]...)...)
 		cmd.Env = append(os.Environ(), w.env...)
 	} else {
@@ -180,7 +182,6 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 		small := exec.Command("python3", append([]string{"-c", "import os, resource, sys; resource.setrlimit(resource.RLIMIT_FSIZE, (int(sys.argv[1]),) * 2); os.execvp(sys.argv[2], sys.argv[2:])", strconv.Itoa(w.limit)}, cmd.Args...)...)
 		small.Env, cmd = cmd.Env, small
 	}
-	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
 	w.netlify.Lock()
 	err := cmd.Start()

@@ -57,11 +57,12 @@ func TestSameStates(t *testing.T) {
 journals = json.load(open(sys.argv[2]))
 left = [[int(line) for line in deploy.what_counts(journal, [str(number).encode() for number in range(len(journal))])] for journal in journals]
 names = 'tool', 'action', 'state', 'deploy', 'previous', 'fingerprint', 'good', 'manifest', 'settings', 'despite'
-print(json.dumps([left, [['|'.join([*(entry.get(name) or '' for name in names), 'inferred' if entry.get('inferred') else '', 'other' if entry.get('other') else '', ' '.join(f'{name}={digest}' for name, digest in sorted((entry.get('files') or {}).items())), ' '.join(f'{name}={digest}' for name, digest in sorted((entry.get('planned') or {}).items()))]) for entry in deploy.operations(journal)] for journal in journals]]))`, must(filepath.Abs("../..")), file)
+print(json.dumps([left, [deploy.baseline(journal) or '' for journal in journals], [['|'.join([*(entry.get(name) or '' for name in names), 'inferred' if entry.get('inferred') else '', 'other' if entry.get('other') else '', ' '.join(f'{name}={digest}' for name, digest in sorted((entry.get('files') or {}).items())), ' '.join(f'{name}={digest}' for name, digest in sorted((entry.get('planned') or {}).items()))]) for entry in deploy.operations(journal)] for journal in journals]]))`, must(filepath.Abs("../..")), file)
 	python.Stderr = os.Stderr
 	var left [][]int
 	var theirs [][]string
-	check(json.Unmarshal(must(python.Output()), &[]any{&left, &theirs}))
+	var baselines []string
+	check(json.Unmarshal(must(python.Output()), &[]any{&left, &baselines, &theirs}))
 	shorter := 0
 	for i, journal := range journals {
 		ours := []string{}
@@ -97,6 +98,10 @@ print(json.dumps([left, [['|'.join([*(entry.get(name) or '' for name in names), 
 		}
 		if steps > len(numbers) {
 			shorter++
+		}
+		base, _ := baseline(journal)
+		if anew, _ := baseline(counts); base != baselines[i] || anew != base {
+			t.Fatalf("%+v\nthe baseline: sitepub %q, tools/deploy.py %q, in a new journal %q", journal, base, baselines[i], anew)
 		}
 		if waits(counts, pageTool, "s") != waits(journal, pageTool, "s") {
 			t.Fatalf("%+v\na new journal forgets the decision of a person, or remembers too much: %v", journal, numbers)

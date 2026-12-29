@@ -538,8 +538,8 @@ func (a *app) tidy(current string) {
 	}
 }
 
-// tidyUp keeps the newest states of releases that nobody took back, those of the live deploy and of the one before, the pending ones of releases without a
-// result, all with a keepUntil that is still to come, and every package that one of them or the configuration names. If a
+// tidyUp keeps the newest states of releases that nobody took back, those of the live deploy and of the one before, the one of the
+// baseline (see baseline), the pending ones of releases without a result, all with a keepUntil that is still to come, and every package that one of them or the configuration names. If a
 // state cannot be read, everything stays.
 func (a *app) tidyUp(current string) error {
 	journal, err := a.journal()
@@ -576,8 +576,9 @@ func (a *app) tidyUp(current string) error {
 			counted++
 		}
 	}
+	decided, _ := baseline(journal)
 	lines = slices.DeleteFunc(lines, func(line record) bool {
-		return !newest[line.Deploy] && line.Deploy != current && line.Deploy != before && !protects[line.Deploy]
+		return !newest[line.Deploy] && line.Deploy != current && line.Deploy != decided && line.Deploy != before && !protects[line.Deploy]
 	})
 	for _, line := range earlierLines(journal) {
 		one, err := a.config.stateOf(line)
