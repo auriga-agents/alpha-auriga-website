@@ -81,7 +81,7 @@
 .aa-history .atlas.active .edge.on{opacity:1;stroke-width:3}
 .aa-history .atlas.active .star:not(.on,.prev,.next){opacity:.42}
 .aa-history .atlas.active .star:not(.on,.prev,.next):is(:hover,:focus){opacity:1}
-.aa-history .peek{position:sticky;bottom:10px;z-index:3;color:#dce4eb;margin:0 10px 10px;padding:14px 18px;max-width:900px;max-height:min(46vh,340px);overflow:auto;background:#18232efa;border:1px solid var(--t);border-radius:10px;box-shadow:0 6px 24px #000c}
+.aa-history .peek{position:sticky;bottom:10px;z-index:3;color:#dce4eb;margin:0 10px 10px;padding:14px 18px;max-width:900px;max-height:min(46vh,340px);overflow:auto;background:#18232e;border:1px solid var(--t);border-radius:10px;box-shadow:0 6px 24px #000c}
 .aa-history .peek.above{order:-1;top:var(--peek-top);bottom:auto;margin:10px 10px calc(-1*var(--peek) - 10px)}
 .aa-history .atlas.active{display:flex;flex-direction:column}
 .aa-history .peek h3{margin:4px 0;font-size:20px}.aa-history .peek p{margin:6px 0;max-width:none}
@@ -166,7 +166,8 @@
 .aa-history .saying blockquote::before{content:"“"}.aa-history .saying blockquote::after{content:"”"}
 .aa-history :lang(de)>blockquote:not([lang])::before{content:"„"}.aa-history :lang(de)>blockquote:not([lang])::after{content:"“"}
 .aa-history blockquote:lang(de)::before{content:"„"!important}.aa-history blockquote:lang(de)::after{content:"“"!important}
-.aa-history .tie-note{display:inline-block;margin:0 0 4px;padding:3px 10px;border:1px solid #fff;border-radius:6px;font-size:14px;color:#fff}.aa-history .tie-note.restatement{border-style:dotted}
+/* The kind of the line in the lane comes back as the line under the words */
+.aa-history .tie-note{display:inline-block;margin:4px 0 8px;padding:2px 8px;--soft-color:#2c3948;font-size:14px;color:#fff;text-decoration:underline 2px;text-underline-offset:5px}.aa-history .tie-note.restatement{text-decoration-style:dotted}
 .aa-history .with{margin:0;color:var(--ink)}
 .aa-history .seen{margin:-6px 0 14px;font-size:15px;color:var(--ink)}
 .aa-history .dates{margin:6px 0 0 56px;font-size:15px;color:var(--ink)}

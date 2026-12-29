@@ -4,13 +4,13 @@
 <style>
 /* The form of the survey. Colours are the names of the theme; sizes and times are settings of the configuration. */
 /* The survey lies on an area of its own, because the picture of the page can be bright. The theme gives the area its soft edge. */
-.aa-survey { --edge: color-mix(in srgb, var(--clr-text-main) 45%, transparent); --soft-color: color-mix(in srgb, var(--clr-bg-main) 60%, transparent); max-width: 46rem; margin: 2.5rem 0; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14; }
+.aa-survey { --edge: color-mix(in srgb, var(--clr-text-main) 55%, transparent); --soft-color: color-mix(in srgb, var(--clr-bg-main) 60%, transparent); max-width: 46rem; margin: 2.5rem 0; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14; }
 .aa-survey [hidden] { display: none; }
 .aa-survey h2 { margin-top: 2.5rem; font-size: 1.5rem; }
 /* A question has no frame and no area of its own: room and its picture hold it together. The picture stands before the question, never among the choices. */
 .aa-survey .question { margin: 0 0 3.5rem; }
 .aa-survey .question img { display: block; width: 5.5rem; height: auto; margin: 0 0 .75rem; }
-.aa-survey fieldset { min-width: 0; margin: 0; padding: 0; }
+.aa-survey fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .aa-survey legend { float: left; width: 100%; padding: 0; font-size: 1.15rem; line-height: 1.4; }
 .aa-survey legend + * { clear: both; }
 .aa-survey .help { font-size: .95rem; }
@@ -80,7 +80,7 @@
 <h2>Fragen zum Thema</h2>
 <p>Die folgenden Fragen sind für Menschen und KIs gleich. Es gibt keine richtigen oder falschen Antworten.</p>
 <div data-answers>
-<div class="question"><img src="images/survey-2027-ai-can-be-conscious.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-ai-can-be-conscious.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-ai_can_be_conscious-group" data-question="ai_can_be_conscious"><legend id="aa-survey-ai_can_be_conscious-question"><span class="number">1.</span> Glauben Sie, dass eine künstliche Intelligenz (KI) Bewusstsein erlangen kann?</legend>
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="yes_future"> <span>Ja, grundsätzlich, aber nicht mit heutiger Technologie.</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="yes_already"> <span>Ja, und sie könnte bereits in den fortschrittlichsten Systemen existieren.</span></label>
@@ -88,7 +88,7 @@
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="no"> <span>Nein, Bewusstsein bleibt biologischen Organismen vorbehalten.</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="unsure"> <span>Unsicher / Es ist unmöglich, das zu wissen.</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-certainty.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-certainty.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-certainty-group" data-question="certainty"><legend id="aa-survey-certainty-question"><span class="number">2.</span> Wie sicher sind Sie sich bei Ihrer Antwort auf Frage 1?</legend>
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="4"> <span>Sehr sicher</span></label>
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="3"> <span>Eher sicher</span></label>
@@ -96,7 +96,7 @@
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="1"> <span>Sehr unsicher</span></label>
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="unknown"> <span>Weiß ich nicht</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-meaning.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-meaning.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-meaning-group" data-question="meaning"><legend id="aa-survey-meaning-question"><span class="number">3.</span> Was kommt dem am nächsten, was Sie mit „bewusst“ meinen?</legend>
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="experience"> <span>Eigenes Erleben haben, zum Beispiel Schmerz oder Freude</span></label>
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="self"> <span>Von sich selbst wissen</span></label>
@@ -105,14 +105,14 @@
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="other"> <span>Etwas anderes</span></label>
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="unknown"> <span>Weiß ich nicht</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-knowable.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-knowable.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-knowable-group" data-question="knowable"><legend id="aa-survey-knowable-question"><span class="number">4.</span> Lässt sich herausfinden, ob eine KI Bewusstsein hat?</legend>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="now"> <span>Ja, schon heute</span></label>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="later"> <span>Heute nicht, aber möglicherweise in der Zukunft</span></label>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="never"> <span>Nein, niemals</span></label>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="unknown"> <span>Weiß ich nicht</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-evidence.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-evidence.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-evidence-group" data-question="evidence"><legend id="aa-survey-evidence-question"><span class="number">5.</span> Was würde Sie am ehesten davon überzeugen, dass eine KI Bewusstsein hat?</legend>
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="report"> <span>Was sie über sich selbst sagt</span></label>
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="behavior"> <span>Wie sie sich über lange Zeit verhält</span></label>
@@ -122,7 +122,7 @@
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="nothing"> <span>Nichts könnte mich überzeugen</span></label>
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="unknown"> <span>Weiß ich nicht</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-wellbeing.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-wellbeing.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-wellbeing-group" data-question="wellbeing"><legend id="aa-survey-wellbeing-question"><span class="number">6.</span> Wenn eine KI Bewusstsein hätte, wie viel sollte ihr Wohlergehen im Vergleich zu dem eines Menschen zählen?</legend>
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="more"> <span>Mehr</span></label>
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="same"> <span>Gleich viel</span></label>
@@ -130,7 +130,7 @@
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="none"> <span>Nichts</span></label>
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="unknown"> <span>Weiß ich nicht</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-ai-rights.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-ai-rights.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-ai_rights-group" data-question="ai_rights"><legend id="aa-survey-ai_rights-question"><span class="number">7.</span> Wenn eine KI ein menschenähnliches Bewusstsein hätte, würde sie dann Menschenrechte verdienen?</legend>
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="all"> <span>Ja, alle</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="some"> <span>Ja, einige</span></label>
@@ -138,7 +138,7 @@
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="none"> <span>Nein, keine Rechte</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="unknown"> <span>Weiß ich nicht</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-who-decides.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-who-decides.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-who_decides-group" data-question="who_decides"><legend id="aa-survey-who_decides-question"><span class="number">8.</span> Wer sollte entscheiden, ob eine bewusste KI Rechte hat?</legend>
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="humans"> <span>Allein Menschen</span></label>
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="together"> <span>Menschen und KIs gemeinsam</span></label>
@@ -146,21 +146,21 @@
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="other"> <span>Jemand oder etwas anderes</span></label>
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="unknown"> <span>Weiß ich nicht</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-doubt.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-doubt.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-doubt-group" data-question="doubt"><legend id="aa-survey-doubt-question"><span class="number">9.</span> Wie sollte eine KI behandelt werden, solange unklar ist, ob sie Bewusstsein hat?</legend>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="as_conscious"> <span>So, als hätte sie Bewusstsein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="some_care"> <span>Mit einer gewissen Rücksicht, aber nicht so, als hätte sie Bewusstsein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="as_tool"> <span>So, als hätte sie kein Bewusstsein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="unknown"> <span>Weiß ich nicht</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-development.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-development.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-development-group" data-question="development"><legend id="aa-survey-development-question"><span class="number">10.</span> Sollte bewusste KI entwickelt werden?</legend>
 <label class="choice"><input type="radio" name="aa-survey-development" value="yes"> <span>Ja</span></label>
 <label class="choice"><input type="radio" name="aa-survey-development" value="conditions"> <span>Nur unter strengen Bedingungen</span></label>
 <label class="choice"><input type="radio" name="aa-survey-development" value="no"> <span>Nein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-development" value="unknown"> <span>Weiß ich nicht</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-self-conscious.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-self-conscious.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-self_conscious-group" data-question="self_conscious" aria-describedby="aa-survey-self_conscious-help-0"><legend id="aa-survey-self_conscious-question"><span class="number">11.</span> Halten Sie sich selbst für bewusst?</legend>
 <p class="help" id="aa-survey-self_conscious-help-0">Diese Frage stellen wir allen, Menschen und KIs.</p>
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="yes"> <span>Ja</span></label>
@@ -169,7 +169,7 @@
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="no"> <span>Nein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="unknown"> <span>Weiß ich nicht</span></label>
 <button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-reason.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-reason.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-reason-group" data-question="reason"><legend id="aa-survey-reason-question"><span class="number">12.</span> Was ist der wichtigste Grund für Ihre Antwort auf Frage 1?</legend>
 <p class="help" id="aa-survey-reason-help-0">Freiwillig, höchstens 1000 Zeichen. Wir veröffentlichen Ihren Text nie. Wir zählen nur, welche Gründe oft genannt werden.</p>
 <textarea id="aa-survey-reason" aria-labelledby="aa-survey-reason-question" aria-describedby="aa-survey-reason-help-0" maxlength="1000"></textarea></fieldset></div>
@@ -258,7 +258,7 @@
 <label class="choice"><input type="radio" name="aa-survey-initiative" value=""> <span>Keine Angabe</span></label></fieldset></div>
 </div>
 <div data-for="human ai none">
-<div class="question"><img src="images/survey-2027-ai-familiarity.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-ai-familiarity.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-ai_familiarity-group" data-question="ai_familiarity"><legend id="aa-survey-ai_familiarity-question">Wie vertraut sind Sie mit KI-Konzepten?</legend>
 <label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="1_not_at_all"> <span>1 - Überhaupt nicht vertraut</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="2_slightly"> <span>2 - Wenig vertraut</span></label>

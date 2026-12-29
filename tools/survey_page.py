@@ -235,13 +235,11 @@ class Survey:
     def picture_html(self, name):
         """The picture of a question. It says nothing that the question does not say, so a screen reader leaves it out.
 
-        The browser loads a picture that comes late when it is needed. That must not happen for a question that only some people see:
-        the request would tell Netlify what somebody has answered, or that they have come to the second part.
+        No picture loads late: the time of such a request would tell Netlify how far somebody has come, and from the length of the page above it
+        also something about an answer.
         """
-        shown, first = self.page['pictures'], name == self.texts['first']['id']
-        everybody = name in self.subject or any(set(self.kinds) <= set(group['of']) and name in (q['id'] for q in group['questions']) for group in self.groups)
-        late = ' loading="lazy"' if everybody and not first else ''
-        return f'<img src="{escape(shown["folder"] + self.pictures[name])}" width="{shown["width"]}" height="{shown["height"]}" alt=""{late}>'
+        shown = self.page['pictures']
+        return f'<img src="{escape(shown["folder"] + self.pictures[name])}" width="{shown["width"]}" height="{shown["height"]}" alt="">'
 
     def question_html(self, q, lang, number):
         """One block: the picture, and the group with question, help, choices or text field, and a way to take an answer back."""

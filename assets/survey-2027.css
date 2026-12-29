@@ -6,7 +6,7 @@
 /* A question has no frame and no area of its own: room and its picture hold it together. The picture stands before the question, never among the choices. */
 .aa-survey .question { margin: 0 0 ${questionGap}; }
 .aa-survey .question img { display: block; width: ${picture}; height: auto; margin: 0 0 ${gap}; }
-.aa-survey fieldset { min-width: 0; margin: 0; padding: 0; }
+.aa-survey fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .aa-survey legend { float: left; width: 100%; padding: 0; font-size: ${legend}; line-height: ${lines}; }
 .aa-survey legend + * { clear: both; }
 .aa-survey .help { font-size: ${help}; }

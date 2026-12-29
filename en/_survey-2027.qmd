@@ -4,13 +4,13 @@
 <style>
 /* The form of the survey. Colours are the names of the theme; sizes and times are settings of the configuration. */
 /* The survey lies on an area of its own, because the picture of the page can be bright. The theme gives the area its soft edge. */
-.aa-survey { --edge: color-mix(in srgb, var(--clr-text-main) 45%, transparent); --soft-color: color-mix(in srgb, var(--clr-bg-main) 60%, transparent); max-width: 46rem; margin: 2.5rem 0; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14; }
+.aa-survey { --edge: color-mix(in srgb, var(--clr-text-main) 55%, transparent); --soft-color: color-mix(in srgb, var(--clr-bg-main) 60%, transparent); max-width: 46rem; margin: 2.5rem 0; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14; }
 .aa-survey [hidden] { display: none; }
 .aa-survey h2 { margin-top: 2.5rem; font-size: 1.5rem; }
 /* A question has no frame and no area of its own: room and its picture hold it together. The picture stands before the question, never among the choices. */
 .aa-survey .question { margin: 0 0 3.5rem; }
 .aa-survey .question img { display: block; width: 5.5rem; height: auto; margin: 0 0 .75rem; }
-.aa-survey fieldset { min-width: 0; margin: 0; padding: 0; }
+.aa-survey fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .aa-survey legend { float: left; width: 100%; padding: 0; font-size: 1.15rem; line-height: 1.4; }
 .aa-survey legend + * { clear: both; }
 .aa-survey .help { font-size: .95rem; }
@@ -80,7 +80,7 @@
 <h2>Questions on the subject</h2>
 <p>The following questions are the same for humans and AIs. There are no right or wrong answers.</p>
 <div data-answers>
-<div class="question"><img src="images/survey-2027-ai-can-be-conscious.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-ai-can-be-conscious.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-ai_can_be_conscious-group" data-question="ai_can_be_conscious"><legend id="aa-survey-ai_can_be_conscious-question"><span class="number">1.</span> Do you believe artificial intelligence (AI) can be conscious?</legend>
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="yes_future"> <span>Yes, in principle, but not with current technology.</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="yes_already"> <span>Yes, and it may already exist in the most advanced systems.</span></label>
@@ -88,7 +88,7 @@
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="no"> <span>No, consciousness is exclusive to biological organisms.</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="unsure"> <span>Unsure / It’s impossible to know.</span></label>
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-certainty.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-certainty.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-certainty-group" data-question="certainty"><legend id="aa-survey-certainty-question"><span class="number">2.</span> How certain are you of your answer to question 1?</legend>
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="4"> <span>Very certain</span></label>
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="3"> <span>Rather certain</span></label>
@@ -96,7 +96,7 @@
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="1"> <span>Very uncertain</span></label>
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="unknown"> <span>I do not know</span></label>
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-meaning.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-meaning.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-meaning-group" data-question="meaning"><legend id="aa-survey-meaning-question"><span class="number">3.</span> What comes closest to what you mean by "conscious"?</legend>
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="experience"> <span>Having experiences of one's own, such as pain or joy</span></label>
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="self"> <span>Knowing about oneself</span></label>
@@ -105,14 +105,14 @@
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="other"> <span>Something else</span></label>
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="unknown"> <span>I do not know</span></label>
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-knowable.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-knowable.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-knowable-group" data-question="knowable"><legend id="aa-survey-knowable-question"><span class="number">4.</span> Can it be found out whether an AI is conscious?</legend>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="now"> <span>Yes, already today</span></label>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="later"> <span>Not today, but possibly in the future</span></label>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="never"> <span>No, never</span></label>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="unknown"> <span>I do not know</span></label>
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-evidence.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-evidence.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-evidence-group" data-question="evidence"><legend id="aa-survey-evidence-question"><span class="number">5.</span> What would most likely convince you that an AI is conscious?</legend>
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="report"> <span>What it says about itself</span></label>
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="behavior"> <span>How it behaves over a long time</span></label>
@@ -122,7 +122,7 @@
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="nothing"> <span>Nothing could convince me</span></label>
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="unknown"> <span>I do not know</span></label>
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-wellbeing.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-wellbeing.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-wellbeing-group" data-question="wellbeing"><legend id="aa-survey-wellbeing-question"><span class="number">6.</span> If an AI were conscious, how much should its well-being count compared with that of a human?</legend>
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="more"> <span>More</span></label>
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="same"> <span>The same</span></label>
@@ -130,7 +130,7 @@
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="none"> <span>Nothing</span></label>
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="unknown"> <span>I do not know</span></label>
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-ai-rights.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-ai-rights.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-ai_rights-group" data-question="ai_rights"><legend id="aa-survey-ai_rights-question"><span class="number">7.</span> If an AI had human-like consciousness, would it deserve human rights?</legend>
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="all"> <span>Yes, all of them</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="some"> <span>Yes, some of them</span></label>
@@ -138,7 +138,7 @@
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="none"> <span>No, no rights</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="unknown"> <span>I do not know</span></label>
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-who-decides.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-who-decides.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-who_decides-group" data-question="who_decides"><legend id="aa-survey-who_decides-question"><span class="number">8.</span> Who should decide whether a conscious AI has rights?</legend>
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="humans"> <span>Humans alone</span></label>
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="together"> <span>Humans and AIs together</span></label>
@@ -146,21 +146,21 @@
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="other"> <span>Somebody or something else</span></label>
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="unknown"> <span>I do not know</span></label>
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-doubt.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-doubt.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-doubt-group" data-question="doubt"><legend id="aa-survey-doubt-question"><span class="number">9.</span> How should an AI be treated as long as it is unclear whether it is conscious?</legend>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="as_conscious"> <span>As if it were conscious</span></label>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="some_care"> <span>With some care, but not as if it were conscious</span></label>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="as_tool"> <span>As if it were not conscious</span></label>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="unknown"> <span>I do not know</span></label>
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-development.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-development.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-development-group" data-question="development"><legend id="aa-survey-development-question"><span class="number">10.</span> Should conscious AI be developed?</legend>
 <label class="choice"><input type="radio" name="aa-survey-development" value="yes"> <span>Yes</span></label>
 <label class="choice"><input type="radio" name="aa-survey-development" value="conditions"> <span>Only under strict conditions</span></label>
 <label class="choice"><input type="radio" name="aa-survey-development" value="no"> <span>No</span></label>
 <label class="choice"><input type="radio" name="aa-survey-development" value="unknown"> <span>I do not know</span></label>
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-self-conscious.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-self-conscious.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-self_conscious-group" data-question="self_conscious" aria-describedby="aa-survey-self_conscious-help-0"><legend id="aa-survey-self_conscious-question"><span class="number">11.</span> Do you consider yourself conscious?</legend>
 <p class="help" id="aa-survey-self_conscious-help-0">We ask everybody this question, humans and AIs.</p>
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="yes"> <span>Yes</span></label>
@@ -169,7 +169,7 @@
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="no"> <span>No</span></label>
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="unknown"> <span>I do not know</span></label>
 <button type="button" class="remove" data-remove disabled>Remove answer</button></fieldset></div>
-<div class="question"><img src="images/survey-2027-reason.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-reason.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-reason-group" data-question="reason"><legend id="aa-survey-reason-question"><span class="number">12.</span> What is the most important reason for your answer to question 1?</legend>
 <p class="help" id="aa-survey-reason-help-0">Optional, at most 1000 characters. We never publish your words. We only count which reasons are given often.</p>
 <textarea id="aa-survey-reason" aria-labelledby="aa-survey-reason-question" aria-describedby="aa-survey-reason-help-0" maxlength="1000"></textarea></fieldset></div>
@@ -258,7 +258,7 @@
 <label class="choice"><input type="radio" name="aa-survey-initiative" value=""> <span>No answer</span></label></fieldset></div>
 </div>
 <div data-for="human ai none">
-<div class="question"><img src="images/survey-2027-ai-familiarity.webp" width="384" height="384" alt="" loading="lazy">
+<div class="question"><img src="images/survey-2027-ai-familiarity.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-ai_familiarity-group" data-question="ai_familiarity"><legend id="aa-survey-ai_familiarity-question">How familiar are you with AI concepts?</legend>
 <label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="1_not_at_all"> <span>1 - Not at all familiar</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="2_slightly"> <span>2 - Slightly familiar</span></label>

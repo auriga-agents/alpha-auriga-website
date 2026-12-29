@@ -652,12 +652,11 @@ class PictureTest(unittest.TestCase):
                     b'VP8 ': lambda: [int.from_bytes(body[i:i + 2], 'little') & 0x3fff for i in (6, 8)]}[kind]()
             self.assertEqual(size, [self.shown['width'], self.shown['height']], picture['file'])
 
-    def test_no_picture_tells_an_answer(self):
-        """A picture that loads late must be one that everybody gets. Otherwise its request says who answers, or who came to the second part."""
-        texts = settings.load(QUESTIONS)
-        everybody = {q['id'] for q in texts['questions']} | {q['id'] for group in texts['details']['groups'] if set(group['of']) == {'human', 'ai', 'none'} for q in group['questions']}
-        for blocks in self.blocks.values():
-            self.assertEqual({name for attributes, name in blocks if 'loading="lazy"' in attributes}, everybody)
+    def test_no_picture_loads_late(self):
+        """The time of a late request would say how far somebody has come, and from the length of the page above it also something about an answer."""
+        for survey in (self.survey, changed(DECIDED | {'page.state': 'open'})):
+            for lang in ('en', 'de'):
+                self.assertNotRegex(survey.part(lang), r'(?i)loading\s*=')
 
     def test_a_missing_picture_or_a_second_one_is_refused(self):
         of = settings.read(CONFIGURATION)['page']['pictures']['of']

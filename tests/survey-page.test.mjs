@@ -31,7 +31,11 @@ const theme = () => {
   const old = existsSync('styles.css'), brand = old ? '' : readFileSync('_brand.yml', 'utf8')
   const colours = Object.fromEntries([...brand.matchAll(/^ +([a-z-]+): "(#[0-9a-f]{6})"/gim)].map(([, name, value]) => [name, value]))
   const parts = name => [1, 3, 5].map(at => parseInt(colours[name].slice(at, at + 2), 16)).join(', ')
-  return readFileSync(old ? 'styles.css' : 'theme.scss', 'utf8').replace(/@font-face\s*\{[^}]*\}/g, '').replace(/^(?:\/\/|\$).*$/gm, '')
+  const source = readFileSync(old ? 'styles.css' : 'theme.scss', 'utf8')
+  // The lists of the soft areas
+  const lists = {}
+  for (const [, name, text] of source.matchAll(/^\$(soft[a-z-]*): "(.*)";$/gm)) lists[name] = text.replace(/#\{\$([a-z-]+)\}/g, (_, other) => lists[other])
+  return source.replace(/#\{\$(soft[a-z-]*)\}/g, (_, name) => lists[name]).replace(/@font-face\s*\{[^}]*\}/g, '').replace(/^(?:\/\/|\$).*$/gm, '')
     .replace(/rgba\(\$brand-([a-z-]+)/g, (_, name) => `rgba(${parts(name)}`).replace(/\$brand-([a-z-]+)/g, (_, name) => colours[name]).replace(/#\{(.*?)\}/g, '$1')
 }
 
@@ -53,7 +57,8 @@ before(async () => {
 <body><script>addEventListener('DOMContentLoaded', () => document.querySelectorAll('a[href^="#"]').forEach(a => { a.href = 'survey.html' + a.getAttribute('href') }))</script><nav><a hreflang="en" href="/survey.html">English</a> <a hreflang="de" href="/de/survey.html">Deutsch</a></nav><main>${part}</main></body></html>`)
     }
   }
-  if (!built) for (const state of ['preview', 'open']) for (const lang of ['', 'de']) cpSync('images/inanna-background.webp', join(site, state, lang, 'images/inanna-background.webp'))
+  const pictures = ['inanna-background.webp', ...settings.page.pictures.of.map(picture => picture.file)]
+  if (!built) for (const state of ['preview', 'open']) for (const lang of ['', 'de']) for (const name of pictures) cpSync(`images/${name}`, join(site, state, lang, 'images', name))
   for (const state of ['preview', 'open']) for (const lang of ['', 'de']) cpSync('js/survey-2027.js', join(site, state, lang, 'survey-2027.js'))
   for (const lang of ['', 'de']) cpSync('tests/survey-2027-stand-in.mjs', join(site, 'open', lang, 'seal.js'))
   browser = await chromium.launch()
@@ -159,18 +164,19 @@ each('small screens: no sideways scrolling, large targets, every state', async (
   }
 })
 
-each('each question stands inside its frame, as far from the top as from the sides', async () => {
+each('a question has no frame and no area of its own, its picture stands before it, and nothing overlaps', async () => {
   for (const lang of LANGS) for (const size of SIZES) {
     const {page, close} = await open('preview', lang, {size})
     const found = await page.locator('fieldset:visible').evaluateAll(all => all.map(group => {
       const box = e => e.getBoundingClientRect(), frame = box(group), legend = group.querySelector('legend'), question = box(legend), next = box(legend.nextElementSibling)
       return {id: group.dataset.question, lines: Math.round(question.height / parseFloat(getComputedStyle(legend).lineHeight)), top: question.top - frame.top, left: question.left - frame.left,
-        right: frame.right - question.right, below: next.top - question.bottom}
+        right: frame.right - question.right, below: next.top - question.bottom, look: (({borderTopWidth, borderLeftWidth, backgroundColor, boxShadow}) => [borderTopWidth, borderLeftWidth, backgroundColor, boxShadow].join(' '))(getComputedStyle(group)),
+        before: (({right, bottom}) => right <= frame.left || bottom <= frame.top)(box(group.previousElementSibling))}
     }))
     assert.ok(found.length > texts.questions.length)
     if (size === SIZES[0]) assert.ok(found.some(one => one.lines > 1))
     for (const one of found) {
-      assert.ok(one.top > 0 && Math.abs(one.top - one.left) <= 1 && Math.abs(one.left - one.right) <= 1 && one.below >= 0, `${lang} ${size.width} ${JSON.stringify(one)}`)
+      assert.ok(one.top === 0 && one.left === 0 && Math.abs(one.right) <= 1 && one.below >= 0 && one.before && one.look === '0px 0px rgba(0, 0, 0, 0) none', `${lang} ${size.width} ${JSON.stringify(one)}`)
     }
     await close()
   }
@@ -785,6 +791,22 @@ each('without the script nothing can be sent, and the page says so', async () =>
     assert.equal(requests.length, loaded)
     assert.equal(page.url(), `${ORIGIN}/${lang === 'en' ? '' : 'de/'}survey.html`)
     await context.close()
+  }
+})
+
+each('all pictures load with the page, and none later, whoever answers and however far somebody comes', async () => {
+  for (const lang of LANGS) for (const kind of ['', 'human', 'ai']) {
+    const {page, requests, close} = await open('preview', lang, {size: {width: 390, height: 800}})
+    const loaded = requests.length
+    assert.equal(requests.filter(line => /survey-2027-.*\.webp$/.test(line)).length, settings.page.pictures.of.length)
+    if (kind) await choose(page, 'kind', kind)
+    const height = await page.evaluate(() => document.documentElement.scrollHeight)
+    for (let top = 0; top < height; top += 800) {
+      await page.evaluate(top => scrollTo({top, behavior: 'instant'}), top)
+      await page.waitForTimeout(30)
+    }
+    assert.deepEqual(requests.slice(loaded), [], `${lang} ${kind}`)
+    await close()
   }
 })
 

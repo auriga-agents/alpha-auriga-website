@@ -93,7 +93,7 @@
 .aa-library .work>details>summary{padding:13px 48px 13px 14px}
 .aa-library .work details>summary:after{top:12px}
 .aa-library h3{display:inline;font-size:18px;line-height:1.35}
-.aa-library .start{display:inline-block;margin-left:9px;padding:0 9px;font-size:13px;font-weight:bold;color:#82e6d6;border:1px solid #82e6d6;border-radius:22px;vertical-align:2px;white-space:nowrap}
+.aa-library .start{display:inline-block;margin-left:14px;padding:0 5px;--soft-color:#16403f;font-size:13px;font-weight:bold;color:#82e6d6;border-radius:22px;vertical-align:2px;white-space:nowrap}
 .aa-library .orig,.aa-library .by,.aa-library .why,.aa-library .hit{display:block}
 .aa-library .orig,.aa-library .by{color:var(--ink);font-size:15px}
 .aa-library .why{margin-top:5px;max-width:74ch}
