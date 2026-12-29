@@ -554,7 +554,7 @@ func TestInDoubt(t *testing.T) {
 	blocked(w, commit)
 	w.expect(0, "Live again: "+first, "rollback")
 	w.lift()
-	w.expect(0, "Live: ", watchArgs...)
+	w.byAPerson()
 
 	// An open release without an ID does not take a deploy that the journal knows as one of the other program.
 	w = newWorld(t)

@@ -277,7 +277,9 @@ func TestRemovedFunctionComesBack(t *testing.T) {
 		w.expect(0, named, "watch", "--scope", "mip")
 	}
 	w.commit(example(""))
-	w.expect(0, named, watchArgs...)
+	w.expect(3, named, watchArgs...) // after the rollback a person publishes first
+	w.lift()
+	w.release("--commit", w.git("rev-parse", "HEAD"), "--scope", "mip")
 	w.expect(0, named, watchArgs...)
 	// The release that took it away fails its check: the deploy before was live a moment ago, so it comes back by itself.
 	w, args = begin()
