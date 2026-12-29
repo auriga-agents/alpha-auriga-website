@@ -551,7 +551,8 @@ type world struct {
 }
 
 // keep makes the state of a good release and the line of the journal that names it, as the design describes them, and
-// without the code under test. The entries have the form of the configuration.
+// without the code under test. The line is one of a complete release by tools/deploy.py: a word of a person would be a decision,
+// see waits. The entries have the form of the configuration.
 func (w *world) keep(deploy string, entries map[string]function) {
 	w.netlify.Lock()
 	d := w.netlify.deploys[deploy]
@@ -572,7 +573,7 @@ func (w *world) keep(deploy string, entries map[string]function) {
 		check(os.Remove(old))
 	}
 	w.own("good/"+deploy+".json", data)
-	w.line(record{Time: one.Time, Tool: one.Tool, Action: actionResolve, State: accepted, Deploy: deploy, Good: sha(data), Manifest: digestOf([]any{one.Files, packages}), Settings: settingsDigest(one.Functions)})
+	w.line(record{Time: one.Time, Tool: settings.State.OverlayTool, Action: actionPublish, State: live, Deploy: deploy, Good: sha(data), Manifest: digestOf([]any{one.Files, packages}), Settings: settingsDigest(one.Functions)})
 }
 
 // good reads the state of a deploy without the code under test.
@@ -848,10 +849,42 @@ func tree(dir string) map[string]string {
 	return files
 }
 
+// watched holds each pass of watch in all tests against the rule, without the code under test: it begins a release only if a
+// release of its scope is live behind the last decision of a person or the last rollback, or if there is no such decision.
+func (w *world) watched(args []string) func() {
+	if args[0] != "watch" {
+		return func() {}
+	}
+	scope := args[slices.Index(args, "--scope")+1]
+	read := func() [][]byte {
+		data, _ := os.ReadFile(w.state(settings.State.Journal))
+		return bytes.SplitAfter(data, []byte("\n"))
+	}
+	before := len(read()) - 1
+	return func() {
+		decided := false
+		for i, line := range read() {
+			var r struct{ Tool, Action, State, Scope string }
+			if json.Unmarshal(line, &r) != nil {
+				continue
+			}
+			if i >= before && decided && r.State == "started" && (r.Action == "draft" || r.Action == "publish") {
+				w.t.Errorf("watch has begun a release of scope %s behind the decision of a person, line %d: %s", scope, i+1, line)
+			}
+			if r.State == "accepted" || r.Action == "rollback" {
+				decided = true
+			} else if r.Tool == settings.State.PageTool && r.Action == "publish" && r.State == "live" && r.Scope == scope {
+				decided = false
+			}
+		}
+	}
+}
+
 // run starts the program with the configuration of this world.
 func (w *world) run(args ...string) (int, string) {
 	w.write()
 	var out bytes.Buffer
+	defer w.watched(args)()
 	code := command(append([]string{args[0], "--config", w.file("publisher.json"), "--host", w.file("host.json")}, args[1:]...), &out, &out)
 	if strings.Contains(out.String(), testToken) {
 		w.t.Errorf("the token is in the output of %v", args)

@@ -337,6 +337,7 @@ func (a *app) close(open *record, current string) (closed bool, err error) {
 			return true, a.doubtBack(*open, err)
 		}
 		fmt.Fprintf(a.out, "The earlier rollback worked: %s is live.\n", current)
+		a.tell(fromNowOn)
 		return end(rolledBack, "found live by a later run")
 	}
 	reason := fmt.Errorf("%s is live: %s", current, a.owner(journal, current))
@@ -589,8 +590,15 @@ func (a *app) restore(entry record, why string, now *inventory) error {
 		return wentBack{alarmed("%s is live again, but it could not be compared with its kept state: %v; the next run looks again", entry.Previous, err)}
 	}
 	entry.State = rolledBack
-	return a.finish(entry, entry.Previous)
+	if err := a.finish(entry, entry.Previous); err != nil {
+		return err
+	}
+	a.tell(fromNowOn)
+	return nil
 }
+
+// fromNowOn is what every decision of a person and every rollback says, see waits. tools/deploy.py has the same text.
+const fromNowOn = "From now on watch publishes nothing new of a scope by itself, until a person has used publish --scope for it"
 
 // A wentBack error is an alarm after a rollback: the deploy that should come back is live.
 type wentBack struct{ error }
@@ -942,7 +950,6 @@ func (a *app) resolve(named string, options word) error {
 			}
 		}
 	}
-	word.Mended = a.mends()
 	var put aside
 	if a.mends() || a.held.anew {
 		if put, err = a.planAside(); err != nil {
@@ -1012,9 +1019,7 @@ func (a *app) resolve(named string, options word) error {
 	}
 	a.tidy(current)
 	fmt.Fprintf(a.out, "Accepted: %s\n", current)
-	if word.Mended {
-		fmt.Fprintln(a.out, "A line is lost, so watch publishes nothing new of a scope by itself until a person has used publish --scope for it")
-	}
+	a.tell(fromNowOn)
 	if journal, err := a.journal(); err == nil {
 		a.nameUnknown(journal, current)
 	}
@@ -1283,7 +1288,7 @@ func (a *app) pass(name string, send bool) error {
 	}
 	// Every release that touched the scope counts, also a correction by hand: its commit must still be in the branch,
 	// and its files must still be live.
-	published, last, doubted := map[string]string{}, "", ""
+	published, last, held := map[string]string{}, "", false
 	for _, r := range releases(journal, a.config.State.PageTool) {
 		if !r.touches(name, scope.Prefix) {
 			continue
@@ -1297,45 +1302,34 @@ func (a *app) pass(name string, send bool) error {
 			return errors.Join(refuse("the branch %s no longer has the published commit %s", scope.Branch, r.Commit), err)
 		}
 		if r.Scope == name {
-			last, doubted = r.Tree, ""
+			last, held = r.Tree, false
 		}
-		if !r.asPlanned() {
-			doubted = r.Deploy
-		}
+		held = held || r.inferred // the line with its result is gone, and it can have been a decision
 	}
 	for _, file := range slices.Sorted(maps.Keys(published)) {
 		if now.Files[file] != published[file] {
 			return report("the published file %s is not live any more; %s is live: %s", file, current, a.owner(journal, current))
 		}
 	}
-	why := ""
-	if doubted != "" {
-		why = "release " + doubted + " is not live as it was planned, or nobody knows it"
-	} else if lostSince(journal, a.config.State.PageTool, name) {
-		why = "a line of the journal is lost, and no release of scope " + name + " has followed"
-	}
-	if tree == "" || last == tree && why == "" {
+	held = held || waits(journal, a.config.State.PageTool, name)
+	why := "a person has decided what is live, or the journal has lost it, and no release of scope " + name + " has followed"
+	if tree == "" || last == tree && !held {
 		fmt.Fprintln(a.out, "Nothing new.")
 		return nil
 	}
 	p, err := a.plan(selection{commit: head, scope: name})
-	if other := (contradiction{}); why != "" && errors.As(err, &other) { // a scope never changes a published report
+	if other := (contradiction{}); held && errors.As(err, &other) { // a scope never changes a published report
 		return report("%v; %s: look at the site, then change the branch, or publish the file with --page", err, why)
 	}
 	if err != nil {
 		return told(err)
 	}
-	if why != "" && len(p.Changes) == 0 {
+	if held && len(p.Changes) == 0 {
 		fmt.Fprintln(a.out, "Nothing new.")
 		return nil
 	}
 	a.show(p)
-	// A page that a person took away on purpose must not come back by itself. So the first release behind one that is not as
-	// planned, or behind a lost line, is the one of a person.
-	if len(p.unproven) > 0 && len(p.Changes) > 0 {
-		why = cmp.Or(why, "the release of "+strings.Join(p.unproven, ", ")+" is not live as it was planned, or nobody knows it")
-	}
-	if why != "" {
+	if held {
 		var names []string
 		for _, c := range p.Changes {
 			names = append(names, c.Path)

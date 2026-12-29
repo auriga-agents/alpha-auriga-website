@@ -1825,36 +1825,6 @@
    "name": "surrogates: the letters around them, with sum",
    "good": true,
    "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\ud7ff\\ue000\",\"sum\":\"29633dae480fac6c885f7f5fb9fedc1597822144408326c5d894636b0993bb3d\"}"
-  },
-  {
-   "name": "mended: true",
-   "good": true,
-   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"mended\":true,\"sum\":\"99e80f161a326438927193deebf1934bc76d9633cef8a49d52cc7d34986b7e89\"}"
-  },
-  {
-   "name": "mended: false",
-   "good": true,
-   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"mended\":false,\"sum\":\"dfd978710f1af09191ebff4bb3fd6c271bbc0cf200145a799b9212c62f048d4a\"}"
-  },
-  {
-   "name": "mended: null",
-   "good": true,
-   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"mended\":null,\"sum\":\"58836312495ab022badf492fb05c568a3d876339ae8322d65040eca5de80cc29\"}"
-  },
-  {
-   "name": "mended: \"true\"",
-   "good": false,
-   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"mended\":\"true\",\"sum\":\"7982b6574c1aea73cf67bf38a2e192fd89906bf7274b8fa0cf19dd89d711eae0\"}"
-  },
-  {
-   "name": "mended: 1",
-   "good": false,
-   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"mended\":1,\"sum\":\"b4c112774c995d3269cbfb68bf738f1e715f888d3b18768a56a2093863497c90\"}"
-  },
-  {
-   "name": "mended: {}",
-   "good": false,
-   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"mended\":{},\"sum\":\"b163b54459bc0aa824acb7fc757b5ae8699b0dcf32c00933273b1ab2bd028908\"}"
   }
  ],
  "journals": [

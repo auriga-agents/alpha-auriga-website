@@ -939,5 +939,6 @@ func (a *app) adopt(named string) error {
 		}
 	}
 	fmt.Fprintf(a.out, "Accepted: %s\n", current)
+	a.tell(fromNowOn)
 	return nil
 }

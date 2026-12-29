@@ -50,11 +50,10 @@ type record struct {
 	Note     string            `json:"note,omitempty"`
 
 	inferred bool              // see operations: nobody knows the content of this release
-	other    bool              // a person accepted it with other files than the planned ones: see watch
+	other    bool              // a person accepted it with other files than the planned ones: see publishedSources
 	planned  map[string]string // the files of its first line. Nothing replaces them: they say which scopes it was about
 
 	ClockIsRight bool `json:"clockIsRight,omitempty"` // a person has confirmed the clock: times before this line do not count
-	Mended       bool `json:"mended,omitempty"`       // lines are lost since then: see lostSince
 }
 
 // known says whether a line has a state of the table. Drafts do not change the live site and are not part of it.
@@ -219,22 +218,20 @@ func (r record) touches(name, prefix string) bool {
 	return r.Scope == name
 }
 
-// lostSince says whether a line was lost, and no release of the scope that is live now has followed. The lost line can have been
-// about a release that a person took away again, so the next one of each scope is one of a person. A new journal says the same,
-// because the line with the word mended always counts.
-func lostSince(journal []record, tool, scope string) (lost bool) {
-	followed := map[string]bool{}
-	for _, r := range releases(journal, tool) {
-		followed[r.Deploy] = r.Scope == scope
-	}
+// waits says whether the next release of a scope is one of a person: a person has decided what is live, and no release of this
+// scope has followed. Every word of a person and every rollback is such a decision, whatever it was about, because what was
+// taken away on purpose must not come back by itself. The order of the lines is enough: a release that is accepted or taken back
+// has a decision behind it, and so has every new journal.
+func waits(journal []record, tool, scope string) (yes bool) {
 	for _, r := range journal {
-		if r.Mended {
-			lost = true
-		} else if r.Action == actionPublish && followed[r.Deploy] {
-			lost = false
+		switch {
+		case r.State == accepted || r.Action == actionRollback:
+			yes = true
+		case r.Tool == tool && r.Action == actionPublish && r.State == live && r.Scope == scope:
+			yes = false
 		}
 	}
-	return lost
+	return yes
 }
 
 // asPlanned says whether a release is live with the files that it planned, as far as anybody knows.

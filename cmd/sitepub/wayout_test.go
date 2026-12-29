@@ -77,12 +77,7 @@ func (w *stateWorld) leadOut(context string) {
 	}
 	for _, next := range [][]string{{pageTool, "watch", "--scope", "mip"}, {overlayTool, "plan", "--source", "live"}} {
 		code, out := say(next[0], next[1:]...)
-		if named := regexp.MustCompile(`only (publish --scope mip) by a person ends this`).FindStringSubmatch(out); next[0] == pageTool && code == 3 && named != nil { // after a mending
-			selected := []string{"--commit", w.git("rev-parse", "HEAD"), "--scope", "mip"}
-			_, out = say(pageTool, append([]string{"plan"}, selected...)...)
-			if print := printRule.FindStringSubmatch(out); print != nil {
-				say(pageTool, append([]string{"publish", "--confirm", print[1]}, selected...)...)
-			}
+		if next[0] == pageTool && w.personPublishes(out, say) {
 			if code, out = say(next[0], next[1:]...); !strings.Contains(out, "Nothing new") {
 				code = 3
 			}

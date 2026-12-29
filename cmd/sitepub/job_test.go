@@ -78,7 +78,13 @@ func TestScheduleTellsAPerson(t *testing.T) {
 	}{
 		"not as planned": {func(w *rulesWorld) {
 			accept(w, func(d *fakeDeploy) { delete(d.Files, finishedPage) })
-		}, []string{"is not live as it was planned", "nothing is published by itself", finishedPage, "plan --scope mip"}},
+		}, []string{"a person has decided what is live", "nothing is published by itself", finishedPage, "plan --scope mip"}},
+		"taken back": {func(w *rulesWorld) {
+			w.commit(finished())
+			w.expect(0, "Live: ", watchArgs...)
+			w.expect(0, "Live again: "+first, "rollback")
+			w.lift()
+		}, []string{"a person has decided what is live", "nothing is published by itself", finishedPage, "publish --scope mip"}},
 		"with --page": {func(w *rulesWorld) {
 			accept(w, func(d *fakeDeploy) {
 				served := append([]byte(w.liveFile(finishedPage)), ' ')

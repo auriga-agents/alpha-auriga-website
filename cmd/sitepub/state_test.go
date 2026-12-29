@@ -86,7 +86,7 @@ func (w *world) fillTo(size int) {
 func (w *stateWorld) journalLines() (lines []map[string]any) {
 	data, _ := os.ReadFile(filepath.Join(w.dir, "state", settings.State.Journal))
 	for i, line := range bytes.Split(bytes.TrimSpace(data), []byte("\n")) {
-		if i == 0 && bytes.Contains(line, []byte(first)) && bytes.Contains(line, []byte(accepted)) {
+		if i == 0 && bytes.Contains(line, []byte(first)) && bytes.Contains(line, []byte(`"state":"live"`)) {
 			continue
 		}
 		var entry map[string]any
@@ -165,6 +165,7 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 			return w.run(args...)
 		}
 		w.write()
+		defer w.watched(args)()
 		cmd = exec.Command(filepath.Join(w.dir, "bin/sitepub"), append([]string{args[0], "--config", w.file("publisher.json"), "--host", host}, args[1:]...)...)
 		cmd.Env = append(os.Environ(), w.env...)
 	} else {
@@ -268,6 +269,22 @@ func (w *stateWorld) goBack() {
 
 var watchArgs = []string{"watch", "--scope", "mip", "--publish"}
 
+// personPublishes does what the alarm of watch says after a decision of a person: publish --scope with the branch as it is.
+func (w *stateWorld) personPublishes(out string, say func(tool string, args ...string) (int, string)) bool {
+	if !strings.Contains(out, "only publish --scope mip by a person ends this") {
+		return false
+	}
+	if w.stopFile() != "" {
+		w.lift()
+	}
+	selected := []string{"--commit", w.git("rev-parse", "HEAD"), "--scope", "mip"}
+	_, out = say(pageTool, append([]string{"plan"}, selected...)...)
+	if print := printRule.FindStringSubmatch(out); print != nil {
+		say(pageTool, append([]string{"publish", "--confirm", print[1]}, selected...)...)
+	}
+	return true
+}
+
 // recover acts like a person: it reads the message, looks at the site and uses the documented command.
 func (w *stateWorld) recover() {
 	w.t.Helper()
@@ -301,6 +318,9 @@ func (w *stateWorld) recover() {
 		}
 		if w.wrong() && maker(must((&app{config: must(loadWorld(w.world))}).journal()), live) == "" {
 			w.goBack() // the ID was lost, and nobody knows who made it: no program takes it back
+			continue
+		}
+		if !w.wrong() && w.personPublishes(out, func(tool string, args ...string) (int, string) { return w.step(tool, args...) }) {
 			continue
 		}
 		theirs := strings.Contains(out, "of "+overlayTool)
