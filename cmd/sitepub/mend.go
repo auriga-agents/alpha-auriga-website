@@ -316,6 +316,9 @@ func (s formerState) note() (text string) {
 	return text
 }
 
+// unfitName stands for a name that has not the form of one: the text of an old state could make two lines out of a warning.
+const unfitName = "a function whose name is not shown, because it has not the form of one,"
+
 func (c *config) lookAt(directory, name string) formerState {
 	one := formerState{name: name}
 	data, err := c.readOwn(directory, name)
@@ -328,7 +331,11 @@ func (c *config) lookAt(directory, name string) formerState {
 	}
 	for _, function := range slices.Sorted(maps.Keys(state.Functions)) {
 		if until := state.Functions[function].KeepUntil; until.After(time.Now()) {
-			one.times = append(one.times, "function "+function+" had to stay until "+until.String())
+			what := unfitName
+			if c.Functions.Names.MatchString(function) {
+				what = "function " + function
+			}
+			one.times = append(one.times, what+" had to stay until "+until.String())
 		}
 	}
 	return one

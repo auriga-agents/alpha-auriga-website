@@ -1163,6 +1163,56 @@ func TestStateWithoutALine(t *testing.T) {
 	})
 }
 
+// The name of a function in an old state is text of a file. Only one with the form of a name is shown; for another one a fixed text
+// stands there, so each warning stays one line. Its time is said all the same, and no way out depends on the name.
+func TestNamesInAnOldState(t *testing.T) {
+	texts := map[string]string{}
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("names")
+		journal := must(os.ReadFile(w.state(settings.State.Journal)))
+		guarded := maps.Clone(w.entries)
+		for _, name := range []string{"clean\ner", "clean\x1b[2Jer", "once_approved"} {
+			guarded[name] = cleaning(future)
+		}
+		w.keep(other, guarded)
+		w.own(settings.State.Journal, journal)
+		file := filepath.Base(w.state("good/" + other + ".json"))
+		words := []string{unfitName + " had to stay until " + future.String(), unfitName + " had to stay until " + future.String(), "function once_approved had to stay until " + future.String()}
+		said := func(out, begin string) {
+			t.Helper()
+			var lines []string
+			for _, line := range strings.Split(out, "\n") {
+				if strings.HasPrefix(line, "In it, ") {
+					lines = append(lines, strings.TrimPrefix(line, "In it, "))
+				}
+			}
+			if !slices.Equal(lines, words) || !strings.Contains(out, begin) || strings.ContainsRune(out, '\x1b') {
+				t.Errorf("%q in %q", lines, out)
+			}
+		}
+		_, out := o.start(tool, []string{"resolve", "--live", first, "--as-served"}, false)
+		said(out, file+" is now "+settings.State.WrongStates+"/"+file+".1")
+		w.line(record{Time: time.Now(), Tool: tool, Action: actionDraft, State: started})
+		w.breakLine(len(w.records()))
+		code, out := o.start(tool, []string{"resolve", "--live", first, "--mend-journal"}, false)
+		said(out, file+".1 was put there earlier")
+		note := w.lastState().Note
+		var want string
+		for _, one := range words {
+			want += "; in " + settings.State.WrongStates + "/" + file + ".1, " + one
+		}
+		if code != 0 || !strings.Contains(note, want) || strings.ContainsAny(note, "\n\x1b") {
+			t.Errorf("%d, the note says %q", code, note)
+		}
+		texts[tool] = strings.ReplaceAll(note[strings.Index(note, "; in "):], file, "FILE")
+		w.sound("names")
+	})
+	if texts[pageTool] != texts[overlayTool] {
+		t.Errorf("the texts differ: %q", texts)
+	}
+}
+
 // A run ends between its pending state and the line that names it. The draft before it has the same fingerprint, and so has the line
 // of an earlier attempt that is settled. Both name another thing: a time in the state never goes in silence. The state of the
 // settled attempt itself goes as always.

@@ -238,6 +238,8 @@ def look(handle, kind, allowed, reason):
 
 
 PERCENT = 100
+# It stands for a name that has not the form of one: the text of an old state could make two lines out of a warning. The same text as in cmd/sitepub.
+UNFIT_NAME = 'a function whose name is not shown, because it has not the form of one,'
 
 
 def check_configuration(config):
@@ -469,7 +471,11 @@ class Known:
             return [], False
         except Refusal:
             return [], True
-        return [f'function {function} had to stay until {f["keepUntil"]}' for function, f in sorted(functions.items()) if coming(f)], False
+        return [f'{self.shown(function)} had to stay until {f["keepUntil"]}' for function, f in sorted(functions.items()) if coming(f)], False
+
+    def shown(self, name):
+        """A function of an old state in a warning. A name that has not the form of one could make two lines out of it."""
+        return f'function {name}' if re.fullmatch(self.functions['names'], name) else UNFIT_NAME
 
     def move_former(self, name, times, unread):
         """Move a state that no line names any more, after its words: after the change, the times in it protect nothing."""
