@@ -65,3 +65,7 @@ It is the first complete release: all pages come from the sources in this reposi
 Release `2026-12-28-survey-preview` is live since 2026-12-28 09:27 CET as deploy `6b321d580fabb2020f22013e`.
 
 It has the new survey page as a preview: everything can be tried, nothing can be sent (commit `10ee5a901fea`). 2 files are new, 9 changed, none is gone; the four functions are the same. It was published with `tools/deploy.py --source build`; the way back is `tools/deploy.py rollback`, as long as `cmd/sitepub` has not published on top.
+
+Release `2026-12-29-soft-edges` is live since 2026-12-29 03:43 CET as deploy `6b331e499bad754b34ee24dc`.
+
+Every area on the picture of a page fades softly, and in the preview of the survey each question has an image instead of a frame (commit `dfe7b39d3649`). 54 files are new, 31 changed, none is gone; the four functions are the same. It was published with `tools/deploy.py --source build`; the way back is `tools/deploy.py rollback`, as long as `cmd/sitepub` has not published on top.
