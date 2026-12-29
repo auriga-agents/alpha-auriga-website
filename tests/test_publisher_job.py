@@ -276,6 +276,29 @@ class JobTest(unittest.TestCase):
         self.assertEqual(self.run_pass(), [self.text('stopped', 'x')])
         self.assertEqual(self.run_pass(20), [])
 
+    def test_a_message_that_was_not_sent_is_owed_although_all_is_well_again(self):
+        (self.dir / 'mute').touch()
+        self.orders(3, 'ALARM: disk full')
+        self.run_pass()
+        self.orders()
+        self.run_pass()
+        self.assertEqual(self.show(1), 1)
+        (self.dir / 'mute').unlink()
+        self.assertEqual(self.run_pass(20), [self.text('stopped', 'ALARM: disk full')])
+        self.assertEqual([self.run_pass(20), self.run_pass(20)], [[self.text('fine')], []])
+        self.assertEqual(self.show(1), 0)
+
+    def test_an_all_clear_that_was_not_sent_never_comes_during_the_next_trouble(self):
+        self.orders(9, 'x')
+        self.run_pass()
+        self.orders()
+        self.run_pass()
+        (self.dir / 'mute').touch()
+        self.assertEqual(self.run_pass(20), [self.text('fine')])
+        (self.dir / 'mute').unlink()
+        self.stop.write_text('new')
+        self.assertEqual([self.run_pass(20), self.run_pass(20)], [[self.text('stopped', 'new')], []])
+
     def test_a_sender_that_is_missing_or_hangs_does_not_end_the_pass(self):
         self.stop.write_text('x')
         self.data['alarm']['command'][0] = str(self.dir / 'nothing')
@@ -314,22 +337,38 @@ class JobTest(unittest.TestCase):
         self.damage(told=[], tried=future)
         self.assertEqual([len(self.run_pass()), len(self.run_pass(10))], [0, 1])
 
-    def test_an_end_after_the_all_clear_forgets_what_was_told(self):
-        self.stop.write_text('x')
-        self.run_pass()
-        self.stop.unlink()
-        self.run_pass()
-        tell, job.tell = job.tell, lambda c, state: tell(c, state) and self.fail('ended here')
+    def ended(self, minutes):
+        """A pass that ends directly after its message."""
+        send, job.send = job.send, lambda c, text: send(c, text) and self.fail('ended here')
         try:
             with self.assertRaisesRegex(AssertionError, 'ended here'):
-                self.run_pass(20)
+                self.run_pass(minutes)
         finally:
-            job.tell = tell
+            job.send = send
+
+    def test_an_end_after_the_all_clear_forgets_what_was_told(self):
+        self.orders(9)
+        self.run_pass()
+        self.orders()
+        self.run_pass()
+        self.ended(20)
         self.assertEqual(self.sent()[-1], self.text('fine'))
         self.orders(9)
-        self.assertEqual(len(self.run_pass()), 1)
-        self.orders(1)
-        self.assertEqual(len(self.run_pass(20)), 1)
+        self.assertEqual([len(self.run_pass()), len(self.run_pass(10))], [0, 1])
+
+    def test_an_end_after_a_message_does_not_send_it_each_minute(self):
+        self.stop.write_text('x')
+        self.ended(1)
+        self.assertEqual([len(self.run_pass()) for _ in range(9)], [0] * 9)
+        self.assertEqual([len(self.run_pass()), len(self.run_pass(20))], [1, 0])
+
+    def test_the_stop_file_is_a_name(self):
+        for name in ('/tmp/STOP', '../STOP', 'a/STOP', '', '.'):
+            with self.subTest(name=name):
+                (self.dir / 'copy/configuration/publisher.json').write_text(json.dumps({'state': {'stop': name}}))
+                self.data['copy']['digest'] = job.digest(self.data['copy'])
+                self.run_pass()
+                self.assertEqual((self.state['kind'], self.started()), ('broken', []))
 
     def test_an_all_clear_that_was_not_sent_comes_again(self):
         self.stop.write_text('x')
@@ -449,7 +488,9 @@ class JobTest(unittest.TestCase):
         self.config()
         wrong('needs {text}', lambda d: d['alarm'].update(command=['send']))
         wrong('needs {text}', lambda d: d['alarm'].update(command=['send', '{text}', '{text}']))
-        wrong('lateSeconds', lambda d: d.update(lateSeconds=d['limitSeconds'] + d['endSeconds']))
+        longest = self.data['limitSeconds'] + self.data['alarm']['limitSeconds'] + 2 * self.data['endSeconds'] + self.data['agent']['intervalSeconds']
+        wrong('lateSeconds', lambda d: d.update(lateSeconds=longest))
+        self.config(self.data | {'lateSeconds': longest + 1})
         wrong('twice', lambda d: d['codes'].update(refused=[1, 3]))
         wrong('does not cover sitepub', lambda d: d['copy'].update(parts=['configuration', 'tools']))
         wrong('does not cover configuration', lambda d: d['copy'].update(parts=['sitepub', 'tools']))

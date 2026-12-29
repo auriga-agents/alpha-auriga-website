@@ -34,15 +34,16 @@ require = settings.require
 
 # What a pass leaves behind. Times are seconds since 1970, 0 is "not".
 # passed: end of the last pass; fine, failing: since when all passes are good, or none is; told: what a person knows of the
-# trouble that is not over; tried: the last message that could not be sent. The file has a check of these fields, too.
-NOTHING = {'passed': 0, 'kind': '', 'reason': '', 'fine': 0, 'failing': 0, 'told': [], 'tried': 0}
+# trouble that is not over; owed: the matter and the text of a message that was not sent yet; tried: the last message of which
+# nobody knows that it was sent. The file also has a check of these fields.
+NOTHING = {'passed': 0, 'kind': '', 'reason': '', 'fine': 0, 'failing': 0, 'told': [], 'owed': [], 'tried': 0}
 
 
 def load(file):
     c = settings.load(file)
     require(sum('{text}' in part for part in c['alarm']['command']) == 1, 'alarm.command needs {text} in exactly one argument')
-    require(c['lateSeconds'] > c['limitSeconds'] + c['endSeconds'] + c['alarm']['limitSeconds'] + c['agent']['intervalSeconds'],
-            'lateSeconds must be longer than one pass with its end, its message and the interval')
+    require(c['lateSeconds'] > c['limitSeconds'] + c['alarm']['limitSeconds'] + 2 * c['endSeconds'] + c['agent']['intervalSeconds'],
+            'lateSeconds must be longer than one pass, its message, the end of both and the interval')
     codes = [code for group in c['codes'].values() for code in group]
     require(len(codes) == len(set(codes)), 'codes names an exit code twice')
     copy, state = c['copy'], c['state']
@@ -105,7 +106,9 @@ def attempt(c):
         require(found == copy['digest'], f'The copy is not the reviewed one, its digest is {found}')
         # The place of the stop file comes from the files of the publisher: a second setting could name another one.
         host, publisher = (json.loads(content(file)) for file in (Path(c['host']), root / copy['configuration']))
-        stop = Path(host['state']) / publisher['state']['stop']
+        name = publisher['state']['stop']
+        require(name and name == Path(name).name, f'The stop file must be a name without a directory: {name}')
+        stop = Path(host['state']) / name
         require(stop.parent.is_dir(), f'No state directory: {stop.parent}')
         code, text = execute([str(root / copy['program']), *c['arguments'], '--config', str(root / copy['configuration']), '--host', c['host']],
                              c['environment'], c['limitSeconds'], c['endSeconds'], length)
@@ -139,21 +142,21 @@ def follow(before, kind, reason, now):
     good = kind == 'fine'
     since = min(before['fine' if good else 'failing'], now) or now
     return {'passed': now, 'kind': kind, 'reason': reason, 'fine': since if good else 0, 'failing': 0 if good else since,
-            'told': before['told'], 'tried': min(before['tried'], now)}
+            'told': before['told'], 'owed': before['owed'], 'tried': min(before['tried'], now)}
 
 
-def due(c, state, matter):
-    """Whether a person must be told now. Each matter once until the all-clear."""
-    now, kind = state['passed'], state['kind']
-    if state['tried'] and now - state['tried'] < c['alarm']['retrySeconds']:
-        return False
-    if now - (state['fine'] or state['failing']) < c['patienceSeconds'][kind]:
-        return False
-    return bool(state['told']) if kind == 'fine' else matter not in state['told']
+def message(c, state, matter):
+    """What a person must be told now, as matter and text, or nothing. Each matter once until the all-clear."""
+    now, kind, good = state['passed'], state['kind'], state['kind'] == 'fine'
+    if now - (state['fine'] or state['failing']) >= c['patienceSeconds'][kind]:
+        if not good and matter not in state['told']:
+            return [matter, c['texts'][kind].replace('{reason}', state['reason'])]
+        if good and state['told'] and not state['owed']:
+            return [kind, c['texts'][kind]]
+    return state['owed']  # also if all is well again: somebody may have to look
 
 
-def tell(c, state):
-    text = c['texts'][state['kind']].replace('{reason}', state['reason'])
+def send(c, text):
     alarm = c['alarm']
     try:
         code, answer = execute([part.replace('{text}', text) for part in alarm['command']], alarm['environment'], alarm['limitSeconds'], c['endSeconds'], c['reasonLength'])
@@ -201,13 +204,17 @@ def one_pass(c, clock):
         kind, reason, matter = attempt(c)
         now = int(clock())
         state = follow(before, kind, reason, now)
+        news = message(c, state, matter)
+        over = news and news[0] == 'fine'
+        if not over:
+            state['owed'] = news
         write(file, state)  # before the message: the time since when it fails must outlive an end in between
-        if due(c, state, matter):
-            told = state['told']
-            if kind == 'fine':  # forget first: if this pass ends after the all-clear, the next trouble must be told
-                write(file, state | {'told': []})
-            if tell(c, state):
-                state |= {'tried': 0, 'told': [] if kind == 'fine' else [*told, matter]}
+        if news and (not state['tried'] or now - state['tried'] >= c['alarm']['retrySeconds']):
+            # This pass can end during the message. Then the next one waits before it repeats it, and after an all-clear
+            # nothing counts as told any more: the next trouble must be told.
+            write(file, state | {'tried': now} | ({'told': []} if over else {}))
+            if send(c, news[1]):
+                state |= {'tried': 0, 'owed': [], 'told': [] if over else [*state['told'], news[0]]}
             else:
                 state['tried'] = now
             write(file, state)
@@ -220,7 +227,7 @@ def show(c, now):
     state = remembered(Path(c['state']['directory']) / c['state']['status'])
     late = abs(now - state['passed']) > c['lateSeconds']
     print(json.dumps({'late': late, **state}))
-    return 1 if late or state['kind'] != 'fine' or state['told'] else 0
+    return 1 if late or state['kind'] != 'fine' or state['told'] or state['owed'] else 0
 
 
 def agent(c, file):

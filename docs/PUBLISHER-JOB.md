@@ -17,11 +17,11 @@
 | `stopped` | exit code 3, or a stop file | at once, and again for each new stop file |
 | `broken` | every other end, the time limit, a changed or missing file | at once |
 
-"If it stays" and "for a while" are `patienceSeconds`. Until the all-clear, each kind of result is told once, so a fault that comes and goes sends no message each minute. A message that could not be sent is tried again after `retrySeconds`.
+"If it stays" and "for a while" are `patienceSeconds`. Until the all-clear, each kind of result is told once, so a fault that comes and goes sends no message each minute. A message that could not be sent is tried again after `retrySeconds`; until then no other message is sent either, so "at once" can become that long. If the job ends during a message, the message can come twice.
 
 ## Settings
 
-`configuration/publisher-job.example.json` shows the private file, and `configuration/publisher-job.schema.json` explains each field. There are no default values. The private file names a person's address, so it stays outside the repository. `limitSeconds` must be longer than the longest release: a pass that is ended in the middle leaves a release in doubt, and the publisher then asks for a person.
+`configuration/publisher-job.example.json` shows the private file, and `configuration/publisher-job.schema.json` explains each field. There are no default values. The private file names a person's address, so it stays outside the repository; its `$schema` is the full path of the schema in the copy. `limitSeconds` must be longer than the longest release: a pass that is ended in the middle leaves a release in doubt, and the publisher then asks for a person.
 
 Leave `--publish` out of `arguments` for a trial: then every pass is a dry run.
 
@@ -43,13 +43,16 @@ launchctl bootstrap "gui/$(id -u)" "$AGENT"
 
 ## Pause, exchange, remove
 
-Never end the LaunchAgent while a pass may publish. First stop the publisher, then the job:
+Never end the LaunchAgent while a pass may publish: that leaves a release in doubt. First stop the publisher, then the job. Nobody releases by hand from the copy meanwhile.
 
-1. Write a reason with the time into the stop file of the publisher (`STOP` in its state directory). The next pass sends one message with this reason, so this also shows that the messages arrive.
-2. Wait until `state` shows **this** reason, and `told` is not empty. `"kind": "stopped"` alone is not enough: it can be an older stop, while a pass that began before your file still publishes. When your reason is there, that pass is over and no later one publishes.
-3. `launchctl bootout "gui/$(id -u)/LABEL"`.
-4. Exchange the copy, write its new digest into the private file, and start the job again as above. To remove the job, delete the file of the LaunchAgent instead.
-5. Remove the stop file. The all-clear comes when the passes were good for `patienceSeconds.fine`.
+1. **If a stop file is there already, stop here.** It can be an alarm of the publisher. Somebody has to look into its cause first; never write over it and never remove it as a part of this procedure.
+2. Write a reason with the time into the stop file of the publisher (`STOP` in its state directory). The next pass sends one message with this reason, so this also shows that the messages arrive.
+3. Wait until `state` shows **this** reason, `told` is not empty, and `owed` is empty. If another reason comes, the pass that was running has raised an alarm: go back to 1. `"kind": "stopped"` alone is not enough: it can be an older stop, while a pass that began before your file still publishes. When your reason is there, that pass is over, and every later one ends before it reads anything.
+4. `launchctl bootout "gui/$(id -u)/LABEL"`.
+
+**Exchange:** put the new copy in place and write its digest into the private file. Run one `pass` by hand while the stop file is still there: it ends with 1, and `state` shows your reason again, not `broken`. Then load the LaunchAgent as above. Check that the stop file still has your reason, and remove it. The next pass is `fine`, and the all-clear comes when all passes were good for `patienceSeconds.fine`; until then `state` still ends with 1.
+
+**Remove:** delete the file of the LaunchAgent. No all-clear comes then. Leave the stop file until another way of publishing takes over.
 
 ## What it does not see
 
