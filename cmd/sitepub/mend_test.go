@@ -1516,6 +1516,14 @@ func TestReleaseOfALostLine(t *testing.T) {
 				w.release("--commit", commit, "--scope", scope)
 				watch(scope, false)
 			}
+			// From now on watch publishes a new report by itself again.
+			const dir = "reports/2026/12/30/"
+			files := finished()
+			digest := regexpFind(*files[finishedFile], `(sha256:[0-9a-f]{64})`)
+			maps.Copy(files, inventedReport(dir))
+			entry(files[finishedHome], dir, digest)
+			w.commit(files)
+			w.expect(0, "Live: ", watchArgs...)
 			w.sound("a lost line")
 		}
 	})
