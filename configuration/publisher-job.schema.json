@@ -88,10 +88,10 @@
       "type": "object",
       "properties": {
         "directory": {"type": "string", "pattern": "^(?:/.+)$"},
-        "status": {"type": "string", "pattern": "^(?:[^/]+)$"},
-        "lock": {"type": "string", "pattern": "^(?:[^/]+)$"},
-        "log": {"description": "One line for each pass with another result than the one before", "type": "string", "pattern": "^(?:[^/]+)$"},
-        "olderLog": {"type": "string", "pattern": "^(?:[^/]+)$"},
+        "status": {"type": "string", "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"},
+        "lock": {"type": "string", "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"},
+        "log": {"description": "One line for each pass with another result than the one before", "type": "string", "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"},
+        "olderLog": {"type": "string", "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"},
         "logBytes": {"description": "From this size on, the log becomes the older log", "type": "integer", "minimum": 1}
       },
       "required": ["directory", "status", "lock", "log", "olderLog", "logBytes"],

@@ -14,10 +14,10 @@
 | `fine` | exit code 0, no stop file | none; the all-clear, if somebody was told and all passes were good for a while |
 | `refused` | exit code 1, for example without a network | if it stays |
 | `busy` | exit code 75, another release runs | if it stays |
-| `stopped` | exit code 3, or a stop file | at once, and again for each new stop file |
+| `stopped` | exit code 3, or a stop file | at once, and again for each new or rewritten stop file |
 | `broken` | every other end, the time limit, a changed or missing file | at once |
 
-"If it stays" and "for a while" are `patienceSeconds`. Until the all-clear, each kind of result is told once, so a fault that comes and goes sends no message each minute. A message that could not be sent is tried again after `retrySeconds`; until then no other message is sent either, so "at once" can become that long. If the job ends during a message, the message can come twice.
+"If it stays" and "for a while" are `patienceSeconds`. Until the all-clear, each kind of result is told once, so a fault that comes and goes sends no message each minute. A message that could not be sent stays owed, also if all is well again, and is tried again after `retrySeconds`. Until then no other message is sent either, so "at once" can become that long. The oldest one comes first, one in each pass. If the job ends during a message, the message can come twice.
 
 ## Settings
 
@@ -45,12 +45,18 @@ launchctl bootstrap "gui/$(id -u)" "$AGENT"
 
 Never end the LaunchAgent while a pass may publish: that leaves a release in doubt. First stop the publisher, then the job. Nobody releases by hand from the copy meanwhile.
 
-1. **If a stop file is there already, stop here.** It can be an alarm of the publisher. Somebody has to look into its cause first; never write over it and never remove it as a part of this procedure.
-2. Write a reason with the time into the stop file of the publisher (`STOP` in its state directory). The next pass sends one message with this reason, so this also shows that the messages arrive.
-3. Wait until `state` shows **this** reason, `told` is not empty, and `owed` is empty. If another reason comes, the pass that was running has raised an alarm: go back to 1. `"kind": "stopped"` alone is not enough: it can be an older stop, while a pass that began before your file still publishes. When your reason is there, that pass is over, and every later one ends before it reads anything.
+1. Write a reason with the time into the stop file of the publisher, in its state directory. `set -C` refuses if the file is there already:
+
+   ```sh
+   (umask 077; set -C; echo "$(date -u +%FT%TZ) pause for the exchange of the publisher" > "$STATE/STOP")
+   ```
+
+   If it refuses, stop here: the file can be an alarm of the publisher. Somebody has to look into its cause first; never write over it and never remove it as a part of this procedure.
+2. Wait for the message with this reason. It shows that the messages arrive.
+3. Wait until `state` shows exactly this reason and nothing beside it, `told` is not empty, and `owed` is empty. `"kind": "stopped"` alone is not enough: it can be an older stop, while a pass that began before your file still publishes. When your reason is there, that pass is over, and every later one ends at the stop file. If there is more text, the publisher has said something beside it, for example an alarm: look into it first.
 4. `launchctl bootout "gui/$(id -u)/LABEL"`.
 
-**Exchange:** put the new copy in place and write its digest into the private file. Run one `pass` by hand while the stop file is still there: it ends with 1, and `state` shows your reason again, not `broken`. Then load the LaunchAgent as above. Check that the stop file still has your reason, and remove it. The next pass is `fine`, and the all-clear comes when all passes were good for `patienceSeconds.fine`; until then `state` still ends with 1.
+**Exchange:** first compare `state.stop` in the settings of the old and the new copy, and `state` in the private host file. If one of them changes, the new copy would not see your stop file: then make it at the new place, too. Put the new copy in place and write its digest into the private file. Run one `pass` by hand while the stop file is still there: it ends with 1, and `state` shows exactly your reason again. Then load the LaunchAgent as above. Check that the stop file still has your reason, and remove it. The next pass is `fine`, and the all-clear comes when all passes were good for `patienceSeconds.fine`; until then `state` still ends with 1.
 
 **Remove:** delete the file of the LaunchAgent. No all-clear comes then. Leave the stop file until another way of publishing takes over.
 

@@ -11,6 +11,7 @@ one. So this program looks for the stop file itself. See docs/PUBLISHER-JOB.md.
 
 import argparse
 import contextlib
+import copy
 import fcntl
 import hashlib
 import importlib.util
@@ -34,9 +35,9 @@ require = settings.require
 
 # What a pass leaves behind. Times are seconds since 1970, 0 is "not".
 # passed: end of the last pass; fine, failing: since when all passes are good, or none is; told: what a person knows of the
-# trouble that is not over; owed: the matter and the text of a message that was not sent yet; tried: the last message of which
-# nobody knows that it was sent. The file also has a check of these fields.
-NOTHING = {'passed': 0, 'kind': '', 'reason': '', 'fine': 0, 'failing': 0, 'told': [], 'owed': [], 'tried': 0}
+# trouble that is not over; owed: matter and text of each message that was not sent yet, the oldest first; clear: the all-clear
+# was not sent yet; tried: the last message of which nobody knows that it was sent. The file also has a check of these fields.
+NOTHING = {'passed': 0, 'kind': '', 'reason': '', 'fine': 0, 'failing': 0, 'told': [], 'owed': [], 'clear': False, 'tried': 0}
 
 
 def load(file):
@@ -46,11 +47,11 @@ def load(file):
             'lateSeconds must be longer than one pass, its message, the end of both and the interval')
     codes = [code for group in c['codes'].values() for code in group]
     require(len(codes) == len(set(codes)), 'codes names an exit code twice')
-    copy, state = c['copy'], c['state']
+    reviewed, state = c['copy'], c['state']
     # The publisher reads its schemas and styles beside its settings, and this program its reader of settings beside itself.
-    for part in (Path(copy['program']), Path(copy['configuration']).parent, Path(copy['job']), Path(copy['job']).with_name(READER.name)):
-        require(any(part == Path(p) or Path(p) in part.parents for p in copy['parts']), f'copy.parts does not cover {part}')
-    names = [state['status'], state['lock'], state['log'], state['olderLog']]
+    for part in (Path(reviewed['program']), Path(reviewed['configuration']).parent, Path(reviewed['job']), Path(reviewed['job']).with_name(READER.name)):
+        require(any(part == Path(p) or Path(p) in part.parents for p in reviewed['parts']), f'copy.parts does not cover {part}')
+    names = [state[key].casefold() for key in ('status', 'lock', 'log', 'olderLog')]  # for macOS, a and A are one file
     require(len(names) == len(set(names)), 'state gives one name to two files')
     return c
 
@@ -66,10 +67,10 @@ def content(file):
     return file.read_bytes()
 
 
-def digest(copy):
+def digest(reviewed):
     """One digest over the names and the content of all parts. A link could lead out of the copy, so there is none."""
-    root, lines = Path(copy['directory']), []
-    for part in copy['parts']:
+    root, lines = Path(reviewed['directory']), []
+    for part in reviewed['parts']:
         start = root / part
         files = sorted(p for p in start.rglob('*') if p.is_symlink() or not p.is_dir()) if start.is_dir() else [start]
         require(files and not start.is_symlink(), f'Empty or a link: {start}')
@@ -98,26 +99,37 @@ def execute(command, environment, limit, end, length):
         return code, clean(out.read().decode(errors='replace'), length)
 
 
+def present(file):
+    """The entry in the directory, or None. Only "not there" is None: every other answer is an error that a person must hear of."""
+    try:
+        return file.lstat()
+    except FileNotFoundError:
+        return None
+
+
 def attempt(c):
     """Start the publisher once. The kind of the result, its reason, and the name of the matter."""
-    copy, root, length = c['copy'], Path(c['copy']['directory']), c['reasonLength']
+    reviewed, root, length = c['copy'], Path(c['copy']['directory']), c['reasonLength']
     try:
-        found = digest(copy)
-        require(found == copy['digest'], f'The copy is not the reviewed one, its digest is {found}')
+        found = digest(reviewed)
+        require(found == reviewed['digest'], f'The copy is not the reviewed one, its digest is {found}')
         # The place of the stop file comes from the files of the publisher: a second setting could name another one.
-        host, publisher = (json.loads(content(file)) for file in (Path(c['host']), root / copy['configuration']))
+        host, publisher = (json.loads(content(file)) for file in (Path(c['host']), root / reviewed['configuration']))
         name = publisher['state']['stop']
         require(name and name == Path(name).name, f'The stop file must be a name without a directory: {name}')
         stop = Path(host['state']) / name
         require(stop.parent.is_dir(), f'No state directory: {stop.parent}')
-        code, text = execute([str(root / copy['program']), *c['arguments'], '--config', str(root / copy['configuration']), '--host', c['host']],
+        present(stop)  # an impossible name ends here, before anything starts
+        code, text = execute([str(root / reviewed['program']), *c['arguments'], '--config', str(root / reviewed['configuration']), '--host', c['host']],
                              c['environment'], c['limitSeconds'], c['endSeconds'], length)
         if code is None:
             return 'broken', f'No end after {c["limitSeconds"]} seconds. {text}', 'broken'
-        if os.path.lexists(stop):
-            # Only a person takes it away, so each file is a matter of its own, also with the same text.
-            info = stop.lstat()
-            return 'stopped', clean(content(stop).decode(errors='replace'), length), f'stopped {info.st_ino} {info.st_mtime_ns}'
+        info = present(stop)
+        if info:
+            # Only a person takes it away, so each file is a matter of its own, also with the same text. What the publisher
+            # says beside it stays visible: the file can be a pause that somebody else has made.
+            said = content(stop).decode(errors='replace').strip()
+            return 'stopped', clean(said if code in c['codes']['fine'] else f'{said}\n{text}', length), f'stopped {info.st_ino} {info.st_mtime_ns}'
         kind = next((kind for kind, codes in c['codes'].items() if code in codes), 'broken')
         return kind, f'Exit code {code}. {text}' if kind == 'broken' else text, kind
     except Exception as error:  # whatever it is: without this, nobody would hear of it
@@ -134,7 +146,7 @@ def remembered(file):
         data = json.loads(content(file))
         if data.pop('check') == seal(data) and data.keys() == NOTHING.keys():
             return data
-    return dict(NOTHING)
+    return copy.deepcopy(NOTHING)
 
 
 def follow(before, kind, reason, now):
@@ -142,18 +154,23 @@ def follow(before, kind, reason, now):
     good = kind == 'fine'
     since = min(before['fine' if good else 'failing'], now) or now
     return {'passed': now, 'kind': kind, 'reason': reason, 'fine': since if good else 0, 'failing': 0 if good else since,
-            'told': before['told'], 'owed': before['owed'], 'tried': min(before['tried'], now)}
+            'told': before['told'], 'owed': before['owed'], 'clear': before['clear'], 'tried': min(before['tried'], now)}
 
 
-def message(c, state, matter):
-    """What a person must be told now, as matter and text, or nothing. Each matter once until the all-clear."""
-    now, kind, good = state['passed'], state['kind'], state['kind'] == 'fine'
-    if now - (state['fine'] or state['failing']) >= c['patienceSeconds'][kind]:
-        if not good and matter not in state['told']:
-            return [matter, c['texts'][kind].replace('{reason}', state['reason'])]
-        if good and state['told'] and not state['owed']:
-            return [kind, c['texts'][kind]]
-    return state['owed']  # also if all is well again: somebody may have to look
+def note(c, state, matter):
+    """Write down what a person must be told, and return the next text: each matter once until the all-clear, then the all-clear."""
+    kind = state['kind']
+    long = state['passed'] - (state['fine'] or state['failing']) >= c['patienceSeconds'][kind]
+    if long and kind != 'fine' and matter not in state['told'] and matter not in (owed for owed, _ in state['owed']):
+        state['owed'].append([matter, c['texts'][kind].replace('{reason}', state['reason'])])
+        state['clear'] = False
+    if state['owed']:
+        return state['owed'][0][1]
+    if long and kind == 'fine' and (state['told'] or state['clear']):
+        # From here on nothing counts as told: nobody knows whether an all-clear arrives, and the next trouble must be told.
+        state |= {'told': [], 'clear': True}
+        return c['texts'][kind]
+    return None
 
 
 def send(c, text):
@@ -184,6 +201,7 @@ def log(c, line):
     """It comes last in a pass: a log that cannot be written must not hold a message back."""
     directory = Path(c['state']['directory'])
     file = directory / c['state']['log']
+    require(file.is_file() or not present(file), f'Not a plain file: {file}')
     if file.exists() and file.stat().st_size >= c['state']['logBytes']:
         os.replace(file, directory / c['state']['olderLog'])
     with file.open('a', encoding='utf-8') as out:
@@ -204,19 +222,17 @@ def one_pass(c, clock):
         kind, reason, matter = attempt(c)
         now = int(clock())
         state = follow(before, kind, reason, now)
-        news = message(c, state, matter)
-        over = news and news[0] == 'fine'
-        if not over:
-            state['owed'] = news
-        write(file, state)  # before the message: the time since when it fails must outlive an end in between
-        if news and (not state['tried'] or now - state['tried'] >= c['alarm']['retrySeconds']):
-            # This pass can end during the message. Then the next one waits before it repeats it, and after an all-clear
-            # nothing counts as told any more: the next trouble must be told.
-            write(file, state | {'tried': now} | ({'told': []} if over else {}))
-            if send(c, news[1]):
-                state |= {'tried': 0, 'owed': [], 'told': [] if over else [*state['told'], news[0]]}
+        text = note(c, state, matter)
+        ready = text and (not state['tried'] or now - state['tried'] >= c['alarm']['retrySeconds'])
+        if ready:
+            state['tried'] = now
+        write(file, state)  # before the message: if this pass ends now, the next one knows what is owed, and waits
+        if ready and send(c, text):
+            if state['owed']:
+                state['told'].append(state['owed'].pop(0)[0])
             else:
-                state['tried'] = now
+                state['clear'] = False
+            state['tried'] = 0
             write(file, state)
         if (kind, reason) != (before['kind'], before['reason']):
             log(c, {'end': now, 'seconds': now - begin, 'kind': kind, 'text': reason})
@@ -227,7 +243,7 @@ def show(c, now):
     state = remembered(Path(c['state']['directory']) / c['state']['status'])
     late = abs(now - state['passed']) > c['lateSeconds']
     print(json.dumps({'late': late, **state}))
-    return 1 if late or state['kind'] != 'fine' or state['told'] or state['owed'] else 0
+    return 1 if late or state['kind'] != 'fine' or state['told'] or state['owed'] or state['clear'] else 0
 
 
 def agent(c, file):

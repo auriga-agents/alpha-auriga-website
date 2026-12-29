@@ -109,7 +109,7 @@ class JobTest(unittest.TestCase):
 
     def test_an_alarm_is_told_once_although_every_later_pass_ends_well(self):
         self.orders(3, 'ALARM: other bytes', '2026-12-29T13:00:00Z other bytes')
-        self.assertEqual(self.run_pass(), [self.text('stopped', '2026-12-29T13:00:00Z other bytes')])
+        self.assertEqual(self.run_pass(), [self.text('stopped', '2026-12-29T13:00:00Z other bytes\nALARM: other bytes')])
         self.orders(0, 'Stopped: other bytes')
         for _ in range(3):
             self.assertEqual(self.run_pass(), [])
@@ -296,8 +296,61 @@ class JobTest(unittest.TestCase):
         (self.dir / 'mute').touch()
         self.assertEqual(self.run_pass(20), [self.text('fine')])
         (self.dir / 'mute').unlink()
+        self.orders(1, 'y')
+        self.assertEqual(self.run_pass(20), [])  # it fails again, and not yet long enough for a message
         self.stop.write_text('new')
-        self.assertEqual([self.run_pass(20), self.run_pass(20)], [[self.text('stopped', 'new')], []])
+        self.assertEqual([self.run_pass(20), self.run_pass(20)], [[self.text('stopped', 'new\ny')], []])
+
+    def test_no_owed_message_is_lost_to_another_one(self):
+        (self.dir / 'mute').touch()
+        self.orders(3, 'ALARM: something was sent')
+        self.run_pass()
+        self.orders(1, 'Refused: x')
+        self.run_pass(20)
+        self.orders(9, 'y')
+        self.run_pass()
+        self.orders()
+        (self.dir / 'mute').unlink()
+        self.assertEqual([self.run_pass(20) for _ in range(5)], [[self.text('stopped', 'ALARM: something was sent')], [self.text('refused', 'Refused: x')],
+                                                                 [self.text('broken', 'Exit code 9. y')], [self.text('fine')], []])
+
+    def test_an_all_clear_without_an_answer_makes_no_later_trouble_silent(self):
+        self.orders(1, 'x')
+        self.assertEqual([len(self.run_pass()), len(self.run_pass(20))], [0, 1])
+        self.orders()
+        self.run_pass()
+        (self.dir / 'mute').touch()  # it is sent, and the answer says no
+        self.assertEqual(self.run_pass(20), [self.text('fine')])
+        (self.dir / 'mute').unlink()
+        self.assertEqual(self.show(1), 1)
+        self.orders(1, 'x')
+        self.assertEqual([self.run_pass(), self.run_pass(20)], [[], [self.text('refused', 'x')]])
+        self.assertEqual(self.state['clear'], False)
+
+    def test_a_short_trouble_does_not_cancel_the_all_clear(self):
+        self.orders(9)
+        self.run_pass()
+        self.orders()
+        self.run_pass()
+        (self.dir / 'mute').touch()
+        self.run_pass(20)
+        (self.dir / 'mute').unlink()
+        self.orders(1)
+        self.assertEqual(self.run_pass(20), [])
+        self.orders()
+        self.assertEqual([self.run_pass(), self.run_pass(20), self.run_pass(20)], [[], [self.text('fine')], []])
+
+    def test_an_owed_message_comes_before_the_all_clear(self):
+        self.orders(9, 'x')
+        self.run_pass()
+        self.orders()
+        (self.dir / 'mute').touch()
+        self.stop.write_text('y')
+        self.run_pass()
+        self.stop.unlink()
+        (self.dir / 'mute').unlink()
+        self.run_pass()
+        self.assertEqual([self.run_pass(20), self.run_pass(20), self.run_pass(20)], [[self.text('stopped', 'y')], [self.text('fine')], []])
 
     def test_a_sender_that_is_missing_or_hangs_does_not_end_the_pass(self):
         self.stop.write_text('x')
@@ -363,7 +416,7 @@ class JobTest(unittest.TestCase):
         self.assertEqual([len(self.run_pass()), len(self.run_pass(20))], [1, 0])
 
     def test_the_stop_file_is_a_name(self):
-        for name in ('/tmp/STOP', '../STOP', 'a/STOP', '', '.'):
+        for name in ('/tmp/STOP', '../STOP', 'a/STOP', '', '.', 'a' * 400, 'a\0b'):
             with self.subTest(name=name):
                 (self.dir / 'copy/configuration/publisher.json').write_text(json.dumps({'state': {'stop': name}}))
                 self.data['copy']['digest'] = job.digest(self.data['copy'])
@@ -387,9 +440,14 @@ class JobTest(unittest.TestCase):
     def test_a_log_that_cannot_be_written_holds_no_message_back(self):
         (self.dir / 'job/passes.jsonl').mkdir(parents=True)
         self.stop.write_text('x')
-        with self.assertRaises(IsADirectoryError):
+        with self.assertRaisesRegex(settings.ConfigurationError, 'Not a plain file'):
             self.run_pass()
         self.assertEqual(len(self.sent()), 1)
+        (self.dir / 'job/passes.jsonl').rmdir()
+        os.mkfifo(self.dir / 'job/passes.jsonl')
+        self.stop.unlink()
+        with self.assertRaisesRegex(settings.ConfigurationError, 'Not a plain file'):
+            self.run_pass()
 
     def test_alarms_without_a_stop_file_are_one_matter(self):
         told = []
@@ -425,8 +483,9 @@ class JobTest(unittest.TestCase):
     def test_a_reason_is_text_and_has_an_end(self):
         self.orders(9, '{reason} {text} %s' + 'ü' * 3000)
         sent, = self.run_pass()
-        self.assertLess(len(sent), self.data['reasonLength'] + 300)
-        self.assertTrue(sent.endswith('ü'))
+        self.assertEqual(sent, self.text('broken', 'Exit code 9. ' + 'ü' * self.data['reasonLength']))
+        self.orders(75, 'x {text} {reason}')
+        self.assertEqual(self.run_pass(30), [self.text('busy', 'x {text} {reason}')])
 
     def test_the_log_has_an_end(self):
         self.data['state']['logBytes'] = 200
@@ -498,6 +557,8 @@ class JobTest(unittest.TestCase):
         wrong('does not cover tools/publisher_job', lambda d: d['copy'].update(parts=['sitepub', 'configuration']))
         wrong('does not cover tools/settings', lambda d: d['copy'].update(parts=['sitepub', 'configuration', 'tools/publisher_job.py']))
         wrong('one name to two files', lambda d: d['state'].update(log='status.json'))
+        wrong('one name to two files', lambda d: d['state'].update(log='STATUS.json'))
+        wrong('Unexpected value: configuration.state.log', lambda d: d['state'].update(log='pässe.jsonl'))
         wrong('Unexpected value: configuration.agent.processType', lambda d: d['agent'].update(processType='Background'))
         wrong('Unexpected value: configuration.texts.stopped', lambda d: d['texts'].update(stopped='x'))
 
