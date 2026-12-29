@@ -131,7 +131,7 @@ Right: `"$PROGRAMS/sitepub"` shows `adopt` in its usage. **Way back,** also afte
 mv "$PROGRAMS" "$NEXT" && mv "$PROGRAMS.before" "$PROGRAMS"
 ```
 
-The old programs read the journal with the new lines and do not look at the states. After a release with them, the new ones need `adopt` again.
+The old programs read the journal with the new lines without a complaint, and do not look at the states. **But after step 7 they must not write into this journal any more:** each new line carries a check of its bytes, theirs have none, and the new programs call a line without it behind a new one damaged. So if you go back after step 7 and publish or roll back with the old programs, the new ones need `sitepub resolve --live DEPLOY --mend-journal` the next time, `times.unclearWait` after the last line of the old ones. A look with them (`plan`, `check`) writes nothing.
 
 ### 7. Take over the live deploy (local)
 
@@ -141,7 +141,7 @@ Look at the site first: this is your word that it is good.
 sitepub adopt --live DEPLOY
 ```
 
-Right: one line for each of the four functions, `version` with the package `a432303b…`, then `Accepted: DEPLOY`. It writes `good/DEPLOY.DIGEST.json` (`DIGEST` is the SHA-256 of its content), four packages and one line in the journal, and sends nothing. **Way back:** step 6; the state may stay, nobody else reads it. **From here on there is no rollback behind this deploy,** because nobody kept a state of the one before. If the live site had a mistake, the way would be a corrected release. If it answers that the deploy is from before `site.oldestDeploy`, stop: then the wrong site is live.
+Right: one line for each of the four functions, `version` with the package `a432303b…`, then `Accepted: DEPLOY`. **From this line on, the old programs must not write into this journal,** see the way back in step 6. It writes `good/DEPLOY.DIGEST.json` (`DIGEST` is the SHA-256 of its content), four packages and one line in the journal, and sends nothing. **Way back:** step 6; the state may stay, nobody else reads it. **From here on there is no rollback behind this deploy,** because nobody kept a state of the one before. If the live site had a mistake, the way would be a corrected release. If it answers that the deploy is from before `site.oldestDeploy`, stop: then the wrong site is live.
 
 ### 8. Check (reads)
 

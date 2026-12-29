@@ -1165,12 +1165,16 @@ func TestOldProgram(t *testing.T) {
 	old(0, "Live again: "+first, "rollback")
 	w.lift()
 	w.expect(1, "lines 6, 7 of the journal are damaged", general...)
-	w.set("times", "unclearWait", "0s")
-	w.expect(0, "Accepted: "+first, "resolve", "--live", first, "--mend-journal")
-	w.expect(0, "Fingerprint", general...)
-	if w.netlify.live != first || own == first {
-		t.Errorf("live: %s", w.netlify.live)
+	old(0, "Live: ", watchArgs...) // it does not mind, and nobody has kept a state of this one
+	if w.netlify.live == own {
+		t.Error("nothing new is live")
 	}
+	w.expect(1, "of the journal are damaged", general...)
+	w.set("times", "unclearWait", "0s")
+	w.expect(0, "Accepted: "+w.netlify.live, "resolve", "--live", w.netlify.live, "--mend-journal")
+	w.expect(0, "Fingerprint", general...)
+	w.sound("after the old program")
+	w.netlify.live = first
 	// The other direction: the old program publishes, and nobody has kept a state.
 	check(os.Remove(w.state(settings.State.Journal)))
 	check(os.RemoveAll(w.state("good")))

@@ -1107,6 +1107,26 @@ func TestReleaseWithoutItsFiles(t *testing.T) {
 	})
 }
 
+// Both programs write that a live release has none of its files any more.
+func TestAcceptedWithoutItsFiles(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("taken away")
+		w.commit(finished())
+		o.mustRun(pageTool, watchArgs...)
+		own := w.netlify.live
+		for file := range w.lastState().Files {
+			delete(w.netlify.deploys[own].Files, file)
+		}
+		o.mustRun(tool, "resolve", "--live", own, "--as-served")
+		if last := w.lastState(); last.Tool != tool || last.Files == nil || len(last.Files) > 0 {
+			t.Errorf("journal %+v", last)
+		}
+		w.expect(0, "0 files are correct", "check")
+		w.expect(3, "nothing is published by itself", watchArgs...)
+	})
+}
+
 // The same with rendered reports that are all live. watch goes on as always, but the sources of such a release are no proof:
 // the next new report is one for a person, and then the sources are on record again.
 func TestSourcesOfAnUnknownRelease(t *testing.T) {
