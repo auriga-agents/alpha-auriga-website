@@ -30,6 +30,14 @@ class Refusal(Exception):
     pass
 
 
+class OtherFunction(Refusal):
+    """A function of a deploy is not an approved one, or not with these settings."""
+
+    def __init__(self, name, reason):
+        super().__init__(reason)
+        self.name = name
+
+
 class TooOld(Refusal):
     """The deploy is from before site.oldestDeploy."""
 
@@ -122,7 +130,7 @@ def matching(name, entries, listed):
             return f
         if 'd' not in differ:
             reason = 'its settings are not the approved ones: ' + ', '.join(differ)
-    raise Refusal(f'function {name}: {reason}; review required')
+    raise OtherFunction(name, f'function {name}: {reason}; review required')
 
 
 def moment(text):
@@ -217,7 +225,7 @@ class Known:
     def __init__(self, config, schema, host, entries, changes, despite):
         self.config, self.names, self.functions, self.host = config, config['state'], config['functions'], host
         self.entry = schema['properties']['functions']['properties']['approved']['additionalProperties']['items']
-        self.entries, self.changes, self.despite = entries, changes, despite
+        self.entries, self.changes, self.despite = entries, changes, tuple(despite)  # the functions of --back-despite
         self.unplanned = None  # a deploy that a person takes as it is served
         self.lines, self.kept, self.pending, self.wrong = {}, {}, {}, []
         for entry in entries:
@@ -436,15 +444,24 @@ class Known:
         """Rules 1 and 2: approved with its settings, or in `removed` with its time over."""
         return any(same(f, approved) for approved in self.functions['approved'].get(name) or ()) or self.is_removed(name, f) and not self.guarded(name)
 
-    def check_guarded(self, states, functions):
-        """Rule 4: until keepUntil of any of these states, the function stays, with its schedule and at least this time."""
+    def unguarded(self, states, functions):
+        """Each function for which rule 4 does not hold, with the reason."""
         for state in states:
             for name in sorted(state['functions']):
                 old, f = state['functions'][name], functions.get(name)
-                if coming(old):
-                    require(f, f'function {name} may not disappear before {old["keepUntil"]}')
-                    require(f['schedule'] == old['schedule'], f'the schedule of function {name} may not change before {old["keepUntil"]}')
-                    require(f['keepUntil'] and moment(f['keepUntil']) >= moment(old['keepUntil']), f'keepUntil of function {name} may not end before {old["keepUntil"]}')
+                if not coming(old):
+                    continue
+                if not f:
+                    yield name, f'function {name} may not disappear before {old["keepUntil"]}'
+                elif f['schedule'] != old['schedule']:
+                    yield name, f'the schedule of function {name} may not change before {old["keepUntil"]}'
+                elif not f['keepUntil'] or moment(f['keepUntil']) < moment(old['keepUntil']):
+                    yield name, f'keepUntil of function {name} may not end before {old["keepUntil"]}'
+
+    def check_guarded(self, states, functions):
+        """Rule 4: until keepUntil of any of these states, the function stays, with its schedule and at least this time."""
+        for _name, reason in self.unguarded(states, functions):
+            raise Refusal(reason)
 
     def check_clock(self):
         """With a clock that went back, a time that is over would be still to come, or the reverse."""
@@ -476,14 +493,48 @@ class Known:
                         file = lower.get(address + ending)
                         require(not file, f'the route {route} of function {name} hides the file {file}')
 
-    def check_functions(self, functions):
-        """Rules 1, 2, 4 and 7 for functions that are sent again or come back. Returns whether --back-despite was needed."""
+    def check_functions(self, functions, running):
+        """Rules 1, 2, 4 and 7 for functions that are sent again or come back. Returns whether --back-despite was needed.
+
+        running has the functions that are live before a way back; it is None for a release.
+        """
         self.check_limits(functions)
         self.check_guarded(self.states(), functions)
-        refused = [name for name in sorted(functions) if not self.allows(name, functions[name])]
-        for name in refused:
-            require(name == self.despite, f'function {name} is not approved any more')
-        return bool(refused)
+        needed = False
+        for name in sorted(functions):
+            removed = self.is_removed(name, functions[name])
+            if not self.allows(name, functions[name]) or removed and running is not None and name not in running:
+                require(name in self.despite, f'function {name} stands in removed and does not run now; --back-despite {name} brings it back' if removed else
+                        f'function {name} is not approved any more')
+                needed = True
+        return needed
+
+    def breaks(self, functions):
+        """The functions of a live deploy that a person has to excuse: not approved any more, or not as a kept state wants them until a time."""
+        early = {name for name, _reason in self.unguarded(self.kept.values(), functions)}
+        return [name for name in self.despite if name in early or name in functions and not self.allows(name, functions[name])]
+
+    def changes_back(self, live, back):
+        """In words: what the site gets when a kept deploy takes the place of the live one. None: nobody knows what is live."""
+        if live is None:
+            return [f'Nobody knows what the live deploy has. Afterwards these functions run: {", ".join(sorted(back["functions"]))}']
+        old, new = live['files'], back['files']
+        lines = [f'This rollback changes: {sum(old[file] != new[file] for file in old.keys() & new.keys())} other files, '
+                 f'{len(new.keys() - old.keys())} come back, {len(old.keys() - new.keys())} go']
+        old, new = live['functions'], back['functions']
+        for name in sorted(old.keys() | new.keys()):
+            if name not in new:
+                lines.append(f'Function {name} goes')
+                continue
+            f, before = new[name], old.get(name)
+            if before and same(before, f):
+                continue
+            what = 'comes back with package ' + f['package'] if not before else 'gets other settings' if before['package'] == f['package'] else 'gets package ' + f['package']
+            at = next((i for i, approved in enumerate(self.functions['approved'].get(name) or ()) if same(f, approved)), None)
+            if at is None:
+                what += ', which stands in removed' if self.is_removed(name, f) else ', which is not approved any more'
+            lines.append(f'Function {name} {what}' + (', an older entry' if at else ''))
+        return lines if len(lines) > 1 else [*lines, 'No function changes']
 
     def listed(self, info, deploy):
         """The functions of a finished deploy, as approved entries. Rule 8: the live ones are exactly what was sent last."""
@@ -501,10 +552,12 @@ class Known:
             require(listed.get('rg') in (None, '', site['region']) and listed.get('m') in (None, self.functions['memory']),
                     f'function {name} has its own region or memory; review required')
             old = last and last['functions'].get(name)
-            leaving = [f for state in self.states() if (f := state['functions'].get(name)) and (name == self.despite or self.is_removed(name, f) and not self.guarded(name))]
+            leaving = [f for state in self.states() if (f := state['functions'].get(name)) and (name in self.despite or self.is_removed(name, f) and not self.guarded(name))]
             entries = [*(self.functions['approved'].get(name) or ()), *leaving]
-            require(entries or not old or not self.is_removed(name, old), f'function {name} stands in removed, but its keepUntil is not over')
-            require(entries and name not in found, f'unexpected function {name}')
+            if old and not entries and self.is_removed(name, old):
+                raise OtherFunction(name, f'function {name} stands in removed, but its keepUntil is not over')
+            if not entries or name in found:
+                raise OtherFunction(name, f'unexpected function {name}')
             f = matching(name, entries, {**listed, 'schedule': crons.get(name)})
             if last:  # the state also knows keepUntil and probe
                 require(old and same(old, f), f'function {name} is not the one that was sent last; review required')
@@ -532,19 +585,19 @@ class Known:
         """The rules for a release, which sends the live functions again. The live deploy has the same ones, so it is a way back."""
         self.check_clock()
         self.check_routes(files, functions)
-        self.check_functions(functions)
+        self.check_functions(functions, None)
 
-    def check_way_back(self, deploy):
-        """The rules for a deploy that comes back, on its kept state. Rule 8 is a part of reading it."""
+    def check_way_back(self, deploy, running):
+        """The rules for a deploy that comes back, on its kept state. Rule 8 is a part of reading it. running has the live functions."""
         self.sound()
         self.check_clock()
         require(deploy in self.kept, f'no kept state of deploy {deploy}, so there is no way back to it')
         functions = self.kept[deploy]['functions']
         try:
-            needed = self.check_functions(functions)
+            needed = self.check_functions(functions, running)
         except Refusal as error:
             raise Refusal(f'no way back to {deploy}: {error}') from None
-        require(needed or not self.despite, f'--back-despite {self.despite} lifts nothing')
+        require(needed or not self.despite, f'--back-despite {",".join(self.despite)} lifts nothing')
         self.packages(functions)
 
     # The life of a state
@@ -586,7 +639,8 @@ class Known:
         require(as_served or not differs, f'{deploy} is not the one that was released: {difference}; use rollback, or {hint}')
         old = planned['functions'] if planned else {}
         state['functions'] = {name: old[name] if name in old and same(old[name], f) else f for name, f in functions.items()}
-        self.check_guarded(self.kept.values(), state['functions'])
+        for name, reason in self.unguarded(self.kept.values(), state['functions']):
+            require(name in self.despite, f'{reason}; if the site is good all the same: resolve --live {deploy} --back-despite {name}')
         # The deploy is live, with or without the package. But the next release needs it.
         for name in sorted(state['functions']):
             try:

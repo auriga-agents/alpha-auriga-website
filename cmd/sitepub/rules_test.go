@@ -148,7 +148,7 @@ func TestFunctionsApart(t *testing.T) {
 	for _, args := range [][]string{
 		{"plan", "--functions", "--page", "en/about.qmd"}, {"plan", "--functions", "--scope", "mip"}, {"plan", "--functions", "--commit", commit},
 		{"publish", "--functions", "--confirm", none, "--page", "en/about.qmd"}, {"draft", "--functions", "--confirm", none, "--scope", "mip"}, {"publish", "--functions"}, {"draft", "--functions"},
-		{"watch", "--scope", "mip", "--functions"}, {"watch", "--scope", "mip", "--back-despite", "cleaner"}, {"check", "--back-despite", "cleaner"}, {"resolve", "--live", first, "--back-despite", "cleaner"},
+		{"watch", "--scope", "mip", "--functions"}, {"watch", "--scope", "mip", "--back-despite", "cleaner"}, {"check", "--back-despite", "cleaner"}, {"rollback", "--back-despite", "cleaner", "--back-despite", "chat"},
 	} {
 		if code, out := w.run(args...); code != exitUsage {
 			t.Errorf("%v: code %d %s", args, code, out)

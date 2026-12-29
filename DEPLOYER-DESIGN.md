@@ -16,8 +16,9 @@ Both take the same lock and write to the same journal in the state directory tha
 1. Look at the site. If it is wrong, put a deploy with a kept state live, with `rollback` or in the interface of Netlify.
 2. Say `sitepub resolve --live DEPLOY`. If the message names `tools/deploy.py`, say it with that program.
 3. If it answers that the deploy is not the one that was released, and the site is good as it is: the same with `--as-served`.
+4. If it names a function that is not approved any more, or one that is missing before its time, and the site is good all the same: add `--back-despite FUNCTION`, once for each function that it names.
 
-It refuses only what is wrong with the live deploy itself: a function that is not approved, one that would stop before its time, or a deploy from before `site.oldestDeploy`. Then another deploy has to be live. No entry of the other program and no damaged file stops it.
+It refuses only two deploys for good: one from before `site.oldestDeploy`, and one with a function that no kept state and no entry of the configuration knows. Then another deploy has to be live. No entry of the other program and no damaged file stops it.
 
 Look at the site first, always. No command here repeats a release by itself. "TOOL" is the program that the message names; its `rollback` never takes back a release of the other one.
 
@@ -25,6 +26,8 @@ Look at the site first, always. No command here repeats a release by itself. "TO
 |---|---|---|
 | `ALARM: the release failed its check (…); DEPLOY is live again` | the release went back by itself | none for the site. Look into the cause, then remove `STOP` |
 | `ALARM: the release failed its check (…) and was not rolled back` | the new release is live, and something is wrong with it | wrong: `sitepub rollback`. Good after all: `sitepub resolve --live DEPLOY` |
+| `… is live again, but it is not as it was kept` | a rollback worked, and Netlify did not bring everything back: a file, a setting or a schedule is other, or a function answers something else | the site is good as it is: `resolve --live DEPLOY --as-served`. Otherwise put another deploy with a kept state live |
+| `… is live again, but it could not be compared` | the same rollback, and an answer was missing | start the same `rollback` again: it only looks |
 | `ALARM: no clear result of the release` | an answer was lost; the request can still have an effect for `unclearWait` | wait, then any run that may publish reads the result. Or `sitepub rollback`, if the release is live and wrong |
 | `ALARM: rollback without a clear result` | the same for a rollback | wait, then the same `rollback` again |
 | `the site is in doubt since a … of TOOL` | an earlier run ended without a good result | its release is live and wrong: `rollback` of TOOL. The site is good: `resolve --live DEPLOY` of TOOL |
@@ -33,9 +36,10 @@ Look at the site first, always. No command here repeats a release by itself. "TO
 | `no kept state of deploy DEPLOY; … use adopt` | neither program knows this deploy: somebody made it at Netlify, or the program is new here | find out who made it. Good: `sitepub adopt --live DEPLOY`. Not good: decide at Netlify first |
 | `no kept state …; use resolve`, `the kept state … is damaged` | files of the state directory are lost or changed | find out why. Then `sitepub resolve --live DEPLOY` |
 | `unexpected function`, `its package is not approved`, `its settings are not the approved ones`, `is not the one that was sent last`, `a function is missing`, `other files than its kept state` | the live site is not what we released, or the configuration has lost an entry that is live | compare with the configuration first. If nobody of us changed it, treat it as a break-in: `rollback`, and look at the account |
-| `no way back to DEPLOY: …` | the release would have no way back, or this `rollback` would break a rule | read the reason. Correct the release. `--back-despite FUNCTION` only if you accept that this function stops or comes back unapproved |
+| `no way back to DEPLOY: …` | the release would have no way back, or this `rollback` would break a rule | read the reason. Correct the release. `--back-despite FUNCTION` only if you accept that this function stops, or comes back unapproved or although it was taken away |
 | `is from before … and can have the answers of single people` | the deploy is older than the first one without these answers | nobody can lift this. Put another deploy live, at once if this one is live |
-| `may not disappear before`, `may not change before`, `may not end before` | a function is protected until a time, for example the hourly deletion of survey entries | nobody can lift this. Correct the configuration |
+| `may not disappear before`, `may not change before`, `may not end before` | a function is protected until a time, for example the hourly deletion of survey entries | no release lifts this. Correct the configuration. If the live deploy is without it already: `resolve --live DEPLOY --back-despite FUNCTION`, then bring it back with `sitepub publish --functions --back-despite FUNCTION` |
+| `Function … runs and stands in removed` | it came back with a rollback, or its removal is prepared | `sitepub plan --functions` takes it away |
 | `The journal ended in the middle of a line` | the disk was full, or the computer lost its power, while a line was written. What the line was about never began | nothing: the half line is gone |
 | `Before the next release: no approved package …` | the live deploy is accepted, but its package is on this computer no more | put the package back into the approved directory |
 | `the clock is before the last line of the journal` | the clock of this computer is wrong, or was | correct the clock |
@@ -77,7 +81,9 @@ Every deploy names all functions, with their packages and settings. So every rel
 
 **Packages** lie as `DIGEST.zip` in the approved directory of the host file (`packages`). It belongs to a person; the programs only read it, and it may not overlap `packages` in the state directory. `python3 -m tools.pack_functions` makes those in TypeScript. The ones in Go are kept from their release; nobody builds them again.
 
-**The way back is checked before a release and before every `rollback`:** the deploy that would come back must still be approved, and no protected function may stop. `--back-despite FUNCTION` lifts this for one function and one run, and the journal names it. It never lifts the time of a kept state, with one exception: a release that was itself made with it, that is live and has no good result, can be taken back by `sitepub rollback --back-despite FUNCTION`.
+**The way back is checked before a release and before every `rollback`:** the deploy that would come back must still be approved, and no protected function may stop. A function that stands in `removed` and does not run now does not come back by hand either. Only the automatic way back of a failed release brings it back, because it ran a moment ago; the plan says so in advance, and `watch` names it in each run afterwards. `--back-despite FUNCTION` lifts this for one function and one run, and the journal names it. It never lifts the time of a kept state, with two exceptions: a release that was itself made with it, that is live and has no good result, can be taken back by `sitepub rollback --back-despite FUNCTION`; and if the live deploy is without this function already, with the word of a person, a release that brings it back needs no better way back than this deploy.
+
+**Before the request, a rollback says what it changes:** how many files are other, come back or go, and each function that comes back, goes, or gets another package or other settings. **After it,** also after the automatic one, the program compares files and functions with the kept state, asks the functions, and looks whether the deploy is still live. If something differs, the rollback is `unclear`, `STOP` is set, and nothing is tidied up.
 
 ## States of the journal
 
@@ -91,7 +97,7 @@ Both programs follow this section, and `TestStates` runs both through it on one 
 | `rolled-back` | `previous` is live again | the release of `deploy` does not count any more, also if it was open or in doubt |
 | `abandoned` | the request had no effect | nothing: whatever was true before is true again |
 | `failed` | only `tools/deploy.py`: the run ended before the first request that writes | nothing, as above |
-| `unclear` | another deploy is live than expected, or the right one with a wrong list or wrong pages | in doubt |
+| `unclear` | another deploy is live than expected, or the right one with a wrong list, wrong pages or wrong answers, also after a rollback | in doubt |
 | `accepted` | a person looked at the site and named the live deploy (`resolve`, `adopt`); its state is kept | the release of this deploy is good, everything else open or in doubt of this program is closed; if the line has `also`, that of the other program too. Releases behind this deploy count as taken back |
 
 An open entry gets its result from the live deploy:
@@ -102,14 +108,15 @@ An open entry gets its result from the live deploy:
 | release | its own deploy, with the files, functions and settings of its pending state, good pages and good answers | `live` |
 | release | its own deploy, something is wrong, or the pending state is lost | `STOP`, alarm, `unclear` |
 | release without an ID | another deploy than before, which the journal does not know | it is the deploy of this release: `created`, then as above |
-| rollback | the deploy that should come back | `rolled-back` |
+| rollback | the deploy that should come back, as its kept state says, with good answers | `rolled-back` |
+| rollback | the same deploy, something is wrong | `STOP`, alarm, `unclear`; an open release that it took away becomes `unclear`, too |
 | any | another deploy | `STOP`, alarm, `unclear` |
 
 `sitepub` reads this itself at the start of `publish`, `watch --publish` and `rollback`. `tools/deploy.py` reads it for its own open rollback at the start of `rollback`. Its open release is closed by a person: with `resolve` if the site is good, or with `rollback` if that release is live and wrong. The rules for both:
 
 1. **No request while the result of the last one is not clear**, also not from the other program.
 2. **An `unclear` entry blocks until a person closes it.** It does not matter which program wrote it, whether it is a release or a rollback, and which deploy it names or is live now. `plan`, `publish`, `watch` and `check` of `sitepub` and `draft` and `publish` of `tools/deploy.py` refuse, also without `STOP` and with `--despite-stop`. `watch` raises an alarm. The entry is closed by `resolve` of the program that wrote it, or by a rollback that takes this release back.
-3. **There is always a way out.** `rollback` of the program that made the live deploy takes it back, also if the entry of this deploy is open or unclear. It never goes on to an older release by itself: `sitepub rollback` refuses while an own entry is unclear and another deploy than the one of this entry is live. To take back that older release, use `resolve --live DEPLOY` and then `rollback`, two steps that a person names. `rollback` of `tools/deploy.py` always names both deploys (`--expect`, `--to`), so it needs no such rule. An open rollback is closed by its own program: `sitepub` reads the result in its next run that may publish, `tools/deploy.py` when the same `rollback` is started again. `resolve --live DEPLOY` accepts the live deploy: a person names the deploy after looking at the site, and it must really be live. It sends nothing to Netlify, and `watch` never uses it. The deploy must be the one that was released, or the person adds `--as-served`; rule 4 of the functions always holds (`keepUntil`). If a wrong deploy cannot be taken back, because Netlify does not keep the one before it or because that one belongs to the other program, accept it and publish a corrected release. If a deploy is live that neither program made, decide about it in the interface of Netlify first. Then use `resolve` if an entry is open or unclear, otherwise `sitepub adopt`.
+3. **There is always a way out.** `rollback` of the program that made the live deploy takes it back, also if the entry of this deploy is open or unclear. It never goes on to an older release by itself: `sitepub rollback` refuses while an own entry is unclear and another deploy than the one of this entry is live. To take back that older release, use `resolve --live DEPLOY` and then `rollback`, two steps that a person names. `rollback` of `tools/deploy.py` always names both deploys (`--expect`, `--to`), so it needs no such rule. An open rollback is closed by its own program: `sitepub` reads the result in its next run that may publish, `tools/deploy.py` when the same `rollback` is started again. `resolve --live DEPLOY` accepts the live deploy: a person names the deploy after looking at the site, and it must really be live. It sends nothing to Netlify, and `watch` never uses it. The deploy must be the one that was released, or the person adds `--as-served`. The rules of the functions hold, also the time of a kept state (`keepUntil`), or the person names the function with `--back-despite`; the state with this time stays, and every plan names the function until it is back. If a wrong deploy cannot be taken back, because Netlify does not keep the one before it or because that one belongs to the other program, accept it and publish a corrected release. If a deploy is live that neither program made, decide about it in the interface of Netlify first. Then use `resolve` if an entry is open or unclear, otherwise `sitepub adopt`.
 
 After the first request that writes, every error leaves the entry of a release or rollback open and sets `STOP`, also Ctrl-C. A crash leaves the open entry. Remove `STOP` after looking into the cause.
 
@@ -158,7 +165,7 @@ sitepub draft    (as plan) --confirm FINGERPRINT  # only the draft; nothing goes
 sitepub publish  --functions --confirm FINGERPRINT
 sitepub check    [--all]
 sitepub rollback
-sitepub resolve  --live DEPLOY [--as-served]
+sitepub resolve  --live DEPLOY [--as-served] [--back-despite FUNCTION ...]
 sitepub adopt    --live DEPLOY
 sitepub watch    --scope NAME [--publish]
 ```
@@ -170,7 +177,7 @@ sitepub watch    --scope NAME [--publish]
 - `rollback` restores the deploy that the last release of this program replaced, only if that release is live. It also takes back a release without a clear result, if that one is live; if another one is live then, it refuses and names `resolve`. `STOP` and the journal entry are on the disk before the request. If another deploy is live, it names the tool that made it. It also stops `watch`.
 - `resolve` closes what is open or in doubt with the word of a person, see **States of the journal**. It always compares what is served with the plan or the kept state, checks the clock and the times of the functions, and names a package that is missing. With `--as-served` it accepts a live deploy that is other than planned: the kept state is made from what is served, and the journal says in words what is other. If the live deploy has a kept state, it also closes an entry of the other program; the line names both. Releases behind the accepted deploy count as taken back. It is also the way out when a kept state is lost or damaged. If it takes away an older damaged state, the times in it do not protect a function any more; it says which one.
 - `adopt` writes the first kept state of a live deploy that neither program knows. It sends nothing.
-- `plan`, `draft`, `publish` and `rollback` take `--back-despite FUNCTION`, see **Functions**.
+- `plan`, `draft`, `publish` and `rollback` take `--back-despite FUNCTION`, see **Functions**. `resolve` takes it, too, also for several functions: a name that was not needed is no reason to refuse, and it says so.
 - `watch` is one pass of the automatic path. It fetches the branch of the scope and first checks every release that touched the scope: its commit must still be in that branch, and its files must still be live. A live deploy without a kept state, functions that are not the approved ones, and every rule of the functions that refuses are an alarm. Then it compares the branch with the last published state and only shows the plan. With `--publish` it publishes. No job is installed by this repository.
 
 If the public read-back fails, the program restores the replaced deploy, only if its own is live, and raises an alarm. After any failure behind the first request for production it creates the file `STOP`; `watch` also after a failed draft. As long as `STOP` exists in the state directory, `watch` does nothing; a run that is already making its draft does not go live. A person can create the file at any time, and removes it after looking into the cause. The alarm and every stopped pass name the file.

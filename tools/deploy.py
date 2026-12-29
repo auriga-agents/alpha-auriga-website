@@ -62,6 +62,14 @@ def file_digest(data):
     return hashlib.sha1(data, usedforsecurity=False).hexdigest()
 
 
+class NoAnswer(Refusal):
+    """Netlify did not answer as it should. This says nothing about a deploy."""
+
+
+class NotAsKept(Refusal):
+    """A deploy is live again and not as it was kept, so its rollback is in doubt."""
+
+
 class Netlify:
     def __init__(self, mode, secret):
         self.mode = mode
@@ -102,7 +110,8 @@ class Netlify:
         try:
             conn.request(method, service.path + path, body=body, headers=headers)
             response = conn.getresponse()
-            require(200 <= response.status < 300, f'Netlify {method} HTTP {response.status}')
+            if not 200 <= response.status < 300:
+                raise NoAnswer(f'Netlify {method} HTTP {response.status}')
             data = response.read()
             return json.loads(data) if method != 'PUT' else None
         finally:
@@ -216,7 +225,7 @@ def host_file(path):
     return host
 
 
-def knowledge(host, despite=None):
+def knowledge(host, despite=()):
     """What this computer knows now: the kept states and the journal."""
     entries = journal(Path(host['state']))
     return kept.Known(SETTINGS, SCHEMA, host, entries, operations(entries), despite)
@@ -312,6 +321,9 @@ def recorded(state, action, **fields):
     entry.note('started')
     try:
         yield entry
+    except NotAsKept as error:
+        doubt_back(state, entry.fields, error)
+        raise
     except BaseException:
         if action == 'draft' or not entry.sent:  # the live site is as it was
             entry.note('failed')
@@ -459,8 +471,48 @@ def wait_for_effect(entry):
     require(age >= wait('unclearWait'), 'The last request can still have an effect; try again later')
 
 
-def settle_rollback(state, live):
+def running(api, known, deploy):
+    """What a deploy has: as the service shows it, or else as it was planned. None: nobody knows."""
+    try:
+        files, functions = served(api, deploy, known)
+        return {'files': files, 'functions': functions}
+    except (Refusal, OSError, http.client.HTTPException, LookupError, ValueError, TypeError):
+        planned = [known.pending[entry['fingerprint']] for entry in known.changes if entry.get('deploy') == deploy and entry.get('fingerprint') in known.pending]
+        return known.kept.get(deploy) or (planned[-1] if planned else None)
+
+
+def look_back(api, known, deploy):
+    """Compare a deploy that a rollback has put live with its kept state, and ask its functions.
+
+    Nobody knows whether Netlify brings everything back. Another error than NotAsKept says nothing about the deploy.
+    """
+    try:
+        functions = served(api, deploy, known)[1]
+        verify(SETTINGS['service']['publicAddress'], functions)
+    except NoAnswer:
+        raise
+    except Refusal as error:
+        raise NotAsKept(f'{deploy} is live again, but it is not as it was kept: {error}') from None
+    require(published(api) == deploy, 'Production moved after the rollback')
+
+
+def doubt_back(state, back, reason):
+    """Close a rollback whose deploy is live and not as it was kept: a person has to look.
+
+    The release that it took away was live, so nothing of it is still to come.
+    """
+    own = SETTINGS['state']['overlayTool']
+    stop(state, f'{own}: {reason}')
+    for entry in operations(journal(state)):
+        if entry['tool'] == own and entry['action'] == 'publish' and entry.get('deploy') == back['deploy'] and entry['state'] in OPEN:
+            fields = {field: value for field, value in entry.items() if field not in ('time', 'tool', 'action', 'state')}
+            note(state, 'publish', 'unclear', **{**fields, 'note': 'it was live, and a rollback took it away'})
+    note(state, 'rollback', 'unclear', **{**back, 'note': f'not as it was kept: {reason}'})
+
+
+def settle_rollback(api, host, live):
     """Close an own open rollback by the table. True says that it worked, so there is nothing left to do."""
+    state = Path(host['state'])
     entry = open_entry(journal(state), SETTINGS['state']['overlayTool'])
     if not entry or entry['action'] != 'rollback':
         return False
@@ -470,12 +522,18 @@ def settle_rollback(state, live):
     if result == 'unclear':
         stop(state, f'{entry["tool"]}: {live} is live after a rollback without a clear result')
     despite = {'despite': entry['despite']} if entry.get('despite') else {}
+    if result == 'rolled-back':
+        try:  # the person of that run allowed the function
+            look_back(api, knowledge(host, entry.get('despite', '').split(',') if despite else ()), live)
+        except NotAsKept as error:
+            doubt_back(state, {'deploy': entry['deploy'], 'previous': entry['previous'], **despite}, error)
+            raise
     note(state, 'rollback', result, deploy=entry['deploy'], previous=entry['previous'], **despite, note=f'found {live} live')
     require(result != 'unclear', f'The last rollback has no good result: {live} is live; look at the site, then run resolve')
     return result == 'rolled-back'
 
 
-def resolve(api, host, live, named, as_served):
+def resolve(api, host, live, named, as_served, despite):
     """Close what is open or in doubt with the word of a person, who names the live deploy after looking at the site.
 
     It is the way out that always works, so it refuses only what is wrong with the live deploy itself. The live deploy has a
@@ -486,17 +544,17 @@ def resolve(api, host, live, named, as_served):
     state, names = Path(host['state']), SETTINGS['state']
     own, other, entries = names['overlayTool'], names['pageTool'], journal(state)
     mine, theirs = (open_entry(entries, tool) or doubtful(entries, tool) for tool in (own, other))
-    known = knowledge(host)
+    known = knowledge(host, despite)
     # Without a kept state only the program that made the release knows what the live deploy should be.
     closes = bool(theirs and live in known.kept)
     if not mine and not closes:
         require(not theirs, f'The site is in doubt since a {theirs and theirs["action"]} of {theirs and theirs["tool"]}; resolve it there')
-        raise Refusal('Nothing is open or in doubt')
+        require(as_served or despite, 'Nothing is open or in doubt')
     for entry in (mine, theirs if closes else None):
         if entry and entry['state'] in OPEN and live == entry.get('deploy' if entry['action'] == 'rollback' else 'previous'):
             wait_for_effect(entry)
     claim(state, live)
-    known = knowledge(host)
+    known = knowledge(host, despite)
     last = known.kept.get(live)
     if as_served:
         known.unplanned = live  # otherwise reading it would refuse the difference
@@ -506,9 +564,18 @@ def resolve(api, host, live, named, as_served):
     except kept.TooOld:  # no option helps
         raise
     except Refusal as error:
+        name = getattr(error, 'name', None)
+        if name not in despite and any(name in one['functions'] and not known.allows(name, one['functions'][name]) for one in known.states()):
+            raise Refusal(f'{error}; if function {name} may stay although it is not approved any more: resolve --live {live} --back-despite {name}') from None
         raise Refusal(f'{error}; {hint}' if last and not as_served else str(error)) from None
     accepted, difference = known.accept(own, live, files, functions, last, as_served, hint)
     text, fields = 'a person looked at the site and accepted this deploy', {}
+    needed = known.breaks(accepted['functions'])
+    for name in despite:
+        if name not in needed:
+            print(f'--back-despite {name} was not needed', file=sys.stderr)
+    if needed:
+        text, fields['despite'] = f'{text} despite the rules for {", ".join(needed)}', ','.join(needed)
     if closes:
         text, fields['also'] = f'{text}; it also closes the {theirs["action"]} of {other}', other
     if difference:
@@ -1269,8 +1336,8 @@ def check_target(target, expected):
     require(re.fullmatch('[a-f0-9]{24}', target) and target != expected, 'Invalid rollback target')
 
 
-def rollback(api, target, expected, entry=None):
-    """Restore an earlier production deploy, only if the expected deploy is live now."""
+def rollback(api, known, target, expected, entry=None):
+    """Restore an earlier production deploy, only if the expected deploy is live now, and compare it with its kept state."""
     check_target(target, expected)
     require(published(api) == expected, 'Another deploy is live; stop')
     info = api.request('/deploys/' + target)
@@ -1282,6 +1349,7 @@ def rollback(api, target, expected, entry=None):
         (entry or Entry()).sending()
         api.request(f'/sites/{SITE}/deploys/{target}/restore', 'POST')
         wait_for_publication(api, target, expected)
+        look_back(api, known, target)
     return {'deploy': target, 'replaced': expected, 'status': 'rolled back'}
 
 
@@ -1306,6 +1374,8 @@ def parse_args(argv=None):
     accept = modes.add_parser('resolve', allow_abbrev=False, help='accept the live deploy after a person has looked at the site')
     accept.add_argument('--live', required=True, metavar='DEPLOY', help='the live deploy')
     accept.add_argument('--as-served', action='store_true', help='also if it is not what was planned; the site is good as it is')
+    accept.add_argument('--back-despite', metavar='FUNCTION', action='append', default=[],
+                        help='this function may be live although it is not approved any more, or missing before its time; can be repeated')
     accept.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
     for name in ('draft', 'publish', 'rollback'):
         modes.choices[name].add_argument('--despite-stop', action='store_true', help='a person has looked into the cause of the stop file')
@@ -1321,9 +1391,9 @@ def change(api, args, host):
     """Run a command that changes the site. The caller holds the site lock."""
     state, live = Path(host['state']), published(api)
     if args.mode == 'resolve':
-        return resolve(api, host, live, args.live, args.as_served)
+        return resolve(api, host, live, args.live, args.as_served, args.back_despite)
     if args.mode == 'rollback':
-        if settle_rollback(state, live):
+        if settle_rollback(api, host, live):
             tidy(host, live)
             return {'deploy': live, 'status': 'the earlier rollback worked; nothing was sent now'}
         claim(state, live)
@@ -1352,13 +1422,15 @@ def take_back(api, args, host, live):
     check_target(args.to, args.expect)
     check_owner(state, args.expect, args.to)
     require(live == args.expect, 'Another deploy is live; stop')
-    known = knowledge(host, args.back_despite)
-    known.check_way_back(args.to)
+    known = knowledge(host, [args.back_despite] if args.back_despite else ())
+    now = running(api, known, live)
+    known.check_way_back(args.to, now['functions'] if now else {})
     served(api, args.to, known)
     api.back = args.to
     despite = {'despite': args.back_despite} if args.back_despite else {}
+    print(*known.changes_back(now, known.kept[args.to]), sep='\n', file=sys.stderr)
     with recorded(state, 'rollback', deploy=args.expect, previous=args.to, **despite) as entry:
-        result = rollback(api, args.to, args.expect, entry)
+        result = rollback(api, known, args.to, args.expect, entry)
     tidy(host, args.to)
     return result
 

@@ -127,7 +127,7 @@ func (a *app) plan(s selection) (*plan, error) {
 	}
 	p := &planner{config: a.config, repo: repo, journal: journal, live: live, commit: commit, files: map[string][]byte{},
 		sources: map[string]string{}, landings: map[*scope]bool{}, bindings: map[string]string{}}
-	result := &plan{Site: a.config.Site.ID, Commit: commit, Shell: shell, Scope: s.scope, Pages: s.pages, Previous: previous, Despite: a.despite}
+	result := &plan{Site: a.config.Site.ID, Commit: commit, Shell: shell, Scope: s.scope, Pages: s.pages, Previous: previous, Despite: a.excused()}
 	scope := a.config.Scopes[s.scope]
 	switch {
 	case scope != nil && len(s.pages) == 0:

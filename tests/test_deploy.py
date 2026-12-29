@@ -71,7 +71,7 @@ class Computer:
 
     def known(self, files, deploy=DEPLOY, functions=LIVE):
         """What the program knows when only this state is kept, without the disk."""
-        known = kept.Known(d.SETTINGS, d.SCHEMA, self.host, [], [], None)
+        known = kept.Known(d.SETTINGS, d.SCHEMA, self.host, [], [], ())
         known.kept[deploy] = known.new('sitepub', '', files, functions) | {'deploy': deploy}
         return known
 
@@ -507,7 +507,7 @@ class PlanTest(unittest.TestCase):
         server.live = NEW
         out = io.StringIO()
         with patch.object(d, 'wait_for_publication', side_effect=OSError()), redirect_stderr(out), self.assertRaises(OSError):
-            d.rollback(server, DEPLOY, NEW)
+            d.rollback(server, self.known(), DEPLOY, NEW)
         self.assertIn('Published deploy now: '+DEPLOY, out.getvalue())
 
     def test_only_mode_specific_options_are_accepted(self):
@@ -922,22 +922,25 @@ class PlanTest(unittest.TestCase):
                         d.check_state(state, despite, NEW, mode)
                     if tool == 'pageTool':
                         with self.assertRaisesRegex(d.Refusal, 'since a publish of sitepub; resolve it there'):
-                            d.resolve(None, {'state': tmp}, NEW, NEW, False)
+                            d.resolve(None, {'state': tmp}, NEW, NEW, False, ())
                     self.entry(state, tool, NEW, 'accepted', 'resolve')
                     d.check_state(state, despite, NEW, mode)
 
     def test_an_open_rollback_is_settled_first(self):
         for live, wait, result, message in ((NEW, '1h', None, 'can still have an effect'), (NEW, '0s', 'abandoned', None),
                                             (DEPLOY, '1h', 'rolled-back', None), ('c' * 24, '1h', 'unclear', 'c' * 24 + ' is live')):
-            with self.subTest(live=live, wait=wait), tempfile.TemporaryDirectory() as tmp, patch.dict(d.SETTINGS['times'], unclearWait=wait):
-                state = Path(tmp)
+            with self.subTest(live=live, wait=wait), patch.dict(d.SETTINGS['times'], unclearWait=wait):
+                computer = Computer(self)
+                state, server = computer.state, Server(self.plan()[0])
+                computer.keep(FILES)
+                server.live = live
                 self.entry(state, 'overlayTool', NEW, 'created')
                 d.note(state, 'rollback', 'started', deploy=NEW, previous=DEPLOY)
                 if message:
                     with self.assertRaisesRegex(d.Refusal, message):
-                        d.settle_rollback(state, live)
+                        d.settle_rollback(server, computer.host, live)
                 else:
-                    self.assertIs(d.settle_rollback(state, live), result == 'rolled-back')
+                    self.assertIs(d.settle_rollback(server, computer.host, live), result == 'rolled-back')
                 self.assertEqual(d.journal(state)[-1]['state'], result or 'started')
                 self.assertEqual((state / d.SETTINGS['state']['stop']).exists(), result == 'unclear')
                 still_open = d.open_entry(d.journal(state), 'tools/deploy.py')
@@ -1097,7 +1100,7 @@ class PlanTest(unittest.TestCase):
             server = Server(self.plan()[0], context='production')
             server.live, server.info['created_at'] = NEW, made
             with self.subTest(made=made), self.assertRaises(kept.TooOld):
-                d.rollback(server, DEPLOY, NEW)
+                d.rollback(server, self.known(), DEPLOY, NEW)
             self.assertEqual(server.writes, [])
 
     def test_rollback_needs_the_answer_for_its_target(self):
@@ -1106,16 +1109,16 @@ class PlanTest(unittest.TestCase):
             server.live = NEW
             server.info[field] = 'c' * 24
             with self.subTest(field=field), self.assertRaisesRegex(d.Refusal, 'Target is not'):
-                d.rollback(server, DEPLOY, NEW)
+                d.rollback(server, self.known(), DEPLOY, NEW)
             self.assertEqual(server.writes, [])
 
     def test_rollback_only_from_the_expected_deploy(self):
         server = Server(self.plan()[0], context='production')
         server.live = NEW
         with self.assertRaisesRegex(d.Refusal, 'Another deploy'):
-            d.rollback(server, DEPLOY, 'c' * 24)
+            d.rollback(server, self.known(), DEPLOY, 'c' * 24)
         self.assertEqual(server.writes, [])
-        self.assertEqual(d.rollback(server, DEPLOY, NEW)['status'], 'rolled back')
+        self.assertEqual(d.rollback(server, self.known(), DEPLOY, NEW)['status'], 'rolled back')
         self.assertEqual(server.live, DEPLOY)
 
     def test_each_mode_sends_only_its_own_request(self):

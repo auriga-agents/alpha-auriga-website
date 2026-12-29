@@ -20,12 +20,13 @@ const usage = `Usage: sitepub COMMAND [options]
   publish  (as plan) --confirm PRINT                                    send exactly that plan
   check    [--all]                                                      open the published files
   rollback                                                              restore the deploy before the last release
-  resolve  --live DEPLOY [--as-served]                                  accept the live deploy after a person looked at it
+  resolve  --live DEPLOY [--as-served] [--back-despite FUNCTION ...]     accept the live deploy after a person looked at it
   adopt    --live DEPLOY                                                the same for one that no program has kept a state of
   watch    --scope NAME [--publish]                                     one automatic pass, a dry run by default
 
 plan, draft, publish and rollback take --back-despite FUNCTION: this run may take or keep a way back that is not allowed
-for this function. The journal names it. resolve --as-served accepts the live deploy also if it is not what was planned.
+for this function. The journal names it. resolve --as-served accepts the live deploy also if it is not what was planned, and
+its --back-despite a function that is live and not approved any more, or missing before its time.
 
 Every command needs --config FILE (the committed settings) and --host FILE (the private file of this computer).
 `
@@ -90,9 +91,9 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 	var s selection
 	var confirm, named string
 	var all, send, functions, asServed bool
-	var despite string
-	if slices.Contains([]string{"plan", "draft", "publish", "rollback"}, name) {
-		flags.StringVar(&despite, "back-despite", "", "")
+	var despite list
+	if slices.Contains([]string{"plan", "draft", "publish", "rollback", "resolve"}, name) {
+		flags.Var(&despite, "back-despite", "")
 	}
 	switch name {
 	case "plan", "draft", "publish":
@@ -120,7 +121,7 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 	if err := flags.Parse(args[1:]); err != nil || flags.NArg() > 0 {
 		return errors.Join(flag.ErrHelp, err)
 	}
-	if *file == "" || *host == "" || name == "watch" && s.scope == "" || (name == "publish" || name == "draft") && !sha256Rule.MatchString(confirm) ||
+	if len(despite) > 1 && name != "resolve" || *file == "" || *host == "" || name == "watch" && s.scope == "" || (name == "publish" || name == "draft") && !sha256Rule.MatchString(confirm) ||
 		functions && (s.commit != "" || len(s.pages) > 0 || s.scope != "") ||
 		(name == "resolve" || name == "adopt") && !deployRule.MatchString(named) {
 		return flag.ErrHelp

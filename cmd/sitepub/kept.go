@@ -280,7 +280,7 @@ type wrongState struct {
 
 // know reads the kept states, and the pending ones of releases without a result. It refuses nothing by itself, because
 // resolve needs a way out: sound and known do that. With the states, a function may be live that is not approved any more:
-// one with its package in `removed` whose time is over, and the one that --back-despite names.
+// one with its package in `removed` whose time is over, and those that --back-despite names.
 func (a *app) know() error {
 	journal, err := a.journal()
 	if err != nil {
@@ -312,7 +312,7 @@ func (a *app) know() error {
 	}
 	for _, s := range a.states {
 		for name, f := range s.Functions {
-			if name == a.despite || a.config.isRemoved(name, f) && !guarded(a.states, name, now) {
+			if a.may(name) || a.config.isRemoved(name, f) && !guarded(a.states, name, now) {
 				n.leaving[name] = append(n.leaving[name], f)
 			}
 		}
@@ -537,11 +537,7 @@ func (a *app) accept(journal []record, current string, asServed bool) (one kept,
 	}
 	served, err := a.netlify.inventory(current)
 	if err != nil {
-		var other unapproved
-		if found && !asServed && errors.As(err, &other) {
-			err = refuse("%v; use %s", err, a.asServed(current))
-		}
-		return one, "", err
+		return one, "", a.withWay(err, current, found && !asServed)
 	}
 	one = kept{Format: keptFormat, Deploy: current, Time: now.UTC(), Tool: a.config.State.PageTool, Files: served.Files, Functions: served.Entries}
 	planned, differs := last, false
@@ -571,13 +567,45 @@ func (a *app) accept(journal []record, current string, asServed bool) (one kept,
 		}
 	}
 	good := slices.DeleteFunc(slices.Clone(a.states), func(s kept) bool { return s.print != "" })
-	if err := checkGuarded(good, one.Functions, now); err != nil {
-		return one, "", err
+	if name, err := unguarded(good, one.Functions, now, a.may); err != nil {
+		return one, "", refuse("%v; if the site is good all the same: resolve --live %s --back-despite %s", err, current, name)
 	}
 	if found && !differs {
 		one = last
 	}
 	return one, difference, nil
+}
+
+// breaks returns the functions of a live deploy that a person has to excuse: not approved any more, or not as a kept state
+// wants them until a time.
+func (a *app) breaks(functions map[string]function) (names []string) {
+	now := time.Now()
+	for _, name := range a.despite {
+		good := slices.DeleteFunc(slices.Clone(a.states), func(s kept) bool { return s.print != "" })
+		_, err := unguarded(good, functions, now, func(other string) bool { return other != name })
+		if f, there := functions[name]; err != nil || there && !a.config.allows(a.states, name, f, now) {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+// withWay adds the option of resolve that lets a person accept what was refused, if there is one.
+func (a *app) withWay(err error, current string, asServed bool) error {
+	var other unapproved
+	if !errors.As(err, &other) {
+		return err
+	}
+	now := time.Now()
+	for _, s := range a.states { // only a state still knows the whole entry of a function that is not approved any more
+		if f, there := s.Functions[other.function]; there && !a.may(other.function) && !a.config.allows(a.states, other.function, f, now) {
+			return refuse("%v; if function %s may stay although it is not approved any more: resolve --live %s --back-despite %s", err, other.function, current, other.function)
+		}
+	}
+	if asServed {
+		return refuse("%v; use %s", err, a.asServed(current))
+	}
+	return err
 }
 
 func (a *app) asServed(current string) string {

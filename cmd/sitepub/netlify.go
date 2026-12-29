@@ -219,13 +219,13 @@ func (n *netlify) inventory(id string) (inventory, error) {
 		return result, err
 	}
 	if info.Region != site.DeployRegion || info.Edge || !empty(info.Overrides) || !empty(info.Config) {
-		return result, disapprove("unsupported settings in deploy %s", id)
+		return result, disapprove("", "unsupported settings in deploy %s", id)
 	}
 	last, kept := n.kept[id]
 	crons := map[string]any{}
 	for _, s := range info.Schedules {
 		if _, twice := crons[s.Name]; twice {
-			return result, disapprove("function %q has two schedules", s.Name)
+			return result, disapprove("", "function %q has two schedules", s.Name)
 		}
 		crons[s.Name] = s.Cron
 	}
@@ -237,14 +237,14 @@ func (n *netlify) inventory(id string) (inventory, error) {
 			}
 		}
 		if memory != known.Memory || region != site.Region {
-			return result, disapprove("function %q has its own region or memory; review required", name)
+			return result, disapprove("", "function %q has its own region or memory; review required", name)
 		}
 		entries := append(slices.Clone(known.Approved[name]), n.leaving[name]...)
 		if _, twice := result.Functions[name]; twice || len(entries) == 0 {
 			if f := last.Functions[name]; kept && !twice && n.config.isRemoved(name, f) {
-				return result, disapprove("function %q stands in removed, but its keepUntil is not over", name)
+				return result, disapprove(name, "function %q stands in removed, but its keepUntil is not over", name)
 			}
-			return result, disapprove("unexpected function %q", name)
+			return result, disapprove(name, "unexpected function %q", name)
 		}
 		entry, err := matching(name, entries, fn, crons[name])
 		if err != nil {
@@ -253,7 +253,7 @@ func (n *netlify) inventory(id string) (inventory, error) {
 		if kept { // rule 8, and the state also knows keepUntil and probe
 			sent, there := last.Functions[name]
 			if !there || !sent.same(entry) {
-				return result, disapprove("function %q is not the one that was sent last; review required", name)
+				return result, disapprove("", "function %q is not the one that was sent last; review required", name)
 			}
 			entry = sent
 		}
@@ -261,10 +261,10 @@ func (n *netlify) inventory(id string) (inventory, error) {
 		result.Functions[name], result.Entries[name] = entry.Package, entry
 	}
 	if kept && len(result.Functions) != len(last.Functions) { // a new deploy is compared with its plan
-		return result, disapprove("a function is missing in deploy %s", id)
+		return result, disapprove("", "a function is missing in deploy %s", id)
 	}
 	if len(crons) > 0 {
-		return result, disapprove("deploy %s has a schedule without a function", id)
+		return result, disapprove("", "deploy %s has a schedule without a function", id)
 	}
 	for page := 1; ; page++ {
 		var batch []struct {
@@ -292,7 +292,7 @@ func (n *netlify) inventory(id string) (inventory, error) {
 		}
 	}
 	if kept && !maps.Equal(result.Files, last.Files) {
-		return result, disapprove("deploy %s has other files than its kept state", id)
+		return result, disapprove("", "deploy %s has other files than its kept state", id)
 	}
 	return result, nil
 }

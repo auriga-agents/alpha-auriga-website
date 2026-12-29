@@ -78,7 +78,7 @@ func TestSameBytes(t *testing.T) {
 		check(os.WriteFile(filepath.Join(dir, name), data, 0o600))
 	}
 	program := `import json, sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); from tools import deploy, kept
-known, found = kept.Known(deploy.SETTINGS, deploy.SCHEMA, {}, [], [], None), {}
+known, found = kept.Known(deploy.SETTINGS, deploy.SCHEMA, {}, [], [], ()), {}
 for file in Path(sys.argv[2]).iterdir():
     try:
         state = known.decoded(file.read_bytes())
@@ -274,6 +274,7 @@ func TestOverlayProbe(t *testing.T) {
 			t.Errorf("%s: %d %s %+v", what, code, out, last)
 		}
 		w.netlify.hook = nil
+		w.netlify.replies["taker"] = reply{405, map[string]string{"x-a": "b"}, "text"} // the fault was in this release
 		w.lift()
 		w.expect(1, "has no result yet", "check")
 		o.expects(0, "rolled back", overlayTool, "rollback", "--expect", w.netlify.live, "--to", first)

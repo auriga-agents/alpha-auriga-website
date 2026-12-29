@@ -24,14 +24,19 @@ type app struct {
 	netlify *netlify
 	web     *http.Client // reads public pages, without the token
 	out     io.Writer
-	auto    bool   // started by watch: the stop file counts until the last moment
-	despite string // --back-despite: the function that may lose its way back in this run
+	auto    bool     // started by watch: the stop file counts until the last moment
+	despite []string // --back-despite: what a person allows for these functions in this run. Only resolve takes several
 
 	// What this computer knows, see know.
 	states []kept            // good and pending ones
 	wrong  []wrongState      // files that cannot be trusted
 	lines  map[string]record // the line of the journal that names the state of a deploy
 }
+
+func (a *app) may(name string) bool { return slices.Contains(a.despite, name) }
+
+// excused is the form of --back-despite in the journal.
+func (a *app) excused() string { return strings.Join(a.despite, ",") }
 
 // stateFile is a file that tools/deploy.py shares.
 func (a *app) stateFile(name string) string { return filepath.Join(a.config.host.State, name) }
@@ -297,6 +302,14 @@ func (a *app) close(open *record, current string) (closed bool, err error) {
 		return end(abandoned, "had no effect when a later run looked")
 	}
 	if open.Action == actionRollback && current == open.Previous {
+		if err := a.lookBack(*open); err != nil {
+			var other notAsKept
+			if !errors.As(err, &other) {
+				return false, err
+			}
+			open.State = unclear
+			return true, a.doubtBack(*open, err)
+		}
 		fmt.Fprintf(a.out, "The earlier rollback worked: %s is live.\n", current)
 		return end(rolledBack, "found live by a later run")
 	}
@@ -492,7 +505,11 @@ func (a *app) await(entry record, previous string) (current string, found bool) 
 
 // undo restores the replaced deploy after a failed check, and always reports an alarm.
 func (a *app) undo(entry record, reason error) error {
-	if err := a.restore(entry, reason.Error()); err != nil {
+	if err := a.restore(entry, reason.Error(), a.running(entry)); err != nil {
+		var back wentBack
+		if errors.As(err, &back) {
+			return alarmed("the release failed its check (%v); %v", reason, err)
+		}
 		if journal, unread := a.journal(); unread == nil {
 			if open := openEntry(journal, a.config.State.PageTool); open != nil && open.Action != actionRollback {
 				entry.State, entry.Note = unclear, reason.Error() // the rollback did not even start
@@ -504,8 +521,8 @@ func (a *app) undo(entry record, reason error) error {
 	return alarmed("the release failed its check (%v); %s is live again", reason, entry.Previous)
 }
 
-// restore puts the replaced deploy back, only if the own one is live.
-func (a *app) restore(entry record, why string) error {
+// restore puts the replaced deploy back, only if the own one is live. now is what that one has, see running.
+func (a *app) restore(entry record, why string, now *inventory) error {
 	if !deployRule.MatchString(entry.Deploy) || !deployRule.MatchString(entry.Previous) || entry.Deploy == entry.Previous {
 		return refuse("no release to roll back")
 	}
@@ -527,6 +544,9 @@ func (a *app) restore(entry record, why string) error {
 	if err := a.config.recent(info); err != nil {
 		return err
 	}
+	for _, line := range a.changesBack(now, a.netlify.kept[entry.Previous]) {
+		fmt.Fprintln(a.out, line)
+	}
 	// Both must be on the disk before the request: a lost answer or a crash must not hide the rollback.
 	if err := a.stop("rollback of " + entry.Deploy); err != nil {
 		return refuse("no rollback without a stop file: %v", err)
@@ -539,8 +559,132 @@ func (a *app) restore(entry record, why string) error {
 	if now, ok := a.await(record{Deploy: entry.Previous}, entry.Deploy); !ok {
 		return alarmed("rollback without a clear result (%v); live now: %s", sent, now)
 	}
+	if err := a.lookBack(entry); err != nil {
+		var other notAsKept
+		if errors.As(err, &other) {
+			return a.doubtBack(entry, err)
+		}
+		return wentBack{alarmed("%s is live again, but it could not be compared with its kept state: %v; the next run looks again", entry.Previous, err)}
+	}
 	entry.State = rolledBack
 	return a.finish(entry, entry.Previous)
+}
+
+// A wentBack error is an alarm after a rollback: the deploy that should come back is live.
+type wentBack struct{ error }
+
+func (w wentBack) Unwrap() error { return w.error }
+
+// A notAsKept error says that a deploy is not what its kept state says, or that a function does not answer as it should.
+type notAsKept struct{ error }
+
+func (n notAsKept) Unwrap() error { return n.error }
+
+// lookBack compares the deploy that a rollback has put live with its kept state, and asks its functions: nobody knows
+// whether Netlify brings everything back. Another error than notAsKept says nothing about the deploy.
+func (a *app) lookBack(back record) error {
+	if despite := a.despite; back.Despite != "" { // the person of that run allowed it
+		a.despite = strings.Split(back.Despite, ",")
+		defer func() { a.despite = despite }()
+	}
+	if err := a.know(); err != nil {
+		return err
+	}
+	now, err := a.netlify.inventory(back.Previous)
+	var other unapproved
+	if errors.As(err, &other) {
+		return notAsKept{err}
+	}
+	if err != nil {
+		return err
+	}
+	if err := a.verify(a.config.Service.PublicAddress, nil, now); err != nil {
+		return notAsKept{err}
+	}
+	return a.stillLive(back.Previous)
+}
+
+// doubtBack closes a rollback whose deploy is live and not as it was kept: a person has to look. The release that it took
+// away was live, so nothing of it is still to come.
+func (a *app) doubtBack(back record, reason error) error {
+	journal, err := a.journal()
+	for _, r := range operations(journal) {
+		if r.Tool == a.config.State.PageTool && r.Action == actionPublish && r.Deploy == back.Deploy && r.open() {
+			r.State, r.Note = unclear, "it was live, and a rollback took it away"
+			err = errors.Join(err, a.note(r))
+		}
+	}
+	back.State, back.Note = unclear, "not as it was kept: "+reason.Error()
+	err = errors.Join(err, a.note(back))
+	return errors.Join(wentBack{a.alarm("%s is live again, but it is not as it was kept: %v", back.Previous, reason)}, err)
+}
+
+// running returns what the deploy of a release has: as the service shows it, or else as it was planned. nil: nobody knows.
+func (a *app) running(r record) *inventory {
+	if now, err := a.netlify.inventory(r.Deploy); err == nil {
+		return &now
+	}
+	if one, err := a.config.stateOf(r); err == nil {
+		now := one.inventory()
+		return &now
+	}
+	return nil
+}
+
+// changesBack says in words what the site gets when a kept deploy takes the place of the live one.
+func (a *app) changesBack(now *inventory, back kept) (lines []string) {
+	names := slices.Sorted(maps.Keys(back.Functions))
+	if now == nil {
+		return []string{"Nobody knows what the live deploy has. Afterwards these functions run: " + strings.Join(names, ", ")}
+	}
+	other, come, gone := 0, 0, 0
+	for name, digest := range back.Files {
+		if old, there := now.Files[name]; !there {
+			come++
+		} else if old != digest {
+			other++
+		}
+	}
+	for name := range now.Files {
+		if _, there := back.Files[name]; !there {
+			gone++
+		}
+	}
+	lines = append(lines, fmt.Sprintf("This rollback changes: %d other files, %d come back, %d go", other, come, gone))
+	for name := range now.Entries {
+		if _, there := back.Functions[name]; !there {
+			names = append(names, name)
+		}
+	}
+	for _, name := range slices.Sorted(slices.Values(names)) {
+		old, runs := now.Entries[name]
+		f, returns := back.Functions[name]
+		what := "comes back with package " + f.Package
+		switch {
+		case !returns:
+			lines = append(lines, "Function "+name+" goes")
+			continue
+		case runs && old.same(f):
+			continue
+		case runs && old.Package == f.Package:
+			what = "gets other settings"
+		case runs:
+			what = "gets package " + f.Package
+		}
+		switch at := slices.IndexFunc(a.config.Functions.Approved[name], f.same); {
+		case at > 0:
+			what += ", an older entry"
+		case at < 0 && a.config.isRemoved(name, f):
+			what += ", which stands in removed"
+		case at < 0:
+			what += ", which is not approved any more"
+		}
+		lines = append(lines, "Function "+name+" "+what)
+	}
+	if len(lines) == 1 {
+		lines = append(lines, "No function changes")
+	}
+	return lines
 }
 
 // owner says which program made a deploy, so that a person uses the right rollback.
@@ -553,17 +697,22 @@ func (a *app) owner(journal []record, deploy string) string {
 
 // mayReturn checks a way back before a person takes it. For a release that fails its check, the plan has decided it. stops
 // says that the function of --back-despite does not run any more afterwards: a person allowed that already when this release
-// was made, and it is live without a result. So its own pending state does not protect this one function.
-func (a *app) mayReturn(journal []record, release record, current string) (stops bool, err error) {
+// was made, and it is live without a result. So its own pending state does not protect this one function. running is what is
+// live now, or nil.
+func (a *app) mayReturn(journal []record, release record, current string) (running *inventory, stops bool, err error) {
 	if err := a.know(); err != nil {
-		return false, err
+		return nil, false, err
 	}
 	if err := a.sound(); err != nil {
-		return false, err
+		return nil, false, err
 	}
 	now := time.Now()
 	if err := checkClock(journal, now); err != nil {
-		return false, err
+		return nil, false, err
+	}
+	live := map[string]function{}
+	if running = a.running(release); running != nil {
+		live = running.Entries
 	}
 	// What this release promised does not protect it from going back, as long as the deploy before keeps the same function
 	// for a time that is still to come. The plan has allowed that already.
@@ -579,25 +728,25 @@ func (a *app) mayReturn(journal []record, release record, current string) (stops
 			})
 		}
 	}
-	lifted := false
-	if a.despite != "" && release.Despite == a.despite && release.inDoubt() && release.Deploy == current {
+	name, lifted := a.excused(), false
+	if name != "" && release.Despite == name && release.inDoubt() && release.Deploy == current {
 		for i, s := range a.states {
-			if s.print == release.Print && guarded([]kept{s}, a.despite, now) {
+			if s.print == release.Print && guarded([]kept{s}, name, now) {
 				a.states[i].Functions, lifted = maps.Clone(s.Functions), true
-				delete(a.states[i].Functions, a.despite)
+				delete(a.states[i].Functions, name)
 			}
 		}
 	}
-	if err := a.wayBack(release.Previous, nil, lifted); err != nil {
-		return false, err
+	if err := a.wayBack(release.Previous, nil, live, lifted); err != nil {
+		return nil, false, err
 	}
 	back := a.netlify.kept[release.Previous].Functions
 	if _, err := a.config.packages(back); err != nil {
-		return false, err
+		return nil, false, err
 	}
-	_, there := back[a.despite]
+	_, there := back[name]
 	_, err = a.netlify.inventory(release.Previous) // rule 8
-	return lifted && !there, err
+	return running, lifted && !there, err
 }
 
 // rollback undoes the last release of this program and stops watch, which would publish it again. It also takes a
@@ -646,17 +795,17 @@ func (a *app) rollback() error {
 		if r.Tool != a.config.State.PageTool || r.Action != actionPublish || r.State == rolledBack {
 			continue
 		}
-		stops, err := a.mayReturn(journal, r, current)
+		running, stops, err := a.mayReturn(journal, r, current)
 		if err != nil {
 			return err
 		}
-		r.Despite = a.despite
-		if err := a.restore(r, "rollback command"); err != nil {
+		r.Despite = a.excused()
+		if err := a.restore(r, "rollback command", running); err != nil {
 			return err
 		}
 		fmt.Fprintf(a.out, "Live again: %s\n", r.Previous)
 		if stops {
-			fmt.Fprintf(a.out, "Function %s does not run any more.\n", a.despite)
+			fmt.Fprintf(a.out, "Function %s does not run any more.\n", a.excused())
 		}
 		return nil
 	}
@@ -693,7 +842,7 @@ func (a *app) resolve(named string, asServed bool) error {
 		if theirs != nil {
 			return refuse("the site is in doubt since a %s of %s; resolve it there", theirs.Action, theirs.Tool)
 		}
-		if len(a.wrong) == 0 && found == described && !asServed {
+		if len(a.wrong) == 0 && found == described && !asServed && len(a.despite) == 0 {
 			return refuse("nothing is open or in doubt")
 		}
 	}
@@ -717,6 +866,12 @@ func (a *app) resolve(named string, asServed bool) error {
 	if err != nil {
 		return err
 	}
+	needed := a.breaks(one.Functions)
+	for _, name := range a.despite {
+		if !slices.Contains(needed, name) {
+			fmt.Fprintf(a.out, "--back-despite %s was not needed\n", name)
+		}
+	}
 	// The deploy is live, with or without the package. But the next release needs it.
 	for _, name := range slices.Sorted(maps.Keys(one.Functions)) {
 		packages, missing := a.config.packages(map[string]function{name: one.Functions[name]})
@@ -727,6 +882,10 @@ func (a *app) resolve(named string, asServed bool) error {
 		}
 	}
 	word := acceptedAs(one)
+	if len(needed) > 0 {
+		word.Despite = strings.Join(needed, ",")
+		word.Note += " despite the rules for " + strings.Join(needed, ", ")
+	}
 	if closes {
 		word.Also = theirs.Tool
 		word.Note += "; it also closes the " + theirs.Action + " of " + theirs.Tool
@@ -979,6 +1138,11 @@ func (a *app) watch(name string, send bool) error {
 	if err != nil {
 		return told(err)
 	}
+	for _, name := range slices.Sorted(maps.Keys(now.Entries)) { // for example after a rollback
+		if a.config.isRemoved(name, now.Entries[name]) {
+			fmt.Fprintf(a.out, "Function %s runs and stands in removed; plan --functions takes it away\n", name)
+		}
+	}
 	if send { // an earlier run may have ended before it did this
 		a.tidy(current)
 	}
@@ -1060,8 +1224,16 @@ func (a *app) show(p *plan) {
 			fmt.Fprintf(a.out, "Not released: function %s; plan --functions shows its approved entry\n", name)
 		}
 	}
-	if p.Despite != "" {
-		fmt.Fprintf(a.out, "A failed release may stop function %s: --back-despite\n", p.Despite)
+	back := a.netlify.kept[p.Previous].Functions
+	if f, there := back[p.Despite]; there && !a.config.allows(a.states, p.Despite, f, time.Now()) {
+		fmt.Fprintf(a.out, "If this release fails its check, function %s comes back with a package or settings that are not approved any more: --back-despite\n", p.Despite)
+	} else if p.Despite != "" {
+		fmt.Fprintf(a.out, "If this release fails its check, function %s stops: --back-despite\n", p.Despite)
+	}
+	for _, name := range slices.Sorted(maps.Keys(back)) {
+		if _, there := p.Want.Entries[name]; !there && a.config.isRemoved(name, back[name]) {
+			fmt.Fprintf(a.out, "If this release fails its check, function %s comes back, although it stands in removed\n", name)
+		}
 	}
 	for _, c := range p.Changes {
 		mark := "+"

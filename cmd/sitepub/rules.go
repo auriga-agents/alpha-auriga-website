@@ -159,6 +159,13 @@ func (c *config) checkRoutes(all inventory) error {
 // checkGuarded is rule 4: until keepUntil of any kept state, the function stays, with its schedule and at least this time.
 // The configuration never decides whether the rule holds.
 func checkGuarded(states []kept, next map[string]function, now time.Time) error {
+	_, err := unguarded(states, next, now, func(string) bool { return false })
+	return err
+}
+
+// unguarded returns the first function for which rule 4 does not hold, with the reason. The rule asks excused only for a
+// function that breaks it.
+func unguarded(states []kept, next map[string]function, now time.Time, excused func(name string) bool) (string, error) {
 	for _, s := range states {
 		for _, name := range slices.Sorted(maps.Keys(s.Functions)) {
 			old := s.Functions[name]
@@ -166,17 +173,21 @@ func checkGuarded(states []kept, next map[string]function, now time.Time) error 
 				continue
 			}
 			f, there := next[name]
+			var err error
 			switch {
 			case !there:
-				return refuse("function %s may not disappear before %s", name, old.KeepUntil)
+				err = refuse("function %s may not disappear before %s", name, old.KeepUntil)
 			case f.Schedule != old.Schedule:
-				return refuse("the schedule of function %s may not change before %s", name, old.KeepUntil)
+				err = refuse("the schedule of function %s may not change before %s", name, old.KeepUntil)
 			case f.KeepUntil.Before(old.KeepUntil.Time):
-				return refuse("keepUntil of function %s may not end before %s", name, old.KeepUntil)
+				err = refuse("keepUntil of function %s may not end before %s", name, old.KeepUntil)
+			}
+			if err != nil && !excused(name) {
+				return name, err
 			}
 		}
 	}
-	return nil
+	return "", nil
 }
 
 // checkClock belongs to rule 4: with a clock that went back, a time that is over would be still to come, or the reverse.
@@ -207,14 +218,15 @@ func (a *app) checkFunctionRules(p *plan, journal []record) error {
 	if err := checkGuarded(a.states, p.Want.Entries, now); err != nil {
 		return err
 	}
-	return a.wayBack(p.Previous, p.Want.Entries, false)
+	return a.wayBack(p.Previous, p.Want.Entries, nil, false)
 }
 
 // wayBack says whether a deploy may be live again: rules 1, 2, 4 and 7 on its kept state. Rule 8 is a part of every
 // inventory. next has the functions of a release that is not live yet; a rollback by hand has none, because the states
-// know the live ones. --back-despite lifts rules 1, 2 and 4 for one function, and never the time of a kept state. lifted
-// says that it has already lifted something, see mayReturn.
-func (a *app) wayBack(id string, next map[string]function, lifted bool) error {
+// know the live ones; running has the functions that are live then. --back-despite lifts rules 1, 2 and 4 for one function. It
+// lifts the time of a kept state only if the live deploy is without this function already: then the word of a person has
+// allowed that, and a release brings it back. lifted says that it has already lifted something, see mayReturn.
+func (a *app) wayBack(id string, next, running map[string]function, lifted bool) error {
 	back, found := a.netlify.kept[id]
 	if !found {
 		return refuse("no kept state of deploy %s, so there is no way back to it", id)
@@ -224,14 +236,25 @@ func (a *app) wayBack(id string, next map[string]function, lifted bool) error {
 	if err := a.config.checkLimits(back.Functions); err != nil {
 		return wrong(err)
 	}
-	if err := checkGuarded(a.states, back.Functions, now); err != nil {
+	excused := func(name string) bool {
+		lifted = lifted || next != nil && a.may(name)
+		return next != nil && a.may(name)
+	}
+	if name, err := unguarded(a.states, back.Functions, now, excused); err != nil && next != nil {
+		return wrong(refuse("%v; --back-despite %s releases without this way back", err, name))
+	} else if err != nil {
 		return wrong(err)
 	}
 	for _, name := range slices.Sorted(maps.Keys(back.Functions)) {
-		if a.config.allows(a.states, name, back.Functions[name], now) {
+		f := back.Functions[name]
+		_, runs := running[name]
+		if a.config.allows(a.states, name, f, now) && (next != nil || runs || !a.config.isRemoved(name, f)) {
 			continue
 		}
-		if name != a.despite {
+		if !a.may(name) && a.config.isRemoved(name, f) {
+			return wrong(refuse("function %s stands in removed and does not run now; --back-despite %s brings it back", name, name))
+		}
+		if !a.may(name) {
 			return wrong(refuse("function %s is not approved any more", name))
 		}
 		lifted = true
@@ -243,13 +266,13 @@ func (a *app) wayBack(id string, next map[string]function, lifted bool) error {
 		if !f.KeepUntil.After(now) || old.KeepUntil.After(now) {
 			continue
 		}
-		if name != a.despite {
+		if !a.may(name) {
 			return wrong(refuse("it would stop function %s before %s; --back-despite %s releases without this way back", name, f.KeepUntil, name))
 		}
 		lifted = true
 	}
-	if a.despite != "" && !lifted {
-		return refuse("--back-despite %s lifts nothing", a.despite)
+	if len(a.despite) > 0 && !lifted {
+		return refuse("--back-despite %s lifts nothing", a.excused())
 	}
 	return nil
 }
@@ -266,7 +289,7 @@ func (a *app) planFunctions() (*plan, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &plan{Site: a.config.Site.ID, Previous: previous, Despite: a.despite, Want: inventory{live.Files, map[string]string{}, map[string]function{}}}
+	p := &plan{Site: a.config.Site.ID, Previous: previous, Despite: a.excused(), Want: inventory{live.Files, map[string]string{}, map[string]function{}}}
 	names := map[string]bool{}
 	for name, entries := range a.config.Functions.Approved {
 		p.Want.Functions[name], p.Want.Entries[name], names[name] = entries[0].Package, entries[0], true

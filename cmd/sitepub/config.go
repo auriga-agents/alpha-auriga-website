@@ -23,10 +23,13 @@ func refuse(format string, args ...any) error { return refusal{fmt.Sprintf(forma
 
 // An unapproved error is the refusal of a deploy that is ready and has other functions, or other settings of them, than
 // the approved ones. The reading ends at the first difference. An answer that cannot be read is a plain refusal.
-type unapproved struct{ refusal }
+type unapproved struct {
+	refusal
+	function string // whose package or settings are the reason, or empty
+}
 
-func disapprove(format string, args ...any) error {
-	return unapproved{refusal{fmt.Sprintf(format, args...)}}
+func disapprove(function, format string, args ...any) error {
+	return unapproved{refusal{fmt.Sprintf(format, args...)}, function}
 }
 
 // An alarm means: this run already sent something, and a person has to look at it.

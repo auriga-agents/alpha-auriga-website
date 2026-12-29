@@ -139,7 +139,7 @@ func matching(name string, entries []function, listed map[string]json.RawMessage
 			reason = "its settings are not the approved ones: " + strings.Join(differ, ", ")
 		}
 	}
-	return function{}, disapprove("function %q: %s; review required", name, reason)
+	return function{}, disapprove(name, "function %q: %s; review required", name, reason)
 }
 
 // schedules returns the list for a new deploy.
