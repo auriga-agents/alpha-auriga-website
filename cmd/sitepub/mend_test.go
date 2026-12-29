@@ -680,7 +680,7 @@ func TestInferredReleaseHasNoContent(t *testing.T) {
 			both(t, func(t *testing.T, tool string) {
 				w := newRulesWorld(t)
 				o := w.asOverlay("inferred")
-				w.commit(finished())
+				commit := w.commit(finished())
 				o.mustRun(pageTool, watchArgs...)
 				own := w.netlify.live
 				_, set := w.journalRecord()
@@ -703,7 +703,14 @@ func TestInferredReleaseHasNoContent(t *testing.T) {
 				}
 				o.mustRun(overlayTool, o.publishOverlay()...)
 				w.expect(0, "are correct", "check")
-				w.expect(0, "", "watch", "--scope", "mip")
+				watch := func() string { // a report with other bytes is not what the branch says; without a doubt watch is content
+					t.Helper()
+					if history == "as planned" {
+						return w.expect(0, "Nothing new", "watch", "--scope", "mip")
+					}
+					return w.expect(1, name+" has another source than the live one; release "+own+" is not live as it was planned", "watch", "--scope", "mip")
+				}
+				watch()
 				w.breakLine(lost)
 				later := w.netlify.live
 				o.expects(0, "ccepted", tool, "resolve", "--live", later, "--mend-journal")
@@ -718,7 +725,13 @@ func TestInferredReleaseHasNoContent(t *testing.T) {
 				}
 				const words = "what is live comes from the kept state"
 				for _, args := range [][]string{{"check"}, {"check", "--all"}, {"watch", "--scope", "mip"}, append([]string{"plan"}, w.page()...)} {
-					if out := w.expect(0, "", args...); !strings.Contains(out, "The content of release "+own+" is not known") || !strings.Contains(out, words) {
+					out := ""
+					if args[0] == "watch" {
+						out = watch()
+					} else {
+						out = w.expect(0, "", args...)
+					}
+					if !strings.Contains(out, "The content of release "+own+" is not known") || !strings.Contains(out, words) {
 						t.Errorf("%v does not say it: %s", args, out)
 					}
 				}
@@ -750,6 +763,12 @@ func TestInferredReleaseHasNoContent(t *testing.T) {
 				if out := w.expect(0, "are correct", "check"); strings.Contains(out, "is not known") {
 					t.Errorf("its content is known now: %s", out)
 				}
+				// A person puts the report of the branch back, and then watch is content.
+				if history != "as planned" {
+					watch()
+					w.release("--commit", commit, "--page", finishedFile)
+				}
+				w.expect(0, "Nothing new", watchArgs...)
 			})
 		})
 	}
@@ -997,11 +1016,11 @@ func TestStateWithoutALine(t *testing.T) {
 			t.Errorf("%d %s\n%+v", code, out, w.lastState())
 		}
 		// One that is back in its place protects its time itself, and one whose time is over is nothing to tell.
-		check(os.Rename(w.state(settings.State.WrongStates+"/"+name+".1"), w.state("good/"+name)))
+		check(os.WriteFile(w.state("good/"+name), must(os.ReadFile(w.state(settings.State.WrongStates+"/"+name+".1"))), 0o600))
 		w.line(record{Time: time.Now(), Tool: pageTool, Action: actionResolve, State: accepted, Deploy: other, Good: sha(must(os.ReadFile(w.state("good/" + name)))),
 			Manifest: w.good(other).inventory().digest(), Settings: settingsDigest(guarded)})
 		w.breakLine(1)
-		if _, out = o.start(again, []string{"resolve", "--live", first, "--mend-journal"}, false); strings.Contains(out, "was put there earlier\n"+words) {
+		if _, out = o.start(again, []string{"resolve", "--live", first, "--mend-journal"}, false); strings.Contains(out, name+".1 was put there earlier") {
 			t.Errorf("it is back: %s", out)
 		}
 	})
@@ -1032,5 +1051,96 @@ func TestNewJournalFits(t *testing.T) {
 				t.Errorf("%d %s\n%d bytes", code, out, size)
 			}
 		}
+	})
+}
+
+// A person accepts a release without its files, or nobody knows any more what they accepted. Then the branch says nothing about
+// what is live: watch names the files and publishes nothing by itself, until a person publishes.
+func TestReleaseWithoutItsFiles(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for _, lost := range []bool{false, true} {
+			w := newRulesWorld(t)
+			o := w.asOverlay(fmt.Sprint("without files, lost ", lost))
+			commit := w.commit(finished())
+			o.mustRun(pageTool, watchArgs...)
+			own := w.netlify.live
+			_, set := w.journalRecord()
+			set(func(r *record) { r.State = created })
+			files := w.lastState().Files
+			for file := range files {
+				delete(w.netlify.deploys[own].Files, file)
+			}
+			o.mustRun(pageTool, "resolve", "--live", own, "--as-served")
+			if last := w.lastState(); last.Files == nil || len(last.Files) > 0 {
+				t.Errorf("the empty list is not in the journal: %+v", last)
+			}
+			number := len(w.records())
+			w.expect(0, "0 files are correct", "check")
+			o.mustRun(overlayTool, o.publishOverlay()...)
+			if lost {
+				w.breakLine(number)
+				o.mustRun(tool, "resolve", "--live", w.netlify.live, "--mend-journal")
+			}
+			live, sent := w.netlify.live, len(w.writes())
+			for _, args := range [][]string{{"watch", "--scope", "mip"}, watchArgs} {
+				out := w.expect(3, "nothing is published by itself", args...)
+				for file := range files {
+					if !strings.Contains(out, "+ "+file) {
+						t.Errorf("%s is not named: %s", file, out)
+					}
+				}
+			}
+			w.lift()
+			if len(w.writes()) != sent || w.netlify.live != live {
+				t.Fatalf("watch has sent something: %v", w.writes()[sent:])
+			}
+			w.release("--commit", commit, "--scope", "mip") // a person
+			w.expect(0, "Nothing new", watchArgs...)
+			w.expect(0, "are correct", "check")
+			w.sound("published by a person")
+		}
+	})
+}
+
+// The same with rendered reports that are all live. watch goes on as always, but the sources of such a release are no proof:
+// the next new report is one for a person, and then the sources are on record again.
+func TestSourcesOfAnUnknownRelease(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("sources")
+		files := finished()
+		digest := regexpFind(*files[finishedFile], `(sha256:[0-9a-f]{64})`)
+		for name, data := range example("") {
+			if name != landingFile {
+				files[name] = data
+			}
+		}
+		entry(files[finishedHome], "reports/2026/12/28/", regexpFind(*files[reportQMD], `(sha256:[0-9a-f]{64})`))
+		w.commit(files)
+		o.mustRun(pageTool, watchArgs...)
+		source := w.lastState().Sources[reportPage]
+		number := len(w.records())
+		o.mustRun(overlayTool, o.publishOverlay()...)
+		w.breakLine(number)
+		o.mustRun(tool, "resolve", "--live", w.netlify.live, "--mend-journal")
+		w.expect(0, "Nothing new", watchArgs...)
+		more := func(dir string) string {
+			maps.Copy(files, inventedReport(dir))
+			entry(files[finishedHome], dir, digest)
+			return w.commit(files)
+		}
+		commit := more("reports/2026/12/30/")
+		out := w.expect(3, "nothing is published by itself", watchArgs...)
+		w.lift()
+		if source == "" || !strings.Contains(out, "nobody knows whether from its source: "+reportPage) {
+			t.Errorf("the report is not named: %s", out)
+		}
+		w.release("--commit", commit, "--scope", "mip")
+		known, unproven := publishedSources(w.records(), pageTool)
+		if known[reportPage] != source || unproven[reportPage] != "" {
+			t.Errorf("on record %v, not proven %v", known, unproven)
+		}
+		more("reports/2026/12/31/")
+		w.expect(0, "Live: ", watchArgs...) // by itself again
 	})
 }

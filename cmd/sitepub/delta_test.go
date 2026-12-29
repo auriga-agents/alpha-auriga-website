@@ -40,8 +40,11 @@ func TestSameStates(t *testing.T) {
 				r.State = "accepted"
 			}
 			r.Print, r.Good, r.Manifest, r.Settings, r.Despite = pick("", "p", "q"), pick("", "x", "y"), pick("", "m"), pick("", "s"), pick("", "f")
-			if random.IntN(2) == 0 {
+			switch random.IntN(5) {
+			case 0, 1:
 				r.Files = map[string]string{pick("/x", "/y"): pick("1", "2")}
+			case 2:
+				r.Files = map[string]string{}
 			}
 			journal = append(journal, r)
 		}
@@ -53,7 +56,7 @@ func TestSameStates(t *testing.T) {
 journals = json.load(open(sys.argv[2]))
 left = [[int(line) for line in deploy.what_counts(journal, [str(number).encode() for number in range(len(journal))])] for journal in journals]
 names = 'tool', 'action', 'state', 'deploy', 'previous', 'fingerprint', 'good', 'manifest', 'settings', 'despite'
-print(json.dumps([left, [['|'.join([*(entry.get(name) or '' for name in names), 'inferred' if entry.get('inferred') else '', ' '.join(f'{name}={digest}' for name, digest in sorted((entry.get('files') or {}).items()))]) for entry in deploy.operations(journal)] for journal in journals]]))`, must(filepath.Abs("../..")), file)
+print(json.dumps([left, [['|'.join([*(entry.get(name) or '' for name in names), 'inferred' if entry.get('inferred') else '', 'other' if entry.get('other') else '', ' '.join(f'{name}={digest}' for name, digest in sorted((entry.get('files') or {}).items()))]) for entry in deploy.operations(journal)] for journal in journals]]))`, must(filepath.Abs("../..")), file)
 	python.Stderr = os.Stderr
 	var left [][]int
 	var theirs [][]string
@@ -66,7 +69,7 @@ print(json.dumps([left, [['|'.join([*(entry.get(name) or '' for name in names), 
 			for _, name := range slices.Sorted(maps.Keys(r.Files)) {
 				files = append(files, name+"="+r.Files[name])
 			}
-			ours = append(ours, strings.Join([]string{r.Tool, r.Action, r.State, r.Deploy, r.Previous, r.Print, r.Good, r.Manifest, r.Settings, r.Despite, map[bool]string{true: "inferred"}[r.inferred], strings.Join(files, " ")}, "|"))
+			ours = append(ours, strings.Join([]string{r.Tool, r.Action, r.State, r.Deploy, r.Previous, r.Print, r.Good, r.Manifest, r.Settings, r.Despite, map[bool]string{true: "inferred"}[r.inferred], map[bool]string{true: "other"}[r.other], strings.Join(files, " ")}, "|"))
 		}
 		if !slices.Equal(ours, theirs[i]) {
 			t.Fatalf("%+v\nsitepub:         %q\ntools/deploy.py: %q", journal, ours, theirs[i])

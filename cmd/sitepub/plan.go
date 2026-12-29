@@ -42,6 +42,7 @@ type plan struct {
 	Print     string            `json:"fingerprint"`
 
 	brought  []string          // shared files that no released page has, with the page that brings them
+	unproven []string          // pages that are live, and nobody knows whether from the source on record
 	files    map[string][]byte // new bytes by site path
 	packages map[string][]byte
 }
@@ -74,6 +75,7 @@ type planner struct {
 	landings map[*scope]bool   // the landing page is selected
 	bindings map[string]string // page of a scope: its digest, or ""
 	brought  []string          // shared files that only a selected page has
+	unproven []string
 }
 
 // pushed returns the full ID of a commit that all these branches have.
@@ -151,7 +153,7 @@ func (a *app) plan(s selection) (*plan, error) {
 	if err := p.build(shell); err != nil {
 		return nil, err
 	}
-	result.files, result.Sources, result.brought = p.files, p.sources, p.brought
+	result.files, result.Sources, result.brought, result.unproven = p.files, p.sources, p.brought, p.unproven
 	result.Want = inventory{maps.Clone(live.Files), live.Functions, live.Entries}
 	for name, data := range p.files {
 		digest := fileDigest(data)
@@ -493,7 +495,7 @@ func (p *planner) selectScope(s *scope) error {
 	if err != nil {
 		return err
 	}
-	known := publishedSources(p.journal, p.config.State.PageTool)
+	known, unproven := publishedSources(p.journal, p.config.State.PageTool)
 	added := false
 	for _, name := range names {
 		stem, output := s.stem(name), s.Prefix+strings.TrimPrefix(name, s.Source)
@@ -513,6 +515,9 @@ func (p *planner) selectScope(s *scope) error {
 		}
 		content := data[name]
 		if path.Ext(name) == "."+formatQMD {
+			if digest := unproven[output]; digest != "" { // with the word of a person, this release puts it on record again
+				p.unproven, p.sources[output], known[output] = append(p.unproven, output), digest, digest
+			}
 			if known[output] != s.sourceDigest(name, tree) {
 				return refuse("the published report %s has another source than the one on record", output)
 			}

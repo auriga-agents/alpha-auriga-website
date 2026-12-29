@@ -530,7 +530,7 @@ def operations(entries):
         # and the files of this release have no digests.
         for old in result:
             if entry['action'] == old['action'] == 'publish' and old['state'] in IN_DOUBT and old.get('deploy') and old['deploy'] == entry.get('previous'):
-                old |= {'state': 'live', 'inferred': True, 'good': None, 'manifest': None, 'settings': None, 'files': dict.fromkeys(old.get('files') or (), '')}
+                old |= {'planned': old.get('files') or {}, 'state': 'live', 'inferred': True, 'good': None, 'manifest': None, 'settings': None, 'files': dict.fromkeys(old.get('files') or (), '')}
         doubt = [old for old in result if old['tool'] == entry['tool'] and old['state'] in IN_DOUBT]
         if entry['state'] == 'accepted':
             doubt = [old for old in result if old['tool'] in (entry['tool'], entry.get('also')) and old['state'] in IN_DOUBT]
@@ -550,8 +550,11 @@ def operations(entries):
                     own = [{'time': entry.get('time'), 'tool': entry['tool'], 'action': 'resolve', 'state': 'live', 'deploy': deploy}]
                     result.extend(own)
                 if own[-1]['state'] not in IN_DOUBT:  # otherwise it names the pending state, until its own program closes it
-                    own[-1].update({field: entry.get(field) for field in ('good', 'manifest', 'settings')} | {'inferred': False})
-                    if entry.get('files'):  # accepted as it is served
+                    # other: accepted with other files than the planned ones; watch of cmd/sitepub reads it
+                    planned = own[-1]['planned'] if own[-1].get('inferred') else own[-1].get('files') or {}
+                    other = own[-1].get('other') or (own[-1].get('inferred') or 'files' in entry) and (entry.get('files') or {}) != planned
+                    own[-1].update({field: entry.get(field) for field in ('good', 'manifest', 'settings')} | {'planned': planned, 'inferred': False, 'other': bool(other)})
+                    if 'files' in entry:  # accepted as it is served; an empty list says that there are none
                         own[-1]['files'] = entry['files']
                     if own[-1]['state'] == 'rolled-back':
                         own[-1]['state'] = 'live'

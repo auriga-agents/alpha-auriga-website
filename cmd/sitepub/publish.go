@@ -1257,7 +1257,7 @@ func (a *app) watch(name string, send bool) error {
 	}
 	// Every release that touched the scope counts, also a correction by hand: its commit must still be in the branch,
 	// and its files must still be live.
-	published, last := map[string]string{}, ""
+	published, last, doubted := map[string]string{}, "", ""
 	for _, r := range releases(journal, a.config.State.PageTool) {
 		touched := r.Scope == name
 		for file, digest := range r.Files {
@@ -1272,7 +1272,10 @@ func (a *app) watch(name string, send bool) error {
 			return errors.Join(refuse("the branch %s no longer has the published commit %s", scope.Branch, r.Commit), err)
 		}
 		if r.Scope == name {
-			last = r.Tree
+			last, doubted = r.Tree, ""
+		}
+		if !r.asPlanned() {
+			doubted = r.Deploy
 		}
 	}
 	for _, file := range slices.Sorted(maps.Keys(published)) {
@@ -1280,19 +1283,32 @@ func (a *app) watch(name string, send bool) error {
 			return report("the published file %s is not live any more; %s is live: %s", file, current, a.owner(journal, current))
 		}
 	}
-	if last != "" && last == tree {
-		fmt.Fprintln(a.out, "Nothing new.")
-		return nil
-	}
-	if tree == "" {
+	if tree == "" || last == tree && doubted == "" {
 		fmt.Fprintln(a.out, "Nothing new.")
 		return nil
 	}
 	p, err := a.plan(selection{commit: head, scope: name})
+	if err != nil && doubted != "" { // for example a published report with other bytes: a scope never changes one
+		err = fmt.Errorf("%w; release %s is not live as it was planned, or nobody knows it: look at the site, then change the branch, or publish the file with --page", err, doubted)
+	}
 	if err != nil {
 		return told(err)
 	}
+	if doubted != "" && len(p.Changes) == 0 {
+		fmt.Fprintln(a.out, "Nothing new.")
+		return nil
+	}
 	a.show(p)
+	// A page that a person took away on purpose must not come back by itself. So the first release behind one that is not as
+	// planned is the one of a person.
+	if doubted != "" || len(p.unproven) > 0 && len(p.Changes) > 0 {
+		var names []string
+		for _, c := range p.Changes {
+			names = append(names, c.Path)
+		}
+		return report("release %s is not live as it was planned, or nobody knows it, so nothing is published by itself; not live as in the branch: %s; look at the site, then use plan --scope %s and publish, or change the branch",
+			cmp.Or(doubted, "of "+strings.Join(p.unproven, ", ")), strings.Join(names, ", "), name)
+	}
 	if len(p.Changes) == 0 || !send {
 		return nil
 	}
@@ -1349,6 +1365,9 @@ func (a *app) show(p *plan) {
 	}
 	for _, name := range p.brought {
 		fmt.Fprintf(a.out, "Not part of the released website: %s\n", name)
+	}
+	for _, name := range p.unproven {
+		fmt.Fprintf(a.out, "Live, and nobody knows whether from its source: %s; a release of this plan puts the source on record\n", name)
 	}
 	fmt.Fprintf(a.out, "Fingerprint %s\n", p.Print)
 }

@@ -43,12 +43,14 @@ type record struct {
 	Scope    string            `json:"scope,omitempty"`
 	Tree     string            `json:"tree,omitempty"`
 	Sources  map[string]string `json:"sources,omitempty"`
-	Files    map[string]string `json:"files,omitempty"`   // new and replaced files
+	Files    map[string]string `json:"files,omitzero"`    // new and replaced files; an empty list says that there are none
 	Despite  string            `json:"despite,omitempty"` // the function that --back-despite names
 	Also     string            `json:"also,omitempty"`    // the other program, if a person closed its entries with the same word
 	Note     string            `json:"note,omitempty"`
 
 	inferred bool // see operations: nobody knows the content of this release
+	other    bool // a person accepted it with other files than the planned ones: see watch
+	planned  map[string]string
 
 	ClockIsRight bool `json:"clockIsRight,omitempty"` // a person has confirmed the clock: times before this line do not count
 }
@@ -85,6 +87,7 @@ func operations(journal []record) []record {
 		// the files of this release have no digests.
 		for i := range all {
 			if o := &all[i]; r.Action == actionPublish && o.Action == actionPublish && o.inDoubt() && o.Deploy != "" && o.Deploy == r.Previous {
+				o.planned = o.Files
 				o.State, o.inferred, o.Good, o.Manifest, o.Settings, o.Files = live, true, "", "", "", maps.Clone(o.Files)
 				for name := range o.Files {
 					o.Files[name] = ""
@@ -122,9 +125,14 @@ func operations(journal []record) []record {
 				at, all = len(all), append(all, record{Time: r.Time, Tool: r.Tool, Action: actionResolve, State: live, Deploy: r.Deploy})
 			}
 			if !all[at].inDoubt() { // otherwise it names the pending state, until its own program closes it
-				all[at].Good, all[at].Manifest, all[at].Settings, all[at].inferred = r.Good, r.Manifest, r.Settings, false
-				if len(r.Files) > 0 { // accepted as it is served
-					all[at].Files = r.Files
+				o := &all[at]
+				if !o.inferred {
+					o.planned = o.Files
+				}
+				o.other = o.other || (o.inferred || r.Files != nil) && !maps.Equal(r.Files, o.planned)
+				o.Good, o.Manifest, o.Settings, o.inferred = r.Good, r.Manifest, r.Settings, false
+				if r.Files != nil { // accepted as it is served
+					o.Files = r.Files
 				}
 				if all[at].State == rolledBack {
 					all[at].State = live
@@ -193,13 +201,22 @@ func maker(journal []record, deploy string) string {
 	return ""
 }
 
-// publishedSources returns the source digest of every published page.
-func publishedSources(journal []record, tool string) map[string]string {
-	sources := map[string]string{}
+// asPlanned says whether a release is live with the files that it planned, as far as anybody knows.
+func (r record) asPlanned() bool { return !r.inferred && !r.other }
+
+// publishedSources returns the source digest of every published page. The one of a release that is not as planned is no proof
+// that its page is live, so it stands in unproven.
+func publishedSources(journal []record, tool string) (sources, unproven map[string]string) {
+	sources, unproven = map[string]string{}, map[string]string{}
 	for _, r := range releases(journal, tool) {
+		in, out := sources, unproven
+		if !r.asPlanned() {
+			in, out = unproven, sources
+		}
 		for name, digest := range r.Sources {
-			sources[name] = digest
+			in[name] = digest
+			delete(out, name)
 		}
 	}
-	return sources
+	return sources, unproven
 }
