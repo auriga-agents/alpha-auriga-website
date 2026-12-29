@@ -499,9 +499,9 @@ func (w *stateWorld) heal() {
 
 func (w *stateWorld) hit(s scenario, args []string, at int, f fault) {
 	w.t.Helper()
-	hit, later, _, _ := w.strike(s.tool, args, at, f, func(*http.Request) bool { return true })
+	hit, later, code, out := w.strike(s.tool, args, at, f, func(*http.Request) bool { return true })
 	if !hit {
-		w.t.Fatalf("%s: the run ended before the request", w.name)
+		w.t.Fatalf("%s: the run ended before the request: %d %s", w.name, code, out)
 	}
 	stopped := w.stopFile() != ""
 	if code, out := w.step(pageTool, "check"); code == 0 && w.wrong() {
