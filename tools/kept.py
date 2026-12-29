@@ -371,6 +371,7 @@ class Known:
                     return None
                 step('move ' + name)
                 os.rename(name, place, src_dir_fd=source, dst_dir_fd=target)
+                step('moved ' + name)
                 sync(target)
                 sync(source)
             finally:
@@ -388,9 +389,44 @@ class Known:
     def free_name(self, name):
         """The first name in the directory for wrong states that no file has: an older file stays."""
         there, number = self.listed_files(self.names['wrongStates']), 1
-        while (place := self.names['wrongStateFile'].replace('{name}', name).replace('{number}', str(number))) in there:
+        while (place := self.aside_name(name, number)) in there:
             number += 1
         return place
+
+    def aside_name(self, name, number):
+        return self.names['wrongStateFile'].replace('{name}', name).replace('{number}', str(number))
+
+    def earlier_copy(self, old):
+        """The number of the copy of this same journal that an earlier run has put aside before it ended, or 0."""
+        number, names = 1, self.listed_files(self.names['wrongStates'])
+        while (name := self.aside_name(self.names['journal'], number)) in names:
+            try:
+                if self.read(self.names['wrongStates'], name) == old:
+                    return number
+            except Refusal:
+                pass
+            number += 1
+        return 0
+
+    def set_aside_for_mending(self, old):
+        """Put the whole old journal and the states that no line names any more into the directory for what cannot be trusted.
+
+        Returns the place of the journal, the names of the states, and the list with their times. Before a state is moved, the
+        list stands beside the old journal: so a repetition after an end can say the times again. Nothing is moved here.
+        """
+        aside, number = self.names['wrongStates'], self.earlier_copy(old)
+        place = f'{aside}/{self.aside_name(self.names["journal"], number)}' if number else self.keep_aside(self.names['journal'], old)
+        listed = place.split('/')[-1].replace(self.names['journal'], self.names['movedStates'])
+        try:
+            moved = json.loads(self.read(aside, listed))
+        except FileNotFoundError:
+            moved = []
+        names = self.unnamed()
+        for name in names:
+            moved = [one for one in moved if one[0] != name] + ([[name, function, until] for function, until in sorted(self.times(name).items())] or [[name, '', '']])
+        if moved:
+            self.write(aside, listed, go_json(moved))
+        return place, names, moved
 
     def listed_files(self, directory):
         try:

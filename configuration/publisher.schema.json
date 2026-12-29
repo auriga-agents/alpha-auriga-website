@@ -502,6 +502,11 @@
           "type": "string",
           "pattern": "^(?:\\{name\\}\\.\\{number\\})$"
         },
+        "movedStates": {
+          "description": "List beside a copy of the journal there, with the same number: the states that no line named any more, and the functions in them that had to stay until a time to come",
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"
+        },
         "goodStates": {
           "description": "So many of the newest states are kept; those of the live deploy, of the one before and of releases without a result always",
           "type": "integer",
@@ -529,6 +534,7 @@
         "temporary",
         "wrongStates",
         "wrongStateFile",
+        "movedStates",
         "goodStates",
         "pageTool",
         "overlayTool"

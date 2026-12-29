@@ -290,6 +290,506 @@
    "name": "not UTF-8",
    "good": false,
    "hex": "7b2274696d65223a22323032362d31322d32385431303a30303a30305a222c22746f6f6c223a2273697465707562222c22616374696f6e223a227075626c697368222c227374617465223a226c697665222c226465706c6f79223a22ff227d"
+  },
+  {
+   "name": "publish started",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started, from before the kept states",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started without previous",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started, previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbx\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started, the name of previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previoux\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started without fingerprint",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started, fingerprint is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started, the name of fingerprint is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprinx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started without manifest",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started, manifest is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started, the name of manifest is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifesx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started without settings",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started, settings is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\"}"
+  },
+  {
+   "name": "publish started, the name of settings is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settingx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish started, good is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"x\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created, from before the kept states",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created without deploy",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created, deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaax\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created, the name of deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deplox\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created without previous",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created, previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbx\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created, the name of previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previoux\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created without fingerprint",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created, fingerprint is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created, the name of fingerprint is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprinx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created without manifest",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created, manifest is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created, the name of manifest is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifesx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created without settings",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created, settings is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\"}"
+  },
+  {
+   "name": "publish created, the name of settings is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settingx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish created, good is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"created\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"x\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live, from before the kept states",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live without deploy",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live, deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaax\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live, the name of deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deplox\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live without manifest",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live, manifest is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live, the name of manifest is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifesx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live without settings",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live, settings is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\"}"
+  },
+  {
+   "name": "publish live, the name of settings is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settingx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish live, good is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"x\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish unclear",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish unclear, from before the kept states",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish unclear without fingerprint",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish unclear, fingerprint is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish unclear, the name of fingerprint is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprinx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish unclear without manifest",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish unclear, manifest is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish unclear, the name of manifest is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifesx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish unclear without settings",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish unclear, settings is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\"}"
+  },
+  {
+   "name": "publish unclear, the name of settings is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settingx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish unclear, good is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"x\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "rollback started",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"started\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback started without deploy",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"started\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback started, deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"started\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaax\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback started, the name of deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"started\",\"deplox\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback started without previous",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"started\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "rollback started, previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"started\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbx\"}"
+  },
+  {
+   "name": "rollback started, the name of previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"started\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previoux\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback rolled-back",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"rolled-back\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback rolled-back without deploy",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"rolled-back\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback rolled-back, deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"rolled-back\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaax\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback rolled-back, the name of deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"rolled-back\",\"deplox\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback rolled-back without previous",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"rolled-back\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "rollback rolled-back, previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"rolled-back\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbx\"}"
+  },
+  {
+   "name": "rollback rolled-back, the name of previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"rolled-back\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previoux\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback abandoned",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"abandoned\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback abandoned without deploy",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"abandoned\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback abandoned, deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"abandoned\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaax\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback abandoned, the name of deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"abandoned\",\"deplox\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback abandoned without previous",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"abandoned\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "rollback abandoned, previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"abandoned\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbx\"}"
+  },
+  {
+   "name": "rollback abandoned, the name of previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"abandoned\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previoux\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback unclear",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback unclear without deploy",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"unclear\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback unclear, deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaax\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback unclear, the name of deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"unclear\",\"deplox\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "rollback unclear without previous",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "rollback unclear, previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbx\"}"
+  },
+  {
+   "name": "rollback unclear, the name of previous is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"rollback\",\"state\":\"unclear\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previoux\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "accepted",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "accepted, from before the kept states",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+   "name": "accepted without deploy",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "accepted, deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaax\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "accepted, the name of deploy is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deplox\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "accepted without manifest",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "accepted, manifest is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "accepted, the name of manifest is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifesx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "accepted without settings",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "accepted, settings is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccx\"}"
+  },
+  {
+   "name": "accepted, the name of settings is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settingx\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "accepted, good is damaged",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"resolve\",\"state\":\"accepted\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"good\":\"x\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "a release without a result and without an ID",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"unclear\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+  },
+  {
+   "name": "publish abandoned without an ID",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"abandoned\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
+  },
+  {
+   "name": "publish failed without an ID",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"failed\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\"}"
   }
  ]
 }

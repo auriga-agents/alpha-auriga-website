@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -70,7 +72,30 @@ func readLine(line []byte) (r record, ok bool) {
 			}
 		}
 	}
-	return r, r.Tool != "" && r.State != "" && r.known()
+	return r, r.Tool != "" && r.State != "" && r.known() && r.usable()
+}
+
+// usable says whether a line has the fields without which no later step can use it. A line from before the kept states has no
+// digest of one.
+func (r record) usable() bool {
+	made := func(id string) bool { return deployRule.MatchString(id) }
+	for _, id := range []string{r.Deploy, r.Previous} {
+		if id != "" && !made(id) {
+			return false
+		}
+	}
+	switch {
+	case r.Action == actionDraft:
+		return true
+	case r.Action == actionRollback && (!made(r.Deploy) || !made(r.Previous)),
+		r.Action == actionPublish && r.open() && !made(r.Previous),
+		(r.State == created || r.State == live || r.State == accepted) && !made(r.Deploy):
+		return false
+	case r.Good == "":
+		return true
+	}
+	named := sha256Rule.MatchString(r.Good) && sha256Rule.MatchString(r.Manifest) && sha256Rule.MatchString(r.Settings)
+	return named && (!r.inDoubt() || sha256Rule.MatchString(r.Print))
 }
 
 // damagedLines says which lines cannot be read.
@@ -105,12 +130,26 @@ func damaged(lost []int) error {
 // mends says that a person goes on without damaged lines in this run.
 func (a *app) mends() bool { return a.held != nil && len(a.held.lost) > 0 }
 
+// A movedState is a state that no line of the journal names any more, and one function in it that had to stay until a time
+// that is still to come. Without such a function, the last two are empty. Both programs write and read this form.
+type movedState [3]string
+
+func (m movedState) words() string {
+	return "function " + m[1] + " had to stay until " + m[2]
+}
+
 // setAsideForMending puts the whole old journal and the states that no line names any more into the directory for what
-// cannot be trusted. It returns the words for the new line. Nothing that was there is lost, whatever happens next.
+// cannot be trusted. It returns the words for the new line. Before a state is moved, a person hears its name and its times,
+// and a list beside the old journal has them: so a repetition after an end says them again.
 func (a *app) setAsideForMending() (string, error) {
-	place, err := a.config.keepAside(a.config.State.Journal, a.held.old)
+	place, earlier, err := a.earlierCopy()
 	if err != nil {
 		return "", err
+	}
+	if place == "" {
+		if place, err = a.config.keepAside(a.config.State.Journal, a.held.old); err != nil {
+			return "", err
+		}
 	}
 	words := damagedLines(a.held.lost) + "; the whole old journal is " + place
 	fmt.Fprintln(a.out, words)
@@ -118,20 +157,83 @@ func (a *app) setAsideForMending() (string, error) {
 	if err != nil {
 		return "", err
 	}
+	moved := earlier
 	for _, name := range names {
-		data, _ := a.config.readOwn(a.config.State.Good, name) // if it can still be read
+		found := []movedState{{name}}
+		if times := a.config.timesOf(name); len(times) > 0 {
+			found = times
+		}
+		moved = append(slices.DeleteFunc(moved, func(m movedState) bool { return m[0] == name }), found...)
+	}
+	if len(moved) > 0 {
+		data, err := json.Marshal(moved)
+		if err != nil {
+			return "", err
+		}
+		if err := a.config.writeOwn(a.config.State.WrongStates, a.config.besides(place), data); err != nil {
+			return "", err
+		}
+	}
+	said := ""
+	for _, m := range moved {
+		if m[0] != said {
+			fmt.Fprintf(a.out, "No line of the journal names %s any more; it goes to %s\n", m[0], a.config.State.WrongStates)
+			said = m[0]
+		}
+		if m[1] != "" {
+			fmt.Fprintf(a.out, "In it, %s\n", m.words())
+			words += "; in " + m[0] + ", " + m.words()
+		}
+	}
+	for _, name := range names {
 		if place, err = a.config.setAside(name); err != nil {
 			return "", err
 		}
-		fmt.Fprintf(a.out, "No line of the journal names %s any more; the file is now %s\n", name, place)
-		one, _ := decodeState(data)
-		for _, function := range slices.Sorted(maps.Keys(one.Functions)) {
-			if until := one.Functions[function].KeepUntil; until.After(time.Now()) {
-				fmt.Fprintf(a.out, "In it, function %s had to stay until %s\n", function, until)
-			}
-		}
+		fmt.Fprintf(a.out, "%s is now %s\n", name, place)
 	}
 	return words, nil
+}
+
+// earlierCopy finds the copy of this same journal that an earlier run has put aside before it ended, and its list.
+func (a *app) earlierCopy() (place string, moved []movedState, err error) {
+	for number := 1; ; number++ {
+		name := a.config.asideName(a.config.State.Journal, number)
+		data, err := a.config.readOwn(a.config.State.WrongStates, name)
+		if errors.Is(err, os.ErrNotExist) {
+			return "", nil, nil
+		}
+		if err != nil || !bytes.Equal(data, a.held.old) {
+			continue
+		}
+		place = filepath.Join(a.config.State.WrongStates, name)
+		if data, err = a.config.readOwn(a.config.State.WrongStates, a.config.besides(place)); err == nil {
+			err = json.Unmarshal(data, &moved)
+		}
+		if errors.Is(err, os.ErrNotExist) {
+			err = nil
+		}
+		return place, moved, err
+	}
+}
+
+// besides is the name of the list that belongs to a copy of the journal.
+func (c *config) besides(place string) string {
+	return strings.Replace(filepath.Base(place), c.State.Journal, c.State.MovedStates, 1)
+}
+
+// timesOf returns the functions of a state that had to stay until a time that is still to come, if it can still be read.
+func (c *config) timesOf(name string) (times []movedState) {
+	data, err := c.readOwn(c.State.Good, name)
+	if err != nil {
+		return nil
+	}
+	one, _ := decodeState(data)
+	for _, function := range slices.Sorted(maps.Keys(one.Functions)) {
+		if until := one.Functions[function].KeepUntil; until.After(time.Now()) {
+			times = append(times, movedState{name, function, until.String()})
+		}
+	}
+	return times
 }
 
 // unnamed returns the states that no line of the journal names. One that is not finished is none.
@@ -166,11 +268,15 @@ func (a *app) unnamed() ([]string, error) {
 }
 
 // endDraft writes the lines of this run behind the others, or puts the new journal into the place of a damaged one, as a
-// whole.
-func (a *app) endDraft() error {
+// whole. current is live now.
+func (a *app) endDraft(current string) error {
 	one := a.held
 	if a.mends() {
-		if err := a.replaceFile(a.config.State.Journal, append(bytes.Join(one.lines, []byte("\n")), '\n')); err != nil {
+		data := append(bytes.Join(one.lines, []byte("\n")), '\n')
+		if err := a.readAgain(data, current); err != nil {
+			return refuse("the next run could not use the new journal (%v), so the old one stays", err)
+		}
+		if err := a.replaceFile(a.config.State.Journal, data); err != nil {
 			return err
 		}
 		a.held = nil
@@ -183,6 +289,29 @@ func (a *app) endDraft() error {
 		}
 	}
 	return nil
+}
+
+// readAgain reads a new journal as the next run would, with the states that it names.
+func (a *app) readAgain(data []byte, current string) error {
+	records, _, lost := readJournal(data)
+	if len(lost) > 0 {
+		return damaged(lost)
+	}
+	service := *a.netlify
+	next := &app{config: a.config, netlify: &service, out: io.Discard, held: &draft{records: records}}
+	if err := next.know(); err != nil {
+		return err
+	}
+	if err := next.sound(); err != nil {
+		return err
+	}
+	if _, found := service.kept[current]; !found {
+		return refuse("no kept state of deploy %s", current)
+	}
+	if err := next.checkClock(records, time.Now()); err != nil {
+		return err
+	}
+	return next.clear(records, current)
 }
 
 // latest returns the time that the clock may not be before, in whole seconds, because the two programs write their times

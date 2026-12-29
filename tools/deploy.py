@@ -399,7 +399,25 @@ def read_line(line):
     entry = {field: value for field, value in entry.items() if value not in (None, '')}
     if not entry.keys() >= {'tool', 'action', 'state'} or entry['action'] != 'draft' and entry['state'] not in STATES.get(entry['action'], ()):
         raise ValueError('no known entry')
+    if not usable(entry):
+        raise ValueError('a field is missing')
     return entry
+
+
+def usable(entry):
+    """Whether an entry has the fields without which no later step can use it. One from before the kept states has no digest of one."""
+    def has(form, *fields):
+        return all(form.fullmatch(entry.get(field, '')) for field in fields)
+
+    action, state = entry['action'], entry['state']
+    if not has(kept.DEPLOY, *(field for field in ('deploy', 'previous') if field in entry)):
+        return False
+    if action == 'draft':
+        return True
+    if (action == 'rollback' and not has(kept.DEPLOY, 'deploy', 'previous') or action == 'publish' and state in OPEN and not has(kept.DEPLOY, 'previous') or
+            state in ('created', 'live', 'accepted') and not has(kept.DEPLOY, 'deploy')):
+        return False
+    return 'good' not in entry or has(kept.FINGERPRINT, 'good', 'manifest', 'settings') and (state not in IN_DOUBT or has(kept.FINGERPRINT, 'fingerprint'))
 
 
 def damaged_lines(lost):
@@ -630,18 +648,36 @@ def compare_clock(api):
 
 
 def mend(known, old, lost):
-    """Put the whole old journal and the states that no line names any more into the directory for what cannot be trusted.
+    """Put aside the old journal and the states that no line names any more. Returns the words for the new line.
 
-    Returns the words for the new line. Nothing that was there is lost, whatever happens next.
+    First a person hears the names and the times, and then the states are moved.
     """
-    words = f'{damaged_lines(lost)}; the whole old journal is {known.keep_aside(SETTINGS["state"]["journal"], old)}'
-    print(words, file=sys.stderr)
-    for name in known.unnamed():
-        times = known.times(name)
-        print(f'No line of the journal names {name} any more; the file is now {known.set_aside(name)}', file=sys.stderr)
-        for function, until in sorted(times.items()):
-            print(f'In it, function {function} had to stay until {until}', file=sys.stderr)
+    place, names, moved = known.set_aside_for_mending(old)
+    words = f'{damaged_lines(lost)}; the whole old journal is {place}'
+    print(words, file=sys.stderr, flush=True)
+    said = None
+    for name, function, until in moved:
+        if name != said:
+            print(f'No line of the journal names {name} any more; it goes to {SETTINGS["state"]["wrongStates"]}', file=sys.stderr, flush=True)
+            said = name
+        if function:
+            print(f'In it, function {function} had to stay until {until}', file=sys.stderr, flush=True)
+            words = f'{words}; in {name}, function {function} had to stay until {until}'
+    for name in names:
+        print(f'{name} is now {known.set_aside(name)}', file=sys.stderr)
     return words
+
+
+def read_again(host, data, live):
+    """Read a new journal as the next run would, with the states that it names."""
+    entries, _lines, lost = read_journal(data)
+    require(not lost, damaged_lines(lost or [0]))
+    known = knowledge(host, (), entries)
+    known.sound()
+    require(live in known.kept, f'no kept state of deploy {live}')
+    known.check_clock()
+    for tool in (SETTINGS['state']['pageTool'], SETTINGS['state']['overlayTool']):
+        require(not open_entry(entries, tool) and not doubtful(entries, tool), f'an entry of {tool} is open or in doubt')
 
 
 def resolve(api, host, live, named, as_served, despite, mends, clock):
@@ -722,12 +758,23 @@ def resolve(api, host, live, named, as_served, despite, mends, clock):
         if tool == other and not closes:
             print(f'Not touched, because {tool} still has to close its release: {reason}', file=sys.stderr)
             continue
+        # First the words, and then the change: after it, the times in this state protect nothing.
+        print(f'Not used any more: {reason}', file=sys.stderr, flush=True)
+        for function, until in sorted(known.times(file).items()):
+            print(f'In it, function {function} had to stay until {until}', file=sys.stderr, flush=True)
+            text = f'{text}; in {file}, function {function} had to stay until {until}'
         place = known.set_aside(file)
-        print(f'Not used any more: {reason}' + (f'; the file is now {state / place}' if place else ''), file=sys.stderr)
+        if place:
+            print(f'The file is now {state / place}', file=sys.stderr)
     good = known.lines[live]['good'] if last and not difference else known.save(known.good_file(live), accepted)
     fields = {'deploy': live, 'good': good, 'manifest': kept.manifest(accepted), 'settings': kept.settings_digest(accepted['functions']), **fields, 'note': text}
     if lost:  # the new journal takes the place of the damaged one, as a whole
-        replace_file(state, names['journal'], b''.join(line + b'\n' for line in (*lines, encoded(new_line('resolve', 'accepted', **fields)))))
+        new = b''.join(line + b'\n' for line in (*lines, encoded(new_line('resolve', 'accepted', **fields))))
+        try:
+            read_again(host, new, live)
+        except (Refusal, LookupError, ValueError, TypeError) as error:
+            raise Refusal(f'the next run could not use the new journal ({error}), so the old one stays') from None
+        replace_file(state, names['journal'], new)
     else:
         if line:
             append(state, line)

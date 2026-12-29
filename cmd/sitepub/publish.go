@@ -942,15 +942,19 @@ func (a *app) resolve(named string, options word) error {
 			fmt.Fprintf(a.out, "Not touched, because %s still has to close its release: %v\n", w.tool, w.err)
 			continue
 		}
+		// First the words, and then the change: after it, the times in this state protect nothing.
+		fmt.Fprintf(a.out, "Not used any more: %v\n", w.err)
+		for _, m := range a.config.timesOf(w.file) {
+			fmt.Fprintf(a.out, "In it, %s\n", m.words())
+			word.Note += "; in " + m[0] + ", " + m.words()
+		}
 		place, err := a.config.setAside(w.file)
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(a.out, "Not used any more: %v", w.err)
 		if place != "" {
-			fmt.Fprintf(a.out, "; the file is now %s", a.stateFile(place))
+			fmt.Fprintf(a.out, "The file is now %s\n", a.stateFile(place))
 		}
-		fmt.Fprintln(a.out)
 	}
 	if found && difference == "" {
 		word.Good = line.Good
@@ -959,7 +963,7 @@ func (a *app) resolve(named string, options word) error {
 		err = a.acceptLine(one, word)
 	}
 	if err == nil {
-		err = a.endDraft()
+		err = a.endDraft(current)
 	}
 	if err != nil {
 		return err

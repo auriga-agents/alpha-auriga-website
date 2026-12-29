@@ -706,6 +706,10 @@ class PlanTest(unittest.TestCase):
                 self.assertEqual((server.live, len(server.writes)), (NEW, 0) if refused else (target, 1))
 
     def entry(self, state, tool, deploy, result, action='publish', **fields):
+        if result in ('started', 'created') or action == 'rollback':  # both programs always write it
+            fields = {'previous': DEPLOY} | fields
+        if result == 'created':
+            deploy = deploy or NEW
         with patch.dict(d.SETTINGS['state'], overlayTool=d.SETTINGS['state'][tool]):
             d.note(state, action, result, **({'deploy': deploy} if deploy else {}), **fields)
 

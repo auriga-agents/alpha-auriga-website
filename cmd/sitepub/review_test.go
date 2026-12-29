@@ -187,6 +187,7 @@ func (w *world) journalRecord() (record, func(func(*record))) {
 	return last, func(change func(*record)) {
 		r := last
 		change(&r)
+		r.Time = r.Time.UTC() // as the programs do
 		if r.Action == actionPublish && r.inDoubt() && len(before) > 0 {
 			var one kept
 			check(json.Unmarshal(before, &one))
@@ -410,7 +411,7 @@ func TestReviewLostReports(t *testing.T) {
 	w.expect(0, "Nothing new", "watch", "--scope", "mip", "--publish")
 	// An open entry of the other program stops this one.
 	journal := filepath.Join(w.dir, "state", settings.State.Journal)
-	check(os.WriteFile(journal, append(must(os.ReadFile(journal)), []byte(`{"tool":"tools/deploy.py","action":"publish","state":"started"}`+"\n")...), 0o600))
+	check(os.WriteFile(journal, append(must(os.ReadFile(journal)), []byte(`{"tool":"tools/deploy.py","action":"publish","state":"started","previous":"`+own+`"}`+"\n")...), 0o600))
 	w.expect(1, "tools/deploy.py", "watch", "--scope", "mip", "--publish")
 	w.expect(1, "tools/deploy.py", "rollback")
 }

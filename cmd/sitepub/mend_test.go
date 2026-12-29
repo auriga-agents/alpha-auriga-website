@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"maps"
 	"net/http"
 	"os"
@@ -120,7 +121,7 @@ func TestMendJournal(t *testing.T) {
 		o.expects(0, "planSha256", overlayTool, "plan", "--source", "live")
 		// The option without a damage is no reason to refuse.
 		o.expects(0, "--mend-journal was not needed", tool, "resolve", "--live", own, "--mend-journal")
-		if len(w.names(settings.State.WrongStates)) != 2 {
+		if len(w.names(settings.State.WrongStates)) != 3 { // the journal, the state, and the list
 			t.Errorf("set aside: %v", w.names(settings.State.WrongStates))
 		}
 	})
@@ -133,7 +134,7 @@ func TestMendJournal(t *testing.T) {
 		o := w.asOverlay("nothing left")
 		o.expects(0, "ccepted", tool, "resolve", "--live", first, "--mend-journal")
 		w.sound("nothing left")
-		if got := w.names(settings.State.WrongStates); !slices.Equal(got, []string{first + ".json.1", settings.State.Journal + ".1"}) {
+		if got := w.names(settings.State.WrongStates); !slices.Equal(got, []string{first + ".json.1", settings.State.Journal + ".1", settings.State.MovedStates + ".1"}) {
 			t.Errorf("set aside: %v", got)
 		}
 	})
@@ -161,14 +162,20 @@ func TestMendingEndsAtEachStep(t *testing.T) {
 				w, o, _ := brokenWorld(t)
 				old := must(os.ReadFile(w.state(settings.State.Journal)))
 				o.env = []string{variable + "_END=" + fmt.Sprint(i+1)}
-				if code, out := o.start(tool, mend(w), tool == pageTool); code != -1 {
-					t.Fatalf("the program did not end: %d %s", code, out)
+				code, ended := o.start(tool, mend(w), tool == pageTool)
+				if code != -1 {
+					t.Fatalf("the program did not end: %d %s", code, ended)
 				}
 				o.env = nil
+				mended := !bytes.Equal(old, must(os.ReadFile(w.state(settings.State.Journal))))
 				if now := must(os.ReadFile(w.state(settings.State.Journal))); !bytes.Equal(now, old) {
 					if last := w.lastState(); last.State != accepted || last.Deploy != w.netlify.live { // records also refuses a damaged line
 						t.Errorf("neither the old journal nor the new one: %s", now)
 					}
+				}
+				moved := slices.ContainsFunc(w.names(settings.State.WrongStates), func(name string) bool { return strings.HasPrefix(name, other) })
+				if moved && (!strings.Contains(ended, other) || !strings.Contains(ended, "function cleaner had to stay until "+future.String())) {
+					t.Errorf("the state is moved, and nobody has heard of its time: %s", ended)
 				}
 				there := false
 				for _, dir := range []string{"good", settings.State.WrongStates} {
@@ -177,7 +184,11 @@ func TestMendingEndsAtEachStep(t *testing.T) {
 				if !there {
 					t.Error("the state that no line names is gone")
 				}
-				o.expects(0, "ccepted", tool, mend(w)...)
+				again := map[string]string{pageTool: overlayTool, overlayTool: pageTool}[tool] // the other program goes on, and says it, too
+				code, out := o.start(again, mend(w), false)
+				if note := w.lastState().Note; code != 0 || !mended && (!strings.Contains(out, "function cleaner had to stay until "+future.String()) || !strings.Contains(note, "cleaner")) {
+					t.Errorf("%d %s\n%s", code, out, note)
+				}
 				w.sound(step)
 				if !slices.ContainsFunc(w.names(settings.State.WrongStates), func(name string) bool {
 					return strings.HasPrefix(name, settings.State.Journal) && bytes.Equal(old, must(os.ReadFile(w.state(settings.State.WrongStates+"/"+name))))
@@ -447,5 +458,71 @@ sys.argv = [root + '/cmd/sitepub/testdata/overlay_tool.py', root, *args]; runpy.
 	entry.Time = time.Now().Truncate(time.Second).Add(999 * time.Millisecond)
 	if err := a.tooEarly(&entry, first); err == nil {
 		t.Error("sitepub does not wait")
+	}
+}
+
+// A line that can be read and lacks the field that names its state would survive every repair, and stop every plan.
+func TestMendALineWithoutItsDeploy(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for _, field := range []string{"deploy", "manifest"} {
+			w := newRulesWorld(t)
+			o := w.asOverlay("without a field")
+			data := string(must(os.ReadFile(w.state(settings.State.Journal))))
+			w.own(settings.State.Journal, []byte(strings.Replace(data, `"`+field+`":`, `"`+field[:3]+`x":`, 1)))
+			w.breakLine(2)
+			w.refusedEverywhere(o, "lines 1, 2 of the journal are damaged")
+			o.expects(0, "ccepted", tool, "resolve", "--live", first, "--mend-journal")
+			w.sound(field)
+			w.expect(0, "Fingerprint", general...)
+			o.expects(0, "planSha256", overlayTool, "plan", "--source", "live")
+		}
+	})
+}
+
+// The net under the repair: a new journal that the next run could not use never takes the place of the old one.
+func TestNewJournalIsReadBefore(t *testing.T) {
+	good := func(w *rulesWorld) []byte { return must(os.ReadFile(w.state(settings.State.Journal))) }
+	for name, damage := range map[string]func(w *rulesWorld) []byte{
+		"right":                       good,
+		"a damaged line":              func(w *rulesWorld) []byte { return append(good(w), "x\n"...) },
+		"no state of the live deploy": func(w *rulesWorld) []byte { return []byte("\n") },
+		"a damaged state":             func(w *rulesWorld) []byte { check(os.Truncate(w.state("good/"+first+".json"), 30)); return good(w) },
+		"an open entry": func(w *rulesWorld) []byte {
+			w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionPublish, State: started, Previous: first})
+			return good(w)
+		},
+		"a time in the future": func(w *rulesWorld) []byte {
+			w.line(record{Time: time.Now().Add(time.Hour), Tool: overlayTool, Action: actionDraft, State: started})
+			return good(w)
+		},
+	} {
+		w := newRulesWorld(t)
+		data := damage(w)
+		a := &app{config: must(loadWorld(w.world)), out: io.Discard, netlify: &netlify{}}
+		a.netlify.config = a.config
+		if err := a.readAgain(data, first); (err == nil) != (name == "right") {
+			t.Errorf("%s: %v", name, err)
+		}
+		file := filepath.Join(w.dir, "new journal")
+		check(os.WriteFile(file, data, 0o600))
+		out := string(python(t, fmt.Sprintf(`import json; from tools import deploy; from pathlib import Path
+deploy.SETTINGS.update(json.loads(Path(%q).read_text()))
+try:
+    deploy.read_again(json.loads(Path(%q).read_text()), Path(%q).read_bytes(), %q)
+    print('right')
+except deploy.Refusal as error:
+    print(error)`, w.written("publisher.json"), w.written("host.json"), file, first)))
+		if (strings.TrimSpace(out) == "right") != (name == "right") {
+			t.Errorf("%s: tools/deploy.py: %s", name, out)
+		}
+	}
+	// Such a journal does not go to its place.
+	w := newRulesWorld(t)
+	a := &app{config: must(loadWorld(w.world)), out: io.Discard, netlify: &netlify{}}
+	a.netlify.config = a.config
+	before := good(w)
+	a.held = &draft{old: before, lines: [][]byte{[]byte("x")}, lost: []int{1}}
+	if err := a.endDraft(first); err == nil || !bytes.Equal(before, good(w)) {
+		t.Errorf("%v %s", err, good(w))
 	}
 }

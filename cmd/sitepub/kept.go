@@ -601,6 +601,7 @@ func (c *config) setAside(name string) (string, error) {
 	if err := top.Rename(from, to); err != nil {
 		return "", err
 	}
+	step("moved " + name)
 	for _, directory := range []string{c.State.WrongStates, c.State.Good} {
 		dir, err := c.ownDirectory(directory)
 		if err != nil {
@@ -624,6 +625,10 @@ func (c *config) keepAside(name string, data []byte) (string, error) {
 	return filepath.Join(c.State.WrongStates, free), c.writeOwn(c.State.WrongStates, free, data)
 }
 
+func (c *config) asideName(name string, number int) string {
+	return strings.NewReplacer("{name}", name, "{number}", strconv.Itoa(number)).Replace(c.State.WrongStateFile)
+}
+
 // freeName returns the first name in the directory for wrong states that no file has: an older file stays.
 func (c *config) freeName(name string) (string, error) {
 	dir, err := c.ownDirectory(c.State.WrongStates)
@@ -633,7 +638,7 @@ func (c *config) freeName(name string) (string, error) {
 		return "", err
 	}
 	for number := 1; ; number++ {
-		free := strings.NewReplacer("{name}", name, "{number}", strconv.Itoa(number)).Replace(c.State.WrongStateFile)
+		free := c.asideName(name, number)
 		if dir == nil {
 			return free, nil
 		}
