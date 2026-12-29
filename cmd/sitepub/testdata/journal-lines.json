@@ -1751,7 +1751,9 @@
   {
    "name": "a whole line without its end",
    "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}",
-   "damaged": []
+   "damaged": [
+    2
+   ]
   },
   {
    "name": "another byte instead of the end",
@@ -1773,6 +1775,56 @@
    "damaged": [
     1
    ]
+  },
+  {
+   "name": "a whole old line without its end",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}",
+   "damaged": [
+    2
+   ]
+  },
+  {
+   "name": "two old lines without any end",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}",
+   "damaged": [
+    1
+   ]
+  },
+  {
+   "name": "two new lines without any end",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}",
+   "damaged": [
+    2
+   ]
+  },
+  {
+   "name": "a whole line without its end, damaged inside",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\u0001\"tool:\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}",
+   "damaged": [
+    2
+   ]
+  },
+  {
+   "name": "a whole line, only its end is missing, alone",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}",
+   "damaged": [
+    1
+   ]
+  },
+  {
+   "name": "the beginning of a line, up to the end of its files",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"files\":{\"/a}\\\"{\":\"x\"}",
+   "damaged": []
+  },
+  {
+   "name": "the beginning of a line, all but the last bracket",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"",
+   "damaged": []
+  },
+  {
+   "name": "only a space behind the last end",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n ",
+   "damaged": []
   }
  ]
 }

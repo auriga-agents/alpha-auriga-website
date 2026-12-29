@@ -251,6 +251,18 @@ class KeptTest(unittest.TestCase):
             with self.subTest(one['name']):
                 self.assertEqual(d.read_journal(one['text'].encode())[2], one['damaged'])
 
+    def test_a_run_cuts_no_whole_line_off(self):
+        """The last line loses its end while a run goes on: that run has read it already. The Go test is TestLineWithoutItsEnd."""
+        d.note(self.computer.state, 'draft', 'started')
+        journal = self.computer.state / d.SETTINGS['state']['journal']
+        data = journal.read_bytes()
+        journal.write_bytes(data[:-1])
+        with patch('sys.stderr', new_callable=io.StringIO) as out:
+            d.note(self.computer.state, 'draft', 'done')
+        self.assertIn('had lost its end', out.getvalue())
+        self.assertTrue(journal.read_bytes().startswith(data))
+        self.assertEqual([entry['state'] for entry in d.journal(self.computer.state)][-2:], ['started', 'done'])
+
     def test_the_rules_of_the_configuration(self):
         """The Go test of the same file is TestRulesOfTheConfiguration."""
         kept.check_configuration(d.SETTINGS)

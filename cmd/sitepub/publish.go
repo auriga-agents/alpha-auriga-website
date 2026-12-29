@@ -102,8 +102,9 @@ func (a *app) journalBytes() (data []byte, written time.Time, err error) {
 	return data, info.ModTime(), err
 }
 
-// appendLine adds a line to the journal, as a whole or not at all. A last line without its end was never written: every step
-// comes only after its line is on the disk. The caller holds the site lock.
+// appendLine adds a line to the journal, as a whole or not at all. The beginning of a last line was never written: every step
+// comes only after its line is on the disk. A whole one that has lost its end since this run has read it gets its end back: nothing
+// takes it away, and the run can still write how it ends. The caller holds the site lock.
 func (a *app) appendLine(line []byte) error {
 	step("write " + a.config.State.Journal)
 	file, err := a.config.openState(a.config.State.Journal, os.O_CREATE|os.O_RDWR|os.O_APPEND)
@@ -116,14 +117,18 @@ func (a *app) appendLine(line []byte) error {
 		return err
 	}
 	size := int64(len(data))
-	if whole := int64(len(wholeLines(data))); whole < size {
+	line = append(line, '\n')
+	if whole := int64(len(wholeLines(data))); wholeRule.Match(data[whole:]) {
+		fmt.Fprintln(a.out, "The last line of the journal had lost its end, and gets it back")
+		line = append([]byte("\n"), line...)
+	} else if whole < size {
 		if err := file.Truncate(whole); err != nil {
 			return err
 		}
 		fmt.Fprintf(a.out, "The journal ended in the middle of a line; these %d bytes were never valid and are gone now\n", size-whole)
 		size = whole
 	}
-	_, err = file.Write(append(line, '\n'))
+	_, err = file.Write(line)
 	if err = cmp.Or(err, file.Sync()); err != nil {
 		return errors.Join(err, file.Truncate(size), file.Sync())
 	}

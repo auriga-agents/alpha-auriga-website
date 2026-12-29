@@ -107,8 +107,10 @@ func hasSum(line []byte) bool {
 	return at >= 0 && string(line[at:]) == sumOf(line[:at])
 }
 
-// overRule finds a whole line with something else than an end.
-var overRule = regexp.MustCompile(`(?s)^.*,"sum":"[0-9a-f]{64}"\}.`)
+// wholeRule finds a whole line in what stands behind the last end of a line: an object that is closed, or the check at its end.
+// A program that ended while it wrote leaves less, because the last bracket and the end of the line come last. tools/deploy.py
+// has the same rule.
+var wholeRule = regexp.MustCompile(`(?s)^[ \t\r]*\{(?:[^"{}]|"(?:[^"\\]|\\.)*"|\{(?:[^"{}]|"(?:[^"\\]|\\.)*")*\})*\}|,"sum":"[0-9a-f]{64}"\}`)
 
 // line returns the bytes of a new line.
 func (r record) line() ([]byte, error) {
@@ -121,7 +123,8 @@ func (r record) line() ([]byte, error) {
 }
 
 // readJournal separates the lines that can be read from the damaged ones. Lines without a check are from the time before the
-// kept states: one behind a line with a check is damaged. A last line without its end was never written.
+// kept states: one behind a line with a check is damaged. The beginning of a last line was never written, but a whole one that
+// only lacks its end is damaged: its request can be on its way.
 func (c *config) readJournal(data []byte) (records []record, lines [][]byte, lost []int) {
 	checked, whole := false, wholeLines(data)
 	for i, line := range bytes.Split(whole, []byte("\n")) {
@@ -134,7 +137,7 @@ func (c *config) readJournal(data []byte) (records []record, lines [][]byte, los
 			lost = append(lost, i+1)
 		}
 	}
-	if overRule.Match(data[len(whole):]) {
+	if wholeRule.Match(data[len(whole):]) {
 		lost = append(lost, bytes.Count(whole, []byte("\n"))+1)
 	}
 	return records, lines, lost

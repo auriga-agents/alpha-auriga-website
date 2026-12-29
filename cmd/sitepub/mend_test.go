@@ -295,6 +295,12 @@ func TestEveryByteCounts(t *testing.T) {
 			}
 			places++
 		}
+		// Only its last byte is missing: damage. More is missing: it can be the beginning of a line, as an end of the program leaves it.
+		for size := range len(line) {
+			if _, _, lost := settings.readJournal(line[:size]); (len(lost) == 1) != (size == len(line)-1) {
+				t.Fatalf("line %d, the first %d of %d bytes: %v", number+1, size, len(line), lost)
+			}
+		}
 	}
 	file := filepath.Join(w.dir, "lines")
 	check(os.WriteFile(file, bytes.Join(lines, nil), 0o600))
@@ -308,11 +314,66 @@ for number, line in enumerate(lines):
             if not deploy.read_journal(changed)[2]:
                 sys.exit(f'line {number + 1}, byte {at}: {changed}')
         places += 1
+    for size in range(len(line)):
+        if (len(deploy.read_journal(line[:size])[2]) == 1) != (size == len(line) - 1):
+            sys.exit(f'line {number + 1}, the first {size} bytes')
 print(places)`, must(filepath.Abs("../..")), file)
 	if out, err := python.CombinedOutput(); err != nil || strings.TrimSpace(string(out)) != fmt.Sprint(places) {
 		t.Errorf("tools/deploy.py: %v %s, and not %d places", err, out, places)
 	}
 	t.Logf("%d lines, %d places", len(lines), places)
+}
+
+// The line of a request that is on its way loses its last byte. It is there as a whole, so nobody may take it for one that was
+// never written: with it, the time of the request would be gone. A person mends it, and only when nothing can come any more.
+func TestLineWithoutItsEnd(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("the last byte")
+		w.commit(finished())
+		var sent []byte // the journal at the moment of the request for production
+		creates := 0
+		w.netlify.hook = func(rw http.ResponseWriter, r *http.Request, answer func()) bool {
+			if isCreate(r) {
+				if creates++; creates == 2 {
+					sent = must(os.ReadFile(w.state(settings.State.Journal)))
+					rw.WriteHeader(http.StatusBadGateway)
+					return true
+				}
+			}
+			return false
+		}
+		o.expects(3, "no clear result of the release", pageTool, watchArgs...)
+		w.netlify.hook = nil
+		once(w.state(settings.State.Stop))
+		w.own(settings.State.Journal, sent)
+		if last := w.lastState(); last.Action != actionPublish || last.State != started || last.Good == "" {
+			t.Fatalf("journal %+v", last)
+		}
+		w.own(settings.State.Journal, sent[:len(sent)-1])
+		o.wait = "30m"
+		w.refusedEverywhere(o, "of the journal is damaged", "resolve --live DEPLOY --mend-journal")
+		mend := []string{"resolve", "--live", first, "--mend-journal"}
+		o.expects(1, "a damaged line can be from a request that can still have an effect", tool, mend...)
+		if !bytes.Equal(must(os.ReadFile(w.state(settings.State.Journal))), sent[:len(sent)-1]) {
+			t.Error("the journal has changed")
+		}
+		w.writtenAt(time.Now().Add(-31 * time.Minute))
+		o.expects(0, "ccepted", tool, mend...)
+		w.sound("mended")
+	})
+	// It happens while a run goes on. That run has read everything already, and it cuts nothing off.
+	w := newRulesWorld(t)
+	w.asOverlay("in a run")
+	w.write()
+	a := &app{config: must(loadConfig(w.file("publisher.json"), w.file("host.json"))), out: &w.out}
+	data := must(os.ReadFile(w.state(settings.State.Journal)))
+	w.own(settings.State.Journal, data[:len(data)-1])
+	line := must((record{Time: time.Now().UTC(), Tool: pageTool, Action: actionDraft, State: started}).line())
+	check(a.appendLine(line))
+	if got := must(os.ReadFile(w.state(settings.State.Journal))); !bytes.Equal(got, append(append(data, line...), '\n')) || !strings.Contains(w.out.String(), "had lost its end") {
+		t.Errorf("%s\n%s", got, w.out.String())
+	}
 }
 
 // Enki's cases: one other letter in a name or in a tool makes a line damaged, and never one with another meaning.

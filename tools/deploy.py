@@ -302,12 +302,15 @@ def append(state, line):
     try:
         with os.fdopen(handle, 'rb', closefd=False) as file:
             data = file.read()
-        whole = data.rfind(b'\n') + 1
-        if whole < len(data):  # it was never written: every step comes only after its line is on the disk
+        whole, end = data.rfind(b'\n') + 1, b''
+        if WHOLE.match(data, whole):  # since this run has read it. Nothing takes it away, and the run can still write how it ends
+            print('The last line of the journal had lost its end, and gets it back', file=sys.stderr)
+            whole, end = len(data), b'\n'
+        elif whole < len(data):  # it was never written: every step comes only after its line is on the disk
             os.ftruncate(handle, whole)
             print(f'The journal ended in the middle of a line; these {len(data) - whole} bytes were never valid and are gone now', file=sys.stderr)
         try:
-            kept.fill(handle, sealed(line) + b'\n')
+            kept.fill(handle, end + sealed(line) + b'\n')
         except OSError:  # for example a full disk: the line is there as a whole or not at all
             os.ftruncate(handle, whole)
             kept.sync(handle)
@@ -427,7 +430,7 @@ def read_journal(data):
     """The entries, their lines, and the numbers of the damaged lines.
 
     Lines without a check of their bytes are from the time before the kept states: one behind a line with a check is damaged.
-    A last line without its end was never written.
+    The beginning of a last line was never written, but a whole one that only lacks its end is damaged: its request can be on its way.
     """
     entries, lines, lost, checked = [], [], [], False
     *whole, rest = data.split(b'\n')
@@ -441,7 +444,7 @@ def read_journal(data):
                 checked = with_sum
             except (ValueError, Refusal):
                 lost.append(number)
-    if OVER.match(rest):
+    if WHOLE.match(rest):
         lost.append(len(whole) + 1)
     return entries, lines, lost
 
@@ -506,7 +509,9 @@ def journal(state):
 TEXTS = dict.fromkeys(('tool', 'action', 'state', 'deploy', 'previous', 'commit', 'fingerprint', 'manifest', 'settings', 'good', 'scope', 'tree', 'despite', 'also', 'note'),
                       re.compile('.*', re.S))  # the fields of an entry
 MAPS = ('sources', 'files')
-OVER = re.compile(rb'.*,"sum":"[0-9a-f]{64}"\}.', re.S)  # a whole line with something else than an end
+# A whole line in what stands behind the last end of a line: an object that is closed, or the check at its end. A program that
+# ended while it wrote leaves less, because the last bracket and the end of the line come last. The same rule as in cmd/sitepub.
+WHOLE = re.compile(rb'[ \t\r]*\{(?:[^"{}]|"(?:[^"\\]|\\.)*"|\{(?:[^"{}]|"(?:[^"\\]|\\.)*")*\})*\}|.*,"sum":"[0-9a-f]{64}"\}', re.S)
 TIME = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T(?!24)[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z')  # the one form in which both programs write a time
 OPEN = {'started', 'created'}  # an entry without a result
 IN_DOUBT = OPEN | {'unclear'}
