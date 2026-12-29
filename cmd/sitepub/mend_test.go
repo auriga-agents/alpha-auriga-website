@@ -1107,6 +1107,91 @@ func TestReleaseWithoutItsFiles(t *testing.T) {
 	})
 }
 
+// A person publishes single pages, takes them away again and accepts the site, once or several times and with either program. The
+// release still belongs to every scope that it was about: watch puts nothing back by itself, until a person publishes the scope.
+func TestReleaseKeepsItsPlan(t *testing.T) {
+	const notes = "de/notizen/"
+	both(t, func(t *testing.T, tool string) {
+		for _, one := range []struct {
+			name  string
+			gone  func(file string) bool
+			times int
+			lost  bool // the first word of the person, so the release is inferred
+		}{
+			{"the landing page", func(file string) bool { return file == mipPrefix+"index.html" || file == "/"+notes+"start.html" }, 1, false},
+			{"all files", func(string) bool { return true }, 1, false},
+			{"all files, twice", func(string) bool { return true }, 2, false},
+			{"all files, three times", func(string) bool { return true }, 3, false},
+			{"all files, and the word is lost", func(string) bool { return true }, 1, true},
+		} {
+			t.Run(one.name, func(t *testing.T) {
+				w := newRulesWorld(t)
+				o := w.asOverlay(one.name)
+				var copied map[string]any
+				check(json.Unmarshal(must(json.Marshal(w.config["scopes"].(map[string]any)["mip"])), &copied))
+				maps.Copy(copied, map[string]any{"source": notes, "prefix": "/" + notes, "landing": "start", "formats": []string{"html"},
+					"pages": `^n/\d{4}/index$`, "new": []string{"^n/"}, "change": []string{`^start\.html$`}, "withoutMarkers": []string{"start", "n/2026/index"}})
+				w.config["scopes"].(map[string]any)["notes"] = copied
+				files := finished()
+				files[notes+"start.html"], files[notes+"n/2026/index.html"] = str(`<p><a href="n/2026/">x</a></p>`), str(`<p><a href="../../start.html">x</a></p>`)
+				commit := w.commit(files)
+				args := []string{"--commit", commit}
+				for _, name := range slices.Sorted(maps.Keys(files)) {
+					if strings.HasSuffix(name, ".html") {
+						args = append(args, "--page", name)
+					}
+				}
+				w.release(args...)
+				own := w.netlify.live
+				release := w.lastState()
+				if release.Scope != "" || len(release.Files) < 5 {
+					t.Fatalf("journal %+v", release)
+				}
+				var gone []string
+				for file := range release.Files {
+					if one.gone(file) {
+						delete(w.netlify.deploys[own].Files, file)
+						gone = append(gone, file)
+					}
+				}
+				for i := range one.times {
+					program := []string{tool, map[string]string{pageTool: overlayTool, overlayTool: pageTool}[tool]}[i%2]
+					o.mustRun(program, "resolve", "--live", own, "--as-served")
+				}
+				if one.lost {
+					number := len(w.records())
+					o.mustRun(overlayTool, o.publishOverlay()...)
+					w.breakLine(number)
+					w.breakLine(number - 1) // its result
+					o.mustRun(tool, "resolve", "--live", w.netlify.live, "--mend-journal")
+				}
+				before, sent := w.netlify.live, len(w.writes())
+				for _, scope := range []string{"mip", "notes"} {
+					out := w.expect(3, "nothing is published by itself", "watch", "--scope", scope, "--publish")
+					for _, file := range gone {
+						if strings.HasPrefix(file, w.scope(scope)["prefix"].(string)) && !strings.Contains(out, "+ "+file) {
+							t.Errorf("%s is not named: %s", file, out)
+						}
+					}
+					w.lift()
+				}
+				if w.netlify.live != before || len(w.writes()) != sent {
+					t.Fatalf("watch has sent something: %v", w.writes()[sent:])
+				}
+				// A person ends it for the scope that they publish, and only for this one.
+				w.release("--commit", commit, "--scope", "mip")
+				w.expect(0, "Nothing new", watchArgs...)
+				w.expect(3, "nothing is published by itself", "watch", "--scope", "notes", "--publish")
+				w.lift()
+				w.release("--commit", commit, "--scope", "notes")
+				w.expect(0, "Nothing new", "watch", "--scope", "notes", "--publish")
+				w.expect(0, "are correct", "check")
+				w.sound("published by a person")
+			})
+		}
+	})
+}
+
 // Both programs write that a live release has none of its files any more.
 func TestAcceptedWithoutItsFiles(t *testing.T) {
 	both(t, func(t *testing.T, tool string) {

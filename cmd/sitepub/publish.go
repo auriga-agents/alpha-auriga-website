@@ -1276,14 +1276,13 @@ func (a *app) pass(name string, send bool) error {
 	// and its files must still be live.
 	published, last, doubted := map[string]string{}, "", ""
 	for _, r := range releases(journal, a.config.State.PageTool) {
-		touched := r.Scope == name
+		if !r.touches(name, scope.Prefix) {
+			continue
+		}
 		for file, digest := range r.Files {
 			if strings.HasPrefix(file, scope.Prefix) {
-				touched, published[file] = true, cmp.Or(digest, now.Files[file]) // unknown: what is live, see nameUnknown
+				published[file] = cmp.Or(digest, now.Files[file]) // unknown: what is live, see nameUnknown
 			}
-		}
-		if !touched {
-			continue
 		}
 		if ok, err := repo.contains(head, r.Commit); err != nil || !ok {
 			return errors.Join(refuse("the branch %s no longer has the published commit %s", scope.Branch, r.Commit), err)

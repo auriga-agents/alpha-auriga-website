@@ -515,7 +515,10 @@ STATES = {'publish': OPEN | {'live', 'abandoned', 'failed', 'unclear'},
 
 
 def operations(entries):
-    """One entry for each release and rollback of both programs, in the state that counts now. The same as in cmd/sitepub."""
+    """One entry for each release and rollback of both programs, in the state that counts now. The same as in cmd/sitepub.
+
+    planned has the files of its first line. Nothing replaces them: they say which scopes of cmd/sitepub it was about.
+    """
     result = []
 
     def take_back(back):
@@ -535,7 +538,7 @@ def operations(entries):
         # and the files of this release have no digests.
         for old in result:
             if entry['action'] == old['action'] == 'publish' and old['state'] in IN_DOUBT and old.get('deploy') and old['deploy'] == entry.get('previous'):
-                old |= {'planned': old.get('files') or {}, 'state': 'live', 'inferred': True, 'good': None, 'manifest': None, 'settings': None, 'files': dict.fromkeys(old.get('files') or (), '')}
+                old |= {'state': 'live', 'inferred': True, 'good': None, 'manifest': None, 'settings': None, 'files': dict.fromkeys(old.get('files') or (), '')}
         doubt = [old for old in result if old['tool'] == entry['tool'] and old['state'] in IN_DOUBT]
         if entry['state'] == 'accepted':
             doubt = [old for old in result if old['tool'] in (entry['tool'], entry.get('also')) and old['state'] in IN_DOUBT]
@@ -552,13 +555,12 @@ def operations(entries):
             if entry.get('good'):  # not from before the kept states
                 own = [old for old in result if old.get('deploy') == deploy and old['action'] != 'rollback' and old['state'] not in ('abandoned', 'failed')]
                 if not own:  # live, but no release: a rollback never takes it back
-                    own = [{'time': entry.get('time'), 'tool': entry['tool'], 'action': 'resolve', 'state': 'live', 'deploy': deploy}]
+                    own = [{'time': entry.get('time'), 'tool': entry['tool'], 'action': 'resolve', 'state': 'live', 'deploy': deploy, 'planned': {}}]
                     result.extend(own)
                 if own[-1]['state'] not in IN_DOUBT:  # otherwise it names the pending state, until its own program closes it
                     # other: accepted with other files than the planned ones; watch of cmd/sitepub reads it
-                    planned = own[-1]['planned'] if own[-1].get('inferred') else own[-1].get('files') or {}
-                    other = own[-1].get('other') or (own[-1].get('inferred') or 'files' in entry) and (entry.get('files') or {}) != planned
-                    own[-1].update({field: entry.get(field) for field in ('good', 'manifest', 'settings')} | {'planned': planned, 'inferred': False, 'other': bool(other)})
+                    other = own[-1].get('other') or (own[-1].get('inferred') or 'files' in entry) and (entry.get('files') or {}) != own[-1]['planned']
+                    own[-1].update({field: entry.get(field) for field in ('good', 'manifest', 'settings')} | {'inferred': False, 'other': bool(other)})
                     if 'files' in entry:  # accepted as it is served; an empty list says that there are none
                         own[-1]['files'] = entry['files']
                     if own[-1]['state'] == 'rolled-back':
@@ -570,13 +572,19 @@ def operations(entries):
             continue
         same = [old for old in doubt if old['action'] == entry['action'] and old.get('deploy') in (None, '', deploy)]
         if entry['state'] != 'started' and same:
+            planned = same[-1]['planned']
             same[-1].clear()
-            same[-1].update(entry)
+            same[-1].update({**entry, 'planned': planned})
         else:
-            result.append(entry)
+            result.append({**entry, 'planned': entry.get('files') or {}})
         if entry['state'] == 'rolled-back':
             take_back(entry)
     return [entry for entry in result if entry['state'] not in ('abandoned', 'failed')]
+
+
+def again(entry):
+    """The fields of an operation for its next line: without those that every line gets anew, and without what only the fold knows."""
+    return {field: value for field, value in entry.items() if (field in TEXTS or field in MAPS) and field not in ('tool', 'action', 'state')}
 
 
 def name_unknown(changes, live):
@@ -617,7 +625,7 @@ def claimed(api, host, entries, live):
             return None
         if (kept.manifest({'files': files, 'functions': functions}), kept.settings_digest(functions)) != (entry.get('manifest'), entry.get('settings')):
             return None
-        own = {field: value for field, value in entry.items() if field not in ('time', 'tool', 'action', 'state')}
+        own = again(entry)
         return new_line('publish', 'created', **{**own, 'deploy': live, 'note': 'found live; the answer with the ID was lost'})
     return None
 
@@ -697,8 +705,7 @@ def doubt_back(state, back, reason):
     stop(state, f'{own}: {reason}')
     for entry in operations(journal(state)):
         if entry['tool'] == own and entry['action'] == 'publish' and entry.get('deploy') == back['deploy'] and entry['state'] in OPEN:
-            fields = {field: value for field, value in entry.items() if field not in ('time', 'tool', 'action', 'state')}
-            note(state, 'publish', 'unclear', **{**fields, 'note': 'it was live, and a rollback took it away'})
+            note(state, 'publish', 'unclear', **{**again(entry), 'note': 'it was live, and a rollback took it away'})
     note(state, 'rollback', 'unclear', **{**back, 'note': f'not as it was kept: {reason}'})
 
 

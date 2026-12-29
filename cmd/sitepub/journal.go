@@ -3,6 +3,7 @@ package main
 import (
 	"maps"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -48,9 +49,9 @@ type record struct {
 	Also     string            `json:"also,omitempty"`    // the other program, if a person closed its entries with the same word
 	Note     string            `json:"note,omitempty"`
 
-	inferred bool // see operations: nobody knows the content of this release
-	other    bool // a person accepted it with other files than the planned ones: see watch
-	planned  map[string]string
+	inferred bool              // see operations: nobody knows the content of this release
+	other    bool              // a person accepted it with other files than the planned ones: see watch
+	planned  map[string]string // the files of its first line. Nothing replaces them: they say which scopes it was about
 
 	ClockIsRight bool `json:"clockIsRight,omitempty"` // a person has confirmed the clock: times before this line do not count
 }
@@ -72,6 +73,12 @@ func (r record) inDoubt() bool { return r.open() || r.State == unclear }
 // now, oldest first. Everything that reads "the last entry" reads it here.
 func operations(journal []record) []record {
 	var all []record
+	add := func(r record) {
+		if len(r.Files) > 0 {
+			r.planned = r.Files
+		}
+		all = append(all, r)
+	}
 	takeBack := func(back record) {
 		for i := range all {
 			if o := &all[i]; o.Deploy == back.Deploy && (o.Action == actionPublish || o.State == unclear) {
@@ -87,7 +94,6 @@ func operations(journal []record) []record {
 		// the files of this release have no digests.
 		for i := range all {
 			if o := &all[i]; r.Action == actionPublish && o.Action == actionPublish && o.inDoubt() && o.Deploy != "" && o.Deploy == r.Previous {
-				o.planned = o.Files
 				o.State, o.inferred, o.Good, o.Manifest, o.Settings, o.Files = live, true, "", "", "", maps.Clone(o.Files)
 				for name := range o.Files {
 					o.Files[name] = ""
@@ -97,7 +103,7 @@ func operations(journal []record) []record {
 		switch {
 		case r.Action == actionDraft:
 		case r.State == started:
-			all = append(all, r)
+			add(r)
 		case r.State == accepted:
 			for i := range all {
 				o := &all[i]
@@ -126,9 +132,6 @@ func operations(journal []record) []record {
 			}
 			if !all[at].inDoubt() { // otherwise it names the pending state, until its own program closes it
 				o := &all[at]
-				if !o.inferred {
-					o.planned = o.Files
-				}
 				o.other = o.other || (o.inferred || r.Files != nil) && !maps.Equal(r.Files, o.planned)
 				o.Good, o.Manifest, o.Settings, o.inferred = r.Good, r.Manifest, r.Settings, false
 				if r.Files != nil { // accepted as it is served
@@ -149,9 +152,10 @@ func operations(journal []record) []record {
 				at--
 			}
 			if at >= 0 {
+				r.planned = all[at].planned
 				all[at] = r
 			} else {
-				all = append(all, r)
+				add(r)
 			}
 			if r.State == rolledBack {
 				takeBack(r)
@@ -199,6 +203,19 @@ func maker(journal []record, deploy string) string {
 		}
 	}
 	return ""
+}
+
+// touches says whether a release was about a scope: it names it, or one of the files that it planned, or that a person accepted,
+// lies in it. What is live now does not matter.
+func (r record) touches(name, prefix string) bool {
+	for _, files := range []map[string]string{r.planned, r.Files} {
+		for file := range files {
+			if strings.HasPrefix(file, prefix) {
+				return true
+			}
+		}
+	}
+	return r.Scope == name
 }
 
 // asPlanned says whether a release is live with the files that it planned, as far as anybody knows.
