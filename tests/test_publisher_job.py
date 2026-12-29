@@ -205,12 +205,14 @@ class JobTest(unittest.TestCase):
         self.assertRegex(self.state['reason'], '^No end after 1 seconds')
 
     def test_a_process_that_ignores_the_end_is_killed(self):
-        self.program('copy/sitepub', "#!/bin/sh\ntrap '' TERM\nwhile :; do sleep 1; done\n")
+        self.program('copy/sitepub', "#!/bin/sh\ntrap '' TERM\necho $$ > \"$(dirname \"$0\")/../process\"\nwhile :; do sleep 1; done\n")
         self.data['copy']['digest'] = job.digest(self.data['copy'])
         self.data |= {'limitSeconds': 1, 'endSeconds': 1}
         begin = time.monotonic()
         self.assertEqual(len(self.run_pass()), 1)
         self.assertLess(time.monotonic() - begin, 20)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(int((self.dir / 'process').read_text()), 0)
 
     def test_a_changed_copy_never_starts(self):
         def changed(name, change):
