@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"encoding/json"
 	"fmt"
 	"maps"
 	"net/http"
@@ -325,7 +324,7 @@ func TestFullDisk(t *testing.T) {
 		w.wait = "0s"
 		w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: other, Previous: first})
 		filler := record{Time: time.Now(), Tool: tool, Action: actionDraft, State: started}
-		used := len(must(os.ReadFile(w.state(settings.State.Journal)))) + len(must(json.Marshal(filler))) + len(`,"note":""`) + 1
+		used := len(must(os.ReadFile(w.state(settings.State.Journal)))) + len(must(filler.line())) + len(`,"note":""`) + 1
 		filler.Note = strings.Repeat("x", limit-used-30)
 		w.line(filler)
 		before := must(os.ReadFile(w.state(settings.State.Journal)))

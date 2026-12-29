@@ -98,11 +98,17 @@ func (r record) overtakenBy(next record) bool {
 var timeRule = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z$`)
 
 // A line carries a check of its own bytes, as the last field: the SHA-256 of everything before it. It is made and compared on
-// the bytes, so it does not matter how a program writes JSON. overRule finds a whole line with something else than an end.
-var (
-	sumRule  = regexp.MustCompile(`(?s)^(.*),"sum":"([0-9a-f]{64})"\}$`)
-	overRule = regexp.MustCompile(`(?s)^.*,"sum":"[0-9a-f]{64}"\}.`)
-)
+// the bytes, so it does not matter how a program writes JSON.
+func sumOf(data []byte) string { return `,"sum":"` + sha(data) + `"}` }
+
+// hasSum says whether a line ends with the check of the bytes before it.
+func hasSum(line []byte) bool {
+	at := len(line) - len(sumOf(nil))
+	return at >= 0 && string(line[at:]) == sumOf(line[:at])
+}
+
+// overRule finds a whole line with something else than an end.
+var overRule = regexp.MustCompile(`(?s)^.*,"sum":"[0-9a-f]{64}"\}.`)
 
 // line returns the bytes of a new line.
 func (r record) line() ([]byte, error) {
@@ -111,7 +117,7 @@ func (r record) line() ([]byte, error) {
 		return nil, err
 	}
 	data = data[:len(data)-1]
-	return fmt.Appendf(data, `,"sum":"%s"}`, sha(data)), nil
+	return append(data, sumOf(data)...), nil
 }
 
 // readJournal separates the lines that can be read from the damaged ones. Lines without a check are from the time before the
@@ -142,7 +148,7 @@ func (c *config) readLine(line []byte) (r record, checked, ok bool) {
 		return r, false, false
 	}
 	if _, checked = fields["sum"]; checked {
-		if parts := sumRule.FindSubmatch(line); parts == nil || sha(parts[1]) != string(parts[2]) {
+		if !hasSum(line) {
 			return r, false, false
 		}
 		delete(fields, "sum")
@@ -356,6 +362,9 @@ func (a *app) putAside(one aside) error {
 
 // earlierCopy finds the copy of this same journal that an earlier run has put aside before it ended.
 func (a *app) earlierCopy() (place string, err error) {
+	if _, err := a.config.namesIn(a.config.State.WrongStates); err != nil { // it may not be the right directory
+		return "", err
+	}
 	for number := 1; ; number++ {
 		name := a.config.asideName(a.config.State.Journal, number)
 		data, err := a.config.readOwnUpTo(len(a.held.old), a.config.State.WrongStates, name)

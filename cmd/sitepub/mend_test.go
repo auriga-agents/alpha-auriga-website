@@ -1198,3 +1198,22 @@ func TestRollbackAboveTheLimit(t *testing.T) {
 		w.sound("a new journal")
 	})
 }
+
+// The directory for what cannot be trusted has rights that others could use. Nobody writes there, and nobody searches forever.
+func TestSetAsideIsPrivate(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("set-aside")
+		w.line(record{Time: time.Now(), Tool: tool, Action: actionDraft, State: started})
+		w.breakLine(len(w.records()))
+		aside := w.state(settings.State.WrongStates)
+		check(os.Mkdir(aside, 0o700))
+		check(os.Chmod(aside, 0o755))
+		mend := []string{"resolve", "--live", first, "--mend-journal"}
+		in(t, func() {
+			o.expects(1, settings.State.WrongStates+" in the state directory must be a directory that only its owner can use", tool, mend...)
+		})
+		check(os.Chmod(aside, 0o700))
+		o.expects(0, "ccepted", tool, mend...)
+	})
+}

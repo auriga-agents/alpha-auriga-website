@@ -280,10 +280,15 @@ def new_line(action, result, **fields):
             'action': action, 'state': result, **fields}
 
 
+def sum_of(data):
+    """The end of a line: its last field is the SHA-256 of all bytes before it."""
+    return f',"sum":"{sha256(data)}"}}'.encode()
+
+
 def sealed(line):
-    """The bytes of a new line. Its last field is the SHA-256 of all bytes before it."""
+    """The bytes of a new line."""
     data = encoded(line)[:-1]
-    return data + f',"sum":"{sha256(data)}"}}'.encode()
+    return data + sum_of(data)
 
 
 def note(state, action, result, **fields):
@@ -450,8 +455,8 @@ def read_line(line):
     if not isinstance(entry, dict):
         raise ValueError('no object')
     checked = 'sum' in entry
-    parts = SUM.fullmatch(line)
-    if checked and not (parts and sha256(parts[1]) == parts[2].decode()):
+    at = max(len(line) - len(sum_of(b'')), 0)
+    if checked and line[at:] != sum_of(line[:at]):
         raise ValueError('other bytes than written')
     entry.pop('sum', None)
     for field, value in entry.items():
@@ -501,7 +506,6 @@ def journal(state):
 TEXTS = dict.fromkeys(('tool', 'action', 'state', 'deploy', 'previous', 'commit', 'fingerprint', 'manifest', 'settings', 'good', 'scope', 'tree', 'despite', 'also', 'note'),
                       re.compile('.*', re.S))  # the fields of an entry
 MAPS = ('sources', 'files')
-SUM = re.compile(rb'(.*),"sum":"([0-9a-f]{64})"\}', re.S)  # the check of the bytes of a line, its last field
 OVER = re.compile(rb'.*,"sum":"[0-9a-f]{64}"\}.', re.S)  # a whole line with something else than an end
 TIME = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T(?!24)[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z')  # the one form in which both programs write a time
 OPEN = {'started', 'created'}  # an entry without a result
