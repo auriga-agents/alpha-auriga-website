@@ -99,15 +99,10 @@
           "background": {
             "type": "string",
             "pattern": "^(?:[^\\r\\n]+)$"
-          },
-          "border": {
-            "type": "string",
-            "pattern": "^(?:[^\\r\\n]+)$"
           }
         },
         "required": [
-          "background",
-          "border"
+          "background"
         ],
         "additionalProperties": false
       }

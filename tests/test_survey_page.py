@@ -20,8 +20,8 @@ from tools import settings, survey_page
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGURATION = ROOT / 'configuration/survey-2027.json'
 QUESTIONS = ROOT / 'data/survey-2027/questions.json'
-# The wording is approved. Whoever changes a text needs a new approval, and then this value.
-APPROVED = 'c9a9d880f33c5bad0c2630dad88b1a39f15763b82cbf0090fd12cbbc3fa51f73'
+# The wording is approved, last with two changes on 2026-12-29. Whoever changes a text needs a new approval, and then this value.
+APPROVED = '8da8e069efb397bdd0933f0ea4045b411756b4339aa143990bcbc30ad3812c6b'
 # Section 7 of the design.
 DESIGN = {
     'survey': '2027-1', 'format': 1, 'keyId': 'k1', 'infoPrefix': 'alpha-auriga/survey', 'apiPath': '/api/survey/v1', 'paddedBytes': 8192,
@@ -619,6 +619,50 @@ class PageTest(unittest.TestCase):
         for survey in (self.survey, self.open):
             for lang in ('en', 'de'):
                 self.assertEqual(test_foreign.foreign_loads(Path('survey.html'), survey.part(lang)), set())
+
+
+class PictureTest(unittest.TestCase):
+    """Every question block has one picture of its subject. It stands before the question and says nothing about an answer."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.survey = survey_page.Survey(CONFIGURATION)
+        cls.shown = cls.survey.page['pictures']
+        cls.blocks = {lang: re.findall(r'<div class="question"><img ([^>]*)>\n<fieldset [^>]*data-question="(\w+)"[^>]*><legend', cls.survey.part(lang)) for lang in ('en', 'de')}
+
+    def test_one_picture_before_each_question(self):
+        for lang, blocks in self.blocks.items():
+            html = self.survey.part(lang)
+            self.assertEqual(len(blocks), 1 + 12 + 5 + 5 + 1 + 2)
+            self.assertEqual(html.count('<img '), len(blocks))
+            self.assertEqual({name: re.search('src="([^"]*)"', attributes)[1] for attributes, name in blocks},
+                             {picture['question']: self.shown['folder'] + picture['file'] for picture in self.shown['of']})
+            for attributes, name in blocks:
+                self.assertIn(f'width="{self.shown["width"]}" height="{self.shown["height"]}" alt=""', attributes, name)
+        files = [picture['file'] for picture in self.shown['of']]
+        self.assertEqual(len(files), len(set(files)))
+
+    def test_every_file_is_there_and_as_large_as_the_page_says(self):
+        for picture in self.shown['of']:
+            data = (ROOT / self.shown['folder'] / picture['file']).read_bytes()
+            self.assertEqual((data[:4], data[8:12]), (b'RIFF', b'WEBP'))
+            kind, body = data[12:16], data[20:]
+            size = {b'VP8X': lambda: [int.from_bytes(body[i:i + 3], 'little') + 1 for i in (4, 7)],
+                    b'VP8L': lambda: [(bits & 0x3fff) + 1 for bits in (int.from_bytes(body[1:5], 'little') >> shift for shift in (0, 14))],
+                    b'VP8 ': lambda: [int.from_bytes(body[i:i + 2], 'little') & 0x3fff for i in (6, 8)]}[kind]()
+            self.assertEqual(size, [self.shown['width'], self.shown['height']], picture['file'])
+
+    def test_no_picture_loads_late(self):
+        """The time of a late request would say how far somebody has come, and from the length of the page above it also something about an answer."""
+        for survey in (self.survey, changed(DECIDED | {'page.state': 'open'})):
+            for lang in ('en', 'de'):
+                self.assertNotRegex(survey.part(lang), r'(?i)loading\s*=')
+
+    def test_a_missing_picture_or_a_second_one_is_refused(self):
+        of = settings.read(CONFIGURATION)['page']['pictures']['of']
+        for change, reason in ((of[1:], 'kind'), ([*of, of[0]], 'once'), ([of[0] | {'file': 'no-such.webp'}, *of[1:]], 'no-such.webp')):
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                changed({'page.pictures.of': change})
 
 
 class HintTest(unittest.TestCase):

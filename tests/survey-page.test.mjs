@@ -31,7 +31,11 @@ const theme = () => {
   const old = existsSync('styles.css'), brand = old ? '' : readFileSync('_brand.yml', 'utf8')
   const colours = Object.fromEntries([...brand.matchAll(/^ +([a-z-]+): "(#[0-9a-f]{6})"/gim)].map(([, name, value]) => [name, value]))
   const parts = name => [1, 3, 5].map(at => parseInt(colours[name].slice(at, at + 2), 16)).join(', ')
-  return readFileSync(old ? 'styles.css' : 'theme.scss', 'utf8').replace(/@font-face\s*\{[^}]*\}/g, '').replace(/^(?:\/\/|\$).*$/gm, '')
+  const source = readFileSync(old ? 'styles.css' : 'theme.scss', 'utf8')
+  // The lists of the soft areas
+  const lists = {}
+  for (const [, name, text] of source.matchAll(/^\$(soft[a-z-]*): "(.*)";$/gm)) lists[name] = text.replace(/#\{\$([a-z-]+)\}/g, (_, other) => lists[other])
+  return source.replace(/#\{\$(soft[a-z-]*)\}/g, (_, name) => lists[name]).replace(/@font-face\s*\{[^}]*\}/g, '').replace(/^(?:\/\/|\$).*$/gm, '')
     .replace(/rgba\(\$brand-([a-z-]+)/g, (_, name) => `rgba(${parts(name)}`).replace(/\$brand-([a-z-]+)/g, (_, name) => colours[name]).replace(/#\{(.*?)\}/g, '$1')
 }
 
@@ -53,7 +57,8 @@ before(async () => {
 <body><script>addEventListener('DOMContentLoaded', () => document.querySelectorAll('a[href^="#"]').forEach(a => { a.href = 'survey.html' + a.getAttribute('href') }))</script><nav><a hreflang="en" href="/survey.html">English</a> <a hreflang="de" href="/de/survey.html">Deutsch</a></nav><main>${part}</main></body></html>`)
     }
   }
-  if (!built) for (const state of ['preview', 'open']) for (const lang of ['', 'de']) cpSync('images/inanna-background.webp', join(site, state, lang, 'images/inanna-background.webp'))
+  const pictures = ['inanna-background.webp', ...settings.page.pictures.of.map(picture => picture.file)]
+  if (!built) for (const state of ['preview', 'open']) for (const lang of ['', 'de']) for (const name of pictures) cpSync(`images/${name}`, join(site, state, lang, 'images', name))
   for (const state of ['preview', 'open']) for (const lang of ['', 'de']) cpSync('js/survey-2027.js', join(site, state, lang, 'survey-2027.js'))
   for (const lang of ['', 'de']) cpSync('tests/survey-2027-stand-in.mjs', join(site, 'open', lang, 'seal.js'))
   browser = await chromium.launch()
@@ -159,18 +164,19 @@ each('small screens: no sideways scrolling, large targets, every state', async (
   }
 })
 
-each('each question stands inside its frame, as far from the top as from the sides', async () => {
+each('a question has no frame and no area of its own, its picture stands before it, and nothing overlaps', async () => {
   for (const lang of LANGS) for (const size of SIZES) {
     const {page, close} = await open('preview', lang, {size})
     const found = await page.locator('fieldset:visible').evaluateAll(all => all.map(group => {
       const box = e => e.getBoundingClientRect(), frame = box(group), legend = group.querySelector('legend'), question = box(legend), next = box(legend.nextElementSibling)
       return {id: group.dataset.question, lines: Math.round(question.height / parseFloat(getComputedStyle(legend).lineHeight)), top: question.top - frame.top, left: question.left - frame.left,
-        right: frame.right - question.right, below: next.top - question.bottom}
+        right: frame.right - question.right, below: next.top - question.bottom, look: (({borderTopWidth, borderLeftWidth, backgroundColor, boxShadow}) => [borderTopWidth, borderLeftWidth, backgroundColor, boxShadow].join(' '))(getComputedStyle(group)),
+        before: (({right, bottom}) => right <= frame.left || bottom <= frame.top)(box(group.previousElementSibling))}
     }))
     assert.ok(found.length > texts.questions.length)
     if (size === SIZES[0]) assert.ok(found.some(one => one.lines > 1))
     for (const one of found) {
-      assert.ok(one.top > 0 && Math.abs(one.top - one.left) <= 1 && Math.abs(one.left - one.right) <= 1 && one.below >= 0, `${lang} ${size.width} ${JSON.stringify(one)}`)
+      assert.ok(one.top === 0 && one.left === 0 && Math.abs(one.right) <= 1 && one.below >= 0 && one.before && one.look === '0px 0px rgba(0, 0, 0, 0) none', `${lang} ${size.width} ${JSON.stringify(one)}`)
     }
     await close()
   }
@@ -788,6 +794,22 @@ each('without the script nothing can be sent, and the page says so', async () =>
   }
 })
 
+each('all pictures load with the page, and none later, whoever answers and however far somebody comes', async () => {
+  for (const lang of LANGS) for (const kind of ['', 'human', 'ai']) {
+    const {page, requests, close} = await open('preview', lang, {size: {width: 390, height: 800}})
+    const loaded = requests.length
+    assert.equal(requests.filter(line => /survey-2027-.*\.webp$/.test(line)).length, settings.page.pictures.of.length)
+    if (kind) await choose(page, 'kind', kind)
+    const height = await page.evaluate(() => document.documentElement.scrollHeight)
+    for (let top = 0; top < height; top += 800) {
+      await page.evaluate(top => scrollTo({top, behavior: 'instant'}), top)
+      await page.waitForTimeout(30)
+    }
+    assert.deepEqual(requests.slice(loaded), [], `${lang} ${kind}`)
+    await close()
+  }
+})
+
 each('the preview says that it is one, asks for no code that sends, and sends nothing', async () => {
   for (const lang of LANGS) {
     const {page, requests, calls, close} = await open('preview', lang)
@@ -978,6 +1000,57 @@ each('text, links, edges and the ring of the keyboard stand out, also at the bri
     await look('second part')
     await page.locator('[data-skip]').click()
     await look('end')
+    await close()
+  }
+})
+
+each('on paper everything is dark on white, and the images are gone', async () => {
+  for (const lang of LANGS) {
+    const {page, close} = await open('open', lang, {size: LANDSCAPE, results: [arrived]})
+    const weak = () => page.evaluate(() => {
+      const pen = Object.assign(document.createElement('canvas'), {width: 1, height: 1}).getContext('2d', {willReadFrequently: true})
+      const contrast = text => {
+        pen.fillStyle = 'white'
+        pen.fillRect(0, 0, 1, 1)
+        pen.fillStyle = text
+        pen.fillRect(0, 0, 1, 1)
+        const light = [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0)
+        return 1.05 / (light + .05)
+      }
+      const seen = [...document.querySelectorAll('[data-survey] *')].filter(e => e.checkVisibility() && !e.matches('option, script, style'))
+      const says = e => e.matches('select, input[type=text], textarea') || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())
+      return [getComputedStyle(document.body).backgroundImage, ...seen.filter(e => e.matches('img')
+        || says(e) && contrast(getComputedStyle(e).color) < 4.5
+        || e.matches('.choice, select, input[type=text], textarea, button') && contrast(getComputedStyle(e).borderTopColor) < 3
+        || !['rgba(0, 0, 0, 0)', 'transparent'].includes(getComputedStyle(e).backgroundColor) && contrast(getComputedStyle(e).backgroundColor) > 1.1).map(e => e.outerHTML.slice(0, 80))]
+    })
+    await page.locator('details').evaluate(e => { e.open = true })
+    await choose(page, 'kind', 'ai')
+    await choose(page, first.id, 'no')
+    await page.emulateMedia({media: 'print'})
+    assert.deepEqual(await weak(), ['none'], lang)
+    await page.emulateMedia({media: 'screen'})
+    await sendButton(page, 'first').click()
+    await page.locator('[data-second]').waitFor()
+    await page.emulateMedia({media: 'print'})
+    assert.deepEqual(await weak(), ['none'], lang)
+    await close()
+  }
+})
+
+each('letters twice as large: the footer is not wider than the page', async () => {
+  const words = {en: ['View source', 'Edit this page', 'Report an issue', 'Cookie preferences'], de: ['Quellcode anzeigen', 'Seite editieren', 'Problem melden', 'Cookie-Einstellungen']}
+  for (const lang of LANGS) for (const size of [SIZES[0], NARROW]) {
+    const {page, close} = await open('preview', lang, {size})
+    // The footer and the rules for its middle part, as Quarto makes them
+    await page.addStyleTag({content: 'footer { margin: 0 -26px } .nav-footer { display: flex; flex-wrap: wrap; padding: 0 1em; font-size: .825em } .nav-footer-center { flex: 100%; text-align: center } .toc-actions ul { display: flex; list-style: none; padding-left: 2rem } .toc-actions li { padding-right: 1.5em }'})
+    await page.evaluate(([link, ...items]) => document.body.insertAdjacentHTML('beforeend', `<footer><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul>${items.map(text => `<li><a href="#">${text}</a></li>`).join('')}</ul></div><a href="#">${link}</a></div></div></footer>`),
+      [words[lang][3], ...words[lang].slice(0, 3)])
+    const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    const rows = () => page.locator('.toc-actions li').evaluateAll(all => new Set(all.map(e => e.getBoundingClientRect().top)).size)
+    assert.deepEqual([await wide() <= 0, await rows()], [true, 1], `${lang} ${size.width}: normal letters`)
+    await page.addStyleTag({content: 'html { font-size: 32px !important } .nav-footer { font-size: .825rem }'})
+    assert.ok(await wide() <= 0, `${lang} ${size.width}: ${await wide()} px too wide`)
     await close()
   }
 })

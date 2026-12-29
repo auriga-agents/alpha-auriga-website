@@ -396,6 +396,7 @@
         "results",
         "timeFormat",
         "languages",
+        "pictures",
         "look"
       ],
       "properties": {
@@ -634,6 +635,58 @@
             }
           }
         },
+        "pictures": {
+          "description": "One picture for each question. It shows the subject of the question and favors no answer; motif says in words what is on it",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "folder",
+            "width",
+            "height",
+            "of"
+          ],
+          "properties": {
+            "folder": {
+              "type": "string",
+              "pattern": "^(?:[a-z0-9-]+/)$"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "of": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "question",
+                  "file",
+                  "motif"
+                ],
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_]*)$"
+                  },
+                  "file": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z0-9-]+\\.webp)$"
+                  },
+                  "motif": {
+                    "type": "string",
+                    "pattern": "^(?:\\S(?:.*\\S)?)$"
+                  }
+                }
+              }
+            }
+          }
+        },
         "look": {
           "type": "object",
           "additionalProperties": false,
@@ -642,6 +695,9 @@
             "control",
             "gap",
             "wideGap",
+            "questionGap",
+            "picture",
+            "pictureWide",
             "small",
             "line",
             "thick",
@@ -657,6 +713,7 @@
             "missingAfter",
             "change",
             "panelShare",
+            "noteShare",
             "edgeShare",
             "wide"
           ],
@@ -674,6 +731,18 @@
               "pattern": "^(?:\\d*\\.?\\d+(?:px|rem|s)?)$"
             },
             "wideGap": {
+              "type": "string",
+              "pattern": "^(?:\\d*\\.?\\d+(?:px|rem|s)?)$"
+            },
+            "questionGap": {
+              "type": "string",
+              "pattern": "^(?:\\d*\\.?\\d+(?:px|rem|s)?)$"
+            },
+            "picture": {
+              "type": "string",
+              "pattern": "^(?:\\d*\\.?\\d+(?:px|rem|s)?)$"
+            },
+            "pictureWide": {
               "type": "string",
               "pattern": "^(?:\\d*\\.?\\d+(?:px|rem|s)?)$"
             },
@@ -734,6 +803,10 @@
               "pattern": "^(?:\\d*\\.?\\d+(?:px|rem|s)?)$"
             },
             "panelShare": {
+              "type": "string",
+              "pattern": "^(?:\\d{1,2}%)$"
+            },
+            "noteShare": {
               "type": "string",
               "pattern": "^(?:\\d{1,2}%)$"
             },

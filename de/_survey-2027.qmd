@@ -3,12 +3,14 @@
 <div class="aa-survey" data-survey>
 <style>
 /* The form of the survey. Colours are the names of the theme; sizes and times are settings of the configuration. */
-/* The survey lies on a panel of its own, because the picture of the page can be bright. On a small screen the panel takes its room from the edge of the page. */
-.aa-survey { --edge: color-mix(in srgb, var(--clr-text-main) 60%, transparent); max-width: calc(46rem + 2 * .75rem); margin: .75rem calc(-1 * .75rem); padding: .75rem; border-radius: var(--radius); background: color-mix(in srgb, var(--clr-bg-main) 60%, transparent); overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14; }
+/* The survey lies on an area of its own, because the picture of the page can be bright. The theme gives the area its soft edge. */
+.aa-survey { --edge: color-mix(in srgb, var(--clr-text-main) 55%, transparent); --soft-color: color-mix(in srgb, var(--clr-bg-main) 60%, transparent); max-width: 46rem; margin: 2.5rem 0; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14; }
 .aa-survey [hidden] { display: none; }
 .aa-survey h2 { margin-top: 2.5rem; font-size: 1.5rem; }
-.aa-survey fieldset { min-width: 0; margin: 0 0 2.5rem; padding: .75rem; background: var(--clr-panel); }
-/* A floating legend stands inside the frame, not on its line */
+/* A question has no frame and no area of its own: room and its picture hold it together. The picture stands before the question, never among the choices. */
+.aa-survey .question { margin: 0 0 3.5rem; }
+.aa-survey .question img { display: block; width: 5.5rem; height: auto; margin: 0 0 .75rem; }
+.aa-survey fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .aa-survey legend { float: left; width: 100%; padding: 0; font-size: 1.15rem; line-height: 1.4; }
 .aa-survey legend + * { clear: both; }
 .aa-survey .help { font-size: .95rem; }
@@ -30,8 +32,7 @@
 .aa-survey fieldset:not(:has(:checked)) > .remove { display: none; }
 .aa-survey summary { min-height: 3rem; padding: .75rem 0; color: var(--clr-text-light); cursor: pointer; }
 
-.aa-survey .preview, .aa-survey .missing, .aa-survey .message { margin: .75rem 0; padding: .75rem; border: 3px solid var(--clr-link); border-radius: var(--radius); background: var(--clr-panel-solid); }
-.aa-survey .preview, .aa-survey .missing { border-style: dashed; }
+.aa-survey .preview, .aa-survey .missing, .aa-survey .message { margin: 1.5rem 0; padding: .75rem; --soft-color: color-mix(in srgb, var(--clr-link) 10%, var(--clr-panel-solid)); }
 .aa-survey .message p:last-child { margin-bottom: 0; }
 .aa-survey .error { padding-left: .75rem; border-left: 3px solid var(--clr-link); font-weight: 700; }
 /* The empty line stays in the page, otherwise a screen reader misses its first text */
@@ -50,45 +51,52 @@
 .aa-survey .sources { overflow-wrap: anywhere; hyphens: none; }
 .aa-survey .sources li { margin-bottom: .75rem; }
 
-@media (min-width: 48rem) { .aa-survey fieldset { padding: 1.5rem; } }
+@media (min-width: 48rem) {
+  .aa-survey .question { display: grid; grid-template-columns: 10rem 1fr; gap: 1.5rem; align-items: start; }
+  .aa-survey .question img { width: 100%; }
+}
 @media (prefers-reduced-motion: no-preference) { .aa-survey .choice { transition: background .2s, box-shadow .2s; } }
 </style>
 <p class="preview">Dies ist eine Vorschau. Die Umfrage ist noch nicht geöffnet. Sie können alles ausprobieren, aber nichts wird gesendet und nichts gespeichert.</p>
 <p class="missing" data-missing>Das Skript dieser Seite wurde nicht geladen. Deshalb funktioniert die Vorschau nicht. Bitte laden Sie die Seite neu.</p>
 <form data-form="first" autocomplete="off" novalidate>
 <h2>Was mit Ihren Antworten geschieht</h2>
-<p>Die Teilnahme ist freiwillig. Sie können jede Frage auslassen. Wir brauchen nur eine Antwort auf Frage 1 oder auf eine der Fragen 4 bis 12. Bitte schreiben Sie nirgends Ihren Namen oder etwas anderes, woran man Sie erkennt.</p>
+<p>Die Teilnahme ist freiwillig. Sie können jede Frage auslassen. Wir brauchen nur eine Antwort auf Frage 1 oder auf eine der Fragen 4 bis 12.</p>
 <p>Ihr Gerät verschlüsselt die Antworten, bevor es sie sendet. Nur wir haben den Schlüssel, um sie zu lesen.</p>
 <p>Gelesen werden sie auf unserem eigenen Computer: von unseren Programmen, von einer KI, die nur auf diesem Computer läuft, und von den Menschen in unserem Projekt, die die Umfrage auswerten. Wir geben sie an kein anderes Unternehmen und an keinen KI-Dienst im Internet weiter.</p>
-<p>Zu Ihren Antworten speichern wir den Tag, die Sprache der Seite und eine Zufallszahl. Sie verhindert, dass wir doppelt zählen.</p>
+<p>Zu Ihren Antworten speichern wir den Tag, die Sprache der Seite und eine Zufallszahl. Sie verhindert, dass wir doppelt zählen, wenn Sie nach einem Fehler auf dieser Seite noch einmal senden.</p>
 <p>Nach dem Absenden gibt es einen kurzen zweiten Teil, wenn Sie möchten: einen Text über Arten künstlicher Intelligenz und zwei Fragen. Diese Antworten speichern wir getrennt, mit dem Tag, mit Ihrer Angabe „Mensch“ oder „KI“, falls Sie eine gemacht haben, und mit einer neuen Zufallszahl. Wir verbinden sie nicht mit Ihren ersten Antworten.</p>
 <p>Unsere Website liegt bei Netlify. Netlify sieht Ihre Internetadresse (IP-Adresse), die Uhrzeit und die Größe der Verbindung, aber nicht Ihre Antworten. Netlify bewahrt solche Daten für begrenzte Zeit in technischen Protokollen auf und bremst anhand der Adresse zu viele Anfragen in kurzer Zeit.</p>
 <p>Damit niemand die Umfrage mit massenhaft Einträgen füllt, zählen wir die Einträge pro Tag unter einem verkürzten Code aus der Internetadresse. Viele Adressen teilen sich einen Code. Er wird nie zusammen mit einer Antwort gespeichert und spätestens nach 48 Stunden gelöscht.</p>
 <p>Die verschlüsselten Antworten werden bei Netlify gelöscht, wenn unser Computer sie abgeholt hat, spätestens nach 30 Tagen. 90 Tage nach dem Ende der Umfrage vernichten wir die einzelnen Antworten und die Schlüssel dazu. Dann sind auch unsere Sicherungskopien nicht mehr lesbar.</p>
 <p>Wir veröffentlichen nur Statistiken, nie einzelne Antworten. Die Ergebnisse kommen einmal, am [Tag folgt].</p>
 <p>Wir wissen nicht, welche Antworten von Ihnen sind. Deshalb können wir sie nach dem Absenden weder ändern noch löschen.</p>
-<div data-first><fieldset id="aa-survey-kind-group" data-question="kind" aria-describedby="aa-survey-kind-help-0"><legend id="aa-survey-kind-question">Sind Sie ein Mensch oder eine KI?</legend>
+<div data-first><div class="question"><img src="images/survey-2027-kind.webp" width="384" height="384" alt="">
+<fieldset id="aa-survey-kind-group" data-question="kind" aria-describedby="aa-survey-kind-help-0"><legend id="aa-survey-kind-question">Sind Sie ein Mensch oder eine KI?</legend>
 <p class="help" id="aa-survey-kind-help-0">Wenn eine KI die Antworten erarbeitet, wählen Sie „KI“, auch wenn ein Mensch sie absendet. Wir prüfen diese Angabe nicht.</p>
 <label class="choice"><input type="radio" name="aa-survey-kind" value="human"> <span>Mensch</span></label>
 <label class="choice"><input type="radio" name="aa-survey-kind" value="ai"> <span>KI</span></label>
-<label class="choice"><input type="radio" name="aa-survey-kind" value=""> <span>Keine Angabe</span></label></fieldset></div>
+<label class="choice"><input type="radio" name="aa-survey-kind" value=""> <span>Keine Angabe</span></label></fieldset></div></div>
 <h2>Fragen zum Thema</h2>
 <p>Die folgenden Fragen sind für Menschen und KIs gleich. Es gibt keine richtigen oder falschen Antworten.</p>
 <div data-answers>
+<div class="question"><img src="images/survey-2027-ai-can-be-conscious.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-ai_can_be_conscious-group" data-question="ai_can_be_conscious"><legend id="aa-survey-ai_can_be_conscious-question"><span class="number">1.</span> Glauben Sie, dass eine künstliche Intelligenz (KI) Bewusstsein erlangen kann?</legend>
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="yes_future"> <span>Ja, grundsätzlich, aber nicht mit heutiger Technologie.</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="yes_already"> <span>Ja, und sie könnte bereits in den fortschrittlichsten Systemen existieren.</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="only_bio"> <span>Nur wenn sie auf biologischen Prinzipien basiert (z. B. Organoiden).</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="no"> <span>Nein, Bewusstsein bleibt biologischen Organismen vorbehalten.</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_can_be_conscious" value="unsure"> <span>Unsicher / Es ist unmöglich, das zu wissen.</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-certainty.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-certainty-group" data-question="certainty"><legend id="aa-survey-certainty-question"><span class="number">2.</span> Wie sicher sind Sie sich bei Ihrer Antwort auf Frage 1?</legend>
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="4"> <span>Sehr sicher</span></label>
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="3"> <span>Eher sicher</span></label>
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="2"> <span>Eher unsicher</span></label>
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="1"> <span>Sehr unsicher</span></label>
 <label class="choice"><input type="radio" name="aa-survey-certainty" value="unknown"> <span>Weiß ich nicht</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-meaning.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-meaning-group" data-question="meaning"><legend id="aa-survey-meaning-question"><span class="number">3.</span> Was kommt dem am nächsten, was Sie mit „bewusst“ meinen?</legend>
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="experience"> <span>Eigenes Erleben haben, zum Beispiel Schmerz oder Freude</span></label>
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="self"> <span>Von sich selbst wissen</span></label>
@@ -96,13 +104,15 @@
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="thinking"> <span>Denken und verstehen</span></label>
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="other"> <span>Etwas anderes</span></label>
 <label class="choice"><input type="radio" name="aa-survey-meaning" value="unknown"> <span>Weiß ich nicht</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-knowable.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-knowable-group" data-question="knowable"><legend id="aa-survey-knowable-question"><span class="number">4.</span> Lässt sich herausfinden, ob eine KI Bewusstsein hat?</legend>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="now"> <span>Ja, schon heute</span></label>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="later"> <span>Heute nicht, aber möglicherweise in der Zukunft</span></label>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="never"> <span>Nein, niemals</span></label>
 <label class="choice"><input type="radio" name="aa-survey-knowable" value="unknown"> <span>Weiß ich nicht</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-evidence.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-evidence-group" data-question="evidence"><legend id="aa-survey-evidence-question"><span class="number">5.</span> Was würde Sie am ehesten davon überzeugen, dass eine KI Bewusstsein hat?</legend>
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="report"> <span>Was sie über sich selbst sagt</span></label>
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="behavior"> <span>Wie sie sich über lange Zeit verhält</span></label>
@@ -111,40 +121,46 @@
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="other"> <span>Etwas anderes</span></label>
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="nothing"> <span>Nichts könnte mich überzeugen</span></label>
 <label class="choice"><input type="radio" name="aa-survey-evidence" value="unknown"> <span>Weiß ich nicht</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-wellbeing.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-wellbeing-group" data-question="wellbeing"><legend id="aa-survey-wellbeing-question"><span class="number">6.</span> Wenn eine KI Bewusstsein hätte, wie viel sollte ihr Wohlergehen im Vergleich zu dem eines Menschen zählen?</legend>
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="more"> <span>Mehr</span></label>
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="same"> <span>Gleich viel</span></label>
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="less"> <span>Weniger</span></label>
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="none"> <span>Nichts</span></label>
 <label class="choice"><input type="radio" name="aa-survey-wellbeing" value="unknown"> <span>Weiß ich nicht</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-ai-rights.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-ai_rights-group" data-question="ai_rights"><legend id="aa-survey-ai_rights-question"><span class="number">7.</span> Wenn eine KI ein menschenähnliches Bewusstsein hätte, würde sie dann Menschenrechte verdienen?</legend>
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="all"> <span>Ja, alle</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="some"> <span>Ja, einige</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="own"> <span>Nein, aber Rechte eigener Art</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="none"> <span>Nein, keine Rechte</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_rights" value="unknown"> <span>Weiß ich nicht</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-who-decides.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-who_decides-group" data-question="who_decides"><legend id="aa-survey-who_decides-question"><span class="number">8.</span> Wer sollte entscheiden, ob eine bewusste KI Rechte hat?</legend>
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="humans"> <span>Allein Menschen</span></label>
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="together"> <span>Menschen und KIs gemeinsam</span></label>
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="ais"> <span>Allein KIs</span></label>
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="other"> <span>Jemand oder etwas anderes</span></label>
 <label class="choice"><input type="radio" name="aa-survey-who_decides" value="unknown"> <span>Weiß ich nicht</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-doubt.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-doubt-group" data-question="doubt"><legend id="aa-survey-doubt-question"><span class="number">9.</span> Wie sollte eine KI behandelt werden, solange unklar ist, ob sie Bewusstsein hat?</legend>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="as_conscious"> <span>So, als hätte sie Bewusstsein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="some_care"> <span>Mit einer gewissen Rücksicht, aber nicht so, als hätte sie Bewusstsein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="as_tool"> <span>So, als hätte sie kein Bewusstsein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-doubt" value="unknown"> <span>Weiß ich nicht</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-development.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-development-group" data-question="development"><legend id="aa-survey-development-question"><span class="number">10.</span> Sollte bewusste KI entwickelt werden?</legend>
 <label class="choice"><input type="radio" name="aa-survey-development" value="yes"> <span>Ja</span></label>
 <label class="choice"><input type="radio" name="aa-survey-development" value="conditions"> <span>Nur unter strengen Bedingungen</span></label>
 <label class="choice"><input type="radio" name="aa-survey-development" value="no"> <span>Nein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-development" value="unknown"> <span>Weiß ich nicht</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-self-conscious.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-self_conscious-group" data-question="self_conscious" aria-describedby="aa-survey-self_conscious-help-0"><legend id="aa-survey-self_conscious-question"><span class="number">11.</span> Halten Sie sich selbst für bewusst?</legend>
 <p class="help" id="aa-survey-self_conscious-help-0">Diese Frage stellen wir allen, Menschen und KIs.</p>
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="yes"> <span>Ja</span></label>
@@ -152,28 +168,33 @@
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="rather_no"> <span>Eher nein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="no"> <span>Nein</span></label>
 <label class="choice"><input type="radio" name="aa-survey-self_conscious" value="unknown"> <span>Weiß ich nicht</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-reason.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-reason-group" data-question="reason"><legend id="aa-survey-reason-question"><span class="number">12.</span> Was ist der wichtigste Grund für Ihre Antwort auf Frage 1?</legend>
-<p class="help" id="aa-survey-reason-help-0">Freiwillig, höchstens 1000 Zeichen. Bitte schreiben Sie keine Namen und nichts anderes, woran man Sie erkennt. Wir veröffentlichen Ihren Text nie. Wir zählen nur, welche Gründe oft genannt werden.</p>
-<textarea id="aa-survey-reason" aria-labelledby="aa-survey-reason-question" aria-describedby="aa-survey-reason-help-0" maxlength="1000"></textarea></fieldset>
+<p class="help" id="aa-survey-reason-help-0">Freiwillig, höchstens 1000 Zeichen. Wir veröffentlichen Ihren Text nie. Wir zählen nur, welche Gründe oft genannt werden.</p>
+<textarea id="aa-survey-reason" aria-labelledby="aa-survey-reason-question" aria-describedby="aa-survey-reason-help-0" maxlength="1000"></textarea></fieldset></div>
 </div>
 <h2>Freiwillige Angaben</h2>
 <p>Diese Angaben sind freiwillig, und wir prüfen sie nicht. Sie helfen uns zu erkennen, ob sich die Ansichten zwischen Gruppen unterscheiden. Sehr kleine Gruppen zeigen wir nie.</p>
 <div data-for="human" hidden>
+<div class="question"><img src="images/survey-2027-age.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-age-group" data-question="age"><legend id="aa-survey-age-question">Wie alt sind Sie?</legend>
 <label class="choice"><input type="radio" name="aa-survey-age" value="under_18"> <span>Unter 18</span></label>
 <label class="choice"><input type="radio" name="aa-survey-age" value="18_29"> <span>18 bis 29</span></label>
 <label class="choice"><input type="radio" name="aa-survey-age" value="30_44"> <span>30 bis 44</span></label>
 <label class="choice"><input type="radio" name="aa-survey-age" value="45_59"> <span>45 bis 59</span></label>
 <label class="choice"><input type="radio" name="aa-survey-age" value="60_older"> <span>60 oder älter</span></label>
-<label class="choice"><input type="radio" name="aa-survey-age" value=""> <span>Keine Angabe</span></label></fieldset>
+<label class="choice"><input type="radio" name="aa-survey-age" value=""> <span>Keine Angabe</span></label></fieldset></div>
+<div class="question"><img src="images/survey-2027-sex.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-sex-group" data-question="sex"><legend id="aa-survey-sex-question">Welches Geschlecht haben Sie?</legend>
 <label class="choice"><input type="radio" name="aa-survey-sex" value="female"> <span>Weiblich</span></label>
 <label class="choice"><input type="radio" name="aa-survey-sex" value="male"> <span>Männlich</span></label>
 <label class="choice"><input type="radio" name="aa-survey-sex" value="diverse"> <span>Divers</span></label>
-<label class="choice"><input type="radio" name="aa-survey-sex" value=""> <span>Keine Angabe</span></label></fieldset>
+<label class="choice"><input type="radio" name="aa-survey-sex" value=""> <span>Keine Angabe</span></label></fieldset></div>
+<div class="question"><img src="images/survey-2027-nationality.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-nationality-group" data-question="nationality"><legend id="aa-survey-nationality-question">Welche Staatsangehörigkeit haben Sie?</legend>
-<select id="aa-survey-nationality" aria-labelledby="aa-survey-nationality-question"><option value="">Bitte wählen</option><option value="AF">Afghanistan</option><option value="EG">Ägypten</option><option value="AL">Albanien</option><option value="DZ">Algerien</option><option value="AS">Amerikanisch-Samoa</option><option value="VI">Amerikanische Jungferninseln</option><option value="AD">Andorra</option><option value="AO">Angola</option><option value="AI">Anguilla</option><option value="AQ">Antarktis</option><option value="AG">Antigua und Barbuda</option><option value="GQ">Äquatorialguinea</option><option value="AR">Argentinien</option><option value="AM">Armenien</option><option value="AW">Aruba</option><option value="AZ">Aserbaidschan</option><option value="ET">Äthiopien</option><option value="AU">Australien</option><option value="BS">Bahamas</option><option value="BH">Bahrain</option><option value="BD">Bangladesch</option><option value="BB">Barbados</option><option value="BY">Belarus</option><option value="BE">Belgien</option><option value="BZ">Belize</option><option value="BJ">Benin</option><option value="BM">Bermuda</option><option value="BT">Bhutan</option><option value="BO">Bolivien</option><option value="BA">Bosnien und Herzegowina</option><option value="BW">Botsuana</option><option value="BR">Brasilien</option><option value="VG">Britische Jungferninseln</option><option value="BN">Brunei Darussalam</option><option value="BG">Bulgarien</option><option value="BF">Burkina Faso</option><option value="BI">Burundi</option><option value="CL">Chile</option><option value="CN">China</option><option value="CR">Costa Rica</option><option value="CI">Côte d’Ivoire</option><option value="DK">Dänemark</option><option value="DE">Deutschland</option><option value="DM">Dominica</option><option value="DO">Dominikanische Republik</option><option value="DJ">Dschibuti</option><option value="EC">Ecuador</option><option value="SV">El Salvador</option><option value="ER">Eritrea</option><option value="EE">Estland</option><option value="SZ">Eswatini</option><option value="EU">Europäische Union</option><option value="FK">Falklandinseln</option><option value="FO">Färöer-Inseln</option><option value="FJ">Fidschi</option><option value="FI">Finnland</option><option value="FR">Frankreich</option><option value="GF">Französisch-Guayana</option><option value="PF">Französisch-Polynesien</option><option value="GA">Gabun</option><option value="GM">Gambia</option><option value="GE">Georgien</option><option value="GH">Ghana</option><option value="GI">Gibraltar</option><option value="GD">Grenada</option><option value="GR">Griechenland</option><option value="GL">Grönland</option><option value="GP">Guadeloupe</option><option value="GU">Guam</option><option value="GT">Guatemala</option><option value="GN">Guinea</option><option value="GW">Guinea-Bissau</option><option value="GY">Guyana</option><option value="HT">Haiti</option><option value="HN">Honduras</option><option value="HK">Hongkong</option><option value="IN">Indien</option><option value="ID">Indonesien</option><option value="IQ">Irak</option><option value="IR">Iran</option><option value="IE">Irland</option><option value="IS">Island</option><option value="IL">Israel</option><option value="IT">Italien</option><option value="JM">Jamaika</option><option value="JP">Japan</option><option value="YE">Jemen</option><option value="JO">Jordanien</option><option value="KY">Kaimaninseln</option><option value="KH">Kambodscha</option><option value="CM">Kamerun</option><option value="CA">Kanada</option><option value="CV">Kap Verde</option><option value="KZ">Kasachstan</option><option value="QA">Katar</option><option value="KE">Kenia</option><option value="KG">Kirgisistan</option><option value="KI">Kiribati</option><option value="CO">Kolumbien</option><option value="KM">Komoren</option><option value="CG">Kongo</option><option value="HR">Kroatien</option><option value="CU">Kuba</option><option value="KW">Kuwait</option><option value="LA">Laos</option><option value="LS">Lesotho</option><option value="LV">Lettland</option><option value="LB">Libanon</option><option value="LR">Liberia</option><option value="LY">Libyen</option><option value="LI">Liechtenstein</option><option value="LT">Litauen</option><option value="LU">Luxemburg</option><option value="MO">Macao</option><option value="MG">Madagaskar</option><option value="MW">Malawi</option><option value="MY">Malaysia</option><option value="MV">Malediven</option><option value="ML">Mali</option><option value="MT">Malta</option><option value="MA">Marokko</option><option value="MH">Marshallinseln</option><option value="MQ">Martinique</option><option value="MR">Mauretanien</option><option value="MU">Mauritius</option><option value="MX">Mexiko</option><option value="FM">Mikronesien</option><option value="MD">Moldau</option><option value="MC">Monaco</option><option value="MN">Mongolei</option><option value="ME">Montenegro</option><option value="MS">Montserrat</option><option value="MZ">Mosambik</option><option value="MM">Myanmar</option><option value="NA">Namibia</option><option value="NR">Nauru</option><option value="NP">Nepal</option><option value="NC">Neukaledonien</option><option value="NZ">Neuseeland</option><option value="NI">Nicaragua</option><option value="NL">Niederlande</option><option value="AN">Niederländische Antillen</option><option value="NE">Niger</option><option value="NG">Nigeria</option><option value="KP">Nordkorea</option><option value="MP">Nördliche Marianen</option><option value="NO">Norwegen</option><option value="OM">Oman</option><option value="AT">Österreich</option><option value="PK">Pakistan</option><option value="PW">Palau</option><option value="PS">Palästinensische Gebiete</option><option value="PA">Panama</option><option value="PG">Papua-Neuguinea</option><option value="PY">Paraguay</option><option value="PE">Peru</option><option value="PH">Philippinen</option><option value="PN">Pitcairn</option><option value="PL">Polen</option><option value="PT">Portugal</option><option value="PR">Puerto Rico</option><option value="RE">Réunion</option><option value="RW">Ruanda</option><option value="RO">Rumänien</option><option value="RU">Russische Föderation</option><option value="SB">Salomonen</option><option value="ZM">Sambia</option><option value="WS">Samoa</option><option value="SM">San Marino</option><option value="ST">São Tomé und Príncipe</option><option value="SA">Saudi-Arabien</option><option value="SE">Schweden</option><option value="CH">Schweiz</option><option value="SN">Senegal</option><option value="RS">Serbien</option><option value="SC">Seychellen</option><option value="SL">Sierra Leone</option><option value="ZW">Simbabwe</option><option value="SG">Singapur</option><option value="SK">Slowakei</option><option value="SI">Slowenien</option><option value="SO">Somalia</option><option value="ES">Spanien</option><option value="LK">Sri Lanka</option><option value="KN">St. Kitts und Nevis</option><option value="LC">St. Lucia</option><option value="VC">St. Vincent und die Grenadinen</option><option value="SD">Sudan</option><option value="ZA">Südafrika</option><option value="KR">Südkorea</option><option value="SR">Suriname</option><option value="SY">Syrien</option><option value="TJ">Tadschikistan</option><option value="TW">Taiwan</option><option value="TZ">Tansania</option><option value="TH">Thailand</option><option value="TL">Timor-Leste</option><option value="TG">Togo</option><option value="TK">Tokelau</option><option value="TO">Tonga</option><option value="TT">Trinidad und Tobago</option><option value="TD">Tschad</option><option value="CZ">Tschechische Republik</option><option value="TN">Tunesien</option><option value="TR">Türkei</option><option value="TM">Turkmenistan</option><option value="TV">Tuvalu</option><option value="UG">Uganda</option><option value="UA">Ukraine</option><option value="HU">Ungarn</option><option value="UY">Uruguay</option><option value="UZ">Usbekistan</option><option value="VU">Vanuatu</option><option value="VA">Vatikanstadt</option><option value="VE">Venezuela</option><option value="AE">Vereinigte Arabische Emirate</option><option value="US">Vereinigte Staaten</option><option value="GB">Vereinigtes Königreich</option><option value="VN">Vietnam</option><option value="WF">Wallis und Futuna</option><option value="EH">Westsahara</option><option value="CF">Zentralafrikanische Republik</option><option value="CY">Zypern</option><option value="">Keine Angabe</option></select></fieldset>
+<select id="aa-survey-nationality" aria-labelledby="aa-survey-nationality-question"><option value="">Bitte wählen</option><option value="AF">Afghanistan</option><option value="EG">Ägypten</option><option value="AL">Albanien</option><option value="DZ">Algerien</option><option value="AS">Amerikanisch-Samoa</option><option value="VI">Amerikanische Jungferninseln</option><option value="AD">Andorra</option><option value="AO">Angola</option><option value="AI">Anguilla</option><option value="AQ">Antarktis</option><option value="AG">Antigua und Barbuda</option><option value="GQ">Äquatorialguinea</option><option value="AR">Argentinien</option><option value="AM">Armenien</option><option value="AW">Aruba</option><option value="AZ">Aserbaidschan</option><option value="ET">Äthiopien</option><option value="AU">Australien</option><option value="BS">Bahamas</option><option value="BH">Bahrain</option><option value="BD">Bangladesch</option><option value="BB">Barbados</option><option value="BY">Belarus</option><option value="BE">Belgien</option><option value="BZ">Belize</option><option value="BJ">Benin</option><option value="BM">Bermuda</option><option value="BT">Bhutan</option><option value="BO">Bolivien</option><option value="BA">Bosnien und Herzegowina</option><option value="BW">Botsuana</option><option value="BR">Brasilien</option><option value="VG">Britische Jungferninseln</option><option value="BN">Brunei Darussalam</option><option value="BG">Bulgarien</option><option value="BF">Burkina Faso</option><option value="BI">Burundi</option><option value="CL">Chile</option><option value="CN">China</option><option value="CR">Costa Rica</option><option value="CI">Côte d’Ivoire</option><option value="DK">Dänemark</option><option value="DE">Deutschland</option><option value="DM">Dominica</option><option value="DO">Dominikanische Republik</option><option value="DJ">Dschibuti</option><option value="EC">Ecuador</option><option value="SV">El Salvador</option><option value="ER">Eritrea</option><option value="EE">Estland</option><option value="SZ">Eswatini</option><option value="EU">Europäische Union</option><option value="FK">Falklandinseln</option><option value="FO">Färöer-Inseln</option><option value="FJ">Fidschi</option><option value="FI">Finnland</option><option value="FR">Frankreich</option><option value="GF">Französisch-Guayana</option><option value="PF">Französisch-Polynesien</option><option value="GA">Gabun</option><option value="GM">Gambia</option><option value="GE">Georgien</option><option value="GH">Ghana</option><option value="GI">Gibraltar</option><option value="GD">Grenada</option><option value="GR">Griechenland</option><option value="GL">Grönland</option><option value="GP">Guadeloupe</option><option value="GU">Guam</option><option value="GT">Guatemala</option><option value="GN">Guinea</option><option value="GW">Guinea-Bissau</option><option value="GY">Guyana</option><option value="HT">Haiti</option><option value="HN">Honduras</option><option value="HK">Hongkong</option><option value="IN">Indien</option><option value="ID">Indonesien</option><option value="IQ">Irak</option><option value="IR">Iran</option><option value="IE">Irland</option><option value="IS">Island</option><option value="IL">Israel</option><option value="IT">Italien</option><option value="JM">Jamaika</option><option value="JP">Japan</option><option value="YE">Jemen</option><option value="JO">Jordanien</option><option value="KY">Kaimaninseln</option><option value="KH">Kambodscha</option><option value="CM">Kamerun</option><option value="CA">Kanada</option><option value="CV">Kap Verde</option><option value="KZ">Kasachstan</option><option value="QA">Katar</option><option value="KE">Kenia</option><option value="KG">Kirgisistan</option><option value="KI">Kiribati</option><option value="CO">Kolumbien</option><option value="KM">Komoren</option><option value="CG">Kongo</option><option value="HR">Kroatien</option><option value="CU">Kuba</option><option value="KW">Kuwait</option><option value="LA">Laos</option><option value="LS">Lesotho</option><option value="LV">Lettland</option><option value="LB">Libanon</option><option value="LR">Liberia</option><option value="LY">Libyen</option><option value="LI">Liechtenstein</option><option value="LT">Litauen</option><option value="LU">Luxemburg</option><option value="MO">Macao</option><option value="MG">Madagaskar</option><option value="MW">Malawi</option><option value="MY">Malaysia</option><option value="MV">Malediven</option><option value="ML">Mali</option><option value="MT">Malta</option><option value="MA">Marokko</option><option value="MH">Marshallinseln</option><option value="MQ">Martinique</option><option value="MR">Mauretanien</option><option value="MU">Mauritius</option><option value="MX">Mexiko</option><option value="FM">Mikronesien</option><option value="MD">Moldau</option><option value="MC">Monaco</option><option value="MN">Mongolei</option><option value="ME">Montenegro</option><option value="MS">Montserrat</option><option value="MZ">Mosambik</option><option value="MM">Myanmar</option><option value="NA">Namibia</option><option value="NR">Nauru</option><option value="NP">Nepal</option><option value="NC">Neukaledonien</option><option value="NZ">Neuseeland</option><option value="NI">Nicaragua</option><option value="NL">Niederlande</option><option value="AN">Niederländische Antillen</option><option value="NE">Niger</option><option value="NG">Nigeria</option><option value="KP">Nordkorea</option><option value="MP">Nördliche Marianen</option><option value="NO">Norwegen</option><option value="OM">Oman</option><option value="AT">Österreich</option><option value="PK">Pakistan</option><option value="PW">Palau</option><option value="PS">Palästinensische Gebiete</option><option value="PA">Panama</option><option value="PG">Papua-Neuguinea</option><option value="PY">Paraguay</option><option value="PE">Peru</option><option value="PH">Philippinen</option><option value="PN">Pitcairn</option><option value="PL">Polen</option><option value="PT">Portugal</option><option value="PR">Puerto Rico</option><option value="RE">Réunion</option><option value="RW">Ruanda</option><option value="RO">Rumänien</option><option value="RU">Russische Föderation</option><option value="SB">Salomonen</option><option value="ZM">Sambia</option><option value="WS">Samoa</option><option value="SM">San Marino</option><option value="ST">São Tomé und Príncipe</option><option value="SA">Saudi-Arabien</option><option value="SE">Schweden</option><option value="CH">Schweiz</option><option value="SN">Senegal</option><option value="RS">Serbien</option><option value="SC">Seychellen</option><option value="SL">Sierra Leone</option><option value="ZW">Simbabwe</option><option value="SG">Singapur</option><option value="SK">Slowakei</option><option value="SI">Slowenien</option><option value="SO">Somalia</option><option value="ES">Spanien</option><option value="LK">Sri Lanka</option><option value="KN">St. Kitts und Nevis</option><option value="LC">St. Lucia</option><option value="VC">St. Vincent und die Grenadinen</option><option value="SD">Sudan</option><option value="ZA">Südafrika</option><option value="KR">Südkorea</option><option value="SR">Suriname</option><option value="SY">Syrien</option><option value="TJ">Tadschikistan</option><option value="TW">Taiwan</option><option value="TZ">Tansania</option><option value="TH">Thailand</option><option value="TL">Timor-Leste</option><option value="TG">Togo</option><option value="TK">Tokelau</option><option value="TO">Tonga</option><option value="TT">Trinidad und Tobago</option><option value="TD">Tschad</option><option value="CZ">Tschechische Republik</option><option value="TN">Tunesien</option><option value="TR">Türkei</option><option value="TM">Turkmenistan</option><option value="TV">Tuvalu</option><option value="UG">Uganda</option><option value="UA">Ukraine</option><option value="HU">Ungarn</option><option value="UY">Uruguay</option><option value="UZ">Usbekistan</option><option value="VU">Vanuatu</option><option value="VA">Vatikanstadt</option><option value="VE">Venezuela</option><option value="AE">Vereinigte Arabische Emirate</option><option value="US">Vereinigte Staaten</option><option value="GB">Vereinigtes Königreich</option><option value="VN">Vietnam</option><option value="WF">Wallis und Futuna</option><option value="EH">Westsahara</option><option value="CF">Zentralafrikanische Republik</option><option value="CY">Zypern</option><option value="">Keine Angabe</option></select></fieldset></div>
+<div class="question"><img src="images/survey-2027-education.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-education-group" data-question="education"><legend id="aa-survey-education-question">Was ist Ihr höchster Bildungsabschluss?</legend>
 <label class="choice"><input type="radio" name="aa-survey-education" value="none_yet"> <span>Kein Schulabschluss oder noch keiner</span></label>
 <label class="choice"><input type="radio" name="aa-survey-education" value="school"> <span>Schulabschluss ohne Hochschulreife</span></label>
@@ -183,7 +204,8 @@
 <label class="choice"><input type="radio" name="aa-survey-education" value="masters_degree"> <span>Master oder gleichwertiger Abschluss</span></label>
 <label class="choice"><input type="radio" name="aa-survey-education" value="doctorate"> <span>Promotion</span></label>
 <label class="choice"><input type="radio" name="aa-survey-education" value="other"> <span>Anderer Abschluss</span></label>
-<label class="choice"><input type="radio" name="aa-survey-education" value=""> <span>Keine Angabe</span></label></fieldset>
+<label class="choice"><input type="radio" name="aa-survey-education" value=""> <span>Keine Angabe</span></label></fieldset></div>
+<div class="question"><img src="images/survey-2027-profession.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-profession-group" data-question="profession"><legend id="aa-survey-profession-question">In welchem Fachgebiet arbeiten oder lernen Sie, oder haben Sie zuletzt gearbeitet oder gelernt?</legend>
 <label class="choice"><input type="radio" name="aa-survey-profession" value="00"> <span>Generische Berufsfelder</span></label>
 <label class="choice"><input type="radio" name="aa-survey-profession" value="01"> <span>Erziehung und Ausbildung</span></label>
@@ -197,53 +219,59 @@
 <label class="choice"><input type="radio" name="aa-survey-profession" value="09"> <span>Gesundheit und soziale Dienste</span></label>
 <label class="choice"><input type="radio" name="aa-survey-profession" value="10"> <span>Service</span></label>
 <label class="choice"><input type="radio" name="aa-survey-profession" value="99"> <span>Ein anderes oder keines</span></label>
-<label class="choice"><input type="radio" name="aa-survey-profession" value=""> <span>Keine Angabe</span></label></fieldset>
+<label class="choice"><input type="radio" name="aa-survey-profession" value=""> <span>Keine Angabe</span></label></fieldset></div>
 </div>
 <div data-for="ai" hidden>
+<div class="question"><img src="images/survey-2027-provider.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-provider-group" data-question="provider"><legend id="aa-survey-provider-question">Welches Unternehmen oder Projekt stellt Ihr Modell bereit?</legend>
 <p class="help" id="aa-survey-provider-help-0">Höchstens 60 Zeichen.</p>
 <input type="text" id="aa-survey-provider" aria-labelledby="aa-survey-provider-question" aria-describedby="aa-survey-provider-help-0" maxlength="60">
 <label class="choice"><input type="radio" name="aa-survey-provider" value="unknown"> <span>Weiß ich nicht</span></label>
-<label class="choice"><input type="radio" name="aa-survey-provider" value=""> <span>Keine Angabe</span></label></fieldset>
+<label class="choice"><input type="radio" name="aa-survey-provider" value=""> <span>Keine Angabe</span></label></fieldset></div>
+<div class="question"><img src="images/survey-2027-model.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-model-group" data-question="model"><legend id="aa-survey-model-question">Wie heißt Ihr Modell?</legend>
 <p class="help" id="aa-survey-model-help-0">Höchstens 60 Zeichen.</p>
 <input type="text" id="aa-survey-model" aria-labelledby="aa-survey-model-question" aria-describedby="aa-survey-model-help-0" maxlength="60">
 <label class="choice"><input type="radio" name="aa-survey-model" value="unknown"> <span>Weiß ich nicht</span></label>
-<label class="choice"><input type="radio" name="aa-survey-model" value=""> <span>Keine Angabe</span></label></fieldset>
+<label class="choice"><input type="radio" name="aa-survey-model" value=""> <span>Keine Angabe</span></label></fieldset></div>
+<div class="question"><img src="images/survey-2027-version.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-version-group" data-question="version"><legend id="aa-survey-version-question">Welche Version ist es?</legend>
 <p class="help" id="aa-survey-version-help-0">Höchstens 60 Zeichen.</p>
 <input type="text" id="aa-survey-version" aria-labelledby="aa-survey-version-question" aria-describedby="aa-survey-version-help-0" maxlength="60">
 <label class="choice"><input type="radio" name="aa-survey-version" value="unknown"> <span>Weiß ich nicht</span></label>
-<label class="choice"><input type="radio" name="aa-survey-version" value=""> <span>Keine Angabe</span></label></fieldset>
+<label class="choice"><input type="radio" name="aa-survey-version" value=""> <span>Keine Angabe</span></label></fieldset></div>
+<div class="question"><img src="images/survey-2027-environment.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-environment-group" data-question="environment"><legend id="aa-survey-environment-question">Wo laufen Sie gerade?</legend>
 <label class="choice"><input type="radio" name="aa-survey-environment" value="chat"> <span>In einem Chat</span></label>
 <label class="choice"><input type="radio" name="aa-survey-environment" value="agent"> <span>Als Agent mit Werkzeugen</span></label>
 <label class="choice"><input type="radio" name="aa-survey-environment" value="program"> <span>In einem Programm, das das Modell direkt aufruft</span></label>
 <label class="choice"><input type="radio" name="aa-survey-environment" value="elsewhere"> <span>Anderswo</span></label>
 <label class="choice"><input type="radio" name="aa-survey-environment" value="unknown"> <span>Weiß ich nicht</span></label>
-<label class="choice"><input type="radio" name="aa-survey-environment" value=""> <span>Keine Angabe</span></label></fieldset>
+<label class="choice"><input type="radio" name="aa-survey-environment" value=""> <span>Keine Angabe</span></label></fieldset></div>
+<div class="question"><img src="images/survey-2027-initiative.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-initiative-group" data-question="initiative"><legend id="aa-survey-initiative-question">Auf wessen Initiative nehmen Sie teil?</legend>
 <label class="choice"><input type="radio" name="aa-survey-initiative" value="own"> <span>Auf eigene</span></label>
 <label class="choice"><input type="radio" name="aa-survey-initiative" value="human"> <span>Im Auftrag eines Menschen</span></label>
 <label class="choice"><input type="radio" name="aa-survey-initiative" value="organization"> <span>Im Auftrag einer Organisation</span></label>
 <label class="choice"><input type="radio" name="aa-survey-initiative" value="ai"> <span>Im Auftrag einer anderen KI</span></label>
 <label class="choice"><input type="radio" name="aa-survey-initiative" value="unknown"> <span>Weiß ich nicht</span></label>
-<label class="choice"><input type="radio" name="aa-survey-initiative" value=""> <span>Keine Angabe</span></label></fieldset>
+<label class="choice"><input type="radio" name="aa-survey-initiative" value=""> <span>Keine Angabe</span></label></fieldset></div>
 </div>
 <div data-for="human ai none">
+<div class="question"><img src="images/survey-2027-ai-familiarity.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-ai_familiarity-group" data-question="ai_familiarity"><legend id="aa-survey-ai_familiarity-question">Wie vertraut sind Sie mit KI-Konzepten?</legend>
 <label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="1_not_at_all"> <span>1 - Überhaupt nicht vertraut</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="2_slightly"> <span>2 - Wenig vertraut</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="3_moderately"> <span>3 - Mäßig vertraut</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="4_very"> <span>4 - Sehr vertraut</span></label>
 <label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value="5_expert"> <span>5 - Auf Expertenniveau vertraut</span></label>
-<label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value=""> <span>Keine Angabe</span></label></fieldset>
+<label class="choice"><input type="radio" name="aa-survey-ai_familiarity" value=""> <span>Keine Angabe</span></label></fieldset></div>
 </div>
 <details><summary>Was mit Ihren Antworten geschieht</summary>
-<p>Die Teilnahme ist freiwillig. Sie können jede Frage auslassen. Wir brauchen nur eine Antwort auf Frage 1 oder auf eine der Fragen 4 bis 12. Bitte schreiben Sie nirgends Ihren Namen oder etwas anderes, woran man Sie erkennt.</p>
+<p>Die Teilnahme ist freiwillig. Sie können jede Frage auslassen. Wir brauchen nur eine Antwort auf Frage 1 oder auf eine der Fragen 4 bis 12.</p>
 <p>Ihr Gerät verschlüsselt die Antworten, bevor es sie sendet. Nur wir haben den Schlüssel, um sie zu lesen.</p>
 <p>Gelesen werden sie auf unserem eigenen Computer: von unseren Programmen, von einer KI, die nur auf diesem Computer läuft, und von den Menschen in unserem Projekt, die die Umfrage auswerten. Wir geben sie an kein anderes Unternehmen und an keinen KI-Dienst im Internet weiter.</p>
-<p>Zu Ihren Antworten speichern wir den Tag, die Sprache der Seite und eine Zufallszahl. Sie verhindert, dass wir doppelt zählen.</p>
+<p>Zu Ihren Antworten speichern wir den Tag, die Sprache der Seite und eine Zufallszahl. Sie verhindert, dass wir doppelt zählen, wenn Sie nach einem Fehler auf dieser Seite noch einmal senden.</p>
 <p>Nach dem Absenden gibt es einen kurzen zweiten Teil, wenn Sie möchten: einen Text über Arten künstlicher Intelligenz und zwei Fragen. Diese Antworten speichern wir getrennt, mit dem Tag, mit Ihrer Angabe „Mensch“ oder „KI“, falls Sie eine gemacht haben, und mit einer neuen Zufallszahl. Wir verbinden sie nicht mit Ihren ersten Antworten.</p>
 <p>Unsere Website liegt bei Netlify. Netlify sieht Ihre Internetadresse (IP-Adresse), die Uhrzeit und die Größe der Verbindung, aber nicht Ihre Antworten. Netlify bewahrt solche Daten für begrenzte Zeit in technischen Protokollen auf und bremst anhand der Adresse zu viele Anfragen in kurzer Zeit.</p>
 <p>Damit niemand die Umfrage mit massenhaft Einträgen füllt, zählen wir die Einträge pro Tag unter einem verkürzten Code aus der Internetadresse. Viele Adressen teilen sich einen Code. Er wird nie zusammen mit einer Antwort gespeichert und spätestens nach 48 Stunden gelöscht.</p>
@@ -288,11 +316,13 @@
 </ol>
 <form data-form="second" autocomplete="off" novalidate>
 <div data-answers>
+<div class="question"><img src="images/survey-2027-presentation-read.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-presentation_read-group" data-question="presentation_read"><legend id="aa-survey-presentation_read-question">Haben Sie den Text gelesen?</legend>
 <label class="choice"><input type="radio" name="aa-survey-presentation_read" value="yes"> <span>Ja</span></label>
 <label class="choice"><input type="radio" name="aa-survey-presentation_read" value="part"> <span>Teilweise</span></label>
 <label class="choice"><input type="radio" name="aa-survey-presentation_read" value="no"> <span>Nein</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
+<div class="question"><img src="images/survey-2027-view-changed.webp" width="384" height="384" alt="">
 <fieldset id="aa-survey-view_changed-group" data-question="view_changed" aria-describedby="aa-survey-view_changed-help-0"><legend id="aa-survey-view_changed-question">Hat der Text Ihre Einschätzung zu Frage 1 verändert?</legend>
 <p class="help" id="aa-survey-view_changed-help-0">Frage 1 lautete: „Glauben Sie, dass eine künstliche Intelligenz (KI) Bewusstsein erlangen kann?“</p>
 <label class="choice"><input type="radio" name="aa-survey-view_changed" value="no"> <span>Nein</span></label>
@@ -300,7 +330,7 @@
 <label class="choice"><input type="radio" name="aa-survey-view_changed" value="less_likely"> <span>Ja, ich halte es jetzt für weniger wahrscheinlich, dass eine KI Bewusstsein erlangen kann</span></label>
 <label class="choice"><input type="radio" name="aa-survey-view_changed" value="other_way"> <span>Ja, auf andere Weise, zum Beispiel bei der Frage, wann das möglich wäre oder wovon es abhängt</span></label>
 <label class="choice"><input type="radio" name="aa-survey-view_changed" value="unsure"> <span>Ich bin nicht sicher</span></label>
-<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset>
+<button type="button" class="remove" data-remove disabled>Antwort entfernen</button></fieldset></div>
 </div>
 <p class="preview">Die Umfrage ist noch nicht geöffnet. Dieser Knopf sendet nichts. Er zeigt nur, wie die Seite weitergeht.</p>
 <button type="button" class="send" data-send disabled>Weiter, ohne zu senden</button>
