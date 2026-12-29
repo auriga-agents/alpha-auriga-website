@@ -16,7 +16,7 @@ import zipfile
 from tools import deploy as d, kept
 
 
-DEPLOY = '6b2c4654d4ab3f86df99a3bb'  # the live deploy, and a listed rollback target
+DEPLOY = '6b2c4654d4ab3f86df99a3bb'  # the live deploy, and a rollback target
 NEW = 'b' * 24
 # The releases of this tool from before there was a journal, as recorded in releases/README.md.
 BEFORE_JOURNAL = ('6b2c4654d4ab3f86df99a3bb', '6b2c660002a88bde98a37d38', '6b2cf7c4c985eac52788bc64', '6b2d664f830c93c37c254ca3', '6b2e59797e89a3fd5f5d4f02',
@@ -86,7 +86,7 @@ class Computer:
 class ReadOnlyAPI:
     def __init__(self):
         self.paths = LEGACY + MIP
-        self.info = dict(id=DEPLOY, site_id=d.SITE, state='ready', functions_region='cmh',
+        self.info = dict(id=DEPLOY, site_id=d.SITE, state='ready', functions_region='cmh', created_at=d.SETTINGS['site']['oldestDeploy'],
                          functions_region_overrides=[], function_schedules=[],
                          available_functions=[dict(n=n, r=RUNTIME, d=d.sha256(ZIPS[n]), m=1024, rg='us-east-2') for n in sorted(ZIPS)])
 
@@ -680,9 +680,9 @@ class PlanTest(unittest.TestCase):
                 with self.assertRaisesRegex(d.Refusal, 'belongs to sitepub'):  # never the release of the other tool itself
                     d.check_owner(state, other, NEW)
 
-    def test_the_deploy_that_comes_back_was_replaced_and_is_listed(self):
-        other, listed = 'c' * 24, sorted(d.SAFE_ROLLBACKS - {DEPLOY})[0]
-        for replaced, target, refused in ((listed, listed, None), (other, listed, f'{listed} belongs to sitepub'), (other, other, 'Unsafe rollback')):
+    def test_the_deploy_that_comes_back_was_replaced(self):
+        other, another = 'c' * 24, 'd' * 24
+        for replaced, target, refused in ((another, another, None), (other, another, f'{another} belongs to sitepub')):
             with self.subTest(replaced=replaced, target=target):
                 computer = Computer(self)
                 state, host = computer.state, computer.file
@@ -770,7 +770,6 @@ class PlanTest(unittest.TestCase):
 
     def test_the_releases_from_before_the_journal_are_recorded_ones_of_this_tool(self):
         text = (d.ROOT / 'releases/README.md').read_text()
-        self.assertLess(set(BEFORE_JOURNAL), d.SAFE_ROLLBACKS)
         for deploy in BEFORE_JOURNAL:
             record = text.split(f'as deploy `{deploy}`.')[1].split('\nRelease `')[0]
             self.assertNotIn('cmd/sitepub', record)
@@ -1057,39 +1056,49 @@ class PlanTest(unittest.TestCase):
                 self.assertEqual([line['state'] for line in lines], states)
                 self.assertEqual({(line['tool'], line['action']) for line in lines}, {('tools/deploy.py', args[0])})
 
-    def test_every_recorded_release_and_nothing_else_is_a_rollback_target(self):
+    def test_the_age_separates_the_recorded_releases_with_answers_from_all_others(self):
         text = (d.ROOT / 'releases/README.md').read_text()
         records = re.findall(r'^Release `[^`]+` is live since .* as deploy `([a-f0-9]{24})`\.$', text, re.M)
         self.assertEqual(len(records), len(set(records)))
         self.assertIn(EXPOSED[1], records)
-        self.assertEqual(d.SAFE_ROLLBACKS, set(records) - set(EXPOSED))
         # No deploy may be named without such a record, and every approved base was live once.
         self.assertEqual(set(re.findall(r'\b[a-f0-9]{24}\b', text)), set(records) | set(EXPOSED))
-        self.assertLessEqual(d.REVIEWED_FILES.keys(), d.SAFE_ROLLBACKS | set(EXPOSED))
+        self.assertLessEqual(d.REVIEWED_FILES.keys(), set(records) | set(EXPOSED))
+        # An ID of Netlify begins with the time when it was made.
+        for deploy in set(records) | set(EXPOSED):
+            made = d.time.strftime('%Y-%m-%dT%H:%M:%SZ', d.time.gmtime(int(deploy[:8], 16)))
+            with self.subTest(deploy=deploy):
+                info = {'id': deploy, 'created_at': made}
+                if deploy in EXPOSED:
+                    with self.assertRaisesRegex(kept.TooOld, f'deploy {deploy} is from before'):
+                        kept.check_age(d.SETTINGS['site'], info)
+                else:
+                    kept.check_age(d.SETTINGS['site'], info)
 
-    def test_unlisted_deploys_are_refused_before_any_request(self):
-        # The two with exposed answers and an invented one.
-        for target in (*EXPOSED, 'c' * 24):
-            with self.subTest(target=target), self.assertRaisesRegex(d.Refusal, 'Unsafe rollback'):
-                d.rollback(None, target, NEW)  # refuses before even reading the live ID
-            api = object.__new__(d.Netlify)
-            api.mode, api.token = 'rollback', 'invented'
-            with self.subTest(guard=target), patch.object(d.http.client, 'HTTPSConnection') as connection:
-                with self.assertRaisesRegex(d.Refusal, 'listed deploy only'):
-                    api.request(f'/sites/{d.SITE}/deploys/{target}/restore', 'POST')
+    def test_only_the_checked_deploy_passes_the_request_guard(self):
+        api = object.__new__(d.Netlify)
+        api.mode, api.token = 'rollback', 'invented'
+        for back, target, body in ((None, DEPLOY, None), (None, None, None), (NEW, DEPLOY, None), (DEPLOY, DEPLOY, {}), (DEPLOY, EXPOSED[0], None)):
+            api.back = back
+            with self.subTest(back=back, target=target, body=body), patch.object(d.http.client, 'HTTPSConnection') as connection:
+                with self.assertRaisesRegex(d.Refusal, 'Restore of the checked deploy only'):
+                    api.request(f'/sites/{d.SITE}/deploys/{target}/restore', 'POST', body)
                 connection.assert_not_called()
+        api.back = DEPLOY
+        with patch.object(d.http.client, 'HTTPSConnection') as connection:
+            reply = connection.return_value.getresponse.return_value
+            reply.status, reply.read.return_value = 200, b'{}'
+            api.request(f'/sites/{d.SITE}/deploys/{DEPLOY}/restore', 'POST')
+            connection.return_value.request.assert_called_once()
 
-    def test_every_listed_deploy_passes_the_request_guard(self):
-        for target in d.SAFE_ROLLBACKS:
-            api = object.__new__(d.Netlify)
-            api.mode, api.token = 'rollback', 'invented'
-            with self.subTest(target=target), patch.object(d.http.client, 'HTTPSConnection') as connection:
-                reply = connection.return_value.getresponse.return_value
-                reply.status, reply.read.return_value = 200, b'{}'
-                api.request(f'/sites/{d.SITE}/deploys/{target}/restore', 'POST')
-                connection.return_value.request.assert_called_once()
-                with self.assertRaisesRegex(d.Refusal, 'listed deploy only'):  # a restore has no body
-                    api.request(f'/sites/{d.SITE}/deploys/{target}/restore', 'POST', {})
+    def test_no_restore_of_an_old_deploy(self):
+        """The rules see its age first; this is the last look before the request."""
+        for made in (None, '2026-12-23T21:01:00Z'):
+            server = Server(self.plan()[0], context='production')
+            server.live, server.info['created_at'] = NEW, made
+            with self.subTest(made=made), self.assertRaises(kept.TooOld):
+                d.rollback(server, DEPLOY, NEW)
+            self.assertEqual(server.writes, [])
 
     def test_rollback_needs_the_answer_for_its_target(self):
         for field in ('id', 'site_id', 'state'):

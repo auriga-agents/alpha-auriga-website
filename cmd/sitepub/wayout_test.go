@@ -340,3 +340,73 @@ func TestResolveClosesForBoth(t *testing.T) {
 		o.expects(0, "planSha256", overlayTool, "plan", "--source", "live")
 	})
 }
+
+// A deploy from before site.oldestDeploy can have the answers of single people. No program ever calls it good or brings it
+// back, and no option lifts this. There is no list of deploys any more.
+func TestOldestDeploy(t *testing.T) {
+	limit := settings.Site.OldestDeploy
+	const reason = "is from before"
+	both(t, func(t *testing.T, tool string) {
+		begin := func(created time.Time) (*rulesWorld, *stateWorld) { // a release on a deploy with this age
+			w := newRulesWorld(t)
+			o := w.asOverlay("oldest deploy")
+			if tool == overlayTool {
+				o.mustRun(tool, o.publishOverlay()...)
+			} else {
+				w.release(w.page()...)
+			}
+			w.netlify.deploys[first].created = &created
+			return w, o
+		}
+		back := func(w *rulesWorld, more ...string) []string {
+			if tool == overlayTool {
+				return append([]string{"rollback", "--expect", w.netlify.live, "--to", first}, more...)
+			}
+			return append([]string{"rollback"}, more...)
+		}
+		for _, created := range []time.Time{limit.Add(-time.Second), {}} {
+			w, o := begin(created)
+			own, count := w.netlify.live, len(w.writes())
+			o.expects(1, reason, tool, back(w)...)
+			w.approves("taker", w.changed("taker", func(e *function) { e.Priority = 11 }))
+			o.expects(1, reason, tool, back(w, "--back-despite", "taker")...)
+			if w.netlify.live != own || len(w.writes()) != count {
+				t.Errorf("live %s, sent %v", w.netlify.live, w.writes()[count:])
+			}
+			w, o = begin(created)
+			_, set := w.journalRecord()
+			set(func(r *record) { r.State = unclear })
+			w.netlify.live = first
+			lines := len(w.records())
+			for _, more := range [][]string{nil, {"--as-served"}} {
+				args := append([]string{"resolve", "--live", first}, more...)
+				o.expects(1, reason, tool, args...)
+				if _, out := o.start(tool, args, false); strings.Contains(out, "--as-served") {
+					t.Errorf("the message names an option that does not help: %s", out)
+				}
+			}
+			if len(w.records()) != lines {
+				t.Errorf("journal: %+v", w.records()[lines:])
+			}
+		}
+		w, o := begin(limit)
+		o.expects(0, "", tool, back(w)...)
+		if w.netlify.live != first {
+			t.Error("a deploy of exactly this time does not come back")
+		}
+	})
+	old := limit.Add(-time.Second)
+	w := newRulesWorld(t)
+	w.netlify.deploys[first].created = &old
+	w.expect(1, reason, general...)
+	w.expect(1, reason, append([]string{"plan"}, w.page()...)...)
+	w.asOverlay("plan").expects(1, reason, overlayTool, "plan", "--source", "live")
+	w.commit(example(""))
+	w.expect(3, reason, watchArgs...) // otherwise the reports would stop in silence
+	w = newRulesWorld(t)
+	w.own(settings.State.Journal, nil)
+	check(os.RemoveAll(w.state("good")))
+	w.netlify.deploys[first].created = &old
+	w.expect(1, reason, "adopt", "--live", first)
+	w.untouched()
+}

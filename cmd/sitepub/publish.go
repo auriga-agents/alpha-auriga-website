@@ -524,6 +524,9 @@ func (a *app) restore(entry record, why string) error {
 	if info.ID != entry.Previous || info.Site != a.config.Site.ID || info.State != "ready" || info.Context != "production" {
 		return refuse("%s is not a finished production deploy", entry.Previous)
 	}
+	if err := a.config.recent(info); err != nil {
+		return err
+	}
 	// Both must be on the disk before the request: a lost answer or a crash must not hide the rollback.
 	if err := a.stop("rollback of " + entry.Deploy); err != nil {
 		return refuse("no rollback without a stop file: %v", err)

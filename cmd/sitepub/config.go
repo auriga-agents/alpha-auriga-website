@@ -80,6 +80,7 @@ type config struct {
 		IndexFile                 string
 		RequiredFiles             []string
 		ForbiddenPaths            pattern
+		OldestDeploy              time.Time
 	}
 	Service struct {
 		API, Agent, PublicAddress, DraftAddress string

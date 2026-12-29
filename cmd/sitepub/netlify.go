@@ -156,6 +156,7 @@ type deploy struct {
 	State     string                        `json:"state"`
 	Context   string                        `json:"context"`
 	Published *string                       `json:"published_at"`
+	Created   time.Time                     `json:"created_at"`
 	Region    string                        `json:"functions_region"`
 	Overrides json.RawMessage               `json:"functions_region_overrides"`
 	Schedules []struct{ Name, Cron string } `json:"function_schedules"`
@@ -165,6 +166,14 @@ type deploy struct {
 	// Only in the answer to a new deploy
 	Required          []string `json:"required"`
 	RequiredFunctions []string `json:"required_functions"`
+}
+
+// recent refuses a deploy from before site.oldestDeploy: it can have the answers of single people. No option lifts this.
+func (c *config) recent(d deploy) error {
+	if d.Created.Before(c.Site.OldestDeploy) { // also without a time
+		return concern{refuse("deploy %s is from before %s and can have the answers of single people; put another deploy live", d.ID, c.Site.OldestDeploy.Format(time.RFC3339))}
+	}
+	return nil
 }
 
 // An inventory is everything that a deploy serves.
@@ -205,6 +214,9 @@ func (n *netlify) inventory(id string) (inventory, error) {
 	}
 	if info.State != "ready" {
 		return result, refuse("deploy %s is not ready: state %q", id, info.State)
+	}
+	if err := n.config.recent(info); err != nil {
+		return result, err
 	}
 	if info.Region != site.DeployRegion || info.Edge || !empty(info.Overrides) || !empty(info.Config) {
 		return result, disapprove("unsupported settings in deploy %s", id)

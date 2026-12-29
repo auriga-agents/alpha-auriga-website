@@ -18,7 +18,8 @@
       "/results.html",
       "/de/results.html"
     ],
-    "forbiddenPaths": "(?:^|/)(?:_redirects|_headers|netlify\\.toml)$"
+    "forbiddenPaths": "(?:^|/)(?:_redirects|_headers|netlify\\.toml)$",
+    "oldestDeploy": "2026-12-23T22:08:00Z"
   },
   "service": {
     "api": "https://api.netlify.com/api/v1",

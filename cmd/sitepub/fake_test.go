@@ -281,6 +281,7 @@ type fakeDeploy struct {
 	draft     bool
 	state     string
 	missing   map[string]bool
+	created   *time.Time // when Netlify made it; nil: the recorded time, zero: the answer does not say it
 }
 
 const (
@@ -476,6 +477,11 @@ func (f *fakeNetlify) answer(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		answer["available_functions"] = functions
+		if d.created != nil {
+			if answer["created_at"] = d.created.Format(time.RFC3339Nano); d.created.IsZero() {
+				delete(answer, "created_at")
+			}
+		}
 		if f.edge {
 			answer["edge_functions_present"] = true
 		}

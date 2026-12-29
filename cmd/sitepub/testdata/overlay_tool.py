@@ -22,7 +22,6 @@ deploy.SETTINGS.clear()
 deploy.SETTINGS.update(json.loads(Path(configuration).read_text()))
 # The schemas of the test site allow HTTP.
 deploy.SCHEMA, deploy.HOST_SCHEMA = (json.loads((Path(configuration).parent / deploy.SETTINGS[name]).read_text()) for name in ('$schema', 'hostSchema'))
-deploy.SAFE_ROLLBACKS = frozenset(['a' * 24, 'b' * 24, *(f'{number:024x}' for number in range(1, 50))])
 deploy.check_contents = lambda files, published: {}
 deploy.SITE_FILES = {'files': {}, 'kept': {}}  # this small site has none of the reviewed files
 steps = []

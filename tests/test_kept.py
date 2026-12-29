@@ -198,11 +198,11 @@ class KeptTest(unittest.TestCase):
         self.known.check_guarded([over], {})
 
     def test_the_answer_about_a_deploy(self):
-        info = {'id': DEPLOY, 'site_id': d.SITE, 'state': 'ready', 'functions_region': d.SETTINGS['site']['deployRegion'], 'functions_region_overrides': [], 'function_schedules': [],
+        info = {'id': DEPLOY, 'site_id': d.SITE, 'state': 'ready', 'created_at': d.SETTINGS['site']['oldestDeploy'], 'functions_region': d.SETTINGS['site']['deployRegion'], 'functions_region_overrides': [], 'function_schedules': [],
                 'available_functions': [{'n': name, 'd': f['package'], 'r': f['runtime']} for name, f in LIVE.items()]}
         self.assertEqual(self.known.listed(info, DEPLOY), LIVE)
         cron = {'name': 'x', 'cron': '@hourly'}
-        for change, reason in (({'id': NEW}, 'shows another one'), ({'site_id': 'x'}, 'shows another one'), ({'state': 'error'}, 'not ready'), ({'functions_region': 'x'}, 'unsupported settings'),
+        for change, reason in (({'id': NEW}, 'shows another one'), ({'site_id': 'x'}, 'shows another one'), ({'state': 'error'}, 'not ready'), ({'created_at': None}, 'is from before'), ({'created_at': '2026-12-23T21:01:00.123Z'}, 'is from before'), ({'functions_region': 'x'}, 'unsupported settings'),
                                ({'functions_region_overrides': ['x']}, 'unsupported settings'), ({'functions_config': {'x': {}}}, 'unsupported settings'),
                                ({'function_schedules': [cron]}, 'a schedule without a function'), ({'function_schedules': [cron, cron]}, 'two schedules'),
                                ({'available_functions': [*info['available_functions'], info['available_functions'][0]]}, 'unexpected function')):

@@ -30,6 +30,10 @@ class Refusal(Exception):
     pass
 
 
+class TooOld(Refusal):
+    """The deploy is from before site.oldestDeploy."""
+
+
 def require(condition, reason):
     if not condition:
         raise Refusal(reason)
@@ -128,6 +132,13 @@ def moment(text):
 
 def now():
     return datetime.datetime.now(datetime.timezone.utc)
+
+
+def check_age(site, info):
+    """A deploy from before site.oldestDeploy can have the answers of single people. No option lifts this."""
+    created = info.get('created_at')
+    if not created or moment(created) < moment(site['oldestDeploy']):
+        raise TooOld(f'deploy {info["id"]} is from before {site["oldestDeploy"]} and can have the answers of single people; put another deploy live')
 
 
 def coming(f):
@@ -479,6 +490,7 @@ class Known:
         site, last, found = self.config['site'], None if deploy == self.unplanned else self.kept.get(deploy), {}
         require(info['id'] == deploy and info['site_id'] == site['id'], f'The answer to deploy {deploy} shows another one')
         require(info['state'] == 'ready', f'Deploy {deploy} is not ready: state {info["state"]}')
+        check_age(site, info)
         require(info['functions_region'] == site['deployRegion'] and not info['functions_region_overrides'] and not info.get('edge_functions_present') and
                 not info.get('functions_config'), f'unsupported settings in deploy {deploy}; review required')
         crons = {cron['name']: cron['cron'] for cron in info['function_schedules'] or ()}

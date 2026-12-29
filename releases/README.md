@@ -26,7 +26,7 @@ The interim release used `plan --overlay releases/2026-12-24-interim` and, separ
 
 **Never restore either historical production base above.** Both expose survey data. Recovery requires a new reviewed production deploy of the sanitized interim files and packages; see `DEPLOYER-DESIGN.md`. Old deploy permalinks require separate attention and authorization.
 
-`tools/deploy.py rollback` accepts only the deploys in `SAFE_ROLLBACKS`: the releases recorded below as live. The commit that records a new release here also adds its deploy ID to that list; a test fails if one is missing. The list does not say whether Netlify still keeps a deploy.
+Both programs refuse every deploy that Netlify made before `site.oldestDeploy` in `configuration/publisher.json`: nobody can accept it or bring it back, and no option lifts this. The time is that of `2026-12-24-interim` below, the first release without the answers of single people. A test compares it with every release that is recorded here. A deploy also needs a kept state to come back; whether Netlify still keeps it is another question.
 
 Release `2026-12-24-interim` is live since 2026-12-23 23:08 CET as deploy `6b2c4654d4ab3f86df99a3bb`.
 

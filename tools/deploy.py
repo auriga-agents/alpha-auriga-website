@@ -50,27 +50,6 @@ READING_ATTRIBUTES = set('lang data-bs-theme charset name content rel href hrefl
 # Function addresses, and the names and the form (UUID) of the visitor ID in ts/meta.ts.
 READING_PRIVATE = re.compile(r'\.netlify/|client_id|browser_id|client\.fid|aaFid|visitor-id|(?<![a-z0-9])fid(?![a-z0-9])|'
                              r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', re.I)
-# The production deploys of both tools since the survey answers were removed, as recorded in releases/README.md.
-# The commit that records a release adds its ID. Every other deploy is refused: older ones can have survey answers.
-SAFE_ROLLBACKS = frozenset({
-    '6b2c4654d4ab3f86df99a3bb',  # 2026-12-24-interim
-    '6b2c660002a88bde98a37d38',  # 2026-12-24-settings
-    '6b2cf7c4c985eac52788bc64',  # 2026-12-24-reading
-    '6b2d664f830c93c37c254ca3',  # 2026-12-24-navigation
-    '6b2e59797e89a3fd5f5d4f02',  # 2026-12-24-portraits
-    '6b2e7986857b388b35c8a473',  # 2026-12-25-history-library
-    '6b2e991ae88cafd8dd05f511',  # 2026-12-25-results
-    '6b2f80c9154096886a7b55cf',  # 2026-12-26-rings
-    '6b2f9f5f3ec230330a1b8bc2',  # 2026-12-26-floating
-    '6b300b1342e71ccad1d13a53',  # 2026-12-26-inanna-portrait
-    '6b301be902a86bf8d7afede2',  # 2026-12-26-inanna-background
-    '6b30f253f6d9115dd3fed688',  # 2026-12-27-projects, published by cmd/sitepub
-    '6b3158c8bf560f97d6f9bf12',  # 2026-12-27-literature, published by cmd/sitepub
-    '6b31c957ef7f593c0e8043af',  # 2026-12-28-complete
-    '6b321d580fabb2020f22013e',  # 2026-12-28-survey-preview
-    '6b331e499bad754b34ee24dc',  # 2026-12-29-soft-edges
-})
-
 Refusal, require, sha256 = kept.Refusal, kept.require, kept.sha256
 
 
@@ -87,6 +66,7 @@ class Netlify:
     def __init__(self, mode, secret):
         self.mode = mode
         self.draft = None  # the only deploy that may receive uploads
+        self.back = None  # the only deploy that may come back: the rules have checked it, see take_back
         # The private file of the host names the address that may receive the token. A change of the public configuration
         # alone cannot send it anywhere else.
         require(secret['address'] == SETTINGS['service']['api'], 'the host file does not allow the token for this service address')
@@ -101,8 +81,7 @@ class Netlify:
     def request(self, path, method='GET', body=None):
         require(method == 'GET' or self.mode in ('draft', 'publish', 'rollback'), 'Read-only mode')
         if method == 'POST' and self.mode == 'rollback':
-            require(body is None and path in {f'/sites/{SITE}/deploys/{target}/restore' for target in SAFE_ROLLBACKS},
-                    'Restore of a listed deploy only')
+            require(body is None and self.back and path == f'/sites/{SITE}/deploys/{self.back}/restore', 'Restore of the checked deploy only')
         elif method == 'POST':
             require(path == f'/sites/{SITE}/deploys' and body.get('draft') is (self.mode == 'draft'),
                     'Request does not match the mode')
@@ -524,6 +503,8 @@ def resolve(api, host, live, named, as_served):
     hint = f'use resolve --live {live} --as-served if the site is good as it is'
     try:
         files, functions = served(api, live, known)
+    except kept.TooOld:  # no option helps
+        raise
     except Refusal as error:
         raise Refusal(f'{error}; {hint}' if last and not as_served else str(error)) from None
     accepted, difference = known.accept(own, live, files, functions, last, as_served, hint)
@@ -1286,8 +1267,6 @@ def check(api, known, review, deploy):
 
 def check_target(target, expected):
     require(re.fullmatch('[a-f0-9]{24}', target) and target != expected, 'Invalid rollback target')
-    require(target in SAFE_ROLLBACKS,
-            'Unsafe rollback: not a listed deploy, could expose survey answers. Redeploy reviewed files instead.')
 
 
 def rollback(api, target, expected, entry=None):
@@ -1298,6 +1277,7 @@ def rollback(api, target, expected, entry=None):
     require(info.get('id') == target and info['site_id'] == SITE and
             info['state'] == 'ready' and info['context'] == 'production',
             'Target is not a finished production deploy')
+    kept.check_age(SETTINGS['site'], info)
     with report_live_on_failure(api):
         (entry or Entry()).sending()
         api.request(f'/sites/{SITE}/deploys/{target}/restore', 'POST')
@@ -1375,6 +1355,7 @@ def take_back(api, args, host, live):
     known = knowledge(host, args.back_despite)
     known.check_way_back(args.to)
     served(api, args.to, known)
+    api.back = args.to
     despite = {'despite': args.back_despite} if args.back_despite else {}
     with recorded(state, 'rollback', deploy=args.expect, previous=args.to, **despite) as entry:
         result = rollback(api, args.to, args.expect, entry)
