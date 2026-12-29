@@ -93,12 +93,13 @@ func TestScheduleTellsAPerson(t *testing.T) {
 			guarded["cleaner"] = cleaning(future)
 			w.keep(other, guarded)
 			w.own(settings.State.Journal, journal)
+			w.commit(finished()) // it waits until a person has looked
 		}, []string{"function cleaner had to stay until " + future.String()}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := newRulesWorld(t)
 			one.begin(w)
-			s := w.onSchedule()
+			s, sent := w.onSchedule(), len(w.writes())
 			code, told := s.pass()
 			if code != 1 || strings.Count(told, "\x00") != 1 || !strings.Contains(told, "gestoppt") {
 				t.Errorf("%d, told %q", code, told)
@@ -110,6 +111,9 @@ func TestScheduleTellsAPerson(t *testing.T) {
 			}
 			if code, told = s.pass(); code != 1 || told != "" {
 				t.Errorf("again: %d, told %q", code, told)
+			}
+			if len(w.writes()) != sent {
+				t.Errorf("sent: %v", w.writes()[sent:])
 			}
 			if code, state := s.command("state"); code != 1 || !strings.Contains(state, `"kind": "stopped"`) {
 				t.Errorf("for the daily report: %d %s", code, state)
