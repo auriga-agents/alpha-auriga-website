@@ -31,7 +31,8 @@ type app struct {
 	held         *draft
 	clockIsRight bool
 
-	told map[string]bool // lines that this run has written already, see tell
+	told  map[string]bool // lines that this run has written already, see tell
+	moved []string        // the states that this run has moved because no line names them, see moveFormer
 
 	// What this computer knows, see know.
 	states []kept            // good and pending ones
@@ -1177,8 +1178,22 @@ func (a *app) checkPublic(everything bool) error {
 	return nil
 }
 
-// watch is one pass of the automatic path: it publishes the new pages of a scope if its branch has any.
+// watch is one pass of the automatic path. Nobody reads what it writes on a good day, so a state that it had to move is an
+// alarm: the times in it protect nothing any more.
 func (a *app) watch(name string, send bool) error {
+	err := a.pass(name, send)
+	if len(a.moved) == 0 {
+		return err
+	}
+	text := "no line of the journal named a kept state, so its times protect nothing any more: " + strings.Join(a.moved, "; ") + "; look at the functions of the site"
+	if err != nil {
+		text = err.Error() + "; " + text
+	}
+	return a.alarm("%s", text)
+}
+
+// pass publishes the new pages of a scope if its branch has any.
+func (a *app) pass(name string, send bool) error {
 	if reason, ok := a.stopped(); ok {
 		fmt.Fprintf(a.out, "Stopped: %s\nTo lift this, look into the cause and then remove %s\n", reason, a.stateFile(a.config.State.Stop))
 		return nil
@@ -1188,15 +1203,12 @@ func (a *app) watch(name string, send bool) error {
 		return err
 	}
 	a.auto = true
-	if _, err := a.measure(false, false); err != nil {
-		return err
-	}
 	report := alarmed
 	if send {
 		report = a.alarm
 	}
-	// Functions that are not the approved ones, a state that is missing, and a rule that refuses need a person: otherwise the
-	// reports would stop in silence.
+	// Functions that are not the approved ones, a state that is missing, a damaged or full journal, and a rule that refuses need
+	// a person: otherwise the reports would stop in silence.
 	told := func(err error) error {
 		functions, other := unapproved{}, concern{}
 		if errors.As(err, &functions) || errors.As(err, &other) {
@@ -1204,8 +1216,11 @@ func (a *app) watch(name string, send bool) error {
 		}
 		return err
 	}
+	if _, err := a.measure(false, false); err != nil {
+		return told(err)
+	}
 	if err := a.know(); err != nil {
-		return err
+		return told(err)
 	}
 	scope := a.config.Scopes[name]
 	if scope == nil {
@@ -1249,7 +1264,9 @@ func (a *app) watch(name string, send bool) error {
 		}
 	}
 	if send { // an earlier run may have ended before it did this
-		a.tidy(current)
+		if a.tidy(current); len(a.moved) > 0 {
+			return nil
+		}
 	}
 	tree, err := repo.tree(head, strings.TrimSuffix(scope.Source, "/"))
 	if err != nil {
@@ -1288,8 +1305,8 @@ func (a *app) watch(name string, send bool) error {
 		return nil
 	}
 	p, err := a.plan(selection{commit: head, scope: name})
-	if err != nil && doubted != "" { // for example a published report with other bytes: a scope never changes one
-		err = fmt.Errorf("%w; release %s is not live as it was planned, or nobody knows it: look at the site, then change the branch, or publish the file with --page", err, doubted)
+	if other := (contradiction{}); doubted != "" && errors.As(err, &other) { // a scope never changes a published report
+		return report("%v; release %s is not live as it was planned, or nobody knows it: look at the site, then change the branch, or publish the file with --page", err, doubted)
 	}
 	if err != nil {
 		return told(err)

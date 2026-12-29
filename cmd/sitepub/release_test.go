@@ -522,7 +522,8 @@ func TestOpenRelease(t *testing.T) {
 	open(func(r *record) { r.Time = time.Now().Add(-time.Hour) })
 	w.expect(0, "Live: ", "watch", "--scope", "mip", "--publish")
 	put(journal, "{damaged\n")
-	w.expect(1, "journal is damaged", "watch", "--scope", "mip", "--publish")
+	w.expect(3, "journal is damaged", "watch", "--scope", "mip", "--publish")
+	w.lift()
 }
 
 // Rule 8: the stop file, and the way back after a failed public read-back.

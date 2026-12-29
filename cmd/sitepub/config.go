@@ -32,6 +32,14 @@ func disapprove(function, format string, args ...any) error {
 	return unapproved{refusal{fmt.Sprintf(format, args...)}, function}
 }
 
+// A contradiction says that the branch has something else than a published report. A scope never changes one, so only a person
+// can go on.
+type contradiction struct{ refusal }
+
+func contradicts(format string, args ...any) error {
+	return contradiction{refusal{fmt.Sprintf(format, args...)}}
+}
+
 // An alarm means: this run already sent something, and a person has to look at it.
 type alarm struct{ reason string }
 

@@ -477,7 +477,7 @@ func (p *planner) selectScope(s *scope) error {
 			}
 			figures[name] = s.isFigure(name, path.Dir(owner))
 			if output := s.output(s.stem(owner)); p.live.Files[output] != "" && p.live.Files[s.Prefix+rel] == "" {
-				return refuse("the published report %s would get a new file: %s", output, name)
+				return contradicts("the published report %s would get a new file: %s", output, name)
 			}
 		}
 		if path.Ext(name) != "."+formatQMD {
@@ -488,7 +488,7 @@ func (p *planner) selectScope(s *scope) error {
 		rel, below := strings.CutPrefix(output, s.Prefix)
 		source := pages[path.Dir(s.Source+rel)]
 		if below && tree[s.Source+rel] == "" && (source == "" || output != s.output(s.stem(source))) {
-			return refuse("the source of the published file %s is gone", output)
+			return contradicts("the source of the published file %s is gone", output)
 		}
 	}
 	data, err := p.repo.blobs(finished)
@@ -519,7 +519,7 @@ func (p *planner) selectScope(s *scope) error {
 				p.unproven, p.sources[output], known[output] = append(p.unproven, output), digest, digest
 			}
 			if known[output] != s.sourceDigest(name, tree) {
-				return refuse("the published report %s has another source than the one on record", output)
+				return contradicts("the published report %s has another source than the one on record", output)
 			}
 			if content, err = p.repo.blob(tree[name]); err != nil {
 				return err
@@ -527,7 +527,7 @@ func (p *planner) selectScope(s *scope) error {
 		} else if content, err = p.withoutOmitted(s, name, content); err != nil {
 			return err
 		} else if fileDigest(content) != old {
-			return refuse("the published file %s has another source than the live one", output)
+			return contradicts("the published file %s has another source than the live one", output)
 		}
 		if stem != "" {
 			if _, err := p.read(s, name, content); err != nil {

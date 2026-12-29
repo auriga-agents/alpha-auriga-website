@@ -60,7 +60,7 @@ func (a *app) measure(anew, goesOn bool) (bool, error) {
 		fmt.Fprintln(a.out, "--new-journal was not needed")
 	case early || anew:
 	case size > limit && !goesOn:
-		return false, refuse("the journal has %d bytes, and %d are possible; look at the site, then use resolve --live DEPLOY --new-journal", size, limit)
+		return false, concern{refuse("the journal has %d bytes, and %d are possible; look at the site, then use resolve --live DEPLOY --new-journal", size, limit)}
 	default:
 		fmt.Fprintf(a.out, "The journal has %d of %d bytes; look at the site, then use resolve --live DEPLOY --new-journal\n", size, limit)
 	}
@@ -234,7 +234,7 @@ func (a *app) beginDraft(options word, anew bool) error {
 }
 
 func damaged(lost []int) error {
-	return refuse("%s; look at the site, then use resolve --live DEPLOY --mend-journal", damagedLines(lost))
+	return concern{refuse("%s; look at the site, then use resolve --live DEPLOY --mend-journal", damagedLines(lost))}
 }
 
 // mends says that a person goes on without damaged lines in this run.
@@ -258,6 +258,14 @@ func (s formerState) say(out io.Writer) {
 	if s.unread {
 		fmt.Fprintln(out, "It cannot be read, so nobody knows its times")
 	}
+}
+
+// moved has the words for the alarm of watch.
+func (s formerState) moved() string {
+	if s.unread {
+		return s.name + " cannot be read"
+	}
+	return "in " + s.name + ", " + strings.Join(s.times, ", ")
 }
 
 // note has the times for the line of the journal.
@@ -290,6 +298,7 @@ func (c *config) lookAt(directory, name string) formerState {
 func (a *app) moveFormer(one formerState) error {
 	fmt.Fprintf(a.out, "No line of the journal names %s any more; it goes to %s\n", one.name, a.config.State.WrongStates)
 	one.say(a.out)
+	a.moved = append(a.moved, one.moved())
 	place, err := a.config.setAside(one.name)
 	if err == nil {
 		fmt.Fprintf(a.out, "%s is now %s\n", one.name, place)

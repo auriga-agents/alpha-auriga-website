@@ -109,7 +109,8 @@ func TestUnknownState(t *testing.T) {
 	w.commit(finished())
 	for _, line := range []string{`{"tool":"sitepub","action":"publish","state":"done"}`, `{"tool":"tools/deploy.py","action":"move","state":"live"}`} {
 		private(filepath.Join(w.dir, "state", settings.State.Journal), line+"\n")
-		w.expect(1, "journal is damaged", watchArgs...)
+		w.expect(3, "journal is damaged", watchArgs...)
+		w.lift()
 		if code, out := w.start(overlayTool, []string{"rollback", "--expect", first, "--to", strings.Repeat("0", 23) + "1"}, false); code == 0 || !strings.Contains(out, "journal is damaged") {
 			t.Errorf("%s: %d %s", line, code, out)
 		}

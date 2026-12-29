@@ -713,7 +713,7 @@ func TestInferredReleaseHasNoContent(t *testing.T) {
 					if history == "as planned" {
 						return w.expect(0, "Nothing new", "watch", "--scope", "mip")
 					}
-					return w.expect(1, name+" has another source than the live one; release "+own+" is not live as it was planned", "watch", "--scope", "mip")
+					return w.expect(3, name+" has another source than the live one; release "+own+" is not live as it was planned", "watch", "--scope", "mip")
 				}
 				watch()
 				w.breakLine(lost)
