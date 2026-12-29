@@ -1,8 +1,10 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"maps"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -207,6 +209,28 @@ func TestEachScopeWaits(t *testing.T) {
 			w.sound("a lost line")
 		}
 	})
+}
+
+// The line with the result of a release is not there at all, and with it the word of the person. No damage says so. But a later release
+// was built on it, so something is missing, and it can have been a decision.
+func TestReleaseOfAMissingLine(t *testing.T) {
+	w := newRulesWorld(t)
+	o := w.asOverlay("a missing line")
+	w.commit(finished())
+	w.expect(0, "Live: ", watchArgs...)
+	own := w.netlify.live
+	for file := range w.lastState().Files {
+		delete(w.netlify.deploys[own].Files, file)
+	}
+	w.expect(0, "Accepted: ", "resolve", "--live", own, "--as-served")
+	lines := len(w.records())
+	o.mustRun(overlayTool, o.publishOverlay()...)
+	all := bytes.SplitAfter(must(os.ReadFile(w.state(settings.State.Journal))), []byte("\n"))
+	w.own(settings.State.Journal, bytes.Join(slices.Delete(all, lines-2, lines), nil)) // the result, and the word
+	w.held("mip")
+	w.release("--commit", w.git("rev-parse", "HEAD"), "--scope", "mip")
+	w.reports("2026/12/30")
+	w.expect(0, "Live: ", watchArgs...)
 }
 
 // The order of the lines is enough.

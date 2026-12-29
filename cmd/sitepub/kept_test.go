@@ -439,7 +439,7 @@ func TestAdopt(t *testing.T) {
 	w.expect(0, "are correct", "check")
 	w.expect(1, "no kept state of deploy "+first, "rollback") // there was never one of the deploy before
 	w.commit(example(""))
-	w.expect(0, "Live: ", watchArgs...)
+	w.byAPerson()
 	w.expect(0, "Live again: "+own, "rollback")
 
 	for name, one := range map[string]struct {
@@ -1195,8 +1195,10 @@ func TestOldProgram(t *testing.T) {
 	w = newWorld(t)
 	check(os.Remove(w.state(settings.State.Journal)))
 	check(os.RemoveAll(w.state("good")))
-	w.expect(0, "Accepted: "+first, "adopt", "--live", first)
+	if out := w.expect(0, "Accepted: "+first, "adopt", "--live", first); !strings.Contains(out, fromNowOn) {
+		t.Errorf("nobody says what follows: %s", out)
+	}
 	w.commit(example(""))
-	w.expect(0, "Live: ", watchArgs...)
+	w.byAPerson()
 	w.sound("after an old journal")
 }

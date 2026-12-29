@@ -164,7 +164,7 @@ func TestOverlayKeepsTheFunctions(t *testing.T) {
 	o.expects(0, "rolled back", overlayTool, "rollback", "--expect", own, "--to", first)
 	w.sound("the first one")
 	w.commit(example(""))
-	w.expect(0, "Live: ", watchArgs...)
+	w.byAPerson()
 }
 
 // What a plan of functions refuses in sitepub, an overlay refuses, too, before the first request that writes.

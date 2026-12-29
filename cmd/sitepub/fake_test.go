@@ -849,6 +849,15 @@ func tree(dir string) map[string]string {
 	return files
 }
 
+// byAPerson is the way on after a decision: watch raises its alarm, and a person publishes the scope as it is on the branch.
+func (w *world) byAPerson() {
+	w.t.Helper()
+	w.expect(3, "only publish --scope mip by a person ends this", watchArgs...)
+	w.lift()
+	w.release("--commit", w.git("rev-parse", "HEAD"), "--scope", "mip")
+	w.expect(0, "Nothing new", watchArgs...)
+}
+
 // watched holds each pass of watch in all tests against the rule, without the code under test: it begins a release only if a
 // release of its scope is live behind the last decision of a person or the last rollback, or if there is no such decision.
 func (w *world) watched(args []string) func() {

@@ -160,7 +160,7 @@ rm "$STATE/STOP"    # local; only if the first two are right
 sitepub watch --scope mip
 ```
 
-Without `--publish`, `watch` changes nothing on the site. But with `STOP` gone, the next pass of a schedule may publish waiting reports; if you want to see the plan first, turn the schedule off before `rm`. Right:
+Without `--publish`, `watch` changes nothing on the site. But with `STOP` gone, the next pass of a schedule runs. It publishes no waiting report by itself: `adopt` in step 7 was a decision about what is live, so it raises an alarm, and a person uses `publish --scope mip` once. If nothing waits, the same comes with the first new report. Right:
 
 - The first shows one change, `~ version`, from `a432303b…` to the new package with `nodejs24.x`, and a fingerprint.
 - The second prints a plan. Its `previous` is DEPLOY, `counts.newVsLiveDigests` is 0, and `functions` has the four live entries.

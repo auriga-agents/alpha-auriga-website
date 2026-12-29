@@ -756,7 +756,11 @@ func TestDoubtBlocks(t *testing.T) {
 				t.Errorf("journal %+v", last)
 			}
 		}
-		w.mustRun(pageTool, watchArgs...)
+		if name == "release" {
+			w.byAPerson()
+		} else { // the rollback had no effect, so everything of the branch is live
+			w.mustRun(pageTool, watchArgs...)
+		}
 	}
 }
 
@@ -770,7 +774,7 @@ func TestLostID(t *testing.T) {
 	w.calm()
 	w.wait = "1h" // nothing is left to wait for
 	w.expects(0, "", overlayTool, w.publishOverlay()...)
-	w.expects(0, "Live: ", pageTool, watchArgs...)
+	w.byAPerson()
 
 	w, _ = newStateWorld(t, bad, "lost way back")
 	w.answer("/deploys", 2, true)
@@ -818,7 +822,9 @@ func TestOverlayRollbackAgain(t *testing.T) {
 		w.netlify.hook = nil
 		count := len(w.writes())
 		if effect {
-			w.expects(0, "the earlier rollback worked", overlayTool, back...)
+			if code, out := w.step(overlayTool, back...); code != 0 || !strings.Contains(out, "the earlier rollback worked") || !strings.Contains(out, fromNowOn) {
+				t.Errorf("%d %s", code, out)
+			}
 		} else {
 			w.expects(1, "can still have an effect", overlayTool, back...)
 		}
@@ -832,7 +838,7 @@ func TestOverlayRollbackAgain(t *testing.T) {
 		if w.netlify.live != first || slices.ContainsFunc(w.journalLines(), func(line map[string]any) bool { return line["state"] == "accepted" }) {
 			t.Errorf("%s: live %s, journal %v", w.name, w.netlify.live, w.journalLines())
 		}
-		w.expects(0, "Live: ", pageTool, watchArgs...)
+		w.byAPerson()
 	}
 }
 
@@ -845,7 +851,9 @@ func TestRollbackWorkedLater(t *testing.T) {
 	w.netlify.hook = nil
 	w.netlify.live = first
 	count := len(w.writes())
-	w.expects(0, "The earlier rollback worked", pageTool, "rollback")
+	if out := w.expect(0, "The earlier rollback worked", "rollback"); !strings.Contains(out, fromNowOn) {
+		t.Errorf("nobody says what follows: %s", out)
+	}
 	lines := w.journalLines()
 	if last := lines[len(lines)-1]; last["state"] != "rolled-back" || len(w.writes()) != count {
 		t.Errorf("closed as %v, sent %v", last["state"], w.writes()[count:])
@@ -890,7 +898,7 @@ func TestLostIDAfterAnEnd(t *testing.T) {
 				w.lift()
 			}
 			w.expects(0, "ccepted", tool, "resolve", "--live", first)
-			w.expects(0, "Live: ", pageTool, watchArgs...)
+			w.byAPerson()
 			continue
 		}
 		own := slices.ContainsFunc(lines, func(line map[string]any) bool { return line["state"] == "created" && line["deploy"] == made })

@@ -611,7 +611,7 @@ func TestAnyDamagedLine(t *testing.T) {
 			asServed(w, pageTool)
 			w.netlify.deploys[w.netlify.live].Files["/another.html"] = fileDigest([]byte("Not planned"))
 			w.mustRun(overlayTool, "resolve", "--live", w.netlify.live, "--as-served")
-			w.mustRun(pageTool, args...)
+			w.byAPerson()
 		},
 	} {
 		begin := func(t *testing.T, context string) *stateWorld {
@@ -845,7 +845,7 @@ func TestInferredReleaseHasNoContent(t *testing.T) {
 					if history == "as planned" {
 						return w.expect(0, "Nothing new", "watch", "--scope", "mip")
 					}
-					return w.expect(3, name+" has another source than the live one; release "+own+" is not live as it was planned", "watch", "--scope", "mip")
+					return w.expect(3, name+" has another source than the live one; "+fmt.Sprintf(afterDecision, "mip")[:60], "watch", "--scope", "mip")
 				}
 				watch()
 				w.breakLine(lost)

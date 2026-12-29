@@ -574,7 +574,9 @@ func TestStopAndWayBack(t *testing.T) {
 		}
 		return data
 	}
-	w.expect(3, "was not rolled back", "watch", "--scope", "mip", "--publish")
+	selected := []string{"--commit", w.git("rev-parse", "HEAD"), "--scope", "mip"} // after the way back it is one of a person
+	print := printRule.FindStringSubmatch(w.expect(0, "Fingerprint", append([]string{"plan"}, selected...)...))[1]
+	w.expect(3, "was not rolled back", append([]string{"publish", "--confirm", print}, selected...)...)
 	if w.netlify.live != other {
 		t.Error("a foreign release was replaced")
 	}
