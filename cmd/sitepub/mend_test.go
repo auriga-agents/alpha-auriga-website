@@ -43,6 +43,11 @@ func (w *rulesWorld) everyCommand(o *stateWorld) map[string][][]string {
 func (w *rulesWorld) refusedEverywhere(o *stateWorld, texts ...string) {
 	w.t.Helper()
 	commands := w.everyCommand(o)
+	if strings.Contains(texts[len(texts)-1], "--new-journal") { // see TestRollbackAboveTheLimit
+		for tool, all := range commands {
+			commands[tool] = slices.DeleteFunc(all, func(args []string) bool { return args[0] == "rollback" })
+		}
+	}
 	before, count := tree(w.state("")), len(w.writes())
 	for tool, all := range commands {
 		for _, args := range all {
@@ -1142,5 +1147,34 @@ func TestSourcesOfAnUnknownRelease(t *testing.T) {
 		}
 		more("reports/2026/12/31/")
 		w.expect(0, "Live: ", watchArgs...) // by itself again
+	})
+}
+
+// A release takes the journal over the limit itself, and it is a bad one. The way back works at once, without a person who
+// calls it good first.
+func TestRollbackAboveTheLimit(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("above the limit")
+		limit := settings.Limits.Journal / shrunk
+		w.commit(finished())
+		w.fillTo(limit - 100)
+		before, args := w.netlify.live, watchArgs
+		if tool == overlayTool {
+			args = o.publishOverlay()
+		}
+		o.mustRun(tool, args...)
+		if size := len(must(os.ReadFile(w.state(settings.State.Journal)))); size <= limit {
+			t.Fatalf("%d bytes", size)
+		}
+		o.expects(1, "resolve --live DEPLOY --new-journal", tool, map[string][]string{pageTool: {"check"}, overlayTool: {"plan", "--source", "live"}}[tool]...)
+		back := map[string][]string{pageTool: {"rollback"}, overlayTool: {"rollback", "--expect", w.netlify.live, "--to", before}}[tool]
+		code, out := o.start(tool, back, false)
+		if code != 0 || w.netlify.live != before || !strings.Contains(out, fmt.Sprintf("of %d bytes; look at the site, then use resolve --live DEPLOY --new-journal", limit)) {
+			t.Errorf("%d %s", code, out)
+		}
+		once(w.state(settings.State.Stop))
+		o.expects(0, "ccepted", tool, "resolve", "--live", before, "--new-journal")
+		w.sound("a new journal")
 	})
 }

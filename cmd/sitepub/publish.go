@@ -1188,7 +1188,7 @@ func (a *app) watch(name string, send bool) error {
 		return err
 	}
 	a.auto = true
-	if _, err := a.measure(false); err != nil {
+	if _, err := a.measure(false, false); err != nil {
 		return err
 	}
 	report := alarmed

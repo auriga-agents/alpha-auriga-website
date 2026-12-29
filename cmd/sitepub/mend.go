@@ -35,8 +35,9 @@ type draft struct {
 const percent = 100
 
 // measure looks at the size of the journal, once at the start of a command. It returns whether a new one makes sense, if a
-// person wants it.
-func (a *app) measure(anew bool) (bool, error) {
+// person wants it. goesOn is for rollback: a release can itself take the journal over the limit, and the way back from a bad one
+// may not depend on a person calling it good first.
+func (a *app) measure(anew, goesOn bool) (bool, error) {
 	file, err := a.config.openState(a.config.State.Journal, os.O_RDONLY)
 	if errors.Is(err, os.ErrNotExist) {
 		if anew {
@@ -58,10 +59,10 @@ func (a *app) measure(anew bool) (bool, error) {
 	case early && anew:
 		fmt.Fprintln(a.out, "--new-journal was not needed")
 	case early || anew:
-	case size > limit:
+	case size > limit && !goesOn:
 		return false, refuse("the journal has %d bytes, and %d are possible; look at the site, then use resolve --live DEPLOY --new-journal", size, limit)
 	default:
-		fmt.Fprintf(a.out, "The journal has %d of %d bytes; before it is full, look at the site and use resolve --live DEPLOY --new-journal\n", size, limit)
+		fmt.Fprintf(a.out, "The journal has %d of %d bytes; look at the site, then use resolve --live DEPLOY --new-journal\n", size, limit)
 	}
 	return anew && !early, nil
 }

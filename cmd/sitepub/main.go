@@ -155,7 +155,7 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 	}
 	anew := false
 	if name != "watch" {
-		if anew, err = a.measure(word.anew); err != nil {
+		if anew, err = a.measure(word.anew, name == "rollback"); err != nil {
 			return err
 		}
 	}

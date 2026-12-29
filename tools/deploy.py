@@ -366,10 +366,11 @@ def recorded(state, action, **fields):
     entry.note({'publish': 'live', 'rollback': 'rolled-back', 'draft': 'done'}[action])
 
 
-def measure(state, anew=False):
+def measure(state, anew, goes_on):
     """Look at the size of the journal, once at the start: a run that has begun may always write how it ends.
 
-    Returns whether a new journal makes sense, if a person wants one.
+    Returns whether a new journal makes sense, if a person wants one. goes_on is for rollback: a release can itself take the
+    journal over the limit, and the way back from a bad one may not depend on a person calling it good first.
     """
     size, limits = 0, SETTINGS['limits']
     try:
@@ -384,8 +385,8 @@ def measure(state, anew=False):
     if early and anew:
         print('--new-journal was not needed', file=sys.stderr)
     elif not early and not anew:
-        require(size <= limit, f'the journal has {size} bytes, and {limit} are possible; look at the site, then use resolve --live DEPLOY --new-journal')
-        print(f'The journal has {size} of {limit} bytes; before it is full, look at the site and use resolve --live DEPLOY --new-journal', file=sys.stderr)
+        require(size <= limit or goes_on, f'the journal has {size} bytes, and {limit} are possible; look at the site, then use resolve --live DEPLOY --new-journal')
+        print(f'The journal has {size} of {limit} bytes; look at the site, then use resolve --live DEPLOY --new-journal', file=sys.stderr)
     return anew and not early
 
 
@@ -1729,7 +1730,7 @@ def main():
     host = host_file(args.host)
     state = Path(host['state'])
     api = Netlify(args.mode, host['secret'])
-    anew = measure(state, args.mode == 'resolve' and args.new_journal)
+    anew = measure(state, args.mode == 'resolve' and args.new_journal, args.mode == 'rollback')
     if args.mode == 'plan':
         check_state(state, True, published(api), args.mode)
         result = plan(api, knowledge(host), args.source, args.overlay, args.for_publish, args.expect)[0]
