@@ -288,6 +288,12 @@ func (c *config) hasForm(name string) bool {
 	return false
 }
 
+// goodDigest is the digest of the state that saveGood would write.
+func (k kept) goodDigest() (string, error) {
+	data, err := json.Marshal(k)
+	return sha(data), err
+}
+
 // saveGood writes the state of a good release and returns its digest for the journal.
 func (c *config) saveGood(one kept) (string, error) {
 	data, err := json.Marshal(one)
@@ -594,6 +600,19 @@ func (a *app) tidyUp(current string) error {
 		}
 		for _, f := range one.Functions {
 			packages[a.config.packageFile(f.Package)] = true
+		}
+	}
+	// A state that no line names had a line that is missing as a whole, or a run ended before it wrote one. If a time in it is still
+	// to come, it never goes in silence.
+	unnamed, err := a.unnamed(journal)
+	if err != nil {
+		return err
+	}
+	for _, name := range unnamed {
+		if one := a.config.lookAt(a.config.State.Good, name); one.matters() && !states[name] {
+			if err := a.moveFormer(one); err != nil {
+				return err
+			}
 		}
 	}
 	return cmp.Or(a.config.removeOthers(a.config.State.Good, states), a.config.removeOthers(a.config.State.Packages, packages))

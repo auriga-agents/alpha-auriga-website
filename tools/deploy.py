@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import contextmanager
+import datetime
 from email.utils import parsedate_to_datetime
 import fcntl
 import hashlib
@@ -9,6 +10,7 @@ from html import unescape
 from html.parser import HTMLParser
 import http.client
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -405,12 +407,14 @@ def overtaken(entry, after):
 
 
 def journal_bytes(state):
+    """The bytes of the journal, and when it was written last."""
     try:
         handle = open_state(state, SETTINGS['state']['journal'], os.O_RDONLY)
     except FileNotFoundError:
-        return b''
+        return b'', kept.now()
     with os.fdopen(handle, 'rb') as file:
-        return file.read()
+        written = datetime.datetime.fromtimestamp(os.fstat(handle).st_mtime, datetime.timezone.utc)
+        return file.read(), written
 
 
 def read_journal(data):
@@ -488,7 +492,7 @@ def damaged_lines(lost):
 
 def journal(state):
     """All entries of both programs, oldest first."""
-    entries, _lines, lost = read_journal(journal_bytes(state))
+    entries, _lines, lost = read_journal(journal_bytes(state)[0])
     require(not lost, lost and f'{damaged_lines(lost)}; look at the site, then use resolve --live DEPLOY --mend-journal')
     return entries
 
@@ -720,30 +724,18 @@ def compare_clock(api):
     require(abs(api.ahead) <= wait('clockDifference'), f'the clock of this computer differs by {round(abs(api.ahead or 0))}s from the one of Netlify; correct the clock')
 
 
-def put_aside(known, old, lost, still):
-    """Put aside the old journal and, after a damage, the states that no line names any more. Returns the words for the new line.
+def new_journal(entries, lines, anew):
+    return b''.join(line + b'\n' for line in (what_counts(entries, lines) if anew else lines))
 
-    still has the lines of a journal that begins anew.
 
-    First a person hears the names and the times, and then the states are moved.
+def too_early_to_mend(written):
+    """A damaged line can be the one of a request that can still have an effect, and with it its time is lost.
+
+    The journal was written last after it. A time in the future is from another clock, which was compared before.
     """
-    size, limit = len(b'\n'.join(still or ())), SETTINGS['limits']['journal']
-    require(size <= limit, f'the lines that still count have {size} bytes, and {limit} are possible, so the old journal stays; raise limits.journal in the configuration')
-    place, names, moved = known.set_aside_journal(old, bool(lost))
-    words = '; '.join([*([damaged_lines(lost)] if lost else []), *(['the journal begins anew with the lines that still count'] if still is not None else []),
-                       f'the whole old journal is {place}'])
-    print(words, file=sys.stderr, flush=True)
-    said = None
-    for name, function, until in moved:
-        if name != said:
-            print(f'No line of the journal names {name} any more; it goes to {SETTINGS["state"]["wrongStates"]}', file=sys.stderr, flush=True)
-            said = name
-        if function:
-            print(f'In it, function {function} had to stay until {until}', file=sys.stderr, flush=True)
-            words = f'{words}; in {name}, function {function} had to stay until {until}'
-    for name in names:
-        print(f'{name} is now {known.set_aside(name)}', file=sys.stderr)
-    return words
+    rest = wait('unclearWait') - (kept.now() - written).total_seconds()
+    require(written.replace(microsecond=0) > kept.now() or rest <= 0, 'a damaged line can be from a request that can still have an effect; the journal was written last at '
+            f'{written:%Y-%m-%dT%H:%M:%SZ}, so try again in {math.ceil(rest)}s')
 
 
 def read_again(host, data, live, closes):
@@ -767,12 +759,13 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
     """
     require(live == named, f'{live} is live, not {named}')
     state, names = Path(host['state']), SETTINGS['state']
-    own, other, old = names['overlayTool'], names['pageTool'], journal_bytes(state)
+    own, other, (old, written) = names['overlayTool'], names['pageTool'], journal_bytes(state)
     entries, lines, lost = read_journal(old)
     require(mends or not lost, lost and f'{damaged_lines(lost)}; look at the site, then use resolve --live DEPLOY --mend-journal')
     if mends and not lost:
         print('--mend-journal was not needed', file=sys.stderr)
     known, confirmed = knowledge(host, despite, entries), False
+    known.written = written if lost else None
     if clock:
         compare_clock(api)
         confirmed = known.latest() > kept.now()
@@ -780,6 +773,8 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
             print('--clock-is-right was not needed', file=sys.stderr)
     known.clock_is_right = confirmed
     known.check_clock()
+    if lost:
+        too_early_to_mend(written)
     mine, theirs = (open_entry(entries, tool) or doubtful(entries, tool) for tool in (own, other))
     # Without a kept state only the program that made the release knows what the live deploy should be. But a damaged line could
     # have been the result of a release of either program, so mending closes everything.
@@ -794,7 +789,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
     if line:  # it goes to the disk at the end
         entries, lines = [*entries, line], [*lines, sealed(line)]
     known = knowledge(host, despite, entries)
-    known.clock_is_right = confirmed
+    known.clock_is_right, known.written = confirmed, written if lost else None
     last = known.kept.get(live)
     if as_served:
         known.unplanned = live  # otherwise reading it would refuse the difference
@@ -827,39 +822,54 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
     made = [entry for entry in known.changes if entry.get('deploy') == live and entry['action'] == 'publish']
     if difference or made and made[-1].get('inferred'):  # from now on the files of the release are the served ones
         fields['files'] = {file: files[file] for file in (made[-1].get('files') or {} if made else {}) if file in files}
+    copy, place, former, archived = known.plan_aside(old, bool(lost)) if lost or anew else (None, None, [], [])
+    words = '; '.join([*([damaged_lines(lost)] if lost else []), *(['the journal begins anew with the lines that still count'] if anew else []),
+                       *([f'the whole old journal is {place}'] if place else [])])
+    text = f'{text}; {words}' if words else text
+    wrong = [(file, reason, *known.look_at(names['good'], file)) for tool, file, reason in known.wrong if tool != other or closes]
+    for name, times in [(name, times) for name, times, _unread in (*former, *archived)] + [(file, times) for file, _reason, times, _unread in wrong]:
+        text = ''.join([text, *(f'; in {name}, {words}' for words in times)])
+    keeps = not last or bool(difference)
+    fields = {'deploy': live, 'good': known.good_digest(accepted) if keeps else known.lines[live]['good'], 'manifest': kept.manifest(accepted),
+              'settings': kept.settings_digest(accepted['functions']), **fields, 'note': text}
+    word = new_line('resolve', 'accepted', **fields)
+    entries, lines, added = [*entries, word], [*lines, sealed(word)], [*([line] if line else []), word]
+    new, limit = new_journal(entries, lines, anew), SETTINGS['limits']['journal']
+    require(not anew or len(new) <= limit, f'the lines that still count have {len(new)} bytes, and {limit} are possible, so the old journal stays; raise limits.journal in the configuration')
     # Until here nothing on the disk has changed. Somebody could have put another deploy live in the meantime.
     now = published(api)
     require(now == live, f'{live} was live, and now {now} is; look at the site again')
     known.save_live_packages(accepted['functions'])
-    if lost or anew:
-        text = f'{text}; {put_aside(known, old, lost, what_counts(entries, lines) if anew else None)}'
-    for tool, file, reason in known.wrong:
+    if copy:
+        known.write(names['wrongStates'], copy, old)
+    if words:
+        print(words, file=sys.stderr, flush=True)
+    for name, times, unread in archived:
+        print(f'{name} was put there earlier', file=sys.stderr)
+        kept.say(times, unread)
+    for one in former:
+        known.move_former(*one)
+    for tool, _file, reason in known.wrong:
         if tool == other and not closes:
             print(f'Not touched, because {tool} still has to close its release: {reason}', file=sys.stderr)
-            continue
+    for file, reason, times, unread in wrong:
         # First the words, and then the change: after it, the times in this state protect nothing.
-        print(f'Not used any more: {reason}', file=sys.stderr, flush=True)
-        for function, until in sorted(known.times(file).items()):
-            print(f'In it, function {function} had to stay until {until}', file=sys.stderr, flush=True)
-            text = f'{text}; in {file}, function {function} had to stay until {until}'
-        place = known.set_aside(file)
-        if place:
-            print(f'The file is now {state / place}', file=sys.stderr)
-    good = known.lines[live]['good'] if last and not difference else known.save_good(accepted)
-    fields = {'deploy': live, 'good': good, 'manifest': kept.manifest(accepted), 'settings': kept.settings_digest(accepted['functions']), **fields, 'note': text}
+        print(f'Not used any more: {reason}', file=sys.stderr)
+        kept.say(times, unread)
+        moved = known.set_aside(file)
+        if moved:
+            print(f'The file is now {state / moved}', file=sys.stderr)
+    if keeps:
+        known.save_good(accepted)
     if lost or anew:  # the new journal takes the place of the old one, as a whole
-        last = new_line('resolve', 'accepted', **fields)
-        entries, lines = [*entries, last], [*lines, sealed(last)]
-        new = b''.join(line + b'\n' for line in (what_counts(entries, lines) if anew else lines))
         try:
             read_again(host, new, live, closes)
         except (Refusal, LookupError, ValueError, TypeError) as error:
             raise Refusal(f'the next run could not use the new journal ({error}), so the old one stays') from None
         replace_file(state, names['journal'], new)
     else:
-        if line:
-            append(state, line)
-        note(state, 'resolve', 'accepted', **fields)
+        for one in added:
+            append(state, one)
     tidy(host, live)
     name_unknown(operations(journal(state)), live)
     if theirs and not closes:

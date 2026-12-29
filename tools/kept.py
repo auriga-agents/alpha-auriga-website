@@ -290,6 +290,15 @@ def difference_of(planned, served):
     return '; '.join(parts)
 
 
+def say(times, unread):
+    """The words of look_at. They come before the change."""
+    for words in times:
+        print(f'In it, {words}', file=sys.stderr)
+    if unread:
+        print('It cannot be read, so nobody knows its times', file=sys.stderr)
+    sys.stderr.flush()
+
+
 class Known:
     """What this computer knows about the site: the kept states, the packages, and the journal that names them.
 
@@ -302,6 +311,7 @@ class Known:
         self.entries, self.changes, self.despite = entries, changes, tuple(despite)  # the functions of --back-despite
         self.unplanned = None  # a deploy that a person takes as it is served
         self.clock_is_right = False  # a person has said so, and Netlify too
+        self.written = None  # when the journal was written last, if a line of it cannot be read any more
         self.lines, self.kept, self.pending, self.wrong = {}, {}, {}, []
         self.earlier, self.guards = {}, []  # other states of a deploy than its last one, and those with a time to come
         for entry in entries:
@@ -405,12 +415,6 @@ class Known:
             os.close(source)
         return f'{aside}/{place}'
 
-    def keep_aside(self, name, data):
-        """Write a copy into the same directory. Returns its place."""
-        aside, place = self.names['wrongStates'], self.free_name(name)
-        self.write(aside, place, data)
-        return f'{aside}/{place}'
-
     def free_name(self, name):
         """The first name in the directory for wrong states that no file has: an older file stays."""
         there, number = self.listed_files(self.names['wrongStates']), 1
@@ -433,25 +437,45 @@ class Known:
             number += 1
         return 0
 
-    def set_aside_journal(self, old, damaged):
-        """Put the whole old journal and, after a damage, the states that no line names any more into the directory for what cannot be trusted.
+    def plan_aside(self, old, damaged):
+        """What goes to the directory for what cannot be trusted before a new journal takes its place. Nothing is changed here.
 
-        Returns the place of the journal, the names of the states, and the list with their times. Before a state is moved, the
-        list stands beside the old journal: so a repetition after an end can say the times again. Nothing is moved here.
+        Returns the name for a copy of the old journal, or None if an earlier run has made it; its place; the states that no
+        line names any more after a damage; and those that were moved earlier, by whomever, with times still to come: until
+        these are over, each damage of the journal says them again. One that is back in its place protects its times itself.
         """
-        aside, number = self.names['wrongStates'], self.earlier_copy(old)
-        place = f'{aside}/{self.aside_name(self.names["journal"], number)}' if number else self.keep_aside(self.names['journal'], old)
-        listed = place.split('/')[-1].replace(self.names['journal'], self.names['movedStates'])
+        aside, good, number = self.names['wrongStates'], self.names['good'], self.earlier_copy(old)
+        name = self.aside_name(self.names['journal'], number) if number else self.free_name(self.names['journal'])
+        leaving, there = self.unnamed() if damaged else [], self.listed_files(good)
+        states = [(state, *self.look_at(good, state)) for state in leaving]
+        moved = [(f'{aside}/{file}', *self.look_at(aside, file)) for file in (self.listed_files(aside) if damaged else [])
+                 if self.former_name(file) and (self.former_name(file) not in there or self.former_name(file) in leaving)]
+        return None if number else name, f'{aside}/{name}', states, [one for one in moved if one[1] or one[2]]
+
+    def former_name(self, name):
+        """The name that a file in the directory for wrong states had, if it was one of a state."""
+        parts = name.split('.')
+        for i, part in enumerate(parts):
+            former = '.'.join(parts[:i])
+            if part.isdecimal() and self.has_form(former) and name == self.aside_name(former, int(part)):
+                return former
+        return None
+
+    def look_at(self, directory, name):
+        """What a person has to know about a state before it is moved: its times that are still to come, and whether it cannot be read."""
         try:
-            moved = json.loads(self.read(aside, listed))
+            functions = self.decoded(self.read(directory, name))['functions']
         except FileNotFoundError:
-            moved = []
-        names = self.unnamed() if damaged else []
-        for name in names:
-            moved = [one for one in moved if one[0] != name] + ([[name, function, until] for function, until in sorted(self.times(name).items())] or [[name, '', '']])
-        if moved:
-            self.write(aside, listed, go_json(moved))
-        return place, names, moved
+            return [], False
+        except Refusal:
+            return [], True
+        return [f'function {function} had to stay until {f["keepUntil"]}' for function, f in sorted(functions.items()) if coming(f)], False
+
+    def move_former(self, name, times, unread):
+        """Move a state that no line names any more, after its words: after the change, the times in it protect nothing."""
+        print(f'No line of the journal names {name} any more; it goes to {self.names["wrongStates"]}', file=sys.stderr)
+        say(times, unread)
+        print(f'{name} is now {self.set_aside(name)}', file=sys.stderr)
 
     def listed_files(self, directory):
         try:
@@ -468,14 +492,6 @@ class Known:
         named = {*map(self.good_file, (*self.lines.values(), *self.earlier.values())), *(self.pending_file(entry['fingerprint']) for entry in self.entries if entry.get('fingerprint'))}
         return [name for name in self.listed_files(self.names['good'])
                 if name not in named and self.has_form(name) and not name.endswith(self.names['temporary'].replace('{name}', ''))]
-
-    def times(self, name):
-        """The functions of a state that have to stay until a time that is still to come, if it can still be read."""
-        try:
-            functions = self.decoded(self.read(self.names['good'], name))['functions']
-        except (FileNotFoundError, Refusal):
-            return {}
-        return {name: f['keepUntil'] for name, f in functions.items() if coming(f)}
 
     def good_file(self, entry):
         """The name of a state. It has the digest of the content, so no state ever takes the place of another one."""
@@ -540,6 +556,10 @@ class Known:
         require(state['deploy'] == ('' if doubt else entry['deploy']) and manifest(state) == entry.get('manifest') and
                 settings_digest(state['functions']) == entry.get('settings'), f'{what} is not the one that the journal describes')
         return state
+
+    def good_digest(self, state):
+        """The digest of the state that save_good would write."""
+        return sha256(self.encoded(state))
 
     def save_good(self, state):
         """Write the state of a good release and return its digest for the journal."""
@@ -660,7 +680,7 @@ class Known:
 
         If a person has confirmed the clock, only that line and those after it count.
         """
-        times = []
+        times = [self.written] if self.written else []
         for entry in reversed(self.entries):
             if entry.get('time'):
                 times.append(moment(entry['time']))
@@ -884,6 +904,12 @@ class Known:
         states = [*(self.kept[deploy] for deploy in deploys if deploy in self.kept), *(state for _entry, state in self.guards), *self.pending.values()]
         lines = [*(self.lines[deploy] for deploy in deploys), *(entry for entry, _state in self.guards)]
         functions = [*(f for entries in self.functions['approved'].values() for f in entries), *(f for state in states for f in state['functions'].values())]
+        # A state that no line names had a line that is missing as a whole, or a run ended before it wrote one. If a time in it
+        # is still to come, it never goes in silence.
+        for name in self.unnamed():
+            times, unread = self.look_at(self.names['good'], name)
+            if times or unread:
+                self.move_former(name, times, unread)
         self.remove_others(self.names['good'], {*map(self.good_file, lines), *map(self.pending_file, self.pending)})
         self.remove_others(self.names['packages'], {self.package_file(f['package']) for f in functions})
 

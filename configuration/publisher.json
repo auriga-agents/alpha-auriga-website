@@ -177,7 +177,6 @@
     "temporary": "{name}.new",
     "wrongStates": "set-aside",
     "wrongStateFile": "{name}.{number}",
-    "movedStates": "moved-states.json",
     "goodStates": 5,
     "pageTool": "sitepub",
     "overlayTool": "tools/deploy.py"

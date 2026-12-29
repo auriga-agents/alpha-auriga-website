@@ -87,13 +87,18 @@ func (a *app) readState(name string) ([]byte, error) {
 
 // journalBytes reads the whole journal. Its size is checked only once, at the start, see measure: a run that has begun may
 // always write how it ends.
-func (a *app) journalBytes() ([]byte, error) {
+func (a *app) journalBytes() (data []byte, written time.Time, err error) {
 	file, err := a.config.openState(a.config.State.Journal, os.O_RDONLY)
 	if err != nil {
-		return nil, err
+		return nil, written, err
 	}
 	defer file.Close()
-	return io.ReadAll(file)
+	info, err := file.Stat()
+	if err != nil {
+		return nil, written, err
+	}
+	data, err = io.ReadAll(file)
+	return data, info.ModTime(), err
 }
 
 // appendLine adds a line to the journal, as a whole or not at all. A last line without its end was never written: every step
@@ -131,7 +136,7 @@ func (a *app) journal() ([]record, error) {
 	if a.held != nil {
 		return slices.Clone(a.held.records), nil
 	}
-	data, err := a.journalBytes()
+	data, _, err := a.journalBytes()
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
 	}
@@ -853,6 +858,9 @@ func (a *app) resolve(named string, options word) error {
 	if err := a.checkClock(journal, time.Now()); err != nil {
 		return err
 	}
+	if err := a.tooEarlyToMend(); err != nil {
+		return err
+	}
 	line, described := a.lines[current]
 	_, found := a.netlify.kept[current]
 	unfinished := func(tool string) *record {
@@ -899,19 +907,6 @@ func (a *app) resolve(named string, options word) error {
 			fmt.Fprintf(a.out, "--back-despite %s was not needed\n", name)
 		}
 	}
-	// Until here nothing on the disk has changed. Somebody could have put another deploy live in the meantime.
-	if err := a.stillLive(current); err != nil {
-		return err
-	}
-	// The deploy is live, with or without the package. But the next release needs it.
-	for _, name := range slices.Sorted(maps.Keys(one.Functions)) {
-		packages, missing := a.packages(map[string]function{name: one.Functions[name]})
-		if missing != nil {
-			fmt.Fprintf(a.out, "Before the next release: %v\n", missing)
-		} else if err := a.config.savePackages(packages); err != nil {
-			return err
-		}
-	}
 	word := acceptedAs(one)
 	if len(needed) > 0 {
 		word.Despite = strings.Join(needed, ",")
@@ -941,24 +936,57 @@ func (a *app) resolve(named string, options word) error {
 			}
 		}
 	}
+	var put aside
 	if a.mends() || a.held.anew {
-		words, err := a.setAsideJournal()
-		if err != nil {
+		if put, err = a.planAside(); err != nil {
 			return err
 		}
-		word.Note += "; " + words
+		word.Note += put.note
+	}
+	touched := func(w wrongState) bool { return w.tool != a.config.State.OverlayTool || closes }
+	for _, w := range a.wrong {
+		if touched(w) {
+			word.Note += a.config.lookAt(a.config.State.Good, w.file).note()
+		}
+	}
+	word.Good = line.Good
+	if !found || difference != "" {
+		if word.Good, err = one.goodDigest(); err != nil {
+			return err
+		}
+	}
+	if err := a.note(word); err != nil { // only in the memory
+		return err
+	}
+	if err := a.fits(); err != nil {
+		return err
+	}
+	// Until here nothing on the disk has changed. Somebody could have put another deploy live in the meantime.
+	if err := a.stillLive(current); err != nil {
+		return err
+	}
+	// The deploy is live, with or without the package. But the next release needs it.
+	for _, name := range slices.Sorted(maps.Keys(one.Functions)) {
+		packages, missing := a.packages(map[string]function{name: one.Functions[name]})
+		if missing != nil {
+			fmt.Fprintf(a.out, "Before the next release: %v\n", missing)
+		} else if err := a.config.savePackages(packages); err != nil {
+			return err
+		}
+	}
+	if a.mends() || a.held.anew {
+		if err := a.putAside(put); err != nil {
+			return err
+		}
 	}
 	for _, w := range a.wrong {
-		if w.tool == a.config.State.OverlayTool && !closes {
+		if !touched(w) {
 			fmt.Fprintf(a.out, "Not touched, because %s still has to close its release: %v\n", w.tool, w.err)
 			continue
 		}
 		// First the words, and then the change: after it, the times in this state protect nothing.
 		fmt.Fprintf(a.out, "Not used any more: %v\n", w.err)
-		for _, m := range a.config.timesOf(w.file) {
-			fmt.Fprintf(a.out, "In it, %s\n", m.words())
-			word.Note += "; in " + m[0] + ", " + m.words()
-		}
+		a.config.lookAt(a.config.State.Good, w.file).say(a.out)
 		place, err := a.config.setAside(w.file)
 		if err != nil {
 			return err
@@ -967,16 +995,12 @@ func (a *app) resolve(named string, options word) error {
 			fmt.Fprintf(a.out, "The file is now %s\n", a.stateFile(place))
 		}
 	}
-	if found && difference == "" {
-		word.Good = line.Good
-		err = a.note(word)
-	} else {
-		err = a.acceptLine(one, word)
+	if !found || difference != "" {
+		if _, err := a.config.saveGood(one); err != nil {
+			return err
+		}
 	}
-	if err == nil {
-		err = a.endDraft(current, closes)
-	}
-	if err != nil {
+	if err := a.endDraft(current, closes); err != nil {
 		return err
 	}
 	a.tidy(current)

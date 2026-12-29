@@ -122,7 +122,7 @@ func TestMendJournal(t *testing.T) {
 		o.expects(0, "planSha256", overlayTool, "plan", "--source", "live")
 		// The option without a damage is no reason to refuse.
 		o.expects(0, "--mend-journal was not needed", tool, "resolve", "--live", own, "--mend-journal")
-		if len(w.names(settings.State.WrongStates)) != 3 { // the journal, the state, and the list
+		if len(w.names(settings.State.WrongStates)) != 2 { // the journal and the state
 			t.Errorf("set aside: %v", w.names(settings.State.WrongStates))
 		}
 	})
@@ -135,7 +135,7 @@ func TestMendJournal(t *testing.T) {
 		o := w.asOverlay("nothing left")
 		o.expects(0, "ccepted", tool, "resolve", "--live", first, "--mend-journal")
 		w.sound("nothing left")
-		if got := w.names(settings.State.WrongStates); !slices.Equal(got, []string{first + ".json.1", settings.State.Journal + ".1", settings.State.MovedStates + ".1"}) {
+		if got := w.names(settings.State.WrongStates); !slices.Equal(got, []string{first + ".json.1", settings.State.Journal + ".1"}) {
 			t.Errorf("set aside: %v", got)
 		}
 	})
@@ -903,6 +903,134 @@ func TestNewJournalEndsAtEachStep(t *testing.T) {
 				}
 				w.expect(0, "are correct", "check")
 			})
+		}
+	})
+}
+
+// writtenAt changes the time when the journal was written last.
+func (w *world) writtenAt(at time.Time) { check(os.Chtimes(w.state(settings.State.Journal), at, at)) }
+
+// The damaged line is the one of a request that can still have an effect: with it, its time is lost. So a person can mend the
+// journal only when nothing of that request can come any more.
+func TestWaitAfterADamage(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for _, state := range []string{started, created} {
+			w := newRulesWorld(t)
+			o := w.asOverlay("wait " + state)
+			w.releasedBy(o, pageTool)
+			_, set := w.journalRecord()
+			set(func(r *record) {
+				if r.State = state; state == started {
+					r.Deploy = ""
+				}
+			})
+			w.netlify.live = first
+			w.breakLine(len(w.records()))
+			mend := []string{"resolve", "--live", first, "--mend-journal"}
+			o.wait = "30m"
+			refused := func(text string, args ...string) {
+				t.Helper()
+				before := tree(w.state(""))
+				o.expects(1, text, tool, args...)
+				after := tree(w.state(""))
+				delete(before, settings.State.Lock)
+				delete(after, settings.State.Lock)
+				if !maps.Equal(before, after) {
+					t.Errorf("something changed: %v", slices.Sorted(maps.Keys(after)))
+				}
+			}
+			refused("a damaged line can be from a request that can still have an effect", mend...)
+			w.writtenAt(time.Now().Add(-20 * time.Minute))
+			refused("try again in 600s", mend...)
+			// A time of the file in the future is a matter of the clock, with the same way out.
+			w.writtenAt(time.Now().Add(48 * time.Hour))
+			refused("the clock is before the last line of the journal", mend...)
+			o.expects(0, "ccepted", tool, append(mend, "--clock-is-right")...)
+			if last := w.lastState(); !last.ClockIsRight {
+				t.Errorf("journal %+v", last)
+			}
+			w.sound("another clock")
+			w.breakLine(1)
+			w.writtenAt(time.Now().Add(-31 * time.Minute))
+			o.expects(0, "ccepted", tool, mend...)
+			w.sound("later")
+		}
+	})
+}
+
+// No line names a state any more, and every line that is there can be read. If a time in the state is still to come, it goes to
+// set-aside with its words; the same with one that cannot be read. One without such a time goes as before.
+func TestStateWithoutALine(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("no line")
+		journal := must(os.ReadFile(w.state(settings.State.Journal)))
+		guarded, over := maps.Clone(w.entries), maps.Clone(w.entries)
+		guarded["cleaner"], over["cleaner"] = cleaning(future), cleaning(past)
+		w.keep(other, guarded)
+		w.keep(strings.Repeat("c", 24), over)
+		w.keep(strings.Repeat("d", 24), over)
+		check(os.Truncate(w.state("good/"+strings.Repeat("d", 24)+".json"), 20))
+		w.own(settings.State.Journal, journal)
+		name := filepath.Base(w.state("good/" + other + ".json"))
+		const words = "In it, function cleaner had to stay until "
+		code, out := o.start(tool, []string{"resolve", "--live", first, "--as-served"}, false)
+		for _, text := range []string{"No line of the journal names " + name + " any more", words + future.String(), name + " is now " + settings.State.WrongStates + "/" + name + ".1", "It cannot be read"} {
+			if code != 0 || !strings.Contains(out, text) {
+				t.Errorf("%d, no %q in %s", code, text, out)
+			}
+		}
+		if strings.Index(out, words) > strings.Index(out, name+" is now ") {
+			t.Errorf("the words come after the change: %s", out)
+		}
+		if good, aside := w.names("good"), w.names(settings.State.WrongStates); !slices.Equal(good, []string{first + ".json"}) || !slices.Equal(aside, []string{other + ".json.1", strings.Repeat("d", 24) + ".json.1"}) {
+			t.Errorf("good %v, set aside %v", good, aside)
+		}
+		w.sound("no line")
+		// The next damage says it again, also if another program and another reason have moved it. A list is not needed.
+		w.own(settings.State.WrongStates+"/moved-states.json.1", []byte("[[\"x"))
+		again := map[string]string{pageTool: overlayTool, overlayTool: pageTool}[tool]
+		w.line(record{Time: time.Now(), Tool: tool, Action: actionDraft, State: started})
+		w.breakLine(len(w.records()))
+		code, out = o.start(again, []string{"resolve", "--live", first, "--mend-journal"}, false)
+		if code != 0 || !strings.Contains(out, settings.State.WrongStates+"/"+name+".1 was put there earlier") || !strings.Contains(out, words+future.String()) || !strings.Contains(w.lastState().Note, name) {
+			t.Errorf("%d %s\n%+v", code, out, w.lastState())
+		}
+		// One that is back in its place protects its time itself, and one whose time is over is nothing to tell.
+		check(os.Rename(w.state(settings.State.WrongStates+"/"+name+".1"), w.state("good/"+name)))
+		w.line(record{Time: time.Now(), Tool: pageTool, Action: actionResolve, State: accepted, Deploy: other, Good: sha(must(os.ReadFile(w.state("good/" + name)))),
+			Manifest: w.good(other).inventory().digest(), Settings: settingsDigest(guarded)})
+		w.breakLine(1)
+		if _, out = o.start(again, []string{"resolve", "--live", first, "--mend-journal"}, false); strings.Contains(out, "was put there earlier\n"+words) {
+			t.Errorf("it is back: %s", out)
+		}
+	})
+}
+
+// A journal that begins anew has room for the line of this run, too.
+func TestNewJournalFits(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("fits")
+		limit := settings.Limits.Journal / shrunk
+		begin := must(os.ReadFile(w.state(settings.State.Journal)))
+		for _, room := range []int{100, 2000} {
+			w.own(settings.State.Journal, begin)
+			line := record{Time: time.Now().UTC(), Tool: pageTool, Action: actionPublish, Previous: first, State: abandoned, Note: "x"}
+			line.Note = strings.Repeat("q", limit-len(begin)-len(must(line.line()))-room)
+			w.line(line)
+			w.fillTo(limit + 4000)
+			before := tree(w.state(""))
+			code, out := o.start(tool, []string{"resolve", "--live", first, "--new-journal"}, false)
+			after, size := tree(w.state("")), len(must(os.ReadFile(w.state(settings.State.Journal))))
+			delete(before, settings.State.Lock)
+			delete(after, settings.State.Lock)
+			if room == 100 && (code != 1 || !strings.Contains(out, "raise limits.journal") || !maps.Equal(before, after)) {
+				t.Errorf("too large: %d %s\n%v", code, out, slices.Sorted(maps.Keys(after)))
+			}
+			if room > 100 && (code != 0 || size > limit) {
+				t.Errorf("%d %s\n%d bytes", code, out, size)
+			}
 		}
 	})
 }
