@@ -361,17 +361,21 @@
                           "pattern": "^(?:.+)$"
                         }
                       },
-                      "body": {
-                        "description": "Exactly this one",
-                        "type": "string",
-                        "pattern": "^(?:.*)$"
+                      "bodies": {
+                        "description": "The answer is exactly one of these, for example of a function that says whether something is open",
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:.*)$"
+                        }
                       }
                     },
                     "required": [
                       "address",
                       "status",
                       "headers",
-                      "body"
+                      "bodies"
                     ],
                     "additionalProperties": false
                   }

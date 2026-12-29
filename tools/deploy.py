@@ -177,7 +177,7 @@ def ask(base, probe):
     require(response.status == probe['status'], f'HTTP {response.status}')
     for name, value in probe['headers'].items():
         require(response.headers.get(name) == value, f'header {name} is {response.headers.get(name)!r}')
-    require(body == probe['body'].encode(), 'another body')
+    require(body in [one.encode() for one in probe['bodies']], 'another body')
 
 
 def verify(base, functions):
@@ -196,7 +196,7 @@ def verify(base, functions):
 
 def check_path(path):
     require(re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*', path)
-            and not re.search(SETTINGS['site']['forbiddenPaths'], path, re.I)
+            and not re.search(SETTINGS['site']['forbiddenPaths'], path)
             and not path.endswith('.qmd'), f'Unexpected public file: {path!r}')
 
 

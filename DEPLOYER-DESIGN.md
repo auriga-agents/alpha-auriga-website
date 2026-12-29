@@ -82,7 +82,7 @@ Every deploy names all functions, with their packages and settings. So every rel
 - `approved`: for each function the package (its digest) **and** every setting together, and in addition `keepUntil` and `probe`. The first entry is the wanted one, the others may be live. A live function that is not here stops everything; that is the way to withdraw a bad package.
 - `removed`: packages that may still be live, and that the next function release takes away.
 - `keepUntil`: until then the function stays, with its schedule. The time counts from every kept state, so a change of the configuration cannot take it back.
-- `probe`: GET requests that must get exactly this answer, after each draft and release. Never an address that writes. A function with a schedule has exactly one: its address is closed (403).
+- `probe`: GET requests after each draft, release and rollback. The status and the named headers must be these, and the body exactly one of `bodies`. So a function that says whether something is open can name both answers, and a third one still fails. Never an address that writes. A function with a schedule has exactly one: its address is closed (403).
 
 **A new or changed function** goes live with a release of its own, without pages: `sitepub plan --functions`, then `draft` and `publish` with the fingerprint. `tools/deploy.py` never changes a function. A change in `functions/` gives **every** function in TypeScript a new package, so its digest in `approved` changes in the same step, and the live entry stays below it until the release is accepted.
 

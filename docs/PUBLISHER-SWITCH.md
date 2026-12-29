@@ -2,7 +2,7 @@
 
 For one time: from the programs that know only the journal to `sitepub` and `tools/deploy.py` with kept states and approved functions. Both change **together**, because each reads what the other one writes. Nothing of the public site changes in steps 1 to 9. The first new publication is step 10 and needs its own approval.
 
-"Reads" in the title of a step means: no file and no site changes. "Local" means: only files of this computer change. No step before 10 sends anything to Netlify but questions (GET). This guide was written without a look at the real computer: the commands of steps 2 to 4 were tried with an invented host file, those of `sitepub` only against the test server.
+"Reads" in the title of a step means: no file and no site changes. "Local" means: only files of this computer change. No step before 10 sends anything to Netlify but questions (GET). This guide was written without a look at the real computer. `TestSwitchGuide` runs the commands of steps 1 to 9 as they are written here, against the test server, with an invented state directory and a journal of the older program; only the part of step 4 with `npm` is left out.
 
 ## Before
 
@@ -30,10 +30,20 @@ git clone . "$NEXT" && git -C "$NEXT" checkout --detach "$COMMIT"
 ### 1. Pause (local)
 
 ```sh
-echo "switch of the publishers" > "$STATE/STOP"
+(umask 077; echo "switch of the publishers" > "$STATE/STOP")
 ```
 
 Right: `watch --scope mip` of the old program answers `Stopped: switch of the publishers`. A schedule may stay on, but wait until a pass that has begun is over: step 3 sees it only if it has a release open. `STOP` does not hold back a `publish` by hand, so nobody else releases during the switch. **Way back:** `rm "$STATE/STOP"`. If `STOP` is there already, stop here: somebody still has to look into its cause.
+
+The new programs refuse a state directory that others could use, and files in it that others could read. The older programs make them with the right rights, so normally the first command shows `drwx------` and `-rw-------`, and the others change nothing:
+
+```sh
+ls -ld "$STATE" "$STATE/journal.jsonl" "$STATE/site.lock" "$STATE/STOP"
+chmod 700 "$STATE"
+chmod 600 "$STATE/journal.jsonl" "$STATE/site.lock" "$STATE/STOP"
+```
+
+If the first command shows a link (`->`), or another owner, stop here: `state` in the host file must name the directory itself. **Way back:** the rights that the first command has shown; the older programs work with both.
 
 ### 2. The host file fits the new programs (reads)
 
@@ -92,7 +102,7 @@ END
 )
 ```
 
-Right: for each function, the entry that is live says `is there`. These are the entries with `provided.al2`; of `version` it is the one that begins with `a432303b`. The entry of `version` with `nodejs24.x` is needed only for step 9 and 10:
+Right: for each function, the entry that is live says `is there`. If it says that the directory must be one that only its owner can change: `chmod go-w` for the directory `packages` of the host file. These are the entries with `provided.al2`; of `version` it is the one that begins with `a432303b`. The entry of `version` with `nodejs24.x` is needed only for step 9 and 10:
 
 ```sh
 (cd "$NEXT" && npm ci --ignore-scripts --prefix functions && python3 -m tools.pack_functions configuration/functions.json --host "$HOST_FILE" --commit "$COMMIT" --output "$NEXT.packages")
@@ -107,7 +117,7 @@ It must print exactly the digest of the configuration (local; `npm ci` loads the
 (cd "$NEXT" && python3 -I tools/deploy.py plan --host "$HOST_FILE")
 ```
 
-Right: **both refuse** with `no kept state of deploy DEPLOY; look at the site, then use adopt --live DEPLOY`, and DEPLOY is the release of step 3. So the token works, the site is the right one, and nothing is known yet. Any other text: stop. **Way back:** nothing changed.
+Right: **both refuse** with `no kept state of deploy DEPLOY; look at the site, then use adopt --live DEPLOY`, and DEPLOY is the release of step 3. So the token works, the site is the right one, and nothing is known yet. `the sandbox may not read …` means that `sandbox.read` or `npmCache` in the host file names a part of the state, the packages or the clone: correct the host file. Any other text: stop. **Way back:** nothing changed.
 
 ### 6. The new programs in one step (local)
 
@@ -131,7 +141,7 @@ Look at the site first: this is your word that it is good.
 sitepub adopt --live DEPLOY
 ```
 
-Right: one line for each of the four functions, `version` with the package `a432303b…`, then `Accepted: DEPLOY`. It writes `good/DEPLOY.json`, four packages and one line in the journal, and sends nothing. **Way back:** step 6; the state may stay, nobody else reads it. **From here on there is no rollback behind this deploy,** because nobody kept a state of the one before. If the live site had a mistake, the way would be a corrected release.
+Right: one line for each of the four functions, `version` with the package `a432303b…`, then `Accepted: DEPLOY`. It writes `good/DEPLOY.json`, four packages and one line in the journal, and sends nothing. **Way back:** step 6; the state may stay, nobody else reads it. **From here on there is no rollback behind this deploy,** because nobody kept a state of the one before. If the live site had a mistake, the way would be a corrected release. If it answers that the deploy is from before `site.oldestDeploy`, stop: then the wrong site is live.
 
 ### 8. Check (reads)
 
@@ -158,6 +168,10 @@ Without `--publish`, `watch` changes nothing on the site. But with `STOP` gone, 
 
 **Way back:** put `STOP` back as in step 1, then step 6. If all three are right, the pause is over.
 
+### If a step after 6 ends in the middle
+
+Nothing is lost: every message names its way out, and `sitepub resolve --live DEPLOY` is the one that always works, see "At the keyboard" in `DEPLOYER-DESIGN.md`. It takes further options only when a message names them: `--as-served` if the live deploy is other than planned and good, `--back-despite FUNCTION` if a function is not approved any more or missing before its time, `--mend-journal` for a damaged line of the journal, and `--clock-is-right` for a line with a time in the future.
+
 ### 10. The first new publication: `version` (writes, needs its own approval)
 
 Pause as in step 1. Then, with the fingerprint of step 9:
@@ -167,4 +181,4 @@ sitepub draft   --functions --confirm FINGERPRINT
 sitepub publish --functions --confirm FINGERPRINT
 ```
 
-Right: `Draft: …`, then `Live: NEW, before: DEPLOY`. After it, `/.netlify/functions/version` answers as before. If the check fails, the program goes back to DEPLOY by itself and raises an alarm. **Way back later:** `sitepub rollback`, as long as no other release came on top. Keep `$PROGRAMS.before` and the files `NAME.zip` until a market report and an overlay or a website build went through with the new programs.
+Right: `Draft: …`, then `Live: NEW, before: DEPLOY`. After it, `/.netlify/functions/version` answers as before. If the check fails, the program goes back to DEPLOY by itself and raises an alarm. **Way back later:** `sitepub rollback`, as long as no other release came on top. It says before the request what it changes, here `Function version gets package a432303b…, an older entry`, and compares the site with the kept state afterwards. Keep `$PROGRAMS.before` and the files `NAME.zip` until a market report and an overlay or a website build went through with the new programs.

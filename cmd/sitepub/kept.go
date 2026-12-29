@@ -50,7 +50,7 @@ func (k kept) inventory() inventory {
 // complete says that no list of the state is null: written again, null stays null.
 func (k kept) complete() bool {
 	for _, f := range k.Functions {
-		if f.Routes == nil || f.Limit == nil || f.Probe == nil || slices.ContainsFunc(f.Probe, func(p probe) bool { return p.Headers == nil }) {
+		if f.Routes == nil || f.Limit == nil || f.Probe == nil || slices.ContainsFunc(f.Probe, func(p probe) bool { return p.Headers == nil || len(p.Bodies) == 0 }) {
 			return false
 		}
 	}

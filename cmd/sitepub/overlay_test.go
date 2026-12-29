@@ -54,7 +54,7 @@ func (w *stateWorld) neighbour(tool string) {
 // Both programs write the same bytes and the same digests, and refuse every other form of a state.
 func TestSameBytes(t *testing.T) {
 	odd := nodeFunctions()["taker"]
-	odd.Probe = []probe{{"/api/survey/v1/answers", 405, map[string]string{"x-ü": "<b> & \u2028 \"q\" \\ \x7f", "a": "\t\n\r\b\f\x01"}, "<ä> & 𝄞"}}
+	odd.Probe = []probe{{"/api/survey/v1/answers", 405, map[string]string{"x-ü": "<b> & \u2028 \"q\" \\ \x7f", "a": "\t\n\r\b\f\x01"}, []string{"<ä> & 𝄞", ""}}}
 	odd.KeepUntil = future
 	one := kept{Format: 1, Deploy: first, Previous: other, Time: time.Now().UTC(), Tool: pageTool, Commit: "", Files: map[string]string{"/ü&<b>.html": fileDigest(nil), "/a.html": fileDigest(nil), "/Z.html": fileDigest(nil)},
 		Functions: map[string]function{"taker": asLoaded(odd), "cleaner": asLoaded(nodeFunctions()["cleaner"]), "chat": asLoaded(goFunction("chat"))}}
@@ -257,7 +257,7 @@ func TestOverlayProbe(t *testing.T) {
 	for what, bad := range map[string]reply{"status": {200, map[string]string{"x-a": "b"}, "text"}, "header": {405, map[string]string{"x-a": "c"}, "text"}, "body": {405, map[string]string{"x-a": "b"}, "text "}} {
 		w := newRulesWorld(t)
 		w.entries["taker"] = w.changed("taker", func(e *function) {
-			e.Probe = []probe{{"/api/survey/v1/answers", 405, map[string]string{"x-a": "b"}, "text"}}
+			e.Probe = []probe{{"/api/survey/v1/answers", 405, map[string]string{"x-a": "b"}, []string{"text"}}}
 		})
 		w.approves("taker", w.entries["taker"])
 		w.keep(first, w.entries)
@@ -546,7 +546,9 @@ func TestOverlayToken(t *testing.T) {
 // A function that needs a moment is asked again.
 func TestOverlayProbeNeedsAMoment(t *testing.T) {
 	w := newRulesWorld(t)
-	w.entries["taker"] = w.changed("taker", func(e *function) { e.Probe = []probe{{"/api/survey/v1/answers", 200, map[string]string{}, "ready"}} })
+	w.entries["taker"] = w.changed("taker", func(e *function) {
+		e.Probe = []probe{{"/api/survey/v1/answers", 200, map[string]string{}, []string{"ready"}}}
+	})
 	w.approves("taker", w.entries["taker"])
 	w.keep(first, w.entries)
 	w.set("times", "readBackWait", "20s")

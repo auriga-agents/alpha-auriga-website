@@ -138,25 +138,14 @@
                 "content-type": "application/json",
                 "cache-control": "no-cache"
               },
-              "body": "{\"version\":\"v4.1.0\"}"
+              "bodies": [
+                "{\"version\":\"v4.1.0\"}"
+              ]
             }
           ]
         },
         {
           "package": "a432303b434aa7dc2a6563b27324ead1ce15e79f40e4a8b827d40d961bf0912b",
-          "runtime": "provided.al2",
-          "invocationMode": "",
-          "bootstrapVersion": "",
-          "apiVersion": 0,
-          "priority": 0,
-          "routes": [],
-          "limit": [],
-          "schedule": "",
-          "keepUntil": "",
-          "probe": []
-        },
-        {
-          "package": "baff7a263577daa1e1f9c218c20324ac6d1b34d37b7e559c8b6a77301b02cbfc",
           "runtime": "provided.al2",
           "invocationMode": "",
           "bootstrapVersion": "",

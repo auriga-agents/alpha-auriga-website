@@ -92,7 +92,7 @@ func TestFunctionRelease(t *testing.T) {
 	w := newRulesWorld(t)
 	taker := w.changed("taker", func(e *function) {
 		e.Package, e.Limit[0].WindowLimit = w.again("taker", "new"), 30
-		e.Probe = []probe{{"/api/survey/v1/answers", 405, map[string]string{"content-type": "text/plain"}, "POST only"}}
+		e.Probe = []probe{{"/api/survey/v1/answers", 405, map[string]string{"content-type": "text/plain"}, []string{"POST only"}}}
 	})
 	added := w.changed("taker", func(e *function) { e.Package, e.Routes, e.Limit = w.again("status", "x"), []string{}, nil })
 	w.approves("taker", taker, w.entries["taker"])
@@ -169,8 +169,8 @@ func TestFingerprintOfFunctions(t *testing.T) {
 	for what, change := range map[string]func(*function){
 		"nothing": func(*function) {}, "package": func(e *function) { e.Package = w.again("taker", "new") }, "priority": func(e *function) { e.Priority = 11 }, "limit": func(e *function) { e.Limit[0].WindowLimit = 61 },
 		"route": func(e *function) { e.Routes = []string{"/api/x"} }, "version": func(e *function) { e.BootstrapVersion = "2.33.1" }, "keepUntil": func(e *function) { e.KeepUntil = past },
-		"probe": func(e *function) { e.Probe = []probe{{"/x", 200, map[string]string{}, ""}} }, "probe, body": func(e *function) { e.Probe = []probe{{"/x", 200, map[string]string{}, "x"}} },
-		"probe, header": func(e *function) { e.Probe = []probe{{"/x", 200, map[string]string{"a": "b"}, ""}} },
+		"probe": func(e *function) { e.Probe = []probe{{"/x", 200, map[string]string{}, []string{""}}} }, "probe, body": func(e *function) { e.Probe = []probe{{"/x", 200, map[string]string{}, []string{"x"}}} },
+		"probe, header": func(e *function) { e.Probe = []probe{{"/x", 200, map[string]string{"a": "b"}, []string{""}}} },
 	} {
 		w.approves("taker", w.changed("taker", change), w.entries["taker"])
 		if what == "keepUntil" || strings.HasPrefix(what, "probe") || what == "nothing" { // two entries with the same settings are refused
@@ -485,7 +485,7 @@ func TestRule8(t *testing.T) {
 // The functions of an approved release must answer as the configuration says, in the draft and in production.
 func TestProbe(t *testing.T) {
 	good := reply{405, map[string]string{"content-type": "application/json", "cache-control": "no-store"}, `{"error":"POST only"}`}
-	expected := probe{"/api/survey/v1/answers", good.status, map[string]string{"content-type": "application/json"}, good.body}
+	expected := probe{"/api/survey/v1/answers", good.status, map[string]string{"content-type": "application/json"}, []string{good.body}}
 	begin := func() (*rulesWorld, []string) {
 		w := newRulesWorld(t)
 		w.approves("taker", w.changed("taker", func(e *function) { e.Probe = []probe{expected} }))
@@ -840,7 +840,7 @@ func TestCommittedProbe(t *testing.T) {
 	}
 	check(json.Unmarshal(must(os.ReadFile(configurationDir+"/functions.json")), &functions))
 	asked, want := settings.Functions.Approved["version"][0].Probe, functions.Version
-	if len(asked) != 1 || asked[0].Status != want.Answer.Status || asked[0].Body != string(must(json.Marshal(want.Answer.Body))) {
+	if len(asked) != 1 || asked[0].Status != want.Answer.Status || !slices.Equal(asked[0].Bodies, []string{string(must(json.Marshal(want.Answer.Body)))}) {
 		t.Fatalf("probe %v, source %v", asked, want)
 	}
 	for name, value := range asked[0].Headers {
@@ -851,4 +851,38 @@ func TestCommittedProbe(t *testing.T) {
 	if closed := settings.Functions.Closed; closed.Status != http.StatusForbidden || !strings.Contains(closed.Address, "{name}") {
 		t.Error(closed)
 	}
+}
+
+// A probe with several right answers: each of them is good, for example "open" and "closed" of a survey. A third one is not.
+func TestProbeWithSeveralAnswers(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for answer, good := range map[string]bool{`{"open":true}`: true, `{"open":false}`: true, `{"error":"try again"}`: false, `{"open":true}{"open":false}`: false, "": false} {
+			w := newRulesWorld(t)
+			w.entries["taker"] = w.changed("taker", func(e *function) {
+				e.Probe = []probe{{"/api/survey/v1/answers", 200, map[string]string{}, []string{`{"open":true}`, `{"open":false}`}}}
+			})
+			w.approves("taker", w.entries["taker"])
+			w.keep(first, w.entries)
+			w.netlify.replies = map[string]reply{"taker": {200, nil, answer}}
+			o := w.asOverlay("answers")
+			args := o.publishOverlay()
+			if tool == pageTool {
+				page := w.page()
+				args = append([]string{"publish", "--confirm", printRule.FindStringSubmatch(w.expect(0, "", append([]string{"plan"}, page...)...))[1]}, page...)
+			}
+			code, out := o.start(tool, args, false)
+			if (code == 0) != good || good != (w.netlify.live != first) && tool == pageTool || !good && !strings.Contains(out, "another body") {
+				t.Errorf("%s: %d %s", answer, code, out)
+			}
+			if good {
+				w.sound(answer)
+				if one := w.good(w.netlify.live); len(one.Functions["taker"].Probe[0].Bodies) != 2 {
+					t.Errorf("%s: the state has %v", answer, one.Functions["taker"].Probe)
+				}
+			}
+		}
+	})
+	w := newRulesWorld(t)
+	w.approves("taker", w.changed("taker", func(e *function) { e.Probe = []probe{{"/x", 200, map[string]string{}, []string{}}} }))
+	w.expect(1, "Too few entries: configuration.functions.approved.taker[0].probe[0].bodies", general...)
 }

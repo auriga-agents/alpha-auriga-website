@@ -32,12 +32,13 @@ func (d *deadline) UnmarshalJSON(data []byte) (err error) {
 	return err
 }
 
-// A probe is one GET request to a function, with the answer that it must get.
+// A probe is one GET request to a function, with the answers that it may get: one status, these headers, and one of the
+// bodies.
 type probe struct {
 	Address string            `json:"address"`
 	Status  int               `json:"status"`
 	Headers map[string]string `json:"headers"`
-	Body    string            `json:"body"`
+	Bodies  []string          `json:"bodies"`
 }
 
 func (c *config) isRemoved(name string, f function) bool {
@@ -347,7 +348,7 @@ func (a *app) ask(base string, one probe) error {
 			return refuse("header %s is %q", name, got)
 		}
 	}
-	if data, err := io.ReadAll(io.LimitReader(res.Body, int64(a.config.Limits.File))); err != nil || string(data) != one.Body {
+	if data, err := io.ReadAll(io.LimitReader(res.Body, int64(a.config.Limits.File))); err != nil || !slices.Contains(one.Bodies, string(data)) {
 		return refuse("another body")
 	}
 	return nil

@@ -753,7 +753,7 @@ func configEntry(e function) map[string]any {
 	}
 	probes := []any{}
 	for _, p := range e.Probe {
-		probes = append(probes, map[string]any{"address": p.Address, "status": p.Status, "headers": p.Headers, "body": p.Body})
+		probes = append(probes, map[string]any{"address": p.Address, "status": p.Status, "headers": p.Headers, "bodies": p.Bodies})
 	}
 	return map[string]any{"package": e.Package, "runtime": e.Runtime, "invocationMode": e.InvocationMode, "bootstrapVersion": e.BootstrapVersion, "apiVersion": e.APIVersion,
 		"priority": e.Priority, "routes": append([]string{}, e.Routes...), "limit": limits, "schedule": e.Schedule, "keepUntil": e.KeepUntil, "probe": probes}

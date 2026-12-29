@@ -234,8 +234,11 @@ func TestStateFilesArePrivate(t *testing.T) {
 // A broken file in the approved directory does not matter as long as the program has its own copy. But a person hears of it.
 func TestBrokenApprovedPackage(t *testing.T) {
 	for name, damage := range map[string]func(file string){
-		"other bytes":       func(file string) { put(file, "x") },
-		"a link":            func(file string) { check(os.Rename(file, file+".old")); check(os.Symlink(file+".old", file)) },
+		"other bytes": func(file string) { put(file, "x") },
+		"a link": func(file string) {
+			check(os.Rename(file, file+".old"))
+			check(os.Symlink(filepath.Base(file)+".old", file))
+		}, // in the same directory; one to another place is refused anyway
 		"a pipe":            func(file string) { check(os.Remove(file)); check(syscall.Mkfifo(file, 0o644)) },
 		"too large":         func(file string) { check(os.Truncate(file, int64(settings.Limits.File)+1)) },
 		"directory for all": func(file string) { check(os.Chmod(filepath.Dir(file), 0o777)) },
@@ -297,7 +300,9 @@ func TestNamesAreNoPaths(t *testing.T) {
 	}
 	for _, address := range []string{"//example.org/x", "x", "/x?y", "/x#y", ""} {
 		w := newRulesWorld(t)
-		w.approves("taker", w.changed("taker", func(e *function) { e.Probe = []probe{{Address: address, Status: 200, Headers: map[string]string{}}} }))
+		w.approves("taker", w.changed("taker", func(e *function) {
+			e.Probe = []probe{{Address: address, Status: 200, Headers: map[string]string{}, Bodies: []string{""}}}
+		}))
 		w.expect(1, "Unexpected value: ", general...)
 	}
 	for _, file := range []string{"/_headers", "/x/_Redirects", "/NETLIFY.toml"} {

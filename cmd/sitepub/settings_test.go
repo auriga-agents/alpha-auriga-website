@@ -182,7 +182,7 @@ func TestNoDefaults(t *testing.T) {
 	w := newWorld(t)
 	version := w.config["functions"].(map[string]any)["approved"].(map[string]any)["version"].([]any)
 	version[0].(map[string]any)["routes"] = []any{"/api/version"}
-	version[0].(map[string]any)["probe"] = []any{map[string]any{"address": "/api/version", "status": 200, "headers": map[string]any{"content-type": "text/plain"}, "body": "x"}}
+	version[0].(map[string]any)["probe"] = []any{map[string]any{"address": "/api/version", "status": 200, "headers": map[string]any{"content-type": "text/plain"}, "bodies": []any{"x"}}}
 	w.set("functions", "removed", map[string]any{"version": []any{strings.Repeat("0", 64)}})
 	version[0].(map[string]any)["limit"] = []any{map[string]any{"windowLimit": 1, "windowSize": 60, "aggregateBy": []any{"ip"}}}
 	for file, original := range map[string]map[string]any{"publisher.json": w.config, "host.json": w.host} {

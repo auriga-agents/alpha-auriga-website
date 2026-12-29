@@ -20,7 +20,7 @@ func nodeFunctions() map[string]function {
 	taker.Package, cleaner.Package = sha(packed("taker")), sha(packed("cleaner"))
 	taker.Routes = []string{"/api/survey/v1/answers"}
 	check(json.Unmarshal([]byte(`[{"WindowLimit":60,"WindowSize":60,"AggregateBy":["ip","domain"]}]`), &taker.Limit))
-	cleaner.Schedule, cleaner.Probe = "@hourly", []probe{{"/.netlify/functions/cleaner", 403, map[string]string{}, ""}}
+	cleaner.Schedule, cleaner.Probe = "@hourly", []probe{{"/.netlify/functions/cleaner", 403, map[string]string{}, []string{""}}}
 	return map[string]function{"taker": taker, "cleaner": cleaner}
 }
 
