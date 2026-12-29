@@ -218,6 +218,7 @@ func TestSameLines(t *testing.T) {
 		Journals []struct {
 			Name, Text string
 			Damaged    []int
+			Behind     int // the first line without a check behind a damaged one of which nobody can say that it had one
 		}
 	}
 	check(json.Unmarshal(must(os.ReadFile("testdata/journal-lines.json")), &all))
@@ -234,8 +235,78 @@ func TestSameLines(t *testing.T) {
 		if _, _, lost := settings.readJournal([]byte(one.Text)); !slices.Equal(lost, one.Damaged) {
 			t.Errorf("%s: damaged %v instead of %v", one.Name, lost, one.Damaged)
 		}
+		if behind := settings.behindDamage([]byte(one.Text), one.Damaged); behind != one.Behind {
+			t.Errorf("%s: behind it %d instead of %d", one.Name, behind, one.Behind)
+		}
 	}
 	t.Logf("%d lines, %d journals", len(all.Cases), len(all.Journals))
+}
+
+// A journal in the form of the real one at the switch: 45 lines of the older programs, then the new ones. The first new line ends the
+// old ones, also if it is damaged. One old line that is damaged takes none of the others along.
+func TestOldLinesEndAtTheFirstNewOne(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		id := func(number int) string { return fmt.Sprintf("%024x", 0xf000+number) }
+		plain := func(r record) []byte { r.Time = time.Now().UTC().Add(-240 * time.Hour); return must(json.Marshal(r)) }
+		var old [][]byte
+		for number := range 15 {
+			line := record{Tool: pageTool, Action: actionDraft, State: started, Previous: id(number), Print: strings.Repeat("a", 64), Scope: "x", Files: map[string]string{"/x.html": "1"}}
+			if number%3 == 2 {
+				line = record{Tool: overlayTool, Action: actionPublish, State: created, Previous: id(number), Deploy: id(number + 1), Print: strings.Repeat("a", 64)}
+			}
+			old = append(old, plain(line))
+			line.Action, line.State = actionPublish, started
+			old = append(old, plain(line))
+			line.State, line.Deploy = live, id(number+1)
+			old = append(old, plain(line))
+		}
+		draft := must((record{Time: time.Now().UTC(), Tool: pageTool, Action: actionDraft, State: started}).line())
+		digit, name := bytes.Clone(draft), bytes.Replace(draft, []byte(`"sum"`), []byte(`"sun"`), 1)
+		digit[len(digit)-3] ^= 1
+		late := plain(record{Tool: pageTool, Action: actionPublish, State: live, Deploy: other, Previous: first, Commit: strings.Repeat("d", 64), Scope: "mip", Files: map[string]string{mipPrefix + "index.html": "x"}})
+		for _, one := range []struct {
+			name   string
+			damage int // the number of an old line
+			more   [][]byte
+			says   string
+			late   bool // the line behind it is still there afterwards
+		}{
+			{"another digit", 0, [][]byte{digit, late}, "lines 46, 47 of the journal are damaged;", false},
+			{"another name of the check", 0, [][]byte{name, late}, "lines 46, 47 of the journal are damaged;", false},
+			{"half a line", 0, [][]byte{draft[:40], late}, "line 46 of the journal is damaged; line 47 behind it has no check of its bytes", true},
+			{"an old line", 10, nil, "line 10 of the journal is damaged; line 11 behind it has no check of its bytes", false},
+			{"the last old line", 45, nil, "line 45 of the journal is damaged; look", false},
+		} {
+			w := newRulesWorld(t)
+			o := w.asOverlay(one.name)
+			world := must(os.ReadFile(w.state(settings.State.Journal)))
+			lines := slices.Clone(old)
+			if one.damage > 0 {
+				lines[one.damage-1] = lines[one.damage-1][:50]
+			}
+			w.own(settings.State.Journal, append(append(bytes.Join(append(lines, one.more...), []byte("\n")), '\n'), world...))
+			for program, args := range map[string][]string{pageTool: {"check"}, overlayTool: {"plan", "--source", "live"}} {
+				o.expects(1, one.says, program, args...)
+			}
+			o.expects(0, strings.TrimSuffix(one.says, " look"), tool, "resolve", "--live", first, "--mend-journal")
+			if note := w.lastState().Note; !strings.Contains(note, strings.TrimSuffix(one.says, " look")) {
+				t.Errorf("%s: the note says %s", one.name, note)
+			}
+			left := must(os.ReadFile(w.state(settings.State.Journal)))
+			for number, line := range old {
+				if bytes.Contains(left, line) == (number+1 == one.damage) {
+					t.Errorf("%s: line %d", one.name, number+1)
+				}
+			}
+			if bytes.Contains(left, late) != one.late {
+				t.Errorf("%s: the late line without a check: %s", one.name, left)
+			}
+			if !one.late { // its commit is none of the branch, so watch would refuse
+				w.expect(0, "Nothing new", watchArgs...)
+				w.sound(one.name)
+			}
+		}
+	})
 }
 
 // A history with every kind of line that the two programs write. Whatever byte of a line changes, both readers call the line

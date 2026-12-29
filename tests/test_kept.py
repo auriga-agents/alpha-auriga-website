@@ -250,6 +250,12 @@ class KeptTest(unittest.TestCase):
         for one in json.loads((CASES / 'journal-lines.json').read_text())['journals']:
             with self.subTest(one['name']):
                 self.assertEqual(d.read_journal(one['text'].encode())[2], one['damaged'])
+                self.assertEqual(d.behind_damage(one['text'].encode(), one['damaged']), one.get('behind', 0))
+
+    def test_a_line_never_has_half_a_character(self):
+        """A name of the system with wrong bytes gets into the text of an error. The line must stay one that both programs read."""
+        d.note(self.computer.state, 'draft', 'started', note='name \udcff')
+        self.assertEqual(d.journal(self.computer.state)[-1]['note'], 'name \N{REPLACEMENT CHARACTER}')
 
     def test_a_run_cuts_no_whole_line_off(self):
         """The last line loses its end while a run goes on: that run has read it already. The Go test is TestLineWithoutItsEnd."""

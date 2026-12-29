@@ -286,8 +286,8 @@ def sum_of(data):
 
 
 def sealed(line):
-    """The bytes of a new line."""
-    data = encoded(line)[:-1]
+    """The bytes of a new line. A name of the system with wrong bytes can bring half of a surrogate pair into a text."""
+    data = encoded({field: HALF.sub('\N{REPLACEMENT CHARACTER}', value) if isinstance(value, str) else value for field, value in line.items()})[:-1]
     return data + sum_of(data)
 
 
@@ -429,7 +429,8 @@ def journal_bytes(state):
 def read_journal(data):
     """The entries, their lines, and the numbers of the damaged lines.
 
-    Lines without a check of their bytes are from the time before the kept states: one behind a line with a check is damaged.
+    Lines without a check of their bytes are from the time before the kept states: one behind a line that has a check, or had one
+    before its damage, is damaged.
     The beginning of a last line was never written, but a whole one that only lacks its end is damaged: its request can be on its way.
     """
     entries, lines, lost, checked = [], [], [], False
@@ -444,6 +445,7 @@ def read_journal(data):
                 checked = with_sum
             except (ValueError, Refusal):
                 lost.append(number)
+                checked = checked or bool(HAD_SUM.search(line))
     if WHOLE.match(rest):
         lost.append(len(whole) + 1)
     return entries, lines, lost
@@ -454,6 +456,8 @@ def read_line(line):
     def wrong(_text):
         raise ValueError('no number of JSON')
 
+    if not PAIRS.fullmatch(line):
+        raise ValueError('half of a surrogate pair')
     entry, texts = json.loads(line.decode(), object_pairs_hook=settings.unique, parse_constant=wrong), {**TEXTS, 'time': TIME}
     if not isinstance(entry, dict):
         raise ValueError('no object')
@@ -499,10 +503,37 @@ def damaged_lines(lost):
     return f'line {lost[0]} of the journal is damaged' if len(lost) == 1 else f'lines {", ".join(map(str, lost))} of the journal are damaged'
 
 
+def behind_damage(data, lost):
+    """The number of the first line without a check behind a damaged one of which nobody can say that it had one, or 0.
+
+    If that was the first new line, this one may not count: only a person can see that. Otherwise one damaged old line would
+    take all old lines behind it along.
+    """
+    seen = False
+    for number, line in enumerate(data.split(b'\n')[:-1], 1):
+        if number in lost:
+            seen = True
+            if HAD_SUM.search(line):
+                return 0
+        elif line.strip():
+            if read_line(line)[1]:
+                return 0
+            if seen:
+                return number
+    return 0
+
+
+def damage_in(data, lost):
+    """Which lines cannot be read, and which one a person has to look at because of that."""
+    behind = behind_damage(data, lost)
+    return damaged_lines(lost) + (f'; line {behind} behind it has no check of its bytes, so it counts as one of the older programs: look at whether it may stand there' if behind else '')
+
+
 def journal(state):
     """All entries of both programs, oldest first."""
-    entries, _lines, lost = read_journal(journal_bytes(state)[0])
-    require(not lost, lost and f'{damaged_lines(lost)}; look at the site, then use resolve --live DEPLOY --mend-journal')
+    data = journal_bytes(state)[0]
+    entries, _lines, lost = read_journal(data)
+    require(not lost, lost and f'{damage_in(data, lost)}; look at the site, then use resolve --live DEPLOY --mend-journal')
     return entries
 
 
@@ -512,6 +543,10 @@ MAPS = ('sources', 'files')
 # A whole line in what stands behind the last end of a line: an object that is closed, or the check at its end. A program that
 # ended while it wrote leaves less, because the last bracket and the end of the line come last. The same rule as in cmd/sitepub.
 WHOLE = re.compile(rb'[ \t\r]*\{(?:[^"{}]|"(?:[^"\\]|\\.)*"|\{(?:[^"{}]|"(?:[^"\\]|\\.)*")*\})*\}|.*,"sum":"[0-9a-f]{64}"\}', re.S)
+HAD_SUM = re.compile(rb'"sum"|:"[0-9a-f]{64}"\}[ \t\r]*$')  # a damaged line that had a check: its name is there, or the line still ends like one
+# A line without half of a surrogate pair (\ud800 to \udfff), on its bytes and so before every question about names: the two languages would read such a half as different letters.
+PAIRS = re.compile(rb'[^\\]*(?:\\(?:[^u]|u(?:[^dD]...|[dD][0-7]..|[dD][89abAB]..\\u[dD][c-fC-F]..))[^\\]*)*', re.S)
+HALF = re.compile('[\ud800-\udfff]')
 TIME = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T(?!24)[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z')  # the one form in which both programs write a time
 OPEN = {'started', 'created'}  # an entry without a result
 IN_DOUBT = OPEN | {'unclear'}
@@ -781,7 +816,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
     state, names = Path(host['state']), SETTINGS['state']
     own, other, (old, written) = names['overlayTool'], names['pageTool'], journal_bytes(state)
     entries, lines, lost = read_journal(old)
-    require(mends or not lost, lost and f'{damaged_lines(lost)}; look at the site, then use resolve --live DEPLOY --mend-journal')
+    require(mends or not lost, lost and f'{damage_in(old, lost)}; look at the site, then use resolve --live DEPLOY --mend-journal')
     if mends and not lost:
         print('--mend-journal was not needed', file=sys.stderr)
     known, confirmed = knowledge(host, despite, entries), False
@@ -843,7 +878,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
     if difference or made and made[-1].get('inferred'):  # from now on the files of the release are the served ones
         fields['files'] = {file: files[file] for file in (made[-1].get('files') or {} if made else {}) if file in files}
     copy, place, former, archived = known.plan_aside(old, bool(lost)) if lost or anew else (None, None, [], [])
-    words = '; '.join([*([damaged_lines(lost)] if lost else []), *(['the journal begins anew with the lines that still count'] if anew else []),
+    words = '; '.join([*([damage_in(old, lost)] if lost else []), *(['the journal begins anew with the lines that still count'] if anew else []),
                        *([f'the whole old journal is {place}'] if place else [])])
     text = f'{text}; {words}' if words else text
     wrong = [(file, reason, *known.look_at(names['good'], file)) for tool, file, reason in known.wrong if tool != other or closes]

@@ -1715,6 +1715,116 @@
    "name": "files: a file with this name",
    "good": true,
    "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"files\":{\"sum\":\"x\"},\"sum\":\"52bfa3b60c4477c01dfe78514a93e3d95d4f835dc2836fa4e659c81dae1200d5\"}"
+  },
+  {
+   "name": "surrogates: half a pair in a text",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\ud800\"}"
+  },
+  {
+   "name": "surrogates: half a pair in a text, with sum",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\ud800\",\"sum\":\"e86268bb2efc94f13f2dc1c995ba57f4295f02cc437f0a707403d69c58666ae2\"}"
+  },
+  {
+   "name": "surrogates: the second half alone",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"x\\uDC00\"}"
+  },
+  {
+   "name": "surrogates: the second half alone, with sum",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"x\\uDC00\",\"sum\":\"7cbd64b369e2f9e50b0059a0b7fa871a7a74ee5e9e5a4f7ca7b391c9b8c6bc5a\"}"
+  },
+  {
+   "name": "surrogates: two first halves",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\ud83d\\ud83d\\ude00\"}"
+  },
+  {
+   "name": "surrogates: two first halves, with sum",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\ud83d\\ud83d\\ude00\",\"sum\":\"1fced37749a9c227b3c77c56f8a31bb73d757bea21e3ad5d5c64d51658de82dc\"}"
+  },
+  {
+   "name": "surrogates: half a pair, then another escape",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\ud800\\n\"}"
+  },
+  {
+   "name": "surrogates: half a pair, then another escape, with sum",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\ud800\\n\",\"sum\":\"9bc3787ecf16f8619015fcb15462d8acd9417cafe147a7e929303176225c80b8\"}"
+  },
+  {
+   "name": "surrogates: half a pair, then text",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\udbff udc00\"}"
+  },
+  {
+   "name": "surrogates: half a pair, then text, with sum",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\udbff udc00\",\"sum\":\"0923876b492261d9352af6dc8cbcf1ef4348a0519ca134509d32b9850fe6812b\"}"
+  },
+  {
+   "name": "surrogates: half a pair in a name beside its replacement",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"files\":{\"\\ud800\":\"x\",\"\\ufffd\":\"y\"}}"
+  },
+  {
+   "name": "surrogates: half a pair in a name beside its replacement, with sum",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"files\":{\"\\ud800\":\"x\",\"\\ufffd\":\"y\"},\"sum\":\"b49d0dd75cb72f1da34d2525e922bf0d3446dc99db1f80993d189c732d9a9d69\"}"
+  },
+  {
+   "name": "surrogates: half a pair in a name",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"sources\":{\"\\udfff\":\"x\"}}"
+  },
+  {
+   "name": "surrogates: half a pair in a name, with sum",
+   "good": false,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"sources\":{\"\\udfff\":\"x\"},\"sum\":\"48c28e17db4481aaeb1ae47ee5150865dc4cfe7d51ab08923023b35b563aabee\"}"
+  },
+  {
+   "name": "surrogates: a right pair",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\ud83d\\ude00\"}"
+  },
+  {
+   "name": "surrogates: a right pair, with sum",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\ud83d\\ude00\",\"sum\":\"1050f541cfdac4967fdf39903faa8677298781406ec710079ad13d906f2e6975\"}"
+  },
+  {
+   "name": "surrogates: a right pair in a name, capitals",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"files\":{\"\\uD83D\\uDE00\":\"x\"}}"
+  },
+  {
+   "name": "surrogates: a right pair in a name, capitals, with sum",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"files\":{\"\\uD83D\\uDE00\":\"x\"},\"sum\":\"42172e87213efaba2501d4ce5160e3fc5ccc8b1701f73bfeb625ab9381731940\"}"
+  },
+  {
+   "name": "surrogates: only text that looks like one",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\\\ud800\"}"
+  },
+  {
+   "name": "surrogates: only text that looks like one, with sum",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\\\ud800\",\"sum\":\"f07202f0677fb7bb652ecf2e148d7eb56da7dd5a59889e7735201378696f129b\"}"
+  },
+  {
+   "name": "surrogates: the letters around them",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\ud7ff\\ue000\"}"
+  },
+  {
+   "name": "surrogates: the letters around them, with sum",
+   "good": true,
+   "line": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"draft\",\"state\":\"started\",\"note\":\"\\ud7ff\\ue000\",\"sum\":\"29633dae480fac6c885f7f5fb9fedc1597822144408326c5d894636b0993bb3d\"}"
   }
  ],
  "journals": [
@@ -1825,6 +1935,70 @@
    "name": "only a space behind the last end",
    "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n ",
    "damaged": []
+  },
+  {
+   "name": "old lines behind a first new one with another byte",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepuc\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n",
+   "damaged": [
+    2,
+    3
+   ]
+  },
+  {
+   "name": "old lines behind a first new one with another digit in its check",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c60b\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n",
+   "damaged": [
+    2,
+    3
+   ]
+  },
+  {
+   "name": "old lines behind a first new one whose check has another name",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sun\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n",
+   "damaged": [
+    2,
+    3
+   ]
+  },
+  {
+   "name": "old lines behind a first new one without its last bracket",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n",
+   "damaged": [
+    2,
+    3
+   ]
+  },
+  {
+   "name": "old lines behind half a new one",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbb\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n",
+   "damaged": [
+    2
+   ],
+   "behind": 3
+  },
+  {
+   "name": "a damaged old line between old ones",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n",
+   "damaged": [
+    2
+   ],
+   "behind": 3
+  },
+  {
+   "name": "the last old line is damaged",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n",
+   "damaged": [
+    2
+   ]
+  },
+  {
+   "name": "two damaged old lines",
+   "text": "{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"time\":\"2026-12-28T10:00:00Z\",\"tool\":\"sitepub\",\"action\":\"publish\",\"state\":\"live\",\"deploy\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"previous\":\"bbbbbbbbbbbbbbbbbbbbbbbb\",\"fingerprint\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"good\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"manifest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"settings\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"sum\":\"2cd4b4dee9a82bb21e5437ce19346667546496f35ce3663653ccf189d0e0c62b\"}\n",
+   "damaged": [
+    1,
+    3
+   ],
+   "behind": 2
   }
  ]
 }

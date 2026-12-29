@@ -26,9 +26,10 @@ type draft struct {
 	old     []byte
 	lines   [][]byte // what can be read, and then what this run adds
 	records []record
-	lost    []int // the numbers of the damaged lines
-	added   int   // so many lines are of this run
-	anew    bool  // a person wants a new journal, because this one is too large
+	lost    []int  // the numbers of the damaged lines
+	what    string // the same in words
+	added   int    // so many lines are of this run
+	anew    bool   // a person wants a new journal, because this one is too large
 	written time.Time
 }
 
@@ -112,6 +113,13 @@ func hasSum(line []byte) bool {
 // has the same rule.
 var wholeRule = regexp.MustCompile(`(?s)^[ \t\r]*\{(?:[^"{}]|"(?:[^"\\]|\\.)*"|\{(?:[^"{}]|"(?:[^"\\]|\\.)*")*\})*\}|,"sum":"[0-9a-f]{64}"\}`)
 
+// sumRule finds out whether a damaged line had a check: its name is there, or the line still ends like one that has it.
+var sumRule = regexp.MustCompile(`"sum"|:"[0-9a-f]{64}"\}[ \t\r]*$`)
+
+// pairRule holds for a line without half of a surrogate pair (\ud800 to \udfff). The two languages would read such a half as
+// different letters. It compares the bytes, so it comes before every question about names.
+var pairRule = regexp.MustCompile(`(?s)^[^\\]*(?:\\(?:[^u]|u(?:[^dD]...|[dD][0-7]..|[dD][89abAB]..\\u[dD][c-fC-F]..))[^\\]*)*$`)
+
 // line returns the bytes of a new line.
 func (r record) line() ([]byte, error) {
 	data, err := json.Marshal(r)
@@ -123,7 +131,7 @@ func (r record) line() ([]byte, error) {
 }
 
 // readJournal separates the lines that can be read from the damaged ones. Lines without a check are from the time before the
-// kept states: one behind a line with a check is damaged. The beginning of a last line was never written, but a whole one that
+// kept states: one behind a line that has a check, or had one before its damage, is damaged. The beginning of a last line was never written, but a whole one that
 // only lacks its end is damaged: its request can be on its way.
 func (c *config) readJournal(data []byte) (records []record, lines [][]byte, lost []int) {
 	checked, whole := false, wholeLines(data)
@@ -134,7 +142,7 @@ func (c *config) readJournal(data []byte) (records []record, lines [][]byte, los
 		if r, withSum, ok := c.readLine(line); ok && (withSum || !checked) {
 			records, lines, checked = append(records, r), append(lines, line), withSum
 		} else {
-			lost = append(lost, i+1)
+			lost, checked = append(lost, i+1), checked || sumRule.Match(line)
 		}
 	}
 	if wholeRule.Match(data[len(whole):]) {
@@ -147,7 +155,7 @@ func (c *config) readJournal(data []byte) (records []record, lines [][]byte, los
 // would stop the other one. checked says that the line has the right check of its bytes.
 func (c *config) readLine(line []byte) (r record, checked, ok bool) {
 	var fields map[string]any
-	if !utf8.Valid(line) || repeated(json.NewDecoder(bytes.NewReader(line))) != nil || json.Unmarshal(line, &fields) != nil || json.Unmarshal(line, &r) != nil {
+	if !utf8.Valid(line) || !pairRule.Match(line) || repeated(json.NewDecoder(bytes.NewReader(line))) != nil || json.Unmarshal(line, &fields) != nil || json.Unmarshal(line, &r) != nil {
 		return r, false, false
 	}
 	if _, checked = fields["sum"]; checked {
@@ -219,6 +227,34 @@ func damagedLines(lost []int) string {
 	return "lines " + strings.Trim(strings.ReplaceAll(fmt.Sprint(lost), " ", ", "), "[]") + " of the journal are damaged"
 }
 
+// behindDamage returns the number of the first line without a check behind a damaged one of which nobody can say that it had one,
+// or 0. If that was the first new line, this one may not count: only a person can see that. Otherwise one damaged old line would
+// take all old lines behind it along.
+func (c *config) behindDamage(data []byte, lost []int) int {
+	seen := false
+	for i, line := range bytes.Split(wholeLines(data), []byte("\n")) {
+		if slices.Contains(lost, i+1) {
+			if seen = true; sumRule.Match(line) {
+				return 0
+			}
+		} else if _, withSum, ok := c.readLine(line); withSum {
+			return 0
+		} else if ok && seen {
+			return i + 1
+		}
+	}
+	return 0
+}
+
+// damageIn says which lines cannot be read, and which one a person has to look at because of that.
+func (c *config) damageIn(data []byte, lost []int) string {
+	text := damagedLines(lost)
+	if behind := c.behindDamage(data, lost); behind > 0 {
+		text += fmt.Sprintf("; line %d behind it has no check of its bytes, so it counts as one of the older programs: look at whether it may stand there", behind)
+	}
+	return text
+}
+
 // beginDraft takes the journal into the memory, with the word of a person also without its damaged lines.
 func (a *app) beginDraft(options word, anew bool) error {
 	data, written, err := a.journalBytes()
@@ -226,18 +262,19 @@ func (a *app) beginDraft(options word, anew bool) error {
 		return err
 	}
 	records, lines, lost := a.config.readJournal(data)
+	what := a.config.damageIn(data, lost)
 	if len(lost) > 0 && !options.mends {
-		return damaged(lost)
+		return damaged(what)
 	}
 	if len(lost) == 0 && options.mends {
 		fmt.Fprintln(a.out, "--mend-journal was not needed")
 	}
-	a.held = &draft{old: data, lines: lines, records: records, lost: lost, anew: anew, written: written}
+	a.held = &draft{old: data, lines: lines, records: records, lost: lost, what: what, anew: anew, written: written}
 	return nil
 }
 
-func damaged(lost []int) error {
-	return concern{refuse("%s; look at the site, then use resolve --live DEPLOY --mend-journal", damagedLines(lost))}
+func damaged(what string) error {
+	return concern{refuse("%s; look at the site, then use resolve --live DEPLOY --mend-journal", what)}
 }
 
 // mends says that a person goes on without damaged lines in this run.
@@ -334,7 +371,7 @@ func (a *app) planAside() (one aside, err error) {
 		one.words = "the journal begins anew with the lines that still count; " + one.words
 	}
 	if a.mends() {
-		one.words = damagedLines(a.held.lost) + "; " + one.words
+		one.words = a.held.what + "; " + one.words
 		names, err := a.unnamed(a.held.records)
 		if err != nil {
 			return one, err
@@ -529,7 +566,7 @@ func (a *app) endDraft(current string, closes bool) error {
 func (a *app) readAgain(data []byte, current string, closes bool) error {
 	records, _, lost := a.config.readJournal(data)
 	if len(lost) > 0 {
-		return damaged(lost)
+		return damaged(damagedLines(lost))
 	}
 	service := *a.netlify
 	next := &app{config: a.config, netlify: &service, out: io.Discard, held: &draft{records: records}}

@@ -151,7 +151,7 @@ func (a *app) journal() ([]record, error) {
 	}
 	records, _, lost := a.config.readJournal(data)
 	if len(lost) > 0 {
-		return nil, damaged(lost)
+		return nil, damaged(a.config.damageIn(data, lost))
 	}
 	return records, nil
 }
