@@ -44,6 +44,8 @@ type netlify struct {
 	client *http.Client
 	write  bool // false: only GET
 
+	date, asked time.Time // what the last answer says about the time, and when it came
+
 	kept    map[string]kept       // the states of good releases by deploy
 	leaving map[string][]function // entries that may be live and are not approved any more
 }
@@ -107,6 +109,8 @@ func (n *netlify) request(method, path string, body []byte, kind string, answer 
 		return refuse("no answer from Netlify: %s", operation)
 	}
 	defer res.Body.Close()
+	n.asked = time.Now()
+	n.date, _ = http.ParseTime(res.Header.Get("Date"))
 	data, err := io.ReadAll(io.LimitReader(res.Body, int64(n.config.Limits.File)+1))
 	if res.StatusCode/100 != 2 {
 		return refuse("Netlify answered HTTP %d: %s", res.StatusCode, operation)

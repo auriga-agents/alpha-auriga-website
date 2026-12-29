@@ -240,16 +240,26 @@ func (c *config) stateOf(line record) (one kept, err error) {
 	if err != nil {
 		return one, fmt.Errorf("%s: %w", what, err)
 	}
-	// Written again it must give the same bytes. So tools/deploy.py cannot have a field that this program does not know, or
-	// leave one out.
-	if sha(data) != line.Good || json.Unmarshal(data, &one) != nil || one.Format != keptFormat {
+	if sha(data) != line.Good {
 		return kept{}, refuse("%s is damaged", what)
 	}
-	if again, err := json.Marshal(one); err != nil || !bytes.Equal(again, data) || !one.complete() {
-		return kept{}, refuse("%s has another form than the one of this program", what)
+	if one, err = decodeState(data); err != nil {
+		return kept{}, refuse("%s %v", what, err)
 	}
 	if one.Deploy != deploy || one.inventory().digest() != line.Manifest || settingsDigest(one.Functions) != line.Settings {
 		return kept{}, refuse("%s is not the one that the journal describes", what)
+	}
+	return one, nil
+}
+
+// decodeState reads a state from its bytes. Written again it must give the same ones. So tools/deploy.py cannot have a field
+// that this program does not know, or leave one out.
+func decodeState(data []byte) (one kept, err error) {
+	if json.Unmarshal(data, &one) != nil || one.Format != keptFormat {
+		return kept{}, refuse("is damaged")
+	}
+	if again, err := json.Marshal(one); err != nil || !bytes.Equal(again, data) || !one.complete() {
+		return kept{}, refuse("has another form than the one of this program")
 	}
 	return one, nil
 }
@@ -496,29 +506,56 @@ func (c *config) setAside(name string) (string, error) {
 	if _, err := top.Lstat(from); errors.Is(err, os.ErrNotExist) {
 		return "", nil
 	}
-	for number := 1; ; number++ { // an older file with this name stays
-		to := filepath.Join(c.State.WrongStates, strings.NewReplacer("{name}", name, "{number}", strconv.Itoa(number)).Replace(c.State.WrongStateFile))
-		if _, err := top.Lstat(to); err == nil {
-			continue
-		} else if !errors.Is(err, os.ErrNotExist) {
+	free, err := c.freeName(name)
+	if err != nil {
+		return "", err
+	}
+	to := filepath.Join(c.State.WrongStates, free)
+	step("move " + name)
+	if err := top.Rename(from, to); err != nil {
+		return "", err
+	}
+	for _, directory := range []string{c.State.WrongStates, c.State.Good} {
+		dir, err := c.ownDirectory(directory)
+		if err != nil {
 			return "", err
 		}
-		step("move " + name)
-		if err := top.Rename(from, to); err != nil {
+		err = syncDirectory(dir)
+		dir.Close()
+		if err != nil {
 			return "", err
 		}
-		for _, directory := range []string{c.State.WrongStates, c.State.Good} {
-			dir, err := c.ownDirectory(directory)
-			if err != nil {
-				return "", err
-			}
-			err = syncDirectory(dir)
-			dir.Close()
-			if err != nil {
-				return "", err
-			}
+	}
+	return to, nil
+}
+
+// keepAside writes a copy into the same directory and says where it is.
+func (c *config) keepAside(name string, data []byte) (string, error) {
+	free, err := c.freeName(name)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(c.State.WrongStates, free), c.writeOwn(c.State.WrongStates, free, data)
+}
+
+// freeName returns the first name in the directory for wrong states that no file has: an older file stays.
+func (c *config) freeName(name string) (string, error) {
+	dir, err := c.ownDirectory(c.State.WrongStates)
+	if err == nil {
+		defer dir.Close()
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return "", err
+	}
+	for number := 1; ; number++ {
+		free := strings.NewReplacer("{name}", name, "{number}", strconv.Itoa(number)).Replace(c.State.WrongStateFile)
+		if dir == nil {
+			return free, nil
 		}
-		return to, nil
+		if _, err := dir.Lstat(free); errors.Is(err, os.ErrNotExist) {
+			return free, nil
+		} else if err != nil {
+			return "", err
+		}
 	}
 }
 
@@ -528,7 +565,7 @@ func (c *config) setAside(name string) (string, error) {
 // that it does not have like this, from the configuration. Rule 4 holds, but not for releases that never got a result.
 func (a *app) accept(journal []record, current string, asServed bool) (one kept, difference string, err error) {
 	now := time.Now()
-	if err := checkClock(journal, now); err != nil {
+	if err := a.checkClock(journal, now); err != nil {
 		return one, "", err
 	}
 	last, found := a.netlify.kept[current]

@@ -27,6 +27,10 @@ type app struct {
 	auto    bool     // started by watch: the stop file counts until the last moment
 	despite []string // --back-despite: what a person allows for these functions in this run. Only resolve takes several
 
+	// Only for resolve, with the word of a person, see mend.go.
+	mend         *mending
+	clockIsRight bool
+
 	// What this computer knows, see know.
 	states []kept            // good and pending ones
 	wrong  []wrongState      // files that cannot be trusted
@@ -79,9 +83,9 @@ func (a *app) readState(name string) ([]byte, error) {
 	return io.ReadAll(file)
 }
 
-// writeStop puts the stop file into its place as a whole, so that a full disk never takes the reason from an older one.
-func (a *app) writeStop(data []byte) error {
-	name := a.config.State.Stop
+// replaceFile puts a file of the state directory into its place as a whole, so that a full disk never takes anything from an
+// older one.
+func (a *app) replaceFile(name string, data []byte) error {
 	unfinished := strings.ReplaceAll(a.config.State.Temporary, "{name}", name)
 	step("write " + unfinished)
 	if err := os.Remove(a.stateFile(unfinished)); err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -140,6 +144,9 @@ func (a *app) appendLine(line []byte) error {
 func wholeLines(data []byte) []byte { return data[:bytes.LastIndexByte(data, '\n')+1] }
 
 func (a *app) journal() ([]record, error) {
+	if a.mend != nil {
+		return slices.Clone(a.mend.records), nil
+	}
 	data, err := a.readState(a.config.State.Journal)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -147,16 +154,9 @@ func (a *app) journal() ([]record, error) {
 	if err != nil {
 		return nil, err
 	}
-	var records []record
-	for n, line := range bytes.Split(bytes.TrimSpace(wholeLines(data)), []byte("\n")) {
-		var r record
-		if len(line) == 0 {
-			continue
-		}
-		if err := json.Unmarshal(line, &r); err != nil || !r.known() {
-			return nil, refuse("line %d of the journal is damaged", n+1)
-		}
-		records = append(records, r)
+	records, _, lost := readJournal(data)
+	if len(lost) > 0 {
+		return nil, refuse("%s; look at the site, then use resolve --live DEPLOY --mend-journal", damagedLines(lost))
 	}
 	return records, nil
 }
@@ -167,13 +167,17 @@ func (a *app) note(r record) error {
 	if err != nil {
 		return err
 	}
+	if a.mend != nil { // it goes to the disk with all others
+		a.mend.lines, a.mend.records = append(a.mend.lines, line), append(a.mend.records, r)
+		return nil
+	}
 	return a.appendLine(line)
 }
 
 // stop halts watch until a person has removed the file.
 func (a *app) stop(reason string) error {
 	text := time.Now().UTC().Format(time.RFC3339) + " " + reason + "\n"
-	if err := a.writeStop([]byte(text)); err != nil {
+	if err := a.replaceFile(a.config.State.Stop, []byte(text)); err != nil {
 		fmt.Fprintf(a.out, "Cannot write the stop file: %v\n", err)
 		return err
 	}
@@ -278,8 +282,12 @@ func (r record) before() string {
 	return r.Previous
 }
 
-// tooEarly refuses while a request without an effect can still have one.
+// tooEarly refuses while a request without an effect can still have one. The clock was compared before: an entry with a time
+// in the future is from another clock, and nobody waits for it.
 func (a *app) tooEarly(open *record, current string) error {
+	if wholeSeconds(open.Time).After(time.Now()) {
+		return nil
+	}
 	if rest := a.config.Times.UnclearWait.Duration - time.Since(open.Time); current == open.before() && rest > 0 {
 		return refuse("the last %s has no clear result yet; try again in %s", open.Action, rest)
 	}
@@ -290,6 +298,13 @@ func (a *app) tooEarly(open *record, current string) error {
 // complete list of files and functions, as its pending state has them, and after a good read-back. Without this state nobody
 // knows what was planned.
 func (a *app) close(open *record, current string) (closed bool, err error) {
+	journal, err := a.journal()
+	if err != nil {
+		return false, err
+	}
+	if err := a.checkClock(journal, time.Now()); err != nil {
+		return false, err
+	}
 	if err := a.tooEarly(open, current); err != nil {
 		return false, err
 	}
@@ -312,10 +327,6 @@ func (a *app) close(open *record, current string) (closed bool, err error) {
 		}
 		fmt.Fprintf(a.out, "The earlier rollback worked: %s is live.\n", current)
 		return end(rolledBack, "found live by a later run")
-	}
-	journal, err := a.journal()
-	if err != nil {
-		return false, err
 	}
 	reason := fmt.Errorf("%s is live: %s", current, a.owner(journal, current))
 	if open.Action == actionPublish && current == open.Deploy {
@@ -707,7 +718,7 @@ func (a *app) mayReturn(journal []record, release record, current string) (runni
 		return nil, false, err
 	}
 	now := time.Now()
-	if err := checkClock(journal, now); err != nil {
+	if err := a.checkClock(journal, now); err != nil {
 		return nil, false, err
 	}
 	live := map[string]function{}
@@ -812,10 +823,13 @@ func (a *app) rollback() error {
 	return refuse("the journal has no release of this program; %s is live: %s", current, a.owner(journal, current))
 }
 
+// A word has the options of resolve.
+type word struct{ asServed, mends, clock bool }
+
 // resolve closes what is open or in doubt with the word of a person, who names the live deploy after looking at the
 // site. It is the way out that always works, so it refuses only what is wrong with the live deploy itself. It sends nothing
 // to the hosting service. The live deploy has a kept state afterwards, and files that cannot be trusted are moved away.
-func (a *app) resolve(named string, asServed bool) error {
+func (a *app) resolve(named string, options word) error {
 	journal, err := a.journal()
 	if err != nil {
 		return err
@@ -827,6 +841,15 @@ func (a *app) resolve(named string, asServed bool) error {
 	if current != named {
 		return refuse("%s is live, not %s", current, named)
 	}
+	confirmed := false
+	if options.clock {
+		if confirmed, err = a.confirmClock(journal); err != nil {
+			return err
+		}
+	}
+	if err := a.checkClock(journal, time.Now()); err != nil {
+		return err
+	}
 	line, described := a.lines[current]
 	_, found := a.netlify.kept[current]
 	unfinished := func(tool string) *record {
@@ -836,13 +859,14 @@ func (a *app) resolve(named string, asServed bool) error {
 		return doubtful(journal, tool)
 	}
 	own, theirs := unfinished(a.config.State.PageTool), unfinished(a.config.State.OverlayTool)
-	// Without a kept state only the program that made the release knows what the live deploy should be.
-	closes := theirs != nil && found
+	// Without a kept state only the program that made the release knows what the live deploy should be. But a damaged line could
+	// have been the result of a release of either program, so mending closes everything.
+	closes := theirs != nil && found || a.mend != nil
 	if own == nil && !closes {
 		if theirs != nil {
 			return refuse("the site is in doubt since a %s of %s; resolve it there", theirs.Action, theirs.Tool)
 		}
-		if len(a.wrong) == 0 && found == described && !asServed && len(a.despite) == 0 {
+		if len(a.wrong) == 0 && found == described && options == (word{}) && len(a.despite) == 0 {
 			return refuse("nothing is open or in doubt")
 		}
 	}
@@ -857,12 +881,12 @@ func (a *app) resolve(named string, asServed bool) error {
 			return err
 		}
 	}
-	if closes && theirs.open() {
+	if closes && theirs != nil && theirs.open() {
 		if err := a.tooEarly(theirs, current); err != nil {
 			return err
 		}
 	}
-	one, difference, err := a.accept(journal, current, asServed)
+	one, difference, err := a.accept(journal, current, options.asServed)
 	if err != nil {
 		return err
 	}
@@ -887,8 +911,14 @@ func (a *app) resolve(named string, asServed bool) error {
 		word.Note += " despite the rules for " + strings.Join(needed, ", ")
 	}
 	if closes {
-		word.Also = theirs.Tool
+		word.Also = a.config.State.OverlayTool
+	}
+	if closes && theirs != nil {
 		word.Note += "; it also closes the " + theirs.Action + " of " + theirs.Tool
+	}
+	if confirmed {
+		word.ClockIsRight = true
+		word.Note += "; the clock is right, and the times before this line do not count"
 	}
 	if difference != "" {
 		fmt.Fprintf(a.out, "Accepted as it is served: %s\n", difference)
@@ -903,6 +933,13 @@ func (a *app) resolve(named string, asServed bool) error {
 				}
 			}
 		}
+	}
+	if a.mend != nil {
+		words, err := a.setAsideForMending()
+		if err != nil {
+			return err
+		}
+		word.Note += "; " + words
 	}
 	for _, w := range a.wrong {
 		if w.tool == a.config.State.OverlayTool && !closes {
@@ -924,6 +961,9 @@ func (a *app) resolve(named string, asServed bool) error {
 		err = a.note(word)
 	} else {
 		err = a.acceptLine(one, word)
+	}
+	if err == nil && a.mend != nil {
+		err = a.endMending()
 	}
 	if err != nil {
 		return err

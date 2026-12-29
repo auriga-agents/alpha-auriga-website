@@ -21,12 +21,14 @@ const usage = `Usage: sitepub COMMAND [options]
   check    [--all]                                                      open the published files
   rollback                                                              restore the deploy before the last release
   resolve  --live DEPLOY [--as-served] [--back-despite FUNCTION ...]     accept the live deploy after a person looked at it
+           [--mend-journal] [--clock-is-right]
   adopt    --live DEPLOY                                                the same for one that no program has kept a state of
   watch    --scope NAME [--publish]                                     one automatic pass, a dry run by default
 
 plan, draft, publish and rollback take --back-despite FUNCTION: this run may take or keep a way back that is not allowed
 for this function. The journal names it. resolve --as-served accepts the live deploy also if it is not what was planned, and
-its --back-despite a function that is live and not approved any more, or missing before its time.
+its --back-despite a function that is live and not approved any more, or missing before its time. --mend-journal goes on
+without the damaged lines of the journal, and --clock-is-right despite a line with a time in the future.
 
 Every command needs --config FILE (the committed settings) and --host FILE (the private file of this computer).
 `
@@ -90,7 +92,8 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 	host := flags.String("host", "", "")
 	var s selection
 	var confirm, named string
-	var all, send, functions, asServed bool
+	var all, send, functions bool
+	var word word
 	var despite list
 	if slices.Contains([]string{"plan", "draft", "publish", "rollback", "resolve"}, name) {
 		flags.Var(&despite, "back-despite", "")
@@ -113,7 +116,9 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 	case "resolve", "adopt":
 		flags.StringVar(&named, "live", "", "")
 		if name == "resolve" {
-			flags.BoolVar(&asServed, "as-served", false, "")
+			flags.BoolVar(&word.asServed, "as-served", false, "")
+			flags.BoolVar(&word.mends, "mend-journal", false, "")
+			flags.BoolVar(&word.clock, "clock-is-right", false, "")
 		}
 	default:
 		return flag.ErrHelp
@@ -145,6 +150,11 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 			return err
 		}
 		defer release()
+	}
+	if word.mends {
+		if err := a.beginMending(); err != nil {
+			return err
+		}
 	}
 	if name != "watch" {
 		if err := a.know(); err != nil {
@@ -188,7 +198,7 @@ func dispatch(args []string, out, errs io.Writer) (err error) {
 	case "rollback":
 		return a.rollback()
 	case "resolve":
-		return a.resolve(named, asServed)
+		return a.resolve(named, word)
 	case "adopt":
 		return a.adopt(named)
 	}

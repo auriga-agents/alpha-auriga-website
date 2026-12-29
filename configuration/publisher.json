@@ -818,7 +818,8 @@
     "deployPause": "5s",
     "readBackWait": "2m",
     "readBackPause": "5s",
-    "unclearWait": "30m"
+    "unclearWait": "30m",
+    "clockDifference": "2m"
   },
   "limits": {
     "file": 33554432,

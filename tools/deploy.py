@@ -1,8 +1,8 @@
 """One site, one complete Netlify digest manifest: plan, draft, publish, roll back."""
 
 import argparse
-import calendar
 from contextlib import contextmanager
+from email.utils import parsedate_to_datetime
 import fcntl
 import hashlib
 from html import unescape
@@ -74,6 +74,7 @@ class Netlify:
     def __init__(self, mode, secret):
         self.mode = mode
         self.draft = None  # the only deploy that may receive uploads
+        self.ahead = None  # so many seconds this computer is ahead of the clock of Netlify, by the last answer
         self.back = None  # the only deploy that may come back: the rules have checked it, see take_back
         # The private file of the host names the address that may receive the token. A change of the public configuration
         # alone cannot send it anywhere else.
@@ -110,6 +111,10 @@ class Netlify:
         try:
             conn.request(method, service.path + path, body=body, headers=headers)
             response = conn.getresponse()
+            try:
+                self.ahead = time.time() - parsedate_to_datetime(response.getheader('Date')).timestamp()
+            except (TypeError, ValueError):
+                self.ahead = None
             if not 200 <= response.status < 300:
                 raise NoAnswer(f'Netlify {method} HTTP {response.status}')
             data = response.read()
@@ -225,9 +230,9 @@ def host_file(path):
     return host
 
 
-def knowledge(host, despite=()):
-    """What this computer knows now: the kept states and the journal."""
-    entries = journal(Path(host['state']))
+def knowledge(host, despite=(), entries=None):
+    """What this computer knows now: the kept states and the journal. entries is the journal while a person mends it."""
+    entries = journal(Path(host['state'])) if entries is None else entries
     return kept.Known(SETTINGS, SCHEMA, host, entries, operations(entries), despite)
 
 
@@ -258,10 +263,17 @@ def site_lock(state):
         os.close(handle)
 
 
+def new_line(action, result, **fields):
+    return {'time': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'tool': SETTINGS['state']['overlayTool'],
+            'action': action, 'state': result, **fields}
+
+
 def note(state, action, result, **fields):
     """Add one line to the journal of the site. The caller holds the site lock."""
-    line = {'time': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'tool': SETTINGS['state']['overlayTool'],
-            'action': action, 'state': result, **fields}
+    append(state, new_line(action, result, **fields))
+
+
+def append(state, line):
     kept.step('write ' + SETTINGS['state']['journal'])
     handle = os.open(state / SETTINGS['state']['journal'], os.O_CREAT | os.O_APPEND | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     try:
@@ -281,16 +293,19 @@ def note(state, action, result, **fields):
         os.close(handle)
 
 
+def replace_file(state, name, data):
+    """Put a file of the state directory into its place as a whole, so that a full disk never takes anything from an older one."""
+    place = os.open(state, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        kept.put(place, name, SETTINGS['state']['temporary'].replace('{name}', name), data)
+    finally:
+        os.close(place)
+
+
 def stop(state, reason):
     """Halt sitepub and this tool until a person has removed the file."""
-    name = SETTINGS['state']['stop']
     try:
-        place = os.open(state, os.O_RDONLY | os.O_DIRECTORY)
-        try:  # as a whole, so that a full disk never takes the reason from an older one
-            kept.put(place, name, SETTINGS['state']['temporary'].replace('{name}', name),
-                     (time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()) + f' {reason}\n').encode())
-        finally:
-            os.close(place)
+        replace_file(state, SETTINGS['state']['stop'], (time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()) + f' {reason}\n').encode())
     except OSError:
         print('Cannot write the stop file', file=sys.stderr)
 
@@ -333,20 +348,65 @@ def recorded(state, action, **fields):
     entry.note({'publish': 'live', 'rollback': 'rolled-back', 'draft': 'done'}[action])
 
 
-def journal(state):
-    """All entries of both programs, oldest first."""
+def journal_bytes(state):
     try:
         handle = os.open(state / SETTINGS['state']['journal'], os.O_RDONLY | os.O_NOFOLLOW)
     except FileNotFoundError:
-        return []
+        return b''
     with os.fdopen(handle, 'rb') as file:
-        lines = file.read().split(b'\n')[:-1]  # what comes behind the last end of a line was never written
-    entries = [json.loads(line) for line in lines if line.strip()]
-    for number, entry in enumerate(entries, 1):
-        require(entry['action'] == 'draft' or entry['state'] in STATES.get(entry['action'], ()), f'Line {number} of the journal is damaged')
+        return file.read()
+
+
+def read_journal(data):
+    """The entries, their lines, and the numbers of the damaged lines. A last line without its end was never written."""
+    entries, lines, lost = [], [], []
+    for number, line in enumerate(data.split(b'\n')[:-1], 1):
+        if line.strip():
+            try:
+                entries.append(read_line(line))
+                lines.append(line)
+            except ValueError:
+                lost.append(number)
+    return entries, lines, lost
+
+
+def read_line(line):
+    """One entry, without its empty fields. Both programs refuse the same lines, see TestSameLines: one that only one of them can read would stop the other one."""
+    def wrong(_text):
+        raise ValueError('no number of JSON')
+
+    entry, texts = json.loads(line.decode(), object_pairs_hook=settings.unique, parse_constant=wrong), {**TEXTS, 'time': TIME}
+    known = {field.lower(): field for field in (*texts, *MAPS, 'clockIsRight')}
+    if not isinstance(entry, dict):
+        raise ValueError('no object')
+    for field, value in entry.items():
+        good = value is None or (isinstance(value, str) and texts[field].fullmatch(value) if field in texts else
+                                 isinstance(value, dict) and all(isinstance(one, str) for one in value.values()) if field in MAPS else
+                                 isinstance(value, bool) if field == 'clockIsRight' else field.lower() not in known)
+        if not good:
+            raise ValueError(f'unexpected {field}')
+    kept.moment(entry.get('time'))
+    entry = {field: value for field, value in entry.items() if value not in (None, '')}
+    if not entry.keys() >= {'tool', 'action', 'state'} or entry['action'] != 'draft' and entry['state'] not in STATES.get(entry['action'], ()):
+        raise ValueError('no known entry')
+    return entry
+
+
+def damaged_lines(lost):
+    return f'line {lost[0]} of the journal is damaged' if len(lost) == 1 else f'lines {", ".join(map(str, lost))} of the journal are damaged'
+
+
+def journal(state):
+    """All entries of both programs, oldest first."""
+    entries, _lines, lost = read_journal(journal_bytes(state))
+    require(not lost, lost and f'{damaged_lines(lost)}; look at the site, then use resolve --live DEPLOY --mend-journal')
     return entries
 
 
+TEXTS = dict.fromkeys(('tool', 'action', 'state', 'deploy', 'previous', 'commit', 'fingerprint', 'manifest', 'settings', 'good', 'scope', 'tree', 'despite', 'also', 'note'),
+                      re.compile('.*', re.S))  # the fields of an entry
+MAPS = ('sources', 'files')
+TIME = re.compile(r'\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})')
 OPEN = {'started', 'created'}  # an entry without a result
 IN_DOUBT = OPEN | {'unclear'}
 STATES = {'publish': OPEN | {'live', 'abandoned', 'failed', 'unclear'},
@@ -365,10 +425,15 @@ def operations(entries):
                 entry['state'] = 'live'  # it is back
 
     for entry in entries:
-        entry, deploy = dict(entry), entry.get('deploy')
-        doubt = [old for old in result if old['tool'] == entry['tool'] and old['state'] in IN_DOUBT]
+        entry = {field: value for field, value in entry.items() if value not in (None, '')}  # an empty field is none, as in Go
+        deploy = entry.get('deploy')
         if entry['action'] == 'draft':
             continue
+        # Nobody releases on top of a deploy in doubt. So if one stands here, the line with its good result is lost.
+        for old in result:
+            if entry['action'] == old['action'] == 'publish' and old['state'] in IN_DOUBT and old.get('deploy') and old['deploy'] == entry.get('previous'):
+                old['state'] = 'live'
+        doubt = [old for old in result if old['tool'] == entry['tool'] and old['state'] in IN_DOUBT]
         if entry['state'] == 'accepted':
             doubt = [old for old in result if old['tool'] in (entry['tool'], entry.get('also')) and old['state'] in IN_DOUBT]
             for old in doubt:
@@ -425,13 +490,13 @@ def maker(entries, deploy):
                  if entry['action'] == action and entry.get('deploy') == deploy), None)
 
 
-def claim(state, live):
-    """Give an open release without an ID the live deploy, if that is not the one from before and has no other maker."""
-    entries = journal(state)
+def claimed(entries, live):
+    """The line that gives an open release without an ID the live deploy, if that is not the one from before and has no other maker."""
     entry = open_entry(entries, SETTINGS['state']['overlayTool'])
     if entry and entry['action'] == 'publish' and not entry.get('deploy') and live != entry['previous'] and not maker(entries, live):
         own = {field: value for field, value in entry.items() if field not in ('time', 'tool', 'action', 'state')}
-        note(state, 'publish', 'created', **{**own, 'deploy': live, 'note': 'found live; the answer with the ID was lost'})
+        return new_line('publish', 'created', **{**own, 'deploy': live, 'note': 'found live; the answer with the ID was lost'})
+    return None
 
 
 def way_out(entry, commands, resolve):
@@ -467,8 +532,9 @@ def wait(name):
 
 def wait_for_effect(entry):
     """Refuse while a request without an effect can still have one."""
-    age = time.time() - calendar.timegm(time.strptime(entry['time'], '%Y-%m-%dT%H:%M:%SZ'))
-    require(age >= wait('unclearWait'), 'The last request can still have an effect; try again later')
+    at = kept.moment(entry.get('time'))
+    # The clock was compared before: an entry with a time in the future is from another clock, and nobody waits for it.
+    require(not at or at > kept.now() or (kept.now() - at).total_seconds() >= wait('unclearWait'), 'The last request can still have an effect; try again later')
 
 
 def running(api, known, deploy):
@@ -516,6 +582,7 @@ def settle_rollback(api, host, live):
     entry = open_entry(journal(state), SETTINGS['state']['overlayTool'])
     if not entry or entry['action'] != 'rollback':
         return False
+    knowledge(host).check_clock()
     if live == entry['deploy']:
         wait_for_effect(entry)
     result = {entry['deploy']: 'abandoned', entry['previous']: 'rolled-back'}.get(live, 'unclear')
@@ -533,7 +600,28 @@ def settle_rollback(api, host, live):
     return result == 'rolled-back'
 
 
-def resolve(api, host, live, named, as_served, despite):
+def compare_clock(api):
+    """A person says that the clock is right. The hosting service has to say the same."""
+    require(api.ahead is not None, 'Netlify does not say what time it is, so nobody can compare the clock of this computer')
+    require(abs(api.ahead) <= wait('clockDifference'), f'the clock of this computer differs by {round(abs(api.ahead or 0))}s from the one of Netlify; correct the clock')
+
+
+def mend(known, old, lost):
+    """Put the whole old journal and the states that no line names any more into the directory for what cannot be trusted.
+
+    Returns the words for the new line. Nothing that was there is lost, whatever happens next.
+    """
+    words = f'{damaged_lines(lost)}; the whole old journal is {known.keep_aside(SETTINGS["state"]["journal"], old)}'
+    print(words, file=sys.stderr)
+    for name in known.unnamed():
+        times = known.times(name)
+        print(f'No line of the journal names {name} any more; the file is now {known.set_aside(name)}', file=sys.stderr)
+        for function, until in sorted(times.items()):
+            print(f'In it, function {function} had to stay until {until}', file=sys.stderr)
+    return words
+
+
+def resolve(api, host, live, named, as_served, despite, mends, clock):
     """Close what is open or in doubt with the word of a person, who names the live deploy after looking at the site.
 
     It is the way out that always works, so it refuses only what is wrong with the live deploy itself. The live deploy has a
@@ -542,19 +630,36 @@ def resolve(api, host, live, named, as_served, despite):
     """
     require(live == named, f'{live} is live, not {named}')
     state, names = Path(host['state']), SETTINGS['state']
-    own, other, entries = names['overlayTool'], names['pageTool'], journal(state)
+    own, other, old = names['overlayTool'], names['pageTool'], journal_bytes(state)
+    entries, lines, lost = read_journal(old)
+    require(mends or not lost, lost and f'{damaged_lines(lost)}; look at the site, then use resolve --live DEPLOY --mend-journal')
+    if mends and not lost:
+        print('--mend-journal was not needed', file=sys.stderr)
+    known, confirmed = knowledge(host, despite, entries), False
+    if clock:
+        compare_clock(api)
+        confirmed = known.latest() > kept.now()
+        if not confirmed:
+            print('--clock-is-right was not needed', file=sys.stderr)
+    known.clock_is_right = confirmed
+    known.check_clock()
     mine, theirs = (open_entry(entries, tool) or doubtful(entries, tool) for tool in (own, other))
-    known = knowledge(host, despite)
-    # Without a kept state only the program that made the release knows what the live deploy should be.
-    closes = bool(theirs and live in known.kept)
+    # Without a kept state only the program that made the release knows what the live deploy should be. But a damaged line could
+    # have been the result of a release of either program, so mending closes everything.
+    closes = bool(theirs and live in known.kept or lost)
     if not mine and not closes:
         require(not theirs, f'The site is in doubt since a {theirs and theirs["action"]} of {theirs and theirs["tool"]}; resolve it there')
-        require(as_served or despite, 'Nothing is open or in doubt')
+        require(as_served or despite or mends or clock, 'Nothing is open or in doubt')
     for entry in (mine, theirs if closes else None):
         if entry and entry['state'] in OPEN and live == entry.get('deploy' if entry['action'] == 'rollback' else 'previous'):
             wait_for_effect(entry)
-    claim(state, live)
-    known = knowledge(host, despite)
+    line = claimed(entries, live)
+    if line and not lost:
+        append(state, line)
+    if line:
+        entries, lines = [*entries, line], [*lines, encoded(line)]
+    known = knowledge(host, despite, entries)
+    known.clock_is_right = confirmed
     last = known.kept.get(live)
     if as_served:
         known.unplanned = live  # otherwise reading it would refuse the difference
@@ -577,11 +682,17 @@ def resolve(api, host, live, named, as_served, despite):
     if needed:
         text, fields['despite'] = f'{text} despite the rules for {", ".join(needed)}', ','.join(needed)
     if closes:
-        text, fields['also'] = f'{text}; it also closes the {theirs["action"]} of {other}', other
+        fields['also'] = other
+    if closes and theirs:
+        text = f'{text}; it also closes the {theirs["action"]} of {other}'
+    if confirmed:
+        text, fields['clockIsRight'] = f'{text}; the clock is right, and the times before this line do not count', True
     if difference:
         text = f'{text} as it is served: {difference}'
         made = [entry for entry in known.changes if entry.get('deploy') == live and entry['action'] == 'publish']
         fields['files'] = {file: files[file] for file in (made[-1].get('files') or {} if made else {}) if file in files}
+    if lost:
+        text = f'{text}; {mend(known, old, lost)}'
     for tool, file, reason in known.wrong:
         if tool == other and not closes:
             print(f'Not touched, because {tool} still has to close its release: {reason}', file=sys.stderr)
@@ -589,8 +700,11 @@ def resolve(api, host, live, named, as_served, despite):
         place = known.set_aside(file)
         print(f'Not used any more: {reason}' + (f'; the file is now {state / place}' if place else ''), file=sys.stderr)
     good = known.lines[live]['good'] if last and not difference else known.save(known.good_file(live), accepted)
-    note(state, 'resolve', 'accepted', deploy=live, good=good, manifest=kept.manifest(accepted),
-         settings=kept.settings_digest(accepted['functions']), **fields, note=text)
+    fields = {'deploy': live, 'good': good, 'manifest': kept.manifest(accepted), 'settings': kept.settings_digest(accepted['functions']), **fields, 'note': text}
+    if lost:  # the new journal takes the place of the damaged one, as a whole
+        replace_file(state, names['journal'], b''.join(line + b'\n' for line in (*lines, encoded(new_line('resolve', 'accepted', **fields)))))
+    else:
+        note(state, 'resolve', 'accepted', **fields)
     tidy(host, live)
     if theirs and not closes:
         print(f'The last {theirs["action"]} of {other} is still open or in doubt; use resolve once more', file=sys.stderr)
@@ -1376,6 +1490,8 @@ def parse_args(argv=None):
     accept.add_argument('--as-served', action='store_true', help='also if it is not what was planned; the site is good as it is')
     accept.add_argument('--back-despite', metavar='FUNCTION', action='append', default=[],
                         help='this function may be live although it is not approved any more, or missing before its time; can be repeated')
+    accept.add_argument('--mend-journal', action='store_true', help='go on without the damaged lines of the journal; the old one is kept')
+    accept.add_argument('--clock-is-right', action='store_true', help='a line of the journal has a time in the future, and the clock is right now')
     accept.add_argument('--host', required=True, metavar='FILE', help='private host file of cmd/sitepub')
     for name in ('draft', 'publish', 'rollback'):
         modes.choices[name].add_argument('--despite-stop', action='store_true', help='a person has looked into the cause of the stop file')
@@ -1391,12 +1507,14 @@ def change(api, args, host):
     """Run a command that changes the site. The caller holds the site lock."""
     state, live = Path(host['state']), published(api)
     if args.mode == 'resolve':
-        return resolve(api, host, live, args.live, args.as_served, args.back_despite)
+        return resolve(api, host, live, args.live, args.as_served, args.back_despite, args.mend_journal, args.clock_is_right)
     if args.mode == 'rollback':
         if settle_rollback(api, host, live):
             tidy(host, live)
             return {'deploy': live, 'status': 'the earlier rollback worked; nothing was sent now'}
-        claim(state, live)
+        line = claimed(journal(state), live)
+        if line:
+            append(state, line)
     check_state(state, args.despite_stop, live, args.mode)
     if args.mode == 'rollback':
         return take_back(api, args, host, live)

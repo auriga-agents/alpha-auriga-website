@@ -1402,6 +1402,11 @@
           "description": "For example 90s or 5m",
           "type": "string",
           "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
+        },
+        "clockDifference": {
+          "description": "For example 90s or 5m. resolve --clock-is-right refuses if the clock of this computer and the one of the hosting service are further apart",
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
         }
       },
       "required": [
@@ -1413,7 +1418,8 @@
         "deployPause",
         "readBackWait",
         "readBackPause",
-        "unclearWait"
+        "unclearWait",
+        "clockDifference"
       ],
       "additionalProperties": false
     },

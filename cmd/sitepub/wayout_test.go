@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -30,9 +31,15 @@ func (w *stateWorld) leadOut(context string) {
 		return code, out
 	}
 	live, requests := w.netlify.live, len(w.writes())
-	tool := pageTool
-	for range 3 {
-		code, out := say(tool, "resolve", "--live", live, "--as-served")
+	tool, options := pageTool, []string{"--as-served"}
+	for range 6 {
+		code, out := say(tool, append([]string{"resolve", "--live", live}, options...)...)
+		if code != 0 { // the person adds the option that the message names, and nothing else
+			if named := regexp.MustCompile(`resolve --live DEPLOY (--[a-z-]+)`).FindStringSubmatch(out); named != nil && !slices.Contains(options, named[1]) {
+				options = append(options, named[1])
+				continue
+			}
+		}
 		if strings.Contains(out, "of "+overlayTool) && code != 0 {
 			tool = overlayTool
 		} else if tool = pageTool; code == 0 && !strings.Contains(out, "once more") {
@@ -57,11 +64,19 @@ func (w *stateWorld) leadOut(context string) {
 
 // damages are what can happen to the site and to the files of the states.
 var damages = map[string]func(w *stateWorld){
-	"nothing":                func(*stateWorld) {},
-	"another list":           (*stateWorld).another,
-	"pending states damaged": func(w *stateWorld) { w.truncate(".pending") },
-	"all states damaged":     func(w *stateWorld) { w.truncate("") },
-	"both":                   func(w *stateWorld) { w.another(); w.truncate("") },
+	"nothing":                    func(*stateWorld) {},
+	"another list":               (*stateWorld).another,
+	"pending states damaged":     func(w *stateWorld) { w.truncate(".pending") },
+	"all states damaged":         func(w *stateWorld) { w.truncate("") },
+	"both":                       func(w *stateWorld) { w.another(); w.truncate("") },
+	"damaged line in the middle": (*stateWorld).breakMiddle,
+	"line in the future": func(w *stateWorld) {
+		w.line(record{Time: time.Now().Add(48 * time.Hour), Tool: overlayTool, Action: actionDraft, State: started})
+	},
+	"both lines": func(w *stateWorld) {
+		w.line(record{Time: time.Now().Add(48 * time.Hour), Tool: pageTool, Action: actionDraft, State: started})
+		w.breakMiddle()
+	},
 }
 
 // another gives the live deploy a file that nobody planned.
@@ -71,6 +86,14 @@ func (w *stateWorld) another() {
 	d.Files = maps.Clone(d.Files)
 	d.Files["/search.json"], w.netlify.bytes[fileDigest(data)] = fileDigest(data), data
 	w.netlify.deploys[w.netlify.live] = &d
+}
+
+// breakMiddle damages the line in the middle of the journal, if there is one.
+func (w *stateWorld) breakMiddle() {
+	data, _ := os.ReadFile(w.state(settings.State.Journal))
+	if lines := bytes.Count(data, []byte("\n")); lines > 0 {
+		w.breakLine((lines + 1) / 2)
+	}
 }
 
 func (w *stateWorld) truncate(ending string) {

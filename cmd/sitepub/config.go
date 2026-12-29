@@ -160,6 +160,7 @@ type config struct {
 		DeployWait, DeployPause         duration
 		ReadBackWait, ReadBackPause     duration
 		UnclearWait                     duration
+		ClockDifference                 duration
 	}
 	Limits struct{ File, ListPage, Path, Message int }
 

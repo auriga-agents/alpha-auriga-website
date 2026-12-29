@@ -46,6 +46,8 @@ type record struct {
 	Despite  string            `json:"despite,omitempty"` // the function that --back-despite names
 	Also     string            `json:"also,omitempty"`    // the other program, if a person closed its entries with the same word
 	Note     string            `json:"note,omitempty"`
+
+	ClockIsRight bool `json:"clockIsRight,omitempty"` // a person has confirmed the clock: times before this line do not count
 }
 
 // known says whether a line has a state of the table. Drafts do not change the live site and are not part of it.
@@ -75,6 +77,12 @@ func operations(journal []record) []record {
 		}
 	}
 	for _, r := range journal {
+		// Nobody releases on top of a deploy in doubt. So if one stands here, the line with its good result is lost.
+		for i := range all {
+			if o := &all[i]; r.Action == actionPublish && o.Action == actionPublish && o.inDoubt() && o.Deploy != "" && o.Deploy == r.Previous {
+				o.State = live
+			}
+		}
 		switch {
 		case r.Action == actionDraft:
 		case r.State == started:

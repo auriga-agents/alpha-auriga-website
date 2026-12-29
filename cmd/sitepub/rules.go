@@ -190,14 +190,6 @@ func unguarded(states []kept, next map[string]function, now time.Time, excused f
 	return "", nil
 }
 
-// checkClock belongs to rule 4: with a clock that went back, a time that is over would be still to come, or the reverse.
-func checkClock(journal []record, now time.Time) error {
-	if n := len(journal); n > 0 && now.Before(journal[n-1].Time) {
-		return refuse("the clock is before the last line of the journal")
-	}
-	return nil
-}
-
 // checkFunctionRules applies the rules to a plan before anything is sent.
 func (a *app) checkFunctionRules(p *plan, journal []record) error {
 	if err := a.config.checkRoutes(p.Want); err != nil {
@@ -207,7 +199,7 @@ func (a *app) checkFunctionRules(p *plan, journal []record) error {
 		return err
 	}
 	now := time.Now()
-	if err := checkClock(journal, now); err != nil {
+	if err := a.checkClock(journal, now); err != nil {
 		return err
 	}
 	for _, name := range slices.Sorted(maps.Keys(p.Want.Entries)) {

@@ -17,6 +17,7 @@ Both take the same lock and write to the same journal in the state directory tha
 2. Say `sitepub resolve --live DEPLOY`. If the message names `tools/deploy.py`, say it with that program.
 3. If it answers that the deploy is not the one that was released, and the site is good as it is: the same with `--as-served`.
 4. If it names a function that is not approved any more, or one that is missing before its time, and the site is good all the same: add `--back-despite FUNCTION`, once for each function that it names.
+5. If it names a damaged line of the journal, or a clock that is before the last line: add the option that the message names, `--mend-journal` or `--clock-is-right`.
 
 It refuses only two deploys for good: one from before `site.oldestDeploy`, and one with a function that no kept state and no entry of the configuration knows. Then another deploy has to be live. No entry of the other program and no damaged file stops it.
 
@@ -42,7 +43,9 @@ Look at the site first, always. No command here repeats a release by itself. "TO
 | `Function … runs and stands in removed` | it came back with a rollback, or its removal is prepared | `sitepub plan --functions` takes it away |
 | `The journal ended in the middle of a line` | the disk was full, or the computer lost its power, while a line was written. What the line was about never began | nothing: the half line is gone |
 | `Before the next release: no approved package …` | the live deploy is accepted, but its package is on this computer no more | put the package back into the approved directory |
-| `the clock is before the last line of the journal` | the clock of this computer is wrong, or was | correct the clock |
+| `line … of the journal is damaged` | a bad disk or a person has changed the journal; the programs cannot make such a line | find out why. Then `resolve --live DEPLOY --mend-journal`, and look at the site first: the lost line could have been the result of a release |
+| `the clock is before the last line of the journal` | the clock of this computer is wrong, or was wrong when a line was written | correct the clock. If it is right now: `resolve --live DEPLOY --clock-is-right` |
+| `the clock of this computer differs by … from the one of Netlify` | the clock is wrong now | correct the clock, then the same command again |
 | `Busy` | another release is running | wait |
 | `Refused:` and nothing else (exit code 1) | nothing was sent | correct the cause and make a new plan |
 
@@ -66,6 +69,8 @@ The names stand in the configuration (`state`). **Order of a release:** packages
 - **A deploy from before `site.oldestDeploy` never counts as good and never comes back**, whatever a state says. `adopt`, `resolve`, `rollback` and every plan refuse it, by the time that Netlify names (`created_at`), and no option lifts this. If one is live, put another deploy live in the interface of Netlify.
 - **A state is never made again from the answers of Netlify** without a person, because that would trust the place that it checks.
 - **A file that cannot be trusted** is moved into the directory `set-aside` of the state directory by the `resolve` that a person starts, which names it. Nobody deletes it.
+- **A damaged line in the middle of the journal** stops every command of both programs. `resolve --live DEPLOY --mend-journal` puts the whole old journal unchanged into `set-aside`. The new one gets every line that can be read, in the old order, and then the line of this `resolve` with the numbers of the lost ones. It takes the place of the old one as a whole, so an end at any step leaves the old or the new one. The lost line could have been the result of a release, or the one that names a kept state. So this `resolve` closes what is open or in doubt in both programs, and the states that no line names any more go to `set-aside`, too. It names each of them, and a function in it that had to stay until a time that is still to come: **this time protects nothing any more**, so look at it. Both programs call the same lines damaged.
+- **The clock** may not be before the latest time in the journal, in whole seconds; no release, rollback or closing goes on otherwise. If a line has a time in the future and the clock is right now, a person says so with `resolve --live DEPLOY --clock-is-right`. The program compares the clock with the time that Netlify names in its answer, and refuses if both are further apart than `times.clockDifference`. The accepted line says that the clock was confirmed (`clockIsRight`): from then on only this line and those after it count, and nobody waits for an entry with a time in the future.
 - **Kept:** the newest `goodStates`, those of the live deploy and of the one before, all with a `keepUntil` that is still to come, and all without a result. Everything else goes after the next good release. A file with another name is not touched.
 
 ## Functions
@@ -99,6 +104,8 @@ Both programs follow this section, and `TestStates` runs both through it on one 
 | `failed` | only `tools/deploy.py`: the run ended before the first request that writes | nothing, as above |
 | `unclear` | another deploy is live than expected, or the right one with a wrong list, wrong pages or wrong answers, also after a rollback | in doubt |
 | `accepted` | a person looked at the site and named the live deploy (`resolve`, `adopt`); its state is kept | the release of this deploy is good, everything else open or in doubt of this program is closed; if the line has `also`, that of the other program too. Releases behind this deploy count as taken back |
+
+A release on which a later one was built counts as good, also if the line with its result is lost: nobody releases on top of a deploy in doubt.
 
 An open entry gets its result from the live deploy:
 
@@ -165,7 +172,7 @@ sitepub draft    (as plan) --confirm FINGERPRINT  # only the draft; nothing goes
 sitepub publish  --functions --confirm FINGERPRINT
 sitepub check    [--all]
 sitepub rollback
-sitepub resolve  --live DEPLOY [--as-served] [--back-despite FUNCTION ...]
+sitepub resolve  --live DEPLOY [--as-served] [--back-despite FUNCTION ...] [--mend-journal] [--clock-is-right]
 sitepub adopt    --live DEPLOY
 sitepub watch    --scope NAME [--publish]
 ```
@@ -175,7 +182,7 @@ sitepub watch    --scope NAME [--publish]
 - `publish` makes the plan again and needs the same fingerprint. It creates a draft, compares its complete inventory, reads the changed files from the draft address, asks the functions (`probe`), checks that production has not moved, creates a **new production deploy** of the same files, compares it, and reads the public pages. A draft is never promoted, because its functions have other variables.
 - `check` compares the live deploy with its kept state, opens the files of the last release of `sitepub`, or of all its releases, compares status, bytes, markers and local links, and asks the functions. If `tools/deploy.py` has changed one of these files since then, it says "other bytes than planned" for that file: then the state is right, and only this comparison is out of date.
 - `rollback` restores the deploy that the last release of this program replaced, only if that release is live. It also takes back a release without a clear result, if that one is live; if another one is live then, it refuses and names `resolve`. `STOP` and the journal entry are on the disk before the request. If another deploy is live, it names the tool that made it. It also stops `watch`.
-- `resolve` closes what is open or in doubt with the word of a person, see **States of the journal**. It always compares what is served with the plan or the kept state, checks the clock and the times of the functions, and names a package that is missing. With `--as-served` it accepts a live deploy that is other than planned: the kept state is made from what is served, and the journal says in words what is other. If the live deploy has a kept state, it also closes an entry of the other program; the line names both. Releases behind the accepted deploy count as taken back. It is also the way out when a kept state is lost or damaged. If it takes away an older damaged state, the times in it do not protect a function any more; it says which one.
+- `resolve` closes what is open or in doubt with the word of a person, see **States of the journal**. It always compares what is served with the plan or the kept state, checks the clock and the times of the functions, and names a package that is missing. With `--as-served` it accepts a live deploy that is other than planned: the kept state is made from what is served, and the journal says in words what is other. If the live deploy has a kept state, it also closes an entry of the other program; the line names both. Releases behind the accepted deploy count as taken back. It is also the way out when a kept state is lost or damaged, or a line of the journal (`--mend-journal`), and when a line has a time in the future (`--clock-is-right`); see **Kept states**. An option that was not needed is no reason to refuse, and it says so. If it takes away an older damaged state, the times in it do not protect a function any more; it says which one.
 - `adopt` writes the first kept state of a live deploy that neither program knows. It sends nothing.
 - `plan`, `draft`, `publish` and `rollback` take `--back-despite FUNCTION`, see **Functions**. `resolve` takes it, too, also for several functions: a name that was not needed is no reason to refuse, and it says so.
 - `watch` is one pass of the automatic path. It fetches the branch of the scope and first checks every release that touched the scope: its commit must still be in that branch, and its files must still be live. A live deploy without a kept state, functions that are not the approved ones, and every rule of the functions that refuses are an alarm. Then it compares the branch with the last published state and only shows the plan. With `--publish` it publishes. No job is installed by this repository.

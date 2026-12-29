@@ -227,6 +227,7 @@ class Known:
         self.entry = schema['properties']['functions']['properties']['approved']['additionalProperties']['items']
         self.entries, self.changes, self.despite = entries, changes, tuple(despite)  # the functions of --back-despite
         self.unplanned = None  # a deploy that a person takes as it is served
+        self.clock_is_right = False  # a person has said so, and Netlify too
         self.lines, self.kept, self.pending, self.wrong = {}, {}, {}, []
         for entry in entries:
             if entry.get('good') and (entry['action'] == 'publish' and entry['state'] == 'live' or entry['state'] == 'accepted'):
@@ -296,6 +297,7 @@ class Known:
     def set_aside(self, name):
         """Move a file that cannot be trusted out of the way, so that a person can still look at it. Returns its new place."""
         good, aside = self.names['good'], self.names['wrongStates']
+        place = self.free_name(name)
         (Path(self.host['state']) / aside).mkdir(mode=stat.S_IRWXU, exist_ok=True)
         try:
             source = self.directory(good)
@@ -306,9 +308,6 @@ class Known:
             try:
                 if name not in os.listdir(source):
                     return None
-                there, number = os.listdir(target), 1
-                while (place := self.names['wrongStateFile'].replace('{name}', name).replace('{number}', str(number))) in there:
-                    number += 1  # an older file with this name stays
                 step('move ' + name)
                 os.rename(name, place, src_dir_fd=source, dst_dir_fd=target)
                 sync(target)
@@ -318,6 +317,43 @@ class Known:
         finally:
             os.close(source)
         return f'{aside}/{place}'
+
+    def keep_aside(self, name, data):
+        """Write a copy into the same directory. Returns its place."""
+        aside, place = self.names['wrongStates'], self.free_name(name)
+        self.write(aside, place, data)
+        return f'{aside}/{place}'
+
+    def free_name(self, name):
+        """The first name in the directory for wrong states that no file has: an older file stays."""
+        there, number = self.listed_files(self.names['wrongStates']), 1
+        while (place := self.names['wrongStateFile'].replace('{name}', name).replace('{number}', str(number))) in there:
+            number += 1
+        return place
+
+    def listed_files(self, directory):
+        try:
+            place = self.directory(directory)
+        except FileNotFoundError:
+            return []
+        try:
+            return sorted(os.listdir(place))
+        finally:
+            os.close(place)
+
+    def unnamed(self):
+        """The states that no line of the journal names. One that is not finished is none."""
+        named = {*map(self.good_file, self.lines), *(self.pending_file(entry['fingerprint']) for entry in self.entries if entry.get('fingerprint'))}
+        return [name for name in self.listed_files(self.names['good'])
+                if name not in named and self.has_form(name) and not name.endswith(self.names['temporary'].replace('{name}', ''))]
+
+    def times(self, name):
+        """The functions of a state that have to stay until a time that is still to come, if it can still be read."""
+        try:
+            functions = self.decoded(self.read(self.names['good'], name))['functions']
+        except (FileNotFoundError, Refusal):
+            return {}
+        return {name: f['keepUntil'] for name, f in functions.items() if coming(f)}
 
     def good_file(self, deploy):
         return self.names['goodFile'].replace('{deploy}', deploy)
@@ -463,10 +499,27 @@ class Known:
         for _name, reason in self.unguarded(states, functions):
             raise Refusal(reason)
 
+    def latest(self):
+        """The time that the clock may not be before, in whole seconds: the two programs write their times differently.
+
+        If a person has confirmed the clock, only that line and those after it count.
+        """
+        times = []
+        for entry in reversed(self.entries):
+            if entry.get('time'):
+                times.append(moment(entry['time']))
+            if entry.get('clockIsRight'):
+                break
+        return (max(times) if times else now()).replace(microsecond=0)
+
     def check_clock(self):
-        """With a clock that went back, a time that is over would be still to come, or the reverse."""
-        last = self.entries and moment(self.entries[-1].get('time'))
-        require(not last or now() >= last, 'the clock is before the last line of the journal')
+        """With a clock that went back, a time that is over would be still to come, or the reverse.
+
+        And nobody would know whether a request can still have an effect.
+        """
+        last = self.latest()
+        require(self.clock_is_right or now() >= last, f'the clock is before the last line of the journal, {last.astimezone(datetime.timezone.utc):%Y-%m-%dT%H:%M:%SZ}; '
+                'correct the clock. If it is right now, look at the site, then use resolve --live DEPLOY --clock-is-right')
 
     def check_limits(self, functions):
         """Rule 7. Netlify drops a limit beyond these values without an error."""
