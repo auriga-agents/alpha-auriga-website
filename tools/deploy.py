@@ -69,6 +69,7 @@ SAFE_ROLLBACKS = frozenset({
     '6b31c957ef7f593c0e8043af',  # 2026-12-28-complete
     '6b321d580fabb2020f22013e',  # 2026-12-28-survey-preview
     '6b331e499bad754b34ee24dc',  # 2026-12-29-soft-edges
+    '6b33a488d09d960c7e5b92b2',  # 2026-12-29-survey-texts
 })
 # The releases of this tool from before it wrote a journal (merge of 2026-12-26 15:26). For every other deploy the
 # journal must say who made it. This list never grows.
