@@ -171,11 +171,11 @@
       "height": 384,
       "of": [
         {"question": "kind", "file": "survey-2027-kind.webp", "motif": "Two open rings of the same size and brightness, and a small point of light between them."},
-        {"question": "ai_can_be_conscious", "file": "survey-2027-ai-can-be-conscious.webp", "motif": "A plain closed box with a lid."},
+        {"question": "ai_can_be_conscious", "file": "survey-2027-ai-can-be-conscious.webp", "motif": "An empty thought bubble that belongs to nobody."},
         {"question": "certainty", "file": "survey-2027-certainty.webp", "motif": "A pocket compass seen from above: a round case with a needle in the middle, without any marks or letters."},
         {"question": "meaning", "file": "survey-2027-meaning.webp", "motif": "One cut crystal with many facets of the same size."},
         {"question": "knowable", "file": "survey-2027-knowable.webp", "motif": "An observatory at night whose dome is still closed."},
-        {"question": "evidence", "file": "survey-2027-evidence.webp", "motif": "Four blank puzzle pieces, one of which is not in its place yet."},
+        {"question": "evidence", "file": "survey-2027-evidence.webp", "motif": "Four blank puzzle pieces that lie apart at equal distances."},
         {"question": "wellbeing", "file": "survey-2027-wellbeing.webp", "motif": "A row of weights from small to large, without scales."},
         {"question": "ai_rights", "file": "survey-2027-ai-rights.webp", "motif": "A rolled document with a cord and a blank seal."},
         {"question": "who_decides", "file": "survey-2027-who-decides.webp", "motif": "A path that divides into two equal branches."},
