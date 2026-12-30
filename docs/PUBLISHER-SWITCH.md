@@ -117,7 +117,7 @@ It must print exactly the digest of the configuration (local; `npm ci` loads the
 (cd "$NEXT" && python3 -I tools/deploy.py plan --host "$HOST_FILE")
 ```
 
-Right: **both refuse** with `no kept state of deploy DEPLOY; look at the site, then use adopt --live DEPLOY`, and DEPLOY is the release of step 3. So the token works, the site is the right one, and nothing is known yet. `the sandbox may not read …` means that `sandbox.read` or `npmCache` in the host file names a part of the state, the packages or the clone: correct the host file. Any other text: stop. **Way back:** nothing changed.
+Right: **both refuse** with `no kept state of deploy DEPLOY; look at the site, then use sitepub adopt --live DEPLOY`, and DEPLOY is the release of step 3. So the token works, the site is the right one, and nothing is known yet. `the sandbox may not read …` means that `sandbox.read` or `npmCache` in the host file names a part of the state, the packages or the clone: correct the host file. Any other text: stop. **Way back:** nothing changed.
 
 ### 6. The new programs in one step (local)
 

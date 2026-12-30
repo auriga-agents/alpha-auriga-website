@@ -35,8 +35,8 @@ Look at the site first, always. No command here repeats a release by itself. "TO
 | `the site is in doubt since a … of TOOL` | an earlier run ended without a good result | its release is live and wrong: `rollback` of TOOL. The site is good: `resolve --live DEPLOY` of TOOL |
 | `the last … of TOOL has no result yet` | a run ended in the middle | as the line before. For `sitepub`, the next run that may publish reads it by itself |
 | `tools/deploy.py` ends with `Refused:` after `Deploy created:` | something was sent; `STOP` is set and the entry is open | wrong: `tools/deploy.py rollback --expect LIVE --to BEFORE --despite-stop`. Good: `tools/deploy.py resolve --live LIVE` |
-| `no kept state of deploy DEPLOY; … use adopt` | neither program knows this deploy: somebody made it at Netlify, or the program is new here | find out who made it. Good: `sitepub adopt --live DEPLOY`. Not good: decide at Netlify first |
-| `no kept state …; use resolve`, `the kept state … is damaged` | files of the state directory are lost or changed | find out why. Then `resolve --live DEPLOY --as-served`, with either program |
+| `no kept state of deploy DEPLOY; … use sitepub adopt` | neither program knows this deploy: somebody made it at Netlify, or the program is new here | find out who made it. Good: `sitepub adopt --live DEPLOY`. Not good: decide at Netlify first |
+| `no kept state …; … use sitepub resolve`, `the kept state … is damaged` | files of the state directory are lost or changed | find out why. Then `sitepub resolve --live DEPLOY`: it accepts only what the journal says. Only if it names a difference, and the site is good as it is: the same with `--as-served` |
 | `unexpected function`, `its package is not approved`, `its settings are not the approved ones`, `is not the one that was sent last`, `a function is missing`, `other files than its kept state` | the live site is not what we released, or the configuration has lost an entry that is live | compare with the configuration first. If nobody of us changed it, treat it as a break-in: `rollback`, and look at the account |
 | `no way back to DEPLOY: …` | the release would have no way back, or this `rollback` would break a rule | read the reason. Correct the release. `--back-despite FUNCTION` only if you accept that this function stops, or comes back unapproved or although it was taken away |
 | `is from before … and can have the answers of single people` | the deploy is older than the first one without these answers | nobody can lift this. Put another deploy live, at once if this one is live |
@@ -129,7 +129,7 @@ Both programs follow this section, and `TestStates` runs both through it on one 
 | `live` | the release is live, its complete list was compared, its functions have answered, and its state is kept; `sitepub` has also read the pages back | good |
 | `rolled-back` | `previous` is live again | the release of `deploy` does not count any more, also if it was open or in doubt |
 | `abandoned` | the request had no effect | nothing: whatever was true before is true again |
-| `failed` | only `tools/deploy.py`: the run ended before the first request that writes | nothing, as above. A rollback says that nothing was changed; it is a decision all the same |
+| `failed` | only `tools/deploy.py`: the run ended before the first request that writes | nothing, as above. A rollback says: "This rollback sent no restore request. The attempt is recorded and counts as a decision." |
 | `unclear` | another deploy is live than expected, or the right one with a wrong list, wrong pages or wrong answers, also after a rollback | in doubt |
 | `accepted` | a person looked at the site and named the live deploy (`resolve`, `adopt`); its state is kept | the release of this deploy is good, everything else open or in doubt of this program is closed; if the line has `also`, that of the other program too. Releases behind this deploy count as taken back |
 

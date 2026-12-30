@@ -340,7 +340,7 @@ func TestUnknownLiveDeploy(t *testing.T) {
 			w.expect(0, "Live: ", watchArgs...)
 		}
 		id := swap(w)
-		reason := "no kept state of deploy " + id + "; look at the site, then use adopt --live " + id
+		reason := "no kept state of deploy " + id + "; look at the site, then use sitepub adopt --live " + id
 		w.expect(1, reason, "check")
 		w.expect(3, reason, "watch", "--scope", "mip")
 		w.expect(3, reason, watchArgs...)
@@ -416,9 +416,9 @@ func TestAdopt(t *testing.T) {
 	own := w.netlify.live
 	w.approves("cleaner", w.changed("cleaner", func(e *function) { e.KeepUntil = future }))
 	for _, args := range [][]string{{"check"}, general} {
-		w.expect(1, "then use adopt --live "+own, args...)
+		w.expect(1, "then use sitepub adopt --live "+own, args...)
 	}
-	w.expect(3, "then use adopt --live "+own, "watch", "--scope", "mip")
+	w.expect(3, "then use sitepub adopt --live "+own, "watch", "--scope", "mip")
 	w.expect(1, "nothing is open or in doubt", "resolve", "--live", own)
 	w.expect(1, own+" is live, not "+first, "adopt", "--live", first)
 	w.expect(2, "Usage", "adopt")
@@ -779,7 +779,7 @@ func TestAdoptWithAWrongState(t *testing.T) {
 	d := *w.netlify.deploys[first]
 	w.netlify.deploys[other], w.netlify.live = &d, other
 	check(os.Truncate(w.state("good/"+first+".json"), 50))
-	w.expect(1, "is damaged; look at the site, then use resolve", "adopt", "--live", other)
+	w.expect(1, "is damaged; look at the site, then use sitepub resolve --live "+other, "adopt", "--live", other)
 	w.expect(0, "Accepted: "+other, "resolve", "--live", other)
 	w.sound("resolve")
 }
@@ -1184,7 +1184,7 @@ func TestOldProgram(t *testing.T) {
 	check(os.Remove(w.state(settings.State.Journal)))
 	check(os.RemoveAll(w.state("good")))
 	old(0, "Live: ", watchArgs...)
-	w.expect(1, "then use adopt --live "+w.netlify.live, "check")
+	w.expect(1, "then use sitepub adopt --live "+w.netlify.live, "check")
 	w.expect(0, "Accepted: ", "adopt", "--live", w.netlify.live)
 	w.sound("adopted")
 	w.expect(0, "are correct", "check")

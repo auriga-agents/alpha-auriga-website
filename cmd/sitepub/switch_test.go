@@ -134,7 +134,7 @@ sitepub() { one=$1; shift; "$DIRECTORY/sitepub" "$one" --config "$DIRECTORY/conf
 	shell(0, next, blocks("3")[0], "Nothing is open or in doubt. Last good release: "+live+" of sitepub")
 	shell(0, next, blocks("4")[0], "version provided.al2 "+entries["version"].Package+" is there", "chat provided.al2 "+entries["chat"].Package+" is there")
 	for _, command := range strings.Split(strings.TrimSpace(blocks("5")[0]), "\n") { // both refuse
-		shell(1, next, command, "no kept state of deploy "+live+"; look at the site, then use adopt --live "+live)
+		shell(1, next, command, "no kept state of deploy "+live+"; look at the site, then use sitepub adopt --live "+live)
 	}
 	shell(0, next, blocks("6")[0], "")
 	shell(0, programs, "sitepub 2>&1 | grep adopt", "adopt")

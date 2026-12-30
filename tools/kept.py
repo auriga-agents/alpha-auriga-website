@@ -825,15 +825,22 @@ class Known:
     def check_files(self, files, deploy):
         require(deploy == self.unplanned or deploy not in self.kept or files == self.kept[deploy]['files'], f'deploy {deploy} has other files than its kept state')
 
-    def sound(self):
-        """A state that cannot be trusted could hide a time that rule 4 needs."""
-        require(not self.wrong, f'{self.wrong and self.wrong[0][-1]}; look at the site, then use resolve of {self.names["pageTool"]}')
+    def sound(self, live):
+        """A state that cannot be trusted could hide a time that rule 4 needs. live is the deploy that is live now."""
+        require(not self.wrong, f'{self.wrong and self.wrong[0][-1]}; look at the site, then use {self.command("resolve", live)}')
+
+    def command(self, way, live):
+        """The way out if a kept state is lost or damaged: the command of cmd/sitepub, which names the same one.
+
+        It accepts only what the journal says, and it refuses a difference first. So a person hears of it before they accept it.
+        """
+        return f'{self.names["pageTool"]} {way} --live {live}'
 
     def check_live(self, deploy):
         """Without the state of the live deploy nobody knows whether a function is missing."""
-        self.sound()
-        way = f'resolve --live {deploy} --as-served if the site is good as it is' if deploy in self.lines else f'adopt --live {deploy} of {self.names["pageTool"]}'
-        require(deploy in self.kept, f'no kept state of deploy {deploy}; look at the site, then use {way}')
+        self.sound(deploy)
+        way = 'resolve' if deploy in self.lines else 'adopt'
+        require(deploy in self.kept, f'no kept state of deploy {deploy}; look at the site, then use {self.command(way, deploy)}')
 
     def check_release(self, files, functions):
         """The rules for a release, which sends the live functions again. The live deploy has the same ones, so it is a way back."""
@@ -841,9 +848,9 @@ class Known:
         self.check_routes(files, functions)
         self.check_functions(functions, None)
 
-    def check_way_back(self, deploy, running):
-        """The rules for a deploy that comes back, on its kept state. Rule 8 is a part of reading it. running has the live functions."""
-        self.sound()
+    def check_way_back(self, deploy, running, live):
+        """The rules for a deploy that comes back, on its kept state. Rule 8 is a part of reading it. running has the functions of live."""
+        self.sound(live)
         self.check_clock()
         require(deploy in self.kept, f'no kept state of deploy {deploy}, so there is no way back to it')
         functions = self.kept[deploy]['functions']
@@ -912,7 +919,7 @@ class Known:
         one of the deploy that was live at the last decision, the pending ones of releases without a result, all with a keepUntil that is still to come, and every package that one of
         them or the configuration names. If a state cannot be read, everything stays.
         """
-        self.sound()
+        self.sound(current)
         before = [entry.get('previous') for entry in self.changes if entry.get('deploy') == current and entry['action'] != 'rollback' and entry.get('previous')]
         # A release that was taken back does not count: otherwise some of them would push the way back of the live one out.
         gone, newest, counted = {entry['deploy'] for entry in self.changes if entry['action'] == 'publish' and entry['state'] == 'rolled-back'}, set(), 0

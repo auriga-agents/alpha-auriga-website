@@ -472,9 +472,9 @@ func (a *app) know() error {
 }
 
 // sound refuses if a state cannot be trusted: it could hide a time that rule 4 needs.
-func (a *app) sound() error {
+func (a *app) sound(current string) error {
 	if len(a.wrong) > 0 {
-		return concern{refuse("%v; look at the site, then use resolve", a.wrong[0].err)}
+		return concern{refuse("%v; look at the site, then use %s", a.wrong[0].err, a.command(actionResolve, current))}
 	}
 	return nil
 }
@@ -482,16 +482,16 @@ func (a *app) sound() error {
 // known returns what the live deploy serves, after a comparison with its kept state. Without the state nobody knows
 // whether a function is missing.
 func (a *app) known(current string) (inventory, error) {
-	if err := a.sound(); err != nil {
+	if err := a.sound(current); err != nil {
 		return inventory{}, err
 	}
 	one, found := a.netlify.kept[current]
 	if !found {
-		way := a.asServed(current) // tools/deploy.py takes only this longer form
+		way := actionResolve
 		if _, described := a.lines[current]; !described {
-			way = "adopt --live " + current
+			way = "adopt"
 		}
-		return inventory{}, concern{refuse("no kept state of deploy %s; look at the site, then use %s", current, way)}
+		return inventory{}, concern{refuse("no kept state of deploy %s; look at the site, then use %s", current, a.command(way, current))}
 	}
 	if _, err := a.packages(one.Functions); err != nil {
 		return inventory{}, concern{err}
@@ -820,6 +820,12 @@ func (a *app) withWay(err error, current string, asServed bool) error {
 	return err
 }
 
+// command is the way out if a kept state is lost or damaged, with the name of this program: tools/deploy.py names it, too. It accepts
+// only what the journal says, and it refuses a difference first. So a person hears of it before they can accept it with asServed.
+func (a *app) command(way, current string) string {
+	return a.config.State.PageTool + " " + way + " --live " + current
+}
+
 func (a *app) asServed(current string) string {
 	return "resolve --live " + current + " --as-served if the site is good as it is"
 }
@@ -907,9 +913,9 @@ func (a *app) adopt(named string) error {
 		return refuse("%s has a kept state", current)
 	}
 	if _, described := a.lines[current]; described {
-		return refuse("the kept state of %s is lost or damaged; look at the site, then use %s", current, a.asServed(current))
+		return refuse("the kept state of %s is lost or damaged; look at the site, then use %s", current, a.command(actionResolve, current))
 	}
-	if err := a.sound(); err != nil {
+	if err := a.sound(current); err != nil {
 		return err
 	}
 	one, _, err := a.accept(journal, current, false)

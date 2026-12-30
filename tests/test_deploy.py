@@ -86,6 +86,13 @@ class Computer:
         d.note(self.state, 'resolve', 'accepted', deploy=deploy, good=good, manifest=kept.manifest(known.kept[deploy]), settings=kept.settings_digest(functions))
 
 
+class Closed(io.StringIO):
+    """A stream that nobody reads any more."""
+
+    def write(self, _text):
+        raise BrokenPipeError
+
+
 class ReadOnlyAPI:
     def __init__(self):
         self.paths = LEGACY + MIP
@@ -1080,6 +1087,56 @@ class PlanTest(unittest.TestCase):
             return True
         except OSError:
             return False
+
+    def test_no_stream_keeps_the_result_of_a_rollback_out_of_the_journal(self):
+        """It ends before its request. The journal gets the result first, and the first error stays the one that everybody sees."""
+        gone = io.StringIO()
+        gone.close()
+        for name, stream in (('open', io.StringIO()), ('nobody reads it', Closed()), ('closed', gone)):
+            with self.subTest(name):
+                computer = Computer(self)
+                computer.state.mkdir(mode=0o700)
+                with redirect_stderr(stream), self.assertRaisesRegex(d.Refusal, 'the first error'), d.recorded(computer.state, 'rollback', deploy=NEW, previous=DEPLOY):
+                    raise d.Refusal('the first error')
+                self.assertEqual([entry['state'] for entry in d.journal(computer.state)], ['started', 'failed'])
+                self.assertIsNone(d.open_entry(d.journal(computer.state), d.SETTINGS['state']['overlayTool']))
+                if name == 'open':
+                    self.assertEqual(stream.getvalue().splitlines(), ['This rollback sent no restore request. The attempt is recorded and counts as a decision.', d.FROM_NOW_ON])
+
+    def test_a_result_that_cannot_be_recorded(self):
+        """The journal still shows an open rollback, and the program says so. The error of the storage has the first one as its cause."""
+        real = d.append
+
+        def full(state, line):
+            if line['state'] == 'failed':
+                raise OSError('no space')
+            real(state, line)
+        for name, stream in (('open', io.StringIO()), ('nobody reads it', Closed())):
+            with self.subTest(name):
+                computer = Computer(self)
+                computer.state.mkdir(mode=0o700)
+                with redirect_stderr(stream), patch.object(d, 'append', full), self.assertRaisesRegex(OSError, 'no space') as caught:
+                    with d.recorded(computer.state, 'rollback', deploy=NEW, previous=DEPLOY):
+                        raise d.Refusal('the first error')
+                self.assertEqual(str(caught.exception.__cause__), 'the first error')
+                self.assertEqual([entry['state'] for entry in d.journal(computer.state)], ['started'])
+                if name == 'open':
+                    self.assertEqual(stream.getvalue().splitlines(), ['This rollback sent no restore request, but its result could not be recorded: the journal may still show an open rollback. '
+                                                                      'The first error was: the first error'])
+
+    def test_a_line_of_the_journal_does_not_wait_for_a_stream(self):
+        """The last line has lost its end, or is only half there. A run that writes its result repairs that and says so, if anybody can hear it."""
+        for cut in (1, 9):
+            with self.subTest(cut):
+                computer = Computer(self)
+                computer.state.mkdir(mode=0o700)
+                d.note(computer.state, 'draft', 'started')
+                d.note(computer.state, 'draft', 'done')
+                journal = computer.state / d.SETTINGS['state']['journal']
+                journal.write_bytes(journal.read_bytes()[:-cut])
+                with redirect_stderr(Closed()):
+                    d.note(computer.state, 'draft', 'failed')
+                self.assertEqual([entry['state'] for entry in d.journal(computer.state)], ['started', *(['done'] if cut == 1 else []), 'failed'])
 
     def test_every_change_takes_the_lock_and_the_journal(self):
         computer = Computer(self)

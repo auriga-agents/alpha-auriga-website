@@ -1,7 +1,7 @@
 """One site, one complete Netlify digest manifest: plan, draft, publish, roll back."""
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 import datetime
 from email.utils import parsedate_to_datetime
 import fcntl
@@ -291,6 +291,12 @@ def sealed(line):
     return data + sum_of(data)
 
 
+def tell(text):
+    """Words for a person, if anybody can hear them. Only for places where a stream that is closed must not change what the program does."""
+    with suppress(OSError, ValueError):
+        print(text, file=sys.stderr, flush=True)
+
+
 def note(state, action, result, **fields):
     """Add one line to the journal of the site. The caller holds the site lock."""
     append(state, new_line(action, result, **fields))
@@ -304,11 +310,11 @@ def append(state, line):
             data = file.read()
         whole, end = data.rfind(b'\n') + 1, b''
         if WHOLE.match(data, whole):  # since this run has read it. Nothing takes it away, and the run can still write how it ends
-            print('The last line of the journal had lost its end, and gets it back', file=sys.stderr)
+            tell('The last line of the journal had lost its end, and gets it back')
             whole, end = len(data), b'\n'
         elif whole < len(data):  # it was never written: every step comes only after its line is on the disk
             os.ftruncate(handle, whole)
-            print(f'The journal ended in the middle of a line; these {len(data) - whole} bytes were never valid and are gone now', file=sys.stderr)
+            tell(f'The journal ended in the middle of a line; these {len(data) - whole} bytes were never valid and are gone now')
         try:
             kept.fill(handle, end + sealed(line) + b'\n')
         except OSError:  # for example a full disk: the line is there as a whole or not at all
@@ -365,12 +371,19 @@ def recorded(state, action, **fields):
     except NotAsKept as error:
         doubt_back(state, entry.fields, error)
         raise
-    except BaseException:
+    except BaseException as error:
         if action == 'draft' or not entry.sent:  # the live site is as it was
-            if action == 'rollback':  # its line is a decision all the same
-                print('The rollback ended before its first request, so nothing was changed', file=sys.stderr)
-                print(FROM_NOW_ON, file=sys.stderr)
-            entry.note('failed')
+            back = action == 'rollback'
+            try:  # the result comes first, and then the words
+                entry.note('failed')
+            except Exception as unwritten:
+                if back:
+                    tell('This rollback sent no restore request, but its result could not be recorded: the journal may still show an open rollback. '
+                         f'The first error was: {error if isinstance(error, Refusal) else type(error).__name__}')
+                raise unwritten from error
+            if back:
+                tell('This rollback sent no restore request. The attempt is recorded and counts as a decision.')
+                tell(FROM_NOW_ON)
         else:
             stop(state, f'{SETTINGS["state"]["overlayTool"]}: {action} without a clear result')
         raise
@@ -833,7 +846,7 @@ def read_again(host, data, live, closes):
     entries, _lines, lost = read_journal(data)
     require(not lost, damaged_lines(lost or [0]))
     known = knowledge(host, (), entries)
-    known.sound()
+    known.sound(live)
     require(live in known.kept, f'no kept state of deploy {live}')
     known.check_clock()
     for tool in (SETTINGS['state']['pageTool'], SETTINGS['state']['overlayTool']) if closes else ():  # otherwise the other one still has to
@@ -1802,7 +1815,7 @@ def take_back(api, args, host, live):
     require(live == args.expect, 'Another deploy is live; stop')
     known = knowledge(host, [args.back_despite] if args.back_despite else ())
     now = running(api, known, live)
-    known.check_way_back(args.to, now['functions'] if now else {})
+    known.check_way_back(args.to, now['functions'] if now else {}, live)
     served(api, args.to, known)
     api.back = args.to
     despite = {'despite': args.back_despite} if args.back_despite else {}

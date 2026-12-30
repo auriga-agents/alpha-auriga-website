@@ -348,34 +348,86 @@ func TestRollbackWithoutAnEffect(t *testing.T) {
 	})
 }
 
-// The kept state of the live deploy is lost. Every refusal names one command, and exactly this one leads out with either program.
+// namedCommand returns the one command in a refusal about a kept state, with the program that it names.
+func namedCommand(t *testing.T, out string) (tool string, args []string) {
+	t.Helper()
+	found := regexp.MustCompile(`(\S+) (resolve --live [0-9a-f]{24}(?: --[a-z-]+)*)`).FindAllStringSubmatch(out, -1)
+	if len(found) != 1 {
+		t.Fatalf("not one command, but %d in %s", len(found), out)
+	}
+	return found[0][1], strings.Fields(found[0][2])
+}
+
+// The kept state of the live deploy is lost or damaged, or an older one is damaged. Every refusal names exactly one command, with its
+// program and the live deploy. It accepts what the journal says, so it leads out, and it accepts nothing else: it has no option.
 func TestNamedCommandLeadsOut(t *testing.T) {
-	both(t, func(t *testing.T, tool string) {
-		for _, one := range [][]string{{pageTool, "check"}, {pageTool, "adopt", "--live", ""}, {pageTool, "watch", "--scope", "mip"}, append([]string{pageTool}, general...), {overlayTool, "plan", "--source", "live"}} {
+	for _, state := range []string{"lost", "damaged", "an older one is damaged"} {
+		for _, one := range [][]string{{pageTool, "check"}, {pageTool, "adopt", "--live", ""}, {pageTool, "watch", "--scope", "mip"}, {pageTool, "rollback"}, append([]string{pageTool}, general...),
+			{overlayTool, "plan", "--source", "live"}, {overlayTool, "rollback", "--expect", "", "--to", first}} {
+			if state == "lost" && slices.Contains(one, "rollback") { // it needs the state of the deploy that comes back, and not this one
+				continue
+			}
+			name := state + ", " + strings.Join(one, " ")
 			w := newRulesWorld(t)
-			o := w.asOverlay(strings.Join(one, " "))
-			live := w.releasedBy(o, overlayTool)
-			check(os.Remove(w.state("good/" + live + ".json")))
+			o := w.asOverlay(name)
+			older := w.releasedBy(o, overlayTool)
+			live := w.releasedBy(o, one[0])
+			file := map[bool]string{true: older, false: live}[state == "an older one is damaged"]
+			if state == "lost" {
+				check(os.Remove(w.state("good/" + file + ".json")))
+			} else {
+				check(os.Truncate(w.state("good/"+file+".json"), 60))
+			}
 			args := slices.Clone(one[1:])
-			if args[0] == "adopt" {
-				args[2] = live
+			if at := slices.Index(args, ""); at >= 0 {
+				args[at] = live
+			}
+			if state == "an older one is damaged" && args[0] == "adopt" { // the live deploy has a state
+				continue
 			}
 			code, out := o.start(one[0], args, false)
-			named := regexp.MustCompile(`resolve --live [0-9a-f]{24}(?: --[a-z-]+)*`).FindString(out)
-			if code == 0 || named == "" {
-				t.Fatalf("%v: %d, no command in %s", one, code, out)
+			tool, named := namedCommand(t, out)
+			if code == 0 || tool != pageTool || !slices.Equal(named, []string{"resolve", "--live", live}) {
+				t.Errorf("%s: %d, %s %v in %s", name, code, tool, named, out)
+				continue
 			}
-			o.expects(0, "ccepted", tool, strings.Fields(named)...)
-			w.sound(named)
+			o.expects(0, "ccepted", tool, named...)
+			w.sound(name)
 			w.expect(0, "Fingerprint", general...)
 		}
+	}
+}
+
+// The kept state is lost, and the site has a file that the journal does not know. The command that the refusals name says so first and
+// accepts nothing. Only the longer form, which it names then, takes the site as it is, with either program.
+func TestNamedCommandHidesNoDifference(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("lost, and other than the journal says")
+		live := w.releasedBy(o, overlayTool)
+		check(os.Remove(w.state("good/" + live + ".json")))
+		data := []byte("Not planned")
+		w.netlify.bytes[fileDigest(data)] = data
+		w.netlify.deploys[live].Files["/another.html"] = fileDigest(data)
+		journal := must(os.ReadFile(w.state(settings.State.Journal)))
+		for _, one := range [][]string{append([]string{pageTool}, general...), {overlayTool, "plan", "--source", "live"}} {
+			_, out := o.start(one[0], one[1:], false)
+			program, named := namedCommand(t, out)
+			o.expects(1, "is not the one that was released: other files or functions than the journal says", program, named...)
+			o.expects(1, "resolve --live "+live+" --as-served if the site is good as it is", program, named...)
+			if !bytes.Equal(journal, must(os.ReadFile(w.state(settings.State.Journal)))) || len(w.names("good")) != 1 {
+				t.Errorf("something is accepted: %+v, %v", w.lastState(), w.names("good"))
+			}
+		}
+		o.expects(0, "ccepted", tool, "resolve", "--live", live, "--as-served")
+		w.sound("accepted as it is served")
 	})
 }
 
-// A rollback of tools/deploy.py ends before its first request. The site is as it was, and the program says so. The line in the journal
+// A rollback of tools/deploy.py ends before its request to restore a deploy, and the program says so. The line in the journal
 // is a decision all the same. sitepub checks everything before it writes a line, so it only refuses, and nothing follows.
 func TestRollbackBeforeItsFirstRequest(t *testing.T) {
-	const words = "The rollback ended before its first request, so nothing was changed"
+	const words = "This rollback sent no restore request. The attempt is recorded and counts as a decision."
 	both(t, func(t *testing.T, tool string) {
 		w := newRulesWorld(t)
 		o := w.asOverlay("before the first request")
@@ -404,7 +456,7 @@ func TestRollbackBeforeItsFirstRequest(t *testing.T) {
 		}
 		o.expects(0, fromNowOn, tool, w.backBy(tool, before)...)
 	})
-	// Its request went out, and the answer is lost: then nobody says that nothing was changed.
+	// Its request went out, and the answer is lost: then nobody says that there was none.
 	w := newRulesWorld(t)
 	o := w.asOverlay("after the first request")
 	w.releasedBy(o, overlayTool)
@@ -545,7 +597,7 @@ func TestBaselineIsLost(t *testing.T) {
 				t.Helper()
 				live, sent := w.netlify.live, len(w.writes())
 				if damaged {
-					w.expect(3, "the kept state of deploy "+decided+" is damaged; look at the site, then use resolve", watchArgs...)
+					w.expect(3, "the kept state of deploy "+decided+" is damaged; look at the site, then use sitepub resolve --live "+live, watchArgs...)
 				} else {
 					w.expect(3, "the kept state of deploy "+decided+" is missing", watchArgs...)
 					if stop := w.stopFile(); !strings.Contains(stop, "resolve --live "+live+" --as-served") {

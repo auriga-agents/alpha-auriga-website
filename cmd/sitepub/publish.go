@@ -736,7 +736,7 @@ func (a *app) mayReturn(journal []record, release record, current string) (runni
 	if err := a.know(); err != nil {
 		return nil, false, err
 	}
-	if err := a.sound(); err != nil {
+	if err := a.sound(current); err != nil {
 		return nil, false, err
 	}
 	now := time.Now()
