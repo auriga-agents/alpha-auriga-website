@@ -27,19 +27,22 @@ type change struct {
 }
 
 type plan struct {
-	Site     string            `json:"site"`
-	Commit   string            `json:"commit"`
-	Shell    string            `json:"shell"`
-	Scope    string            `json:"scope,omitempty"`
-	Pages    []string          `json:"pages,omitempty"`
-	Previous string            `json:"previous"` // live deploy that the plan was made from
-	Changes  []change          `json:"changes"`
-	Sources  map[string]string `json:"sources"` // digest of the source of each page
-	Tree     string            `json:"tree,omitempty"`
-	Want     inventory         `json:"-"`
-	Print    string            `json:"fingerprint"`
+	Site      string            `json:"site"`
+	Commit    string            `json:"commit"`
+	Shell     string            `json:"shell"`
+	Scope     string            `json:"scope,omitempty"`
+	Pages     []string          `json:"pages,omitempty"`
+	Previous  string            `json:"previous"` // live deploy that the plan was made from
+	Changes   []change          `json:"changes"`
+	Functions []entryChange     `json:"functions,omitempty"` // only in a function release
+	Sources   map[string]string `json:"sources"`             // digest of the source of each page
+	Tree      string            `json:"tree,omitempty"`
+	Despite   string            `json:"despite,omitempty"` // the function that --back-despite names
+	Want      inventory         `json:"-"`
+	Print     string            `json:"fingerprint"`
 
 	brought  []string          // shared files that no released page has, with the page that brings them
+	unproven []string          // pages that are live, and nobody knows whether from the source on record
 	files    map[string][]byte // new bytes by site path
 	packages map[string][]byte
 }
@@ -56,7 +59,7 @@ func (p *plan) counts() (added, replaced, unchanged int) {
 }
 
 func (p *plan) fingerprint() string {
-	return digestOf([]any{p.Site, p.Commit, p.Shell, p.Scope, p.Pages, p.Previous, p.Sources, p.Want})
+	return digestOf([]any{p.Site, p.Commit, p.Shell, p.Scope, p.Pages, p.Previous, p.Sources, p.Want, p.Functions, p.Despite})
 }
 
 // A planner collects the selected sources and the resulting files.
@@ -72,6 +75,7 @@ type planner struct {
 	landings map[*scope]bool   // the landing page is selected
 	bindings map[string]string // page of a scope: its digest, or ""
 	brought  []string          // shared files that only a selected page has
+	unproven []string
 }
 
 // pushed returns the full ID of a commit that all these branches have.
@@ -91,6 +95,26 @@ func (a *app) pushed(repo repository, commit string, branches []string) (id stri
 	return id, nil
 }
 
+// base reads what every plan starts from: the live deploy with its kept state and the journal, when both are certain.
+func (a *app) base() (previous string, live inventory, journal []record, err error) {
+	if err = a.know(); err != nil {
+		return
+	}
+	if previous, err = a.netlify.published(); err != nil {
+		return
+	}
+	if journal, err = a.journal(); err != nil {
+		return
+	}
+	if err = a.clear(journal, previous); err != nil {
+		return
+	}
+	if live, err = a.known(previous); err == nil {
+		a.nameUnknown(journal, previous)
+	}
+	return
+}
+
 func (a *app) plan(s selection) (*plan, error) {
 	repo := a.repository()
 	commit, err := a.pushed(repo, s.commit, a.config.branches(s))
@@ -101,24 +125,13 @@ func (a *app) plan(s selection) (*plan, error) {
 	if err != nil {
 		return nil, err
 	}
-	previous, err := a.netlify.published()
+	previous, live, journal, err := a.base()
 	if err != nil {
-		return nil, err
-	}
-	live, err := a.netlify.inventory(previous)
-	if err != nil {
-		return nil, err
-	}
-	journal, err := a.journal()
-	if err != nil {
-		return nil, err
-	}
-	if err := a.clear(journal, previous); err != nil {
 		return nil, err
 	}
 	p := &planner{config: a.config, repo: repo, journal: journal, live: live, commit: commit, files: map[string][]byte{},
 		sources: map[string]string{}, landings: map[*scope]bool{}, bindings: map[string]string{}}
-	result := &plan{Site: a.config.Site.ID, Commit: commit, Shell: shell, Scope: s.scope, Pages: s.pages, Previous: previous}
+	result := &plan{Site: a.config.Site.ID, Commit: commit, Shell: shell, Scope: s.scope, Pages: s.pages, Previous: previous, Despite: a.excused()}
 	scope := a.config.Scopes[s.scope]
 	switch {
 	case scope != nil && len(s.pages) == 0:
@@ -140,8 +153,8 @@ func (a *app) plan(s selection) (*plan, error) {
 	if err := p.build(shell); err != nil {
 		return nil, err
 	}
-	result.files, result.Sources, result.brought = p.files, p.sources, p.brought
-	result.Want = inventory{maps.Clone(live.Files), live.Functions, live.Config}
+	result.files, result.Sources, result.brought, result.unproven = p.files, p.sources, p.brought, p.unproven
+	result.Want = inventory{maps.Clone(live.Files), live.Functions, live.Entries}
 	for name, data := range p.files {
 		digest := fileDigest(data)
 		if old := live.Files[name]; old != digest {
@@ -153,8 +166,11 @@ func (a *app) plan(s selection) (*plan, error) {
 	if err := p.check(result, scope); err != nil {
 		return nil, err
 	}
-	if result.packages, err = a.config.approvedPackages(live.Functions); err != nil {
-		return nil, err
+	if err := a.checkFunctionRules(result, journal); err != nil {
+		return nil, concern{err}
+	}
+	if result.packages, err = a.packages(live.Entries); err != nil {
+		return nil, concern{err}
 	}
 	result.Print = result.fingerprint()
 	return result, nil
@@ -461,7 +477,7 @@ func (p *planner) selectScope(s *scope) error {
 			}
 			figures[name] = s.isFigure(name, path.Dir(owner))
 			if output := s.output(s.stem(owner)); p.live.Files[output] != "" && p.live.Files[s.Prefix+rel] == "" {
-				return refuse("the published report %s would get a new file: %s", output, name)
+				return contradicts("the published report %s would get a new file: %s", output, name)
 			}
 		}
 		if path.Ext(name) != "."+formatQMD {
@@ -472,14 +488,14 @@ func (p *planner) selectScope(s *scope) error {
 		rel, below := strings.CutPrefix(output, s.Prefix)
 		source := pages[path.Dir(s.Source+rel)]
 		if below && tree[s.Source+rel] == "" && (source == "" || output != s.output(s.stem(source))) {
-			return refuse("the source of the published file %s is gone", output)
+			return contradicts("the source of the published file %s is gone", output)
 		}
 	}
 	data, err := p.repo.blobs(finished)
 	if err != nil {
 		return err
 	}
-	known := publishedSources(p.journal, p.config.State.PageTool)
+	known, unproven := publishedSources(p.journal, p.config.State.PageTool)
 	added := false
 	for _, name := range names {
 		stem, output := s.stem(name), s.Prefix+strings.TrimPrefix(name, s.Source)
@@ -499,8 +515,11 @@ func (p *planner) selectScope(s *scope) error {
 		}
 		content := data[name]
 		if path.Ext(name) == "."+formatQMD {
+			if digest := unproven[output]; digest != "" { // with the word of a person, this release puts it on record again
+				p.unproven, p.sources[output], known[output] = append(p.unproven, output), digest, digest
+			}
 			if known[output] != s.sourceDigest(name, tree) {
-				return refuse("the published report %s has another source than the one on record", output)
+				return contradicts("the published report %s has another source than the one on record", output)
 			}
 			if content, err = p.repo.blob(tree[name]); err != nil {
 				return err
@@ -508,7 +527,7 @@ func (p *planner) selectScope(s *scope) error {
 		} else if content, err = p.withoutOmitted(s, name, content); err != nil {
 			return err
 		} else if fileDigest(content) != old {
-			return refuse("the published file %s has another source than the live one", output)
+			return contradicts("the published file %s has another source than the live one", output)
 		}
 		if stem != "" {
 			if _, err := p.read(s, name, content); err != nil {
@@ -729,7 +748,7 @@ func (p *planner) check(result *plan, selected *scope) error {
 			return refuse("%s has %d bytes, limit %d", name, len(data), s.rules.PageLimit)
 		}
 		rendered := slices.ContainsFunc(p.pages, func(x *page) bool { return x.output == name })
-		if err := p.config.checkLinks(string(data), name, want.Files, s != nil || rendered); err != nil {
+		if err := p.config.checkLinks(string(data), name, want, s != nil || rendered); err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
 	}
@@ -752,7 +771,7 @@ func (p *planner) check(result *plan, selected *scope) error {
 // guard compares the wanted deploy with the live one: nothing disappears, the functions stay, and only allowed
 // paths change.
 func guard(live, want inventory, permitted func(change) bool) error {
-	if !maps.Equal(live.Functions, want.Functions) {
+	if !maps.Equal(live.Functions, want.Functions) || digestOf(live.Entries) != digestOf(want.Entries) {
 		return refuse("the functions of the site would change")
 	}
 	for name, old := range live.Files {
@@ -775,9 +794,10 @@ func guard(live, want inventory, permitted func(change) bool) error {
 	return nil
 }
 
-// checkLinks wants a file on the site for every local address of a page and no load from a foreign host. exact is false
-// for a finished page outside the scopes, which a person has reviewed.
-func (c *config) checkLinks(html, name string, files map[string]string, exact bool) error {
+// checkLinks wants a file on the site for every local address of a page and no load from a foreign host. A link, but
+// nothing that the page loads, may also lead to the route of a function. exact is false for a finished page outside the
+// scopes, which a person has reviewed.
+func (c *config) checkLinks(html, name string, all inventory, exact bool) error {
 	tokens, err := tokenize(html, exact)
 	if err != nil {
 		return err
@@ -800,7 +820,7 @@ func (c *config) checkLinks(html, name string, files map[string]string, exact bo
 		if t.path == "" {
 			continue
 		}
-		if files[c.served(t.path)] == "" {
+		if all.Files[c.served(t.path)] == "" && (r.load || !all.hasRoute(t.path)) {
 			return refuse("%q is neither live nor selected", r.url)
 		}
 	}

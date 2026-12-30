@@ -21,6 +21,25 @@ func (r refusal) Error() string { return r.reason }
 
 func refuse(format string, args ...any) error { return refusal{fmt.Sprintf(format, args...)} }
 
+// An unapproved error is the refusal of a deploy that is ready and has other functions, or other settings of them, than
+// the approved ones. The reading ends at the first difference. An answer that cannot be read is a plain refusal.
+type unapproved struct {
+	refusal
+	function string // whose package or settings are the reason, or empty
+}
+
+func disapprove(function, format string, args ...any) error {
+	return unapproved{refusal{fmt.Sprintf(format, args...)}, function}
+}
+
+// A contradiction says that the branch has something else than a published report. A scope never changes one, so only a person
+// can go on.
+type contradiction struct{ refusal }
+
+func contradicts(format string, args ...any) error {
+	return contradiction{refusal{fmt.Sprintf(format, args...)}}
+}
+
 // An alarm means: this run already sent something, and a person has to look at it.
 type alarm struct{ reason string }
 
@@ -72,20 +91,42 @@ type config struct {
 		IndexFile                 string
 		RequiredFiles             []string
 		ForbiddenPaths            pattern
+		OldestDeploy              time.Time
 	}
 	Service struct {
 		API, Agent, PublicAddress, DraftAddress string
 	}
 	Functions struct {
-		Names   []string
-		Runtime string
 		Memory  int
-		Fields  []string
 		Package string
+		Kinds   map[string]struct { // by runtime
+			Form  string
+			Files []string
+		}
+		Names  pattern
+		Closed struct { // the address of a function with a schedule
+			Address string
+			Status  int
+		}
+		Hiding struct { // the files that a route would hide
+			Endings   []string
+			Directory string
+		}
+		Limits struct {
+			Rules, Window int
+			AggregateBy   []string
+		}
+		Approved map[string][]function // the first entry of a function is the wanted one, the others may be live
+		Removed  map[string][]string   // packages that the next function release takes away
 	}
 	Repository struct{ Remote, Branch, ShellCommit string }
-	State      struct{ Lock, Journal, Stop, PageTool, OverlayTool string }
-	Languages  []language
+	State      struct {
+		Lock, Journal, Stop, PageTool, OverlayTool       string
+		Good, GoodFile, PendingFile, Packages, Temporary string
+		WrongStates, WrongStateFile                      string
+		GoodStates                                       int
+	}
+	Languages []language
 	// Links between the languages
 	LanguageMenu   struct{ HomeMark, Link, Replacement string }
 	Sources        []source
@@ -127,8 +168,9 @@ type config struct {
 		DeployWait, DeployPause         duration
 		ReadBackWait, ReadBackPause     duration
 		UnclearWait                     duration
+		ClockDifference                 duration
 	}
-	Limits struct{ File, ListPage, Path, Message int }
+	Limits struct{ File, Journal, JournalShare, ListPage, Path, Message int }
 
 	host hostConfig
 	dir  string // of the committed file
@@ -271,6 +313,24 @@ func loadConfig(file, hostFile string) (config, error) {
 	if err := c.host.check(hostFile); err != nil {
 		return c, err
 	}
+	if c.Limits.Journal <= c.Limits.File || c.Limits.JournalShare >= percent {
+		return c, refuse("limits.journal must be larger than limits.file, and limits.journalShare less than %d", percent)
+	}
+	if err := c.checkFunctions(); err != nil {
+		return c, err
+	}
+	// Tidying up takes files away, so it may never meet the approved packages of a person.
+	own, err := realPath(filepath.Join(c.host.State, c.State.Packages))
+	if err != nil {
+		return c, err
+	}
+	approved, err := realPath(c.host.Packages)
+	if err != nil {
+		return c, err
+	}
+	if within(own, approved) || within(approved, own) {
+		return c, refuse("the approved packages need a directory of their own, not the one of the program in the state directory")
+	}
 	c.dir = dir
 	for name, s := range c.Scopes {
 		s.name, s.rules, s.look = name, c.Rules[s.Rules], c.Styles[s.Style]
@@ -325,6 +385,11 @@ func (h *hostConfig) check(hostFile string) error {
 			}
 			if slices.ContainsFunc(append(list, private...), func(p string) bool { return within(dir, p) }) {
 				return refuse("the sandbox may not read %s: private files are below it", dir)
+			}
+			for _, p := range []string{private[0], private[1], list[0]} { // state, packages, repository
+				if within(p, dir) {
+					return refuse("the sandbox may not read %s: it is a part of %s", dir, p)
+				}
 			}
 		}
 	}

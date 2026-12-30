@@ -18,7 +18,8 @@
       "/results.html",
       "/de/results.html"
     ],
-    "forbiddenPaths": "(?:^|/)(?:_redirects|_headers|netlify\\.toml)$"
+    "forbiddenPaths": "(?i)(?:^|/)(?:_redirects|_headers|netlify\\.toml)$",
+    "oldestDeploy": "2026-12-23T22:08:00Z"
   },
   "service": {
     "api": "https://api.netlify.com/api/v1",
@@ -27,32 +28,138 @@
     "draftAddress": "https://{deploy}--alpha-auriga.netlify.app"
   },
   "functions": {
-    "names": [
-      "chat",
-      "submit_post",
-      "submit_survey",
-      "version"
-    ],
-    "runtime": "provided.al2",
     "memory": 1024,
-    "fields": [
-      "n",
-      "d",
-      "dn",
-      "g",
-      "bd",
-      "id",
-      "a",
-      "c",
-      "m",
-      "obl",
-      "oblv",
-      "oid",
-      "r",
-      "rg",
-      "s"
-    ],
-    "package": "{name}.zip"
+    "package": "{package}.zip",
+    "names": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+    "kinds": {
+      "nodejs24.x": {
+        "form": "packed",
+        "files": [
+          "___netlify-bootstrap.mjs",
+          "___netlify-entry-point.mjs",
+          "___netlify-metadata.json",
+          "___netlify-telemetry.mjs",
+          "package.json",
+          "src/{name}/{name}.mjs"
+        ]
+      },
+      "provided.al2": {
+        "form": "binary",
+        "files": [
+          "bootstrap"
+        ]
+      }
+    },
+    "closed": {
+      "address": "/.netlify/functions/{name}",
+      "status": 403
+    },
+    "hiding": {
+      "endings": [
+        "",
+        ".html",
+        ".htm",
+        "/index.html",
+        "/index.htm"
+      ],
+      "directory": "/index"
+    },
+    "limits": {
+      "rules": 2,
+      "window": 180,
+      "aggregateBy": [
+        "ip",
+        "domain"
+      ]
+    },
+    "approved": {
+      "chat": [
+        {
+          "package": "75c053b9bfab71acde6f96cbd3062231e2ada52b2b6f78946a8f3f2bb4d32b67",
+          "runtime": "provided.al2",
+          "invocationMode": "",
+          "bootstrapVersion": "",
+          "apiVersion": 0,
+          "priority": 0,
+          "routes": [],
+          "limit": [],
+          "schedule": "",
+          "keepUntil": "",
+          "probe": []
+        }
+      ],
+      "submit_post": [
+        {
+          "package": "7e973cae89bce50c63e1c794b4c823d95f3db822b72ea0038d78e822e64d7653",
+          "runtime": "provided.al2",
+          "invocationMode": "",
+          "bootstrapVersion": "",
+          "apiVersion": 0,
+          "priority": 0,
+          "routes": [],
+          "limit": [],
+          "schedule": "",
+          "keepUntil": "",
+          "probe": []
+        }
+      ],
+      "submit_survey": [
+        {
+          "package": "4525e8b7ee2cf9cf9c5502c369ab0fa284ad9e67aea0f30e0ed22a5e8c6b0591",
+          "runtime": "provided.al2",
+          "invocationMode": "",
+          "bootstrapVersion": "",
+          "apiVersion": 0,
+          "priority": 0,
+          "routes": [],
+          "limit": [],
+          "schedule": "",
+          "keepUntil": "",
+          "probe": []
+        }
+      ],
+      "version": [
+        {
+          "package": "4328844e84b9bc3f5081d60c7b538065489b0df3239aa11fede4c6a9c567ca1b",
+          "runtime": "nodejs24.x",
+          "invocationMode": "stream",
+          "bootstrapVersion": "2.33.0",
+          "apiVersion": 2,
+          "priority": 10,
+          "routes": [],
+          "limit": [],
+          "schedule": "",
+          "keepUntil": "",
+          "probe": [
+            {
+              "address": "/.netlify/functions/version",
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "cache-control": "no-cache"
+              },
+              "bodies": [
+                "{\"version\":\"v4.1.0\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "package": "a432303b434aa7dc2a6563b27324ead1ce15e79f40e4a8b827d40d961bf0912b",
+          "runtime": "provided.al2",
+          "invocationMode": "",
+          "bootstrapVersion": "",
+          "apiVersion": 0,
+          "priority": 0,
+          "routes": [],
+          "limit": [],
+          "schedule": "",
+          "keepUntil": "",
+          "probe": []
+        }
+      ]
+    },
+    "removed": {}
   },
   "repository": {
     "remote": "origin",
@@ -63,6 +170,14 @@
     "lock": "site.lock",
     "journal": "journal.jsonl",
     "stop": "STOP",
+    "good": "good",
+    "goodFile": "{deploy}.{digest}.json",
+    "pendingFile": "{fingerprint}.pending",
+    "packages": "packages",
+    "temporary": "{name}.new",
+    "wrongStates": "set-aside",
+    "wrongStateFile": "{name}.{number}",
+    "goodStates": 5,
     "pageTool": "sitepub",
     "overlayTool": "tools/deploy.py"
   },
@@ -692,10 +807,13 @@
     "deployPause": "5s",
     "readBackWait": "2m",
     "readBackPause": "5s",
-    "unclearWait": "30m"
+    "unclearWait": "30m",
+    "clockDifference": "2m"
   },
   "limits": {
     "file": 33554432,
+    "journal": 67108864,
+    "journalShare": 80,
     "listPage": 100,
     "path": 400,
     "message": 800

@@ -9,10 +9,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
-	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -23,6 +22,7 @@ var (
 	deployRule = regexp.MustCompile(`^[a-f0-9]{24}$`)
 	sha1Rule   = regexp.MustCompile(`^[a-f0-9]{40}$`)
 	sha256Rule = regexp.MustCompile(`^[a-f0-9]{64}$`)
+	tokenRule  = regexp.MustCompile(`^[!-~]+$`) // what a header can have
 )
 
 // Netlify names static files by SHA-1 and function packages by SHA-256.
@@ -44,6 +44,11 @@ type netlify struct {
 	token  string
 	client *http.Client
 	write  bool // false: only GET
+
+	date, asked time.Time // what the last answer says about the time, and when it came
+
+	kept    map[string]kept       // the states of good releases by deploy
+	leaving map[string][]function // entries that may be live and are not approved any more
 }
 
 // webClient follows no redirects and uses no proxy.
@@ -76,10 +81,10 @@ func connect(c config, write bool) (*netlify, error) {
 	if errors.As(err, &known) {
 		return nil, err
 	}
-	if err != nil || strings.TrimSpace(token) == "" {
+	if err != nil || !tokenRule.MatchString(token) {
 		return nil, refuse("cannot read the token")
 	}
-	return &netlify{c, token, webClient(c.Times.Request.Duration), write}, nil
+	return &netlify{config: c, token: token, client: webClient(c.Times.Request.Duration), write: write}, nil
 }
 
 // request sends one request, once. Errors name the operation, never the token or the answer.
@@ -105,6 +110,8 @@ func (n *netlify) request(method, path string, body []byte, kind string, answer 
 		return refuse("no answer from Netlify: %s", operation)
 	}
 	defer res.Body.Close()
+	n.asked = time.Now()
+	n.date, _ = http.ParseTime(res.Header.Get("Date"))
 	data, err := io.ReadAll(io.LimitReader(res.Body, int64(n.config.Limits.File)+1))
 	if res.StatusCode/100 != 2 {
 		return refuse("Netlify answered HTTP %d: %s", res.StatusCode, operation)
@@ -149,30 +156,50 @@ func (n *netlify) published() (string, error) {
 }
 
 type deploy struct {
-	ID        string                       `json:"id"`
-	Site      string                       `json:"site_id"`
-	State     string                       `json:"state"`
-	Context   string                       `json:"context"`
-	Published *string                      `json:"published_at"`
-	Region    string                       `json:"functions_region"`
-	Overrides json.RawMessage              `json:"functions_region_overrides"`
-	Schedules json.RawMessage              `json:"function_schedules"`
-	Edge      bool                         `json:"edge_functions_present"`
-	Config    json.RawMessage              `json:"functions_config"`
-	Functions []map[string]json.RawMessage `json:"available_functions"`
+	ID        string                        `json:"id"`
+	Site      string                        `json:"site_id"`
+	State     string                        `json:"state"`
+	Context   string                        `json:"context"`
+	Published *string                       `json:"published_at"`
+	Created   time.Time                     `json:"created_at"`
+	Region    string                        `json:"functions_region"`
+	Overrides json.RawMessage               `json:"functions_region_overrides"`
+	Schedules []struct{ Name, Cron string } `json:"function_schedules"`
+	Edge      bool                          `json:"edge_functions_present"`
+	Config    json.RawMessage               `json:"functions_config"`
+	Functions []map[string]json.RawMessage  `json:"available_functions"`
 	// Only in the answer to a new deploy
 	Required          []string `json:"required"`
 	RequiredFunctions []string `json:"required_functions"`
 }
 
-// An inventory is everything that a deploy serves.
-type inventory struct {
-	Files     map[string]string         `json:"files"`
-	Functions map[string]string         `json:"functions"`
-	Config    map[string]map[string]any `json:"functions_config"`
+// recent refuses a deploy from before site.oldestDeploy: it can have the answers of single people. No option lifts this.
+func (c *config) recent(d deploy) error {
+	if d.Created.Before(c.Site.OldestDeploy) { // also without a time
+		return concern{refuse("deploy %s is from before %s and can have the answers of single people; put another deploy live", d.ID, c.Site.OldestDeploy.Format(time.RFC3339))}
+	}
+	return nil
 }
 
+// An inventory is everything that a deploy serves.
+type inventory struct {
+	Files     map[string]string   `json:"files"`
+	Functions map[string]string   `json:"functions"` // digests of the packages
+	Entries   map[string]function `json:"entries"`   // the approved entry of each function, with its settings
+}
+
+// digest covers files and packages and not the settings of the functions, as every line of the journal has it.
 func (i inventory) digest() string { return digestOf([]any{i.Files, i.Functions}) }
+
+// hasRoute says whether a function answers at this address.
+func (i inventory) hasRoute(address string) bool {
+	for _, f := range i.Entries {
+		if slices.Contains(f.Routes, address) {
+			return true
+		}
+	}
+	return false
+}
 
 func empty(raw json.RawMessage) bool {
 	s := string(raw)
@@ -181,44 +208,68 @@ func empty(raw json.RawMessage) bool {
 
 // inventory reads all files and functions of a finished deploy and refuses settings that this program does not know.
 func (n *netlify) inventory(id string) (inventory, error) {
-	result := inventory{map[string]string{}, map[string]string{}, map[string]map[string]any{}}
+	result := inventory{map[string]string{}, map[string]string{}, map[string]function{}}
 	site, known := n.config.Site, n.config.Functions
 	var info deploy
 	if err := n.get("/deploys/"+id, &info); err != nil {
 		return result, err
 	}
-	if info.ID != id || info.Site != n.config.Site.ID || info.State != "ready" || info.Region != site.DeployRegion || info.Edge ||
-		!empty(info.Overrides) || !empty(info.Schedules) || !empty(info.Config) {
-		return result, refuse("unsupported settings in deploy %s", id)
+	if info.ID != id || info.Site != n.config.Site.ID {
+		return result, refuse("the answer to deploy %s shows another one", id)
+	}
+	if info.State != "ready" {
+		return result, refuse("deploy %s is not ready: state %q", id, info.State)
+	}
+	if err := n.config.recent(info); err != nil {
+		return result, err
+	}
+	if info.Region != site.DeployRegion || info.Edge || !empty(info.Overrides) || !empty(info.Config) {
+		return result, disapprove("", "unsupported settings in deploy %s", id)
+	}
+	last, kept := n.kept[id]
+	crons := map[string]any{}
+	for _, s := range info.Schedules {
+		if _, twice := crons[s.Name]; twice {
+			return result, disapprove("", "function %q has two schedules", s.Name)
+		}
+		crons[s.Name] = s.Cron
 	}
 	for _, fn := range info.Functions {
-		field := func(key string) (value string) { json.Unmarshal(fn[key], &value); return }
-		name := field("n")
-		for key := range fn {
-			if !slices.Contains(known.Fields, key) {
-				return result, refuse("unknown setting %q of function %q; review required", key, name)
+		name, memory, region := "", known.Memory, site.Region
+		for key, value := range map[string]any{"n": &name, "m": &memory, "rg": &region} {
+			if !empty(fn[key]) && json.Unmarshal(fn[key], value) != nil {
+				return result, refuse("a function of deploy %s: unreadable answer", id)
 			}
 		}
-		memory := known.Memory
-		if !empty(fn["m"]) && json.Unmarshal(fn["m"], &memory) != nil || memory != known.Memory ||
-			!empty(fn["rg"]) && field("rg") != site.Region {
-			return result, refuse("function %q has its own region or memory; review required", name)
+		if memory != known.Memory || region != site.Region {
+			return result, disapprove("", "function %q has its own region or memory; review required", name)
 		}
-		if _, twice := result.Functions[name]; twice || !slices.Contains(known.Names, name) ||
-			field("r") != known.Runtime || !sha256Rule.MatchString(field("d")) {
-			return result, refuse("unexpected function %q", name)
-		}
-		result.Functions[name] = field("d")
-		result.Config[name] = map[string]any{}
-		for key, short := range map[string]string{"display_name": "dn", "generator": "g", "build_data": "bd"} {
-			var value any
-			if json.Unmarshal(fn[short], &value) == nil && value != nil {
-				result.Config[name][key] = value
+		entries := append(slices.Clone(known.Approved[name]), n.leaving[name]...)
+		if _, twice := result.Functions[name]; twice || len(entries) == 0 {
+			if f := last.Functions[name]; kept && !twice && n.config.isRemoved(name, f) {
+				return result, disapprove(name, "function %q stands in removed, but its keepUntil is not over", name)
 			}
+			return result, disapprove(name, "unexpected function %q", name)
 		}
+		entry, err := matching(name, entries, fn, crons[name])
+		if err != nil {
+			return result, err
+		}
+		if kept { // rule 8, and the state also knows keepUntil and probe
+			sent, there := last.Functions[name]
+			if !there || !sent.same(entry) {
+				return result, disapprove("", "function %q is not the one that was sent last; review required", name)
+			}
+			entry = sent
+		}
+		delete(crons, name)
+		result.Functions[name], result.Entries[name] = entry.Package, entry
 	}
-	if len(result.Functions) != len(known.Names) {
-		return result, refuse("a function is missing in deploy %s", id)
+	if kept && len(result.Functions) != len(last.Functions) { // a new deploy is compared with its plan
+		return result, disapprove("", "a function is missing in deploy %s", id)
+	}
+	if len(crons) > 0 {
+		return result, disapprove("", "deploy %s has a schedule without a function", id)
 	}
 	for page := 1; ; page++ {
 		var batch []struct {
@@ -245,14 +296,21 @@ func (n *netlify) inventory(id string) (inventory, error) {
 			return result, refuse("incomplete inventory of deploy %s: no %s", id, core)
 		}
 	}
+	if kept && !maps.Equal(result.Files, last.Files) {
+		return result, disapprove("", "deploy %s has other files than its kept state", id)
+	}
 	return result, nil
 }
 
 // create starts a deploy with a complete list of files. A production deploy goes live after the last upload.
 func (n *netlify) create(want inventory, draft bool, previous string) (deploy, error) {
+	settings := map[string]any{}
+	for name, f := range want.Entries {
+		settings[name] = f.sent()
+	}
 	body, err := json.Marshal(map[string]any{
 		"draft": draft, "async": false, "files": want.Files, "functions": want.Functions,
-		"functions_config": want.Config, "function_schedules": []any{},
+		"functions_config": settings, "function_schedules": schedules(want.Entries),
 	})
 	if err != nil {
 		return deploy{}, err
@@ -300,7 +358,7 @@ func (n *netlify) upload(made deploy, want inventory, files, packages map[string
 		return err
 	}
 	return send(made.RequiredFunctions, want.Functions, packages, func(name string) string {
-		return at + "/functions/" + name + "?runtime=" + url.QueryEscape(n.config.Functions.Runtime)
+		return at + "/functions/" + url.PathEscape(name) + "?" + want.Entries[name].query()
 	})
 }
 
@@ -322,7 +380,7 @@ func (n *netlify) finished(id string, want inventory, wait, pause time.Duration)
 	if err != nil {
 		return err
 	}
-	if got.digest() != want.digest() {
+	if got.digest() != want.digest() || !maps.EqualFunc(got.Entries, want.Entries, function.same) {
 		return refuse("deploy %s differs from the plan", id)
 	}
 	return nil
@@ -330,22 +388,4 @@ func (n *netlify) finished(id string, want inventory, wait, pause time.Duration)
 
 func (n *netlify) restore(id string) error {
 	return n.request(http.MethodPost, "/sites/"+n.config.Site.ID+"/deploys/"+id+"/restore", nil, "", nil)
-}
-
-// approvedPackages reads the function packages. Each one must be exactly the published one.
-func (c *config) approvedPackages(published map[string]string) (map[string][]byte, error) {
-	packages := map[string][]byte{}
-	for name, digest := range published {
-		file := filepath.Join(c.host.Packages, strings.ReplaceAll(c.Functions.Package, "{name}", name))
-		info, err := os.Lstat(file)
-		if err != nil || !info.Mode().IsRegular() {
-			return nil, refuse("no approved package for function %s", name)
-		}
-		data, err := os.ReadFile(file)
-		if err != nil || sha(data) != digest {
-			return nil, refuse("the package of function %s is not the published one", name)
-		}
-		packages[name] = data
-	}
-	return packages, nil
 }

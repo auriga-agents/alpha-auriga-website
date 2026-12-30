@@ -72,6 +72,11 @@
           "description": "Never published",
           "type": "string",
           "pattern": "^(?:.+)$"
+        },
+        "oldestDeploy": {
+          "description": "UTC. Netlify made the first deploy without the answers of single people after this time. An earlier one never counts as good and never comes back; no option lifts this",
+          "type": "string",
+          "pattern": "^(?:\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z)$"
         }
       },
       "required": [
@@ -84,7 +89,8 @@
         "deployRegion",
         "indexFile",
         "requiredFiles",
-        "forbiddenPaths"
+        "forbiddenPaths",
+        "oldestDeploy"
       ],
       "additionalProperties": false
     },
@@ -122,46 +128,301 @@
       "additionalProperties": false
     },
     "functions": {
-      "description": "The published functions stay as they are",
+      "description": "The functions of the site",
       "type": "object",
       "properties": {
-        "names": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "pattern": "^(?:.+)$"
-          }
-        },
-        "runtime": {
-          "type": "string",
-          "pattern": "^(?:.+)$"
-        },
         "memory": {
+          "description": "The one of the site, in MB; no function has its own",
           "type": "integer",
           "minimum": 1
         },
-        "fields": {
-          "description": "Known fields of a function in the inventory",
-          "type": "array",
-          "minItems": 0,
-          "items": {
-            "type": "string",
-            "pattern": "^(?:.+)$"
-          }
-        },
         "package": {
-          "description": "File name of an approved package; {name} stands for the function",
+          "description": "File name of an approved package; {package} stands for its digest",
+          "type": "string",
+          "pattern": "^(?:\\{package\\}\\.[a-z]+)$"
+        },
+        "names": {
+          "description": "Form of a name; it excludes the ending -background",
           "type": "string",
           "pattern": "^(?:.+)$"
+        },
+        "kinds": {
+          "description": "The packages of each runtime",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "form": {
+                "type": "string",
+                "pattern": "^(?:packed|binary)$"
+              },
+              "files": {
+                "description": "The files of a package; {name} stands for the function",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                }
+              }
+            },
+            "required": [
+              "form",
+              "files"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "closed": {
+          "description": "What the hosting service answers for a function with a schedule",
+          "type": "object",
+          "properties": {
+            "address": {
+              "description": "{name} stands for the function",
+              "type": "string",
+              "pattern": "^(?:/.*\\{name\\}.*)$"
+            },
+            "status": {
+              "type": "integer",
+              "minimum": 100
+            }
+          },
+          "required": [
+            "address",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "hiding": {
+          "description": "The files that a route would hide",
+          "type": "object",
+          "properties": {
+            "endings": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "description": "Behind the route; empty: the same address",
+                "type": "string",
+                "pattern": "^(?:(?:/index)?(?:\\.[a-z]+)?)$"
+              }
+            },
+            "directory": {
+              "description": "A route with this end also hides the files without it",
+              "type": "string",
+              "pattern": "^(?:/.+)$"
+            }
+          },
+          "required": [
+            "endings",
+            "directory"
+          ],
+          "additionalProperties": false
+        },
+        "limits": {
+          "description": "The hosting service drops a limit beyond these without an error",
+          "type": "object",
+          "properties": {
+            "rules": {
+              "description": "Routes with a limit in one deploy, by the plan of the hosting service",
+              "type": "integer",
+              "minimum": 0
+            },
+            "window": {
+              "description": "Longest time of a limit in seconds",
+              "type": "integer",
+              "minimum": 1
+            },
+            "aggregateBy": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^(?:ip|domain)$"
+              }
+            }
+          },
+          "required": [
+            "rules",
+            "window",
+            "aggregateBy"
+          ],
+          "additionalProperties": false
+        },
+        "approved": {
+          "description": "By function: package and settings together. The first entry is the wanted one, the others may be live. An empty value is not sent",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "package": {
+                  "description": "SHA-256 of the zip",
+                  "type": "string",
+                  "pattern": "^(?:[0-9a-f]{64})$"
+                },
+                "runtime": {
+                  "type": "string",
+                  "pattern": "^(?:.+)$"
+                },
+                "invocationMode": {
+                  "type": "string",
+                  "pattern": "^(?:(?:stream)?)$"
+                },
+                "bootstrapVersion": {
+                  "description": "Version of Netlify's file in the package",
+                  "type": "string",
+                  "pattern": "^(?:(?:[0-9.]+)?)$"
+                },
+                "apiVersion": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "priority": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "routes": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?:/api/[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*)$"
+                  }
+                },
+                "limit": {
+                  "description": "None or one",
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "windowLimit": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "windowSize": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "aggregateBy": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:ip|domain)$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "windowLimit",
+                      "windowSize",
+                      "aggregateBy"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "schedule": {
+                  "type": "string",
+                  "pattern": "^(?:(?:@hourly)?)$"
+                },
+                "keepUntil": {
+                  "description": "UTC. Until then the function may not disappear, and its schedule may not change. Empty: no such time",
+                  "type": "string",
+                  "pattern": "^(?:(?:\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z)?)$"
+                },
+                "probe": {
+                  "description": "GET requests after each draft and release, with the answers that they must get. Never an address that writes. A function with a schedule has exactly one: its closed address",
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "string",
+                        "pattern": "^(?:/(?:[^/?#][^?#]*)?)$"
+                      },
+                      "status": {
+                        "type": "integer",
+                        "minimum": 100
+                      },
+                      "headers": {
+                        "description": "Exactly these values; others do not matter",
+                        "type": "object",
+                        "properties": {},
+                        "required": [],
+                        "additionalProperties": {
+                          "type": "string",
+                          "pattern": "^(?:.+)$"
+                        }
+                      },
+                      "bodies": {
+                        "description": "The answer is exactly one of these, for example of a function that says whether something is open",
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:.*)$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "address",
+                      "status",
+                      "headers",
+                      "bodies"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "package",
+                "runtime",
+                "invocationMode",
+                "bootstrapVersion",
+                "apiVersion",
+                "priority",
+                "routes",
+                "limit",
+                "schedule",
+                "keepUntil",
+                "probe"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "removed": {
+          "description": "By function: packages that may be live and that the next function release takes away",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{64})$"
+            }
+          }
         }
       },
       "required": [
-        "names",
-        "runtime",
         "memory",
-        "fields",
-        "package"
+        "package",
+        "names",
+        "kinds",
+        "closed",
+        "hiding",
+        "limits",
+        "approved",
+        "removed"
       ],
       "additionalProperties": false
     },
@@ -196,15 +457,55 @@
       "properties": {
         "lock": {
           "type": "string",
-          "pattern": "^(?:.+)$"
+          "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"
         },
         "journal": {
           "type": "string",
-          "pattern": "^(?:.+)$"
+          "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"
         },
         "stop": {
           "type": "string",
-          "pattern": "^(?:.+)$"
+          "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*)$"
+        },
+        "good": {
+          "description": "Directory of the states of good releases",
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_-]+)$"
+        },
+        "goodFile": {
+          "description": "State of a good release; {deploy} stands for its ID, {digest} for the SHA-256 of the file. So no state ever takes the place of another one",
+          "type": "string",
+          "pattern": "^(?:\\{deploy\\}\\.\\{digest\\}\\.[a-z]+)$"
+        },
+        "pendingFile": {
+          "description": "State of a release without a result; {fingerprint} stands for the one of its plan",
+          "type": "string",
+          "pattern": "^(?:\\{fingerprint\\}\\.[a-z]+)$"
+        },
+        "packages": {
+          "description": "Directory of the function packages that a kept state or the configuration names. It belongs to the program and is never the approved directory of the host file",
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_-]+)$"
+        },
+        "temporary": {
+          "description": "A file while it is written",
+          "type": "string",
+          "pattern": "^(?:\\{name\\}\\.[a-z]+)$"
+        },
+        "wrongStates": {
+          "description": "Directory for states that cannot be trusted. resolve moves them there; nobody deletes them",
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_-]+)$"
+        },
+        "wrongStateFile": {
+          "description": "Name of a file there; {number} is the first free one",
+          "type": "string",
+          "pattern": "^(?:\\{name\\}\\.\\{number\\})$"
+        },
+        "goodStates": {
+          "description": "So many of the newest states are kept; those of the live deploy, of the one before and of releases without a result always",
+          "type": "integer",
+          "minimum": 1
         },
         "pageTool": {
           "description": "This program",
@@ -221,6 +522,14 @@
         "lock",
         "journal",
         "stop",
+        "good",
+        "goodFile",
+        "pendingFile",
+        "packages",
+        "temporary",
+        "wrongStates",
+        "wrongStateFile",
+        "goodStates",
         "pageTool",
         "overlayTool"
       ],
@@ -1097,6 +1406,11 @@
           "description": "For example 90s or 5m",
           "type": "string",
           "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
+        },
+        "clockDifference": {
+          "description": "For example 90s or 5m. resolve --clock-is-right refuses if the clock of this computer and the one of the hosting service are further apart",
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:ms|s|m|h))$"
         }
       },
       "required": [
@@ -1108,7 +1422,8 @@
         "deployPause",
         "readBackWait",
         "readBackPause",
-        "unclearWait"
+        "unclearWait",
+        "clockDifference"
       ],
       "additionalProperties": false
     },
@@ -1117,6 +1432,16 @@
       "properties": {
         "file": {
           "description": "Bytes of one file",
+          "type": "integer",
+          "minimum": 1
+        },
+        "journal": {
+          "description": "Bytes of the journal, more than of one file. At this size, only resolve --new-journal goes on",
+          "type": "integer",
+          "minimum": 1
+        },
+        "journalShare": {
+          "description": "From so many percent of this size on, both programs say that the journal will be full, less than 100",
           "type": "integer",
           "minimum": 1
         },
@@ -1138,6 +1463,8 @@
       },
       "required": [
         "file",
+        "journal",
+        "journalShare",
         "listPage",
         "path",
         "message"

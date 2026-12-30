@@ -4,13 +4,16 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math/rand/v2"
 	"net/http"
 	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -36,6 +39,14 @@ func TestSameStates(t *testing.T) {
 			case "resolve":
 				r.State = "accepted"
 			}
+			r.Scope = pick("", "s", "t")
+			r.Print, r.Good, r.Manifest, r.Settings, r.Despite = pick("", "p", "q"), pick("", "x", "y"), pick("", "m"), pick("", "s"), pick("", "f")
+			switch random.IntN(5) {
+			case 0, 1:
+				r.Files = map[string]string{pick("/x", "/y"): pick("1", "2")}
+			case 2:
+				r.Files = map[string]string{}
+			}
 			journal = append(journal, r)
 		}
 		journals = append(journals, journal)
@@ -43,30 +54,75 @@ func TestSameStates(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "journals.json")
 	check(os.WriteFile(file, must(json.Marshal(journals)), 0o600))
 	python := exec.Command("python3", "-B", "-c", `import json, sys; sys.path.insert(0, sys.argv[1]); from tools import deploy
-names = 'tool', 'action', 'state', 'deploy', 'previous'
-print(json.dumps([['|'.join(entry.get(name) or '' for name in names) for entry in deploy.operations(journal)] for journal in json.load(open(sys.argv[2]))]))`, must(filepath.Abs("../..")), file)
+journals = json.load(open(sys.argv[2]))
+left = [[int(line) for line in deploy.what_counts(journal, [str(number).encode() for number in range(len(journal))])] for journal in journals]
+names = 'tool', 'action', 'state', 'deploy', 'previous', 'fingerprint', 'good', 'manifest', 'settings', 'despite'
+print(json.dumps([left, [deploy.baseline(journal) or '' for journal in journals], [['|'.join([*(entry.get(name) or '' for name in names), 'inferred' if entry.get('inferred') else '', 'other' if entry.get('other') else '', ' '.join(f'{name}={digest}' for name, digest in sorted((entry.get('files') or {}).items())), ' '.join(f'{name}={digest}' for name, digest in sorted((entry.get('planned') or {}).items()))]) for entry in deploy.operations(journal)] for journal in journals]]))`, must(filepath.Abs("../..")), file)
 	python.Stderr = os.Stderr
+	var left [][]int
 	var theirs [][]string
-	check(json.Unmarshal(must(python.Output()), &theirs))
+	var baselines []string
+	check(json.Unmarshal(must(python.Output()), &[]any{&left, &baselines, &theirs}))
+	shorter := 0
 	for i, journal := range journals {
 		ours := []string{}
 		for _, r := range operations(journal) {
-			ours = append(ours, strings.Join([]string{r.Tool, r.Action, r.State, r.Deploy, r.Previous}, "|"))
+			listed := func(files map[string]string) string {
+				var all []string
+				for _, name := range slices.Sorted(maps.Keys(files)) {
+					all = append(all, name+"="+files[name])
+				}
+				return strings.Join(all, " ")
+			}
+			ours = append(ours, strings.Join([]string{r.Tool, r.Action, r.State, r.Deploy, r.Previous, r.Print, r.Good, r.Manifest, r.Settings, r.Despite, map[bool]string{true: "inferred"}[r.inferred], map[bool]string{true: "other"}[r.other], listed(r.Files), listed(r.planned)}, "|"))
 		}
 		if !slices.Equal(ours, theirs[i]) {
 			t.Fatalf("%+v\nsitepub:         %q\ntools/deploy.py: %q", journal, ours, theirs[i])
 		}
+		// A new journal has the same lines in both, and says the same as the old one.
+		var lines [][]byte
+		for number := range journal {
+			lines = append(lines, []byte(strconv.Itoa(number)))
+		}
+		var numbers []int
+		var counts []record
+		steps := 0
+		for _, line := range whatCounts(journal, lines) {
+			number := must(strconv.Atoi(string(line)))
+			numbers, counts = append(numbers, number), append(counts, journal[number])
+		}
+		for _, r := range journal {
+			if r.Action != actionDraft {
+				steps++
+			}
+		}
+		if steps > len(numbers) {
+			shorter++
+		}
+		base, _ := baseline(journal)
+		if anew, _ := baseline(counts); base != baselines[i] || anew != base {
+			t.Fatalf("%+v\nthe baseline: sitepub %q, tools/deploy.py %q, in a new journal %q", journal, base, baselines[i], anew)
+		}
+		if waits(counts, pageTool, "s") != waits(journal, pageTool, "s") {
+			t.Fatalf("%+v\na new journal forgets the decision of a person, or remembers too much: %v", journal, numbers)
+		}
+		if !slices.Equal(numbers, left[i]) || steps < len(numbers) || !reflect.DeepEqual(operations(counts), operations(journal)) {
+			t.Fatalf("%+v\nsitepub:         %v\ntools/deploy.py: %v", journal, numbers, left[i])
+		}
+	}
+	if shorter == 0 {
+		t.Error("no journal has a step that its next line overtakes")
 	}
 }
 
 // A line with a state that the table does not have stops both programs.
 func TestUnknownState(t *testing.T) {
 	w := &stateWorld{world: newWorld(t), wait: "1h", name: "unknown state"}
-	private(filepath.Join(w.dir, "home/.openclaw/secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
 	w.commit(finished())
 	for _, line := range []string{`{"tool":"sitepub","action":"publish","state":"done"}`, `{"tool":"tools/deploy.py","action":"move","state":"live"}`} {
 		private(filepath.Join(w.dir, "state", settings.State.Journal), line+"\n")
-		w.expect(1, "journal is damaged", watchArgs...)
+		w.expect(3, "journal is damaged", watchArgs...)
+		w.lift()
 		if code, out := w.start(overlayTool, []string{"rollback", "--expect", first, "--to", strings.Repeat("0", 23) + "1"}, false); code == 0 || !strings.Contains(out, "journal is damaged") {
 			t.Errorf("%s: %d %s", line, code, out)
 		}
@@ -83,7 +139,6 @@ func TestRefusedAnswer(t *testing.T) {
 			"no form of an ID": {"id": "../x", "site_id": siteID, "state": "ready", "context": "production"},
 		} {
 			w := &stateWorld{world: newWorld(t), wait: "0s", name: tool + ", " + name}
-			private(filepath.Join(w.dir, "home/.openclaw/secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
 			w.commit(finished())
 			args, creates := watchArgs, 0
 			if tool == overlayTool {
@@ -158,7 +213,7 @@ func TestOtherLoadsInStyles(t *testing.T) {
 		`a{background:url(a /*)} body{background:url(https://example.org/x.png)} c{background:url(*/b)}`, "a{background:url(a\t/*)} body{background:url(https://example.org/x.png)} c{background:url(*/b)}",
 		`a{background:url(https://example.org/x.png`, `a{background:\75rl(https://example.org/x.png`, `a{background:\75rl(a b)}`, `a{background:url("x.png" x)}`, "a{color:red}\x00", "a{color:red}\x1b(B", "a{color:red}\u009b", "a{color:red}\xff", "\xfe\xff\x00a")
 	inPage := func(css string) error {
-		return settings.checkLinks("<html><head><style>"+css+"</style></head></html>", "/x.html", map[string]string{"/x.html": "1"}, true)
+		return settings.checkLinks("<html><head><style>"+css+"</style></head></html>", "/x.html", inventory{Files: map[string]string{"/x.html": "1"}}, true)
 	}
 	shared := func(css string) error {
 		s := must(newSite(settings, time.Unix(1, 0)))
@@ -176,7 +231,7 @@ func TestOtherLoadsInStyles(t *testing.T) {
 		if err := shared(css); err == nil || strings.Contains(err.Error(), "does not exist") {
 			t.Errorf("accepted in a shared style: %s: %v", css, err)
 		}
-		if err := settings.checkLinks(`<p style='`+strings.ReplaceAll(css, "'", "&#39;")+`'>x</p>`, "/x.html", nil, true); strings.Contains(css, `(`) && err == nil {
+		if err := settings.checkLinks(`<p style='`+strings.ReplaceAll(css, "'", "&#39;")+`'>x</p>`, "/x.html", inventory{}, true); strings.Contains(css, `(`) && err == nil {
 			t.Errorf("accepted in an attribute: %s", css)
 		}
 	}
@@ -211,7 +266,7 @@ func TestForeignAddresses(t *testing.T) {
 	const gone = "\x1b(B"
 	hidden := "@im" + gone + "port \"ht" + gone + "tps:/" + gone + "/example.org/x.css\";"
 	read := func(html string) error {
-		return settings.checkLinks(html, "/x.html", map[string]string{"/x.html": "1", "/x.png": "1"}, true)
+		return settings.checkLinks(html, "/x.html", inventory{Files: map[string]string{"/x.html": "1", "/x.png": "1"}}, true)
 	}
 	for _, bad := range []string{
 		`<link rel="preload" as="image" imagesrcset="https://example.org/x.png 1x">`, `<link rel="icon" href="/x.png" imagesrcset="/x.png 1x, //example.org/x.png 2x">`,
@@ -250,7 +305,7 @@ func TestForeignAddresses(t *testing.T) {
 // N-09: in a drawing, a title and a style are markup for a browser.
 func TestDrawings(t *testing.T) {
 	read := func(html string) error {
-		return settings.checkLinks(html, "/x.html", map[string]string{"/x.html": "1"}, true)
+		return settings.checkLinks(html, "/x.html", inventory{Files: map[string]string{"/x.html": "1"}}, true)
 	}
 	for _, bad := range []string{
 		`<svg><title><img src="https://example.org/x.png"></title></svg>`, `<svg><style><img src="https://example.org/x.png"></style></svg>`, `<svg><style>&#64;import "https://example.org/x.css";</style></svg>`,
@@ -478,13 +533,9 @@ func TestInDoubt(t *testing.T) {
 	w.expect(0, "Nothing new", watchArgs...)
 	w.expect(0, "are correct", "check")
 	// The release of the other program is resolved there.
-	add := func(line string) {
-		journal := filepath.Join(w.dir, "state", settings.State.Journal)
-		check(os.WriteFile(journal, append(must(os.ReadFile(journal)), line+"\n"...), 0o600))
-	}
 	other := strings.Repeat("b", 24)
 	w.netlify.deploys[other], w.netlify.live = w.netlify.deploys[own], other
-	add(`{"tool":"tools/deploy.py","action":"publish","state":"unclear","deploy":"` + other + `","previous":"` + own + `"}`)
+	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionPublish, State: unclear, Deploy: other, Previous: own})
 	blocked(w, commit)
 	w.expect(1, "since a publish of tools/deploy.py; resolve it there", "resolve", "--live", other)
 
@@ -508,7 +559,7 @@ func TestInDoubt(t *testing.T) {
 	blocked(w, commit)
 	w.expect(0, "Live again: "+first, "rollback")
 	w.lift()
-	w.expect(0, "Live: ", watchArgs...)
+	w.byAPerson()
 
 	// An open release without an ID does not take a deploy that the journal knows as one of the other program.
 	w = newWorld(t)
@@ -517,7 +568,7 @@ func TestInDoubt(t *testing.T) {
 	_, set = w.journalRecord()
 	set(func(r *record) { r.State, r.Deploy = started, "" })
 	w.netlify.deploys[other], w.netlify.live = w.netlify.deploys[first], other
-	add(`{"tool":"tools/deploy.py","action":"publish","state":"live","deploy":"` + other + `"}`)
+	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionPublish, State: live, Deploy: other})
 	w.expect(3, "it belongs to tools/deploy.py", "rollback")
 	w.lift()
 	if code, out := w.run("rollback"); code == 0 || w.netlify.live != other {
@@ -553,9 +604,9 @@ func TestAbandoned(t *testing.T) {
 	w.expect(0, "Live: ", watchArgs...)
 	own := w.netlify.live
 	add := func(r record) {
-		r.Tool, r.State, r.Time = pageTool, started, time.Now().Add(-time.Hour)
+		r.Tool, r.State, r.Time = pageTool, started, time.Now().UTC().Add(-time.Hour)
 		file := filepath.Join(w.dir, "state", settings.State.Journal)
-		check(os.WriteFile(file, append(must(os.ReadFile(file)), append(must(json.Marshal(r)), '\n')...), 0o600))
+		check(os.WriteFile(file, append(must(os.ReadFile(file)), append(must(r.line()), '\n')...), 0o600))
 	}
 	add(record{Action: actionRollback, Deploy: own, Previous: first})
 	w.expect(0, "Nothing new", watchArgs...)

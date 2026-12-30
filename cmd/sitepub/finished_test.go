@@ -132,10 +132,10 @@ func TestHostileFinishedReports(t *testing.T) {
 	for name := range finished() {
 		files["/"+strings.TrimPrefix(name, "en/")] = "x"
 	}
-	if err := settings.checkLinks(page, finishedPage, files, true); err != nil {
+	if err := settings.checkLinks(page, finishedPage, inventory{Files: files}, true); err != nil {
 		t.Fatal(err)
 	}
-	if err := settings.checkLinks(bad, finishedPage, files, true); err == nil || !strings.Contains(err.Error(), "foreign host") {
+	if err := settings.checkLinks(bad, finishedPage, inventory{Files: files}, true); err == nil || !strings.Contains(err.Error(), "foreign host") {
 		t.Errorf("load in a style: %v", err)
 	}
 	// A new page links to the own site by relative addresses, unless the configuration allows the full one.
@@ -196,6 +196,7 @@ func TestEveryPage(t *testing.T) {
 		t.Error("pages are missing")
 	}
 	before := w.liveFiles()
+	w.keep(first, goFunctions())
 	w.release(append([]string{"--commit", w.commit(files)}, args...)...)
 	for name, data := range files {
 		if w.liveFile(strings.TrimPrefix(name, "releases/all")) != *data {

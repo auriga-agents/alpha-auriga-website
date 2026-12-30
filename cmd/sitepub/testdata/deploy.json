@@ -1,0 +1,460 @@
+{
+  "about": "Recorded from the draft of 2026-12-28. {deploy} and {site} stand for the IDs. Left out: a, oid and id of a function, hidden fields, summary, and two of the three Go functions. While a deploy is not ready, available_functions is empty.",
+  "sent": {
+    "functions_config": {
+      "chat": {},
+      "version": {
+        "build_data": {
+          "bootstrapVersion": "2.33.0",
+          "runtimeAPIVersion": 2
+        },
+        "priority": 10
+      },
+      "probe_route": {
+        "build_data": {
+          "bootstrapVersion": "2.33.0",
+          "runtimeAPIVersion": 2
+        },
+        "priority": 10,
+        "routes": [
+          {
+            "pattern": "/api/probe",
+            "literal": "/api/probe",
+            "prefer_static": false
+          }
+        ],
+        "traffic_rules": {
+          "action": {
+            "type": "rate_limit",
+            "config": {
+              "rate_limit_config": {
+                "algorithm": "sliding_window",
+                "window_size": 60,
+                "window_limit": 5
+              },
+              "aggregate": {
+                "keys": [
+                  {
+                    "type": "ip"
+                  },
+                  {
+                    "type": "domain"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "probe_schedule": {
+        "build_data": {
+          "bootstrapVersion": "2.33.0",
+          "runtimeAPIVersion": 2
+        },
+        "priority": 10
+      }
+    },
+    "function_schedules": [
+      {
+        "name": "probe_schedule",
+        "cron": "@hourly"
+      }
+    ],
+    "draft": true,
+    "async": false
+  },
+  "post": {
+    "id": "{deploy}",
+    "site_id": "{site}",
+    "build_id": null,
+    "state": "uploading",
+    "name": "alpha-auriga",
+    "url": "https://alpha-auriga.com",
+    "ssl_url": "https://alpha-auriga.com",
+    "deploy_url": "http://{deploy}--alpha-auriga.netlify.app",
+    "deploy_ssl_url": "https://{deploy}--alpha-auriga.netlify.app",
+    "created_at": "2026-12-28T01:27:57.503Z",
+    "updated_at": "2026-12-28T01:27:57.692Z",
+    "error_message": null,
+    "required": [
+      "d734988dea6820bdbc3b2352b0b2eb38368406cd"
+    ],
+    "required_functions": [
+      "66feddb51f3e00e23a661e2617844a4853918ccda0f51fa4e250616d619a98ca",
+      "e8959b2df7c3cf6c7802d80bd53ba316bb63e46924ad245bbc3c8ef6d7e8d718",
+      "ccdcbc85fcb339e40b565ec8c37ce2bba5c7005bc529acf75daffd1ed272184e"
+    ],
+    "required_edge_functions": [],
+    "required_server": [],
+    "commit_ref": null,
+    "review_id": null,
+    "branch": null,
+    "commit_url": null,
+    "skipped": null,
+    "locked": null,
+    "title": null,
+    "commit_message": null,
+    "review_url": null,
+    "published_at": null,
+    "context": "deploy-preview",
+    "deploy_time": null,
+    "available_functions": [],
+    "screenshot_url": null,
+    "committer": null,
+    "skipped_log": null,
+    "manual_deploy": true,
+    "plugin_state": "none",
+    "lighthouse_plugin_scores": null,
+    "links": {
+      "permalink": "https://{deploy}--alpha-auriga.netlify.app",
+      "alias": "https://{deploy}--alpha-auriga.netlify.app",
+      "branch": null
+    },
+    "framework": null,
+    "entry_path": null,
+    "views_count": null,
+    "function_schedules": [
+      {
+        "cron": "@hourly",
+        "name": "probe_schedule"
+      }
+    ],
+    "public_repo": null,
+    "pending_review_reason": null,
+    "lighthouse": null,
+    "edge_functions_present": null,
+    "expires_at": null,
+    "blobs_region": "us-east-2",
+    "strict_contributor_verification_failure": false,
+    "agent_runner_id": null,
+    "deploy_source": "api",
+    "database_branch_id": null,
+    "database_migrations": null,
+    "database_snapshots": null,
+    "has_source_zip": false,
+    "subdomain_alias": "{deploy}",
+    "functions_region": "cmh",
+    "functions_region_overrides": [],
+    "server": null,
+    "supports_code_browsing": false
+  },
+  "putFile": {
+    "id": "api/probe/openapi.json",
+    "path": "api/probe/openapi.json",
+    "sha": "d734988dea6820bdbc3b2352b0b2eb38368406cd",
+    "mime_type": "application/json",
+    "size": 33
+  },
+  "putFunction": {
+    "request": "PUT /deploys/{deploy}/functions/probe_route?runtime=nodejs24.x&invocation_mode=stream",
+    "answer": {
+      "name": "probe_route"
+    }
+  },
+  "states": [
+    "uploading",
+    "processing",
+    "processed",
+    "ready"
+  ],
+  "ready": {
+    "id": "{deploy}",
+    "site_id": "{site}",
+    "build_id": null,
+    "state": "ready",
+    "name": "alpha-auriga",
+    "url": "https://alpha-auriga.com",
+    "ssl_url": "https://alpha-auriga.com",
+    "deploy_url": "http://{deploy}--alpha-auriga.netlify.app",
+    "deploy_ssl_url": "https://{deploy}--alpha-auriga.netlify.app",
+    "created_at": "2026-12-28T01:27:57.503Z",
+    "updated_at": "2026-12-28T01:28:18.930Z",
+    "error_message": null,
+    "required": [],
+    "required_functions": [],
+    "required_edge_functions": [],
+    "required_server": [],
+    "commit_ref": null,
+    "review_id": null,
+    "branch": null,
+    "commit_url": null,
+    "skipped": null,
+    "locked": null,
+    "title": null,
+    "commit_message": null,
+    "review_url": null,
+    "published_at": null,
+    "context": "deploy-preview",
+    "deploy_time": 20,
+    "available_functions": [
+      {
+        "n": "chat",
+        "d": "75c053b9bfab71acde6f96cbd3062231e2ada52b2b6f78946a8f3f2bb4d32b67",
+        "dn": null,
+        "g": null,
+        "bd": null,
+        "rg": "us-east-2",
+        "m": 1024,
+        "s": 3605604,
+        "r": "provided.al2",
+        "c": "2026-12-23T22:07:35.061Z",
+        "obl": "netlify-observability-extension",
+        "oblv": 35
+      },
+      {
+        "n": "probe_route",
+        "d": "66feddb51f3e00e23a661e2617844a4853918ccda0f51fa4e250616d619a98ca",
+        "dn": null,
+        "g": null,
+        "bd": {
+          "bootstrapVersion": "2.33.0",
+          "runtimeAPIVersion": 2
+        },
+        "ro": [
+          {
+            "p": "/api/probe",
+            "l": "/api/probe",
+            "e": null,
+            "m": null,
+            "ps": false
+          }
+        ],
+        "p": 10,
+        "tr": {
+          "action": {
+            "config": {
+              "aggregate": {
+                "keys": [
+                  {
+                    "type": "ip"
+                  },
+                  {
+                    "type": "domain"
+                  }
+                ]
+              },
+              "rate_limit_config": {
+                "algorithm": "sliding_window",
+                "window_limit": 5,
+                "window_size": 60
+              }
+            },
+            "type": "rate_limit"
+          }
+        },
+        "c": "2026-12-28T01:28:02.891Z",
+        "im": "stream",
+        "m": 1024,
+        "obl": "netlify-observability-extension",
+        "oblv": 35,
+        "r": "nodejs24.x",
+        "rg": "us-east-2",
+        "s": 177287
+      },
+      {
+        "n": "probe_schedule",
+        "d": "e8959b2df7c3cf6c7802d80bd53ba316bb63e46924ad245bbc3c8ef6d7e8d718",
+        "dn": null,
+        "g": null,
+        "bd": {
+          "bootstrapVersion": "2.33.0",
+          "runtimeAPIVersion": 2
+        },
+        "p": 10,
+        "c": "2026-12-28T01:28:12.236Z",
+        "im": "stream",
+        "m": 1024,
+        "obl": "netlify-observability-extension",
+        "oblv": 35,
+        "r": "nodejs24.x",
+        "rg": "us-east-2",
+        "s": 176753
+      },
+      {
+        "n": "version",
+        "d": "ccdcbc85fcb339e40b565ec8c37ce2bba5c7005bc529acf75daffd1ed272184e",
+        "dn": null,
+        "g": null,
+        "bd": {
+          "bootstrapVersion": "2.33.0",
+          "runtimeAPIVersion": 2
+        },
+        "p": 10,
+        "c": "2026-12-28T01:28:07.566Z",
+        "im": "stream",
+        "m": 1024,
+        "obl": "netlify-observability-extension",
+        "oblv": 35,
+        "r": "nodejs24.x",
+        "rg": "us-east-2",
+        "s": 176927
+      }
+    ],
+    "screenshot_url": null,
+    "committer": null,
+    "skipped_log": null,
+    "manual_deploy": true,
+    "plugin_state": "none",
+    "lighthouse_plugin_scores": null,
+    "links": {
+      "permalink": "https://{deploy}--alpha-auriga.netlify.app",
+      "alias": "https://{deploy}--alpha-auriga.netlify.app",
+      "branch": null
+    },
+    "framework": null,
+    "entry_path": null,
+    "views_count": null,
+    "function_schedules": [
+      {
+        "cron": "@hourly",
+        "name": "probe_schedule"
+      }
+    ],
+    "public_repo": null,
+    "pending_review_reason": null,
+    "lighthouse": null,
+    "edge_functions_present": null,
+    "expires_at": null,
+    "blobs_region": "us-east-2",
+    "strict_contributor_verification_failure": false,
+    "agent_runner_id": null,
+    "deploy_source": "api",
+    "database_branch_id": null,
+    "database_migrations": null,
+    "database_snapshots": null,
+    "has_source_zip": false,
+    "subdomain_alias": "{deploy}",
+    "functions_region": "cmh",
+    "functions_region_overrides": [],
+    "server": null,
+    "supports_code_browsing": false
+  },
+  "public": [
+    {
+      "request": "GET /.netlify/functions/version",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "application/json",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"version\":\"v4.1.0\"}"
+    },
+    {
+      "request": "HEAD /.netlify/functions/version",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "application/json",
+        "x-content-type-options": "nosniff"
+      },
+      "body": ""
+    },
+    {
+      "request": "POST /.netlify/functions/version",
+      "status": 405,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "application/json",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"error\":\"GET only\"}"
+    },
+    {
+      "request": "GET /.netlify/functions/chat",
+      "status": 410,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"message\":\"This service is closed while we rebuild it.\"}"
+    },
+    {
+      "request": "GET /api/probe/openapi.json",
+      "status": 200,
+      "headers": {
+        "cache-control": "public,max-age=0,must-revalidate",
+        "content-length": "33",
+        "content-type": "application/json"
+      },
+      "body": "{\"probe\":\"a file below a route\"}\n"
+    },
+    {
+      "request": "POST /.netlify/functions/probe_route",
+      "status": 404,
+      "headers": {
+        "cache-control": "public,max-age=0,must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": "(HTML page of the site)"
+    },
+    {
+      "request": "GET /.netlify/functions/probe_schedule",
+      "status": 403,
+      "headers": {
+        "cache-control": "private,max-age=0",
+        "content-length": "0",
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": ""
+    },
+    {
+      "request": "POST /.netlify/functions/probe_schedule",
+      "status": 403,
+      "headers": {
+        "cache-control": "private,max-age=0",
+        "content-length": "0",
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": ""
+    },
+    {
+      "request": "POST /api/probe",
+      "status": 202,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "application/json",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"text\":\"The function has answered.\",\"method\":\"POST\",\"file\":200}"
+    },
+    {
+      "request": "GET /api/probe",
+      "status": 405,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "application/json",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"text\":\"The function has refused the method.\",\"method\":\"GET\"}"
+    },
+    {
+      "request": "POST /api/probe/",
+      "status": 202,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "application/json",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"text\":\"The function has answered.\",\"method\":\"POST\",\"file\":200}"
+    },
+    {
+      "request": "POST /API/Probe",
+      "status": 202,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "application/json",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"text\":\"The function has answered.\",\"method\":\"POST\",\"file\":200}"
+    },
+    {
+      "request": "POST /api/probe",
+      "status": 429,
+      "headers": {
+        "content-length": "0"
+      },
+      "body": ""
+    }
+  ]
+}

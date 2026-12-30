@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"maps"
 	"net/http"
@@ -177,14 +178,33 @@ func (w *world) journalRecord() (record, func(func(*record))) {
 	check(json.Unmarshal([]byte(lines[len(lines)-1]), &last))
 	from := len(lines) - 1
 	for i := range lines {
-		if strings.Contains(lines[i], `"action":"`+last.Action+`","state":"started"`) {
+		var r record // both programs write the fields in their own order
+		if check(json.Unmarshal([]byte(lines[i]), &r)); r.Action == last.Action && r.State == started && r.Tool == last.Tool {
 			from = i
 		}
 	}
+	before, _ := os.ReadFile(w.state("good/" + last.Deploy + ".json"))
 	return last, func(change func(*record)) {
 		r := last
 		change(&r)
-		check(os.WriteFile(file, append([]byte(strings.Join(lines[:from], "\n")+"\n"), append(must(json.Marshal(r)), '\n')...), 0o600))
+		r.Time = r.Time.UTC() // as the programs do
+		if r.Action == actionPublish && r.inDoubt() && len(before) > 0 {
+			var one kept
+			check(json.Unmarshal(before, &one))
+			one.Deploy = ""
+			data := must(json.Marshal(one))
+			w.own("good/"+r.Print+".pending", data)
+			r.Good = sha(data)
+			once(w.state("good/" + last.Deploy + ".json"))
+		}
+		check(os.WriteFile(file, append([]byte(strings.Join(lines[:from], "\n")+"\n"), append(must(r.line()), '\n')...), 0o600))
+	}
+}
+
+// once takes a file away that may be gone already.
+func once(name string) {
+	if err := os.Remove(name); err != nil && !errors.Is(err, os.ErrNotExist) {
+		panic(err)
 	}
 }
 
@@ -203,6 +223,10 @@ func TestReviewSettle(t *testing.T) {
 	for name, damage := range map[string]func(*fakeDeploy){
 		"another file": func(d *fakeDeploy) { d.Files["/index.html"] = fileDigest([]byte("x")) }, "a missing file": func(d *fakeDeploy) { delete(d.Files, "/search.json") },
 		"a function": func(d *fakeDeploy) { d.Functions = maps.Clone(d.Functions); d.Functions["chat"] = sha([]byte("x")) },
+		"a setting of a function": func(d *fakeDeploy) {
+			d.config = maps.Clone(d.config)
+			d.config["chat"] = map[string]any{"priority": 10}
+		},
 	} {
 		w := newWorld(t)
 		w.release("--commit", w.commit(example("")), "--scope", "mip")
@@ -214,6 +238,66 @@ func TestReviewSettle(t *testing.T) {
 		if last, _ := w.journalRecord(); last.State == live || w.stopFile() == "" {
 			t.Errorf("%s: state %s, stop %q", name, last.State, w.stopFile())
 		}
+	}
+}
+
+// An open release that is live with other functions than the approved ones needs a person, whatever the difference is. An
+// answer that cannot be read says nothing about the functions: the run is refused, and a later one looks again.
+func TestReviewSettleFunctions(t *testing.T) {
+	functions := func(change func([]any) []any) func(map[string]any) {
+		return func(d map[string]any) { d["available_functions"] = change(d["available_functions"].([]any)) }
+	}
+	field := func(key string, value any) func(map[string]any) {
+		return functions(func(all []any) []any { all[0].(map[string]any)[key] = value; return all })
+	}
+	crons := func(names ...string) func(map[string]any) {
+		return func(d map[string]any) {
+			list := []any{}
+			for _, name := range names {
+				list = append(list, map[string]any{"name": name, "cron": "@hourly"})
+			}
+			d["function_schedules"] = list
+		}
+	}
+	top := func(key string, value any) func(map[string]any) { return func(d map[string]any) { d[key] = value } }
+	for name, one := range map[string]struct {
+		alter  func(map[string]any)
+		person bool
+		reason string
+	}{
+		"unexpected":                  {field("n", "x"), true, "unexpected function"},
+		"twice":                       {functions(func(all []any) []any { return append(all, all[0]) }), true, "unexpected function"},
+		"missing":                     {functions(func(all []any) []any { return all[1:] }), true, "differs from the plan"},
+		"schedule twice":              {crons("chat", "chat"), true, "has two schedules"},
+		"schedule without a function": {crons("x"), true, "a schedule without a function"},
+		"own memory":                  {field("m", 2048), true, "its own region or memory"},
+		"own region":                  {field("rg", "eu-central-1"), true, "its own region or memory"},
+		"edge functions":              {top("edge_functions_present", true), true, "unsupported settings"},
+		"other region":                {top("functions_region", "x"), true, "unsupported settings"},
+		"regions of functions":        {top("functions_region_overrides", map[string]any{"chat": "x"}), true, "unsupported settings"},
+		"settings of functions":       {top("functions_config", map[string]any{"chat": map[string]any{}}), true, "unsupported settings"},
+		"not ready":                   {top("state", "processing"), false, "is not ready"},
+		"another deploy":              {top("id", "x"), false, "shows another one"},
+		"unreadable list":             {top("available_functions", "x"), false, ""},
+		"unreadable name":             {field("n", 1), false, "unreadable answer"},
+		"unreadable memory":           {field("m", "x"), false, "unreadable answer"},
+		"unreadable region":           {field("rg", 1), false, "unreadable answer"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			w := newWorld(t)
+			w.release("--commit", w.commit(example("")), "--scope", "mip")
+			_, set := w.journalRecord()
+			set(func(r *record) { r.State = created })
+			w.netlify.alter = one.alter
+			code, want := exitRefused, created
+			if one.person {
+				code, want = exitAlarm, unclear
+			}
+			w.expect(code, one.reason, "watch", "--scope", "mip", "--publish")
+			if last, _ := w.journalRecord(); last.State != want || (w.stopFile() != "") != one.person {
+				t.Errorf("state %s, stop %q", last.State, w.stopFile())
+			}
+		})
 	}
 }
 
@@ -326,8 +410,7 @@ func TestReviewLostReports(t *testing.T) {
 	w.netlify.live = own
 	w.expect(0, "Nothing new", "watch", "--scope", "mip", "--publish")
 	// An open entry of the other program stops this one.
-	journal := filepath.Join(w.dir, "state", settings.State.Journal)
-	check(os.WriteFile(journal, append(must(os.ReadFile(journal)), []byte(`{"tool":"tools/deploy.py","action":"publish","state":"started"}`+"\n")...), 0o600))
+	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionPublish, State: started, Previous: own})
 	w.expect(1, "tools/deploy.py", "watch", "--scope", "mip", "--publish")
 	w.expect(1, "tools/deploy.py", "rollback")
 }
@@ -552,7 +635,7 @@ func TestSandbox(t *testing.T) {
 	}
 	home := must(os.UserHomeDir())
 	for name, line := range map[string]string{
-		"a file": "cat " + bait, "the token": "cat " + c.host.Secret.File, "the state": "ls " + w.dir, "the packages": "cat " + c.host.Packages + "/chat.zip", "the home directory": "ls " + home,
+		"a file": "cat " + bait, "the token": "cat " + c.host.Secret.File, "the state": "ls " + w.dir, "the packages": "cat " + c.host.Packages + "/" + goFunction("chat").Package + ".zip", "the home directory": "ls " + home,
 		"the clone": "cat " + w.work + "/package.json", "a write": "echo x > " + w.dir + "/written", "a write to the clone": "echo x > " + w.work + "/x", "a system file": "cat /etc/hosts /private/etc/passwd",
 		"the network": "/bin/bash -c \"" + strings.ReplaceAll(request, `\`, `\\`) + "\"", "a link": "ln -s " + bait + " link && cat link", "the keychain": "/usr/bin/security dump-keychain", "a process": "kill -0 1 || ps ax",
 	} {

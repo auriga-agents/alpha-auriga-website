@@ -367,7 +367,7 @@ class ReleaseTest(unittest.TestCase):
                 with self.assertRaisesRegex(d.Refusal, 'wrong base'):
                     d.overlay(release, d.COLLECTION_BASE, live(release))
                 self.assertEqual(scan(release, [f for f in release.rglob('*') if f.suffix == '.html']), {})
-        self.assertIn(BASE, d.SAFE_ROLLBACKS)  # a recorded release
+        self.assertRegex((d.ROOT / 'releases/README.md').read_text(), f'is live since .* as deploy `{BASE}`')  # a recorded release
 
     def test_nothing_changes_but_the_charts_and_the_german_words(self):
         """tests/test_collection.py shows that the German pages were the same with the earlier words."""

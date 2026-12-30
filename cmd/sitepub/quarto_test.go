@@ -67,6 +67,7 @@ func TestRealSite(t *testing.T) {
 			return err
 		}))
 	}
+	w.keep(first, goFunctions())
 	check(os.RemoveAll(filepath.Join(w.work, "en/labs"))) // only synthetic reports here
 	// Publish the new projects pages before reports whose navbar links to /projects.html.
 	w.release("--commit", source, "--page", "en/projects.qmd", "--page", "de/projects.qmd")
@@ -260,7 +261,7 @@ func TestRealSandbox(t *testing.T) {
 		if strings.Contains(html, "BAITTEXT") || strings.Contains(html, base64.StdEncoding.EncodeToString([]byte("BAITTEXT"))[:9]) || strings.Contains(html, "data:text/plain") {
 			t.Errorf("a page embeds a file of the cache: %s", address)
 		}
-		if err == nil && s.config.checkLinks(html, "/about.html", map[string]string{"/about.html": "1"}, true) == nil {
+		if err == nil && s.config.checkLinks(html, "/about.html", inventory{Files: map[string]string{"/about.html": "1"}}, true) == nil {
 			t.Errorf("a page with an address of this computer passes: %s", address)
 		}
 		t.Logf("embed %s: %v", address, err)

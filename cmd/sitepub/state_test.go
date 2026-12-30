@@ -54,17 +54,41 @@ type stateWorld struct {
 	*world
 	scenario
 	name    string
-	wait    string // unclearWait
+	wait    string   // unclearWait
+	env     []string // of a process of sitepub
 	child   *os.Process
 	overlay int
 	before  map[string]string // for each deploy that neither program made: what was live before it
 	other   string            // the last of them
+	limit   int               // so many bytes fit into a file, as if the disk were full then
 }
 
-// journalLines reads the journal without the code under test.
+// journalLines reads the journal without the code under test, and without the first line, with the state of the first deploy.
+// shrunk makes the limits of the files smaller in some tests: a full journal of the real size takes long.
+const shrunk = 64
+
+// fillTo adds drafts to the journal until it has this size.
+func (w *world) fillTo(size int) {
+	w.set("limits", "file", settings.Limits.File/shrunk)
+	w.set("limits", "journal", settings.Limits.Journal/shrunk)
+	data, _ := os.ReadFile(w.state(settings.State.Journal))
+	line := record{Time: time.Now().UTC(), Tool: pageTool, Action: actionDraft, State: created, Previous: first}
+	line.Note = strings.Repeat("x", 1000)
+	long := append(must(line.line()), '\n')
+	for len(data)+2*len(long) < size {
+		data = append(data, long...)
+	}
+	line.Note = ""
+	line.Note = strings.Repeat("x", size-len(data)-len(must(line.line()))-1-len(`,"note":""`))
+	w.own(settings.State.Journal, append(append(data, must(line.line())...), '\n'))
+}
+
 func (w *stateWorld) journalLines() (lines []map[string]any) {
 	data, _ := os.ReadFile(filepath.Join(w.dir, "state", settings.State.Journal))
-	for _, line := range bytes.Split(bytes.TrimSpace(data), []byte("\n")) {
+	for i, line := range bytes.Split(bytes.TrimSpace(data), []byte("\n")) {
+		if i == 0 && bytes.Contains(line, []byte(first)) && bytes.Contains(line, []byte(`"state":"live"`)) {
+			continue
+		}
 		var entry map[string]any
 		if json.Unmarshal(line, &entry) == nil && entry["action"] != "draft" {
 			lines = append(lines, entry)
@@ -134,33 +158,30 @@ func (w *stateWorld) start(tool string, args []string, child bool) (int, string)
 		defer w.netlify.Unlock()
 	}()
 	var cmd *exec.Cmd
+	var out bytes.Buffer
 	host := w.file("host.json")
+	w.set("times", "unclearWait", w.wait)
 	if tool == settings.State.PageTool {
-		w.set("times", "unclearWait", w.wait)
 		if !child {
-			// Another test can start a process at this moment. Until its program runs, it holds a copy of the lock.
-			code, out := w.run(args...)
-			for range 1000 {
-				if code != exitBusy {
-					break
-				}
-				time.Sleep(10 * time.Millisecond)
-				code, out = w.run(args...)
-			}
-			return code, out
+			return w.run(args...)
 		}
 		w.write()
+		watched := w.watched(args)
+		defer func() { watched(cmd.ProcessState.ExitCode(), out.String()) }()
 		cmd = exec.Command(filepath.Join(w.dir, "bin/sitepub"), append([]string{args[0], "--config", w.file("publisher.json"), "--host", host}, args[1:]...)...)
+		cmd.Env = append(os.Environ(), w.env...)
 	} else {
 		w.write()
 		root := must(filepath.Abs("../.."))
-		if args[0] != "plan" {
-			args = append(slices.Clone(args), "--host", host)
-		}
-		cmd = exec.Command("python3", append([]string{filepath.Join(root, "cmd/sitepub/testdata/overlay_tool.py"), root, strings.TrimPrefix(w.netlify.URL, "http://"), w.wait}, args...)...)
-		cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + filepath.Join(w.dir, "home")}
+		cmd = exec.Command("python3", append(append([]string{filepath.Join(root, "cmd/sitepub/testdata/overlay_tool.py"), root, w.file("publisher.json")}, args...), "--host", host)...)
+		cmd.Env = append([]string{"PATH=" + os.Getenv("PATH"), "HOME=" + filepath.Join(w.dir, "home")}, w.env...)
 	}
-	var out bytes.Buffer
+	if w.limit > 0 && tool == pageTool {
+		cmd.Env = append(cmd.Env, "SITEPUB_LIMIT="+strconv.Itoa(w.limit))
+	} else if w.limit > 0 {
+		small := exec.Command("python3", append([]string{"-c", "import os, resource, sys; resource.setrlimit(resource.RLIMIT_FSIZE, (int(sys.argv[1]),) * 2); os.execvp(sys.argv[2], sys.argv[2:])", strconv.Itoa(w.limit)}, cmd.Args...)...)
+		small.Env, cmd = cmd.Env, small
+	}
 	cmd.Stdout, cmd.Stderr = &out, &out
 	w.netlify.Lock()
 	err := cmd.Start()
@@ -200,6 +221,9 @@ func (w *stateWorld) checked(tool string, args []string, run func() (later func(
 	if elsewhere && slices.ContainsFunc(sent, func(r string) bool { return strings.HasSuffix(r, "/restore") }) {
 		complain("took back a release while another one is in doubt")
 	}
+	if slices.Contains(args, unplanned) && strings.Contains(out, "Plan changed or not confirmed") {
+		complain("only the fingerprint stopped a release that has no plan")
+	}
 	if wrong && slices.ContainsFunc(sent, func(r string) bool { return strings.HasSuffix(r, "/deploys") }) {
 		complain("built on a wrong site")
 	}
@@ -214,6 +238,9 @@ const (
 	overlayTool = "tools/deploy.py"
 )
 
+// unplanned stands for the fingerprint of a plan that was refused.
+var unplanned = strings.Repeat("0", 64)
+
 // publishOverlay prepares a small overlay for the live deploy and publishes it.
 func (w *stateWorld) publishOverlay() []string {
 	w.overlay++
@@ -225,13 +252,39 @@ func (w *stateWorld) publishOverlay() []string {
 	}
 	put(filepath.Join(dir, ".overlay.json"), string(must(json.Marshal(map[string]any{"baseDeploy": w.netlify.live, "replace": map[string]string{"/about.html": w.liveFiles()["/about.html"]}, "delete": map[string]string{}}))))
 	code, out := w.start(overlayTool, []string{"plan", "--overlay", dir, "--for-publish"}, false)
-	if code != 0 {
-		w.t.Fatalf("%s: no plan: %s", w.name, out)
+	if code != 0 { // for example in doubt, or without a kept state: then publish has to refuse for the same reason
+		return []string{"publish", "--overlay", dir, "--confirm-plan", unplanned}
 	}
 	return []string{"publish", "--overlay", dir, "--confirm-plan", regexp.MustCompile(`"planSha256": "([0-9a-f]{64})"`).FindStringSubmatch(out)[1]}
 }
 
+// goBack puts the deploy before the last release live, in the interface of the hosting service.
+func (w *stateWorld) goBack() {
+	for _, line := range slices.Backward(w.journalLines()) {
+		if line["action"] == "publish" && line["previous"] != nil && (line["deploy"] == w.netlify.live || line["deploy"] == nil) {
+			w.netlify.live = line["previous"].(string)
+			return
+		}
+	}
+}
+
 var watchArgs = []string{"watch", "--scope", "mip", "--publish"}
+
+// personPublishes does what the alarm of watch says after a decision of a person: publish --scope with the branch as it is.
+func (w *stateWorld) personPublishes(out string, say func(tool string, args ...string) (int, string)) bool {
+	if !strings.Contains(out, "only publish --scope mip by a person ends this") {
+		return false
+	}
+	if w.stopFile() != "" {
+		w.lift()
+	}
+	selected := []string{"--commit", w.git("rev-parse", "HEAD"), "--scope", "mip"}
+	_, out = say(pageTool, append([]string{"plan"}, selected...)...)
+	if print := printRule.FindStringSubmatch(out); print != nil {
+		say(pageTool, append([]string{"publish", "--confirm", print[1]}, selected...)...)
+	}
+	return true
+}
 
 // recover acts like a person: it reads the message, looks at the site and uses the documented command.
 func (w *stateWorld) recover() {
@@ -248,6 +301,7 @@ func (w *stateWorld) recover() {
 		}
 		live := w.netlify.live
 		if code == 0 && !w.wrong() {
+			w.sound(w.name)
 			if code, out := w.step(overlayTool, w.publishOverlay()...); code != 0 || w.wrong() {
 				w.t.Errorf("%s: the other program is blocked: %s\n%s", w.name, out, history)
 			}
@@ -263,9 +317,18 @@ func (w *stateWorld) recover() {
 			}
 			continue
 		}
+		if w.wrong() && maker(must((&app{config: must(loadWorld(w.world))}).journal()), live) == "" {
+			w.goBack() // the ID was lost, and nobody knows who made it: no program takes it back
+			continue
+		}
+		if !w.wrong() && w.personPublishes(out, func(tool string, args ...string) (int, string) { return w.step(tool, args...) }) {
+			continue
+		}
 		theirs := strings.Contains(out, "of "+overlayTool)
 		tool, args := pageTool, []string{"rollback"}
 		switch {
+		case !w.wrong() && strings.Contains(out, "adopt --live "+live) && (w.before[live] != "" || w.scenario.name == "adopt"):
+			args = []string{"adopt", "--live", live} // neither program made it. For an own release this would be a mistake
 		case !w.wrong() && (theirs || strings.Contains(out, "doubt")):
 			args = []string{"resolve", "--live", live}
 			if theirs {
@@ -377,7 +440,6 @@ func (w *stateWorld) mustRun(tool string, args ...string) {
 
 func newStateWorld(t *testing.T, s scenario, name string) (*stateWorld, []string) {
 	w := &stateWorld{world: newWorld(t), scenario: s, name: s.tool + " " + s.name + ", " + name, wait: "1h"}
-	private(filepath.Join(w.dir, "home/.openclaw/secrets.json"), `{"netlify":{"pat":"`+testToken+`"}}`)
 	w.set("times", "readBackWait", "0s") // one try, so that the number of requests does not depend on the clock
 	args := s.prepare(w)
 	w.netlify.damage, w.netlify.complete = s.damage, s.complete
@@ -390,6 +452,7 @@ type moment struct {
 	writes  bool
 	entries int  // lines in the journal when it arrives
 	open    bool // an entry has no result yet
+	earlier int  // so often the same request came before in this run
 }
 
 func (w *stateWorld) moments(tool string, args []string) (all []moment) {
@@ -400,13 +463,22 @@ func (w *stateWorld) moments(tool string, args []string) (all []moment) {
 			last := lines[len(lines)-1]["state"]
 			open = last == "started" || last == "created"
 		}
-		all = append(all, moment{r.Method + " " + r.URL.Path, r.Method != http.MethodGet, bytes.Count(data, []byte("\n")), open})
+		one := moment{request: requestOf(r), writes: r.Method != http.MethodGet, entries: bytes.Count(data, []byte("\n")), open: open}
+		for _, m := range all {
+			if m.request == one.request {
+				one.earlier++
+			}
+		}
+		all = append(all, one)
 		return false
 	}
 	w.start(tool, args, false)
 	w.netlify.hook = nil
 	return all
 }
+
+// requestOf says what a request is: its number would depend on everything that came before it.
+func requestOf(r *http.Request) string { return r.Method + " " + r.URL.Path }
 
 // strike starts a command and lets a fault hit one of its requests, or none if it has fewer. counts says which requests
 // count. later is the effect that is still to come.
@@ -456,8 +528,14 @@ func (w *stateWorld) strike(tool string, args []string, at int, f fault, counts 
 	return hit, later, code, out
 }
 
-// calm ends the damage of the hosting service: new deploys are good, the damaged ones stay wrong. Time has passed.
+// calm ends the damage of the hosting service, and time has passed.
 func (w *stateWorld) calm() {
+	w.heal()
+	w.wait = "0s"
+}
+
+// heal ends the damage: new deploys are good, the damaged ones stay wrong.
+func (w *stateWorld) heal() {
 	if w.netlify.damage == "pages" {
 		bad := w.netlify.bad
 		w.netlify.public = func(_ string, data []byte) []byte {
@@ -467,14 +545,28 @@ func (w *stateWorld) calm() {
 			return data
 		}
 	}
-	w.netlify.damage, w.netlify.complete, w.wait = "", false, "0s"
+	w.netlify.damage, w.netlify.complete = "", false
 }
 
-func (w *stateWorld) hit(s scenario, args []string, at int, f fault) {
+// hit lets a fault hit the request at this place of the undisturbed run, for example the first upload of a function in
+// production. Until then the run has to be the same.
+func (w *stateWorld) hit(s scenario, args []string, all []moment, at int, f fault) {
 	w.t.Helper()
-	hit, later, _, _ := w.strike(s.tool, args, at, f, func(*http.Request) bool { return true })
-	if !hit {
-		w.t.Fatalf("%s: the run ended before the request", w.name)
+	var began, want []string
+	for _, m := range all[:at+1] {
+		want = append(want, m.request)
+	}
+	reached := false
+	hit, later, code, out := w.strike(s.tool, args, all[at].earlier, f, func(r *http.Request) bool {
+		request := requestOf(r)
+		if !reached {
+			began = append(began, request)
+		}
+		reached = reached || request == all[at].request && slices.Equal(began, want)
+		return request == all[at].request
+	})
+	if !hit || !slices.Equal(began, want) {
+		w.t.Fatalf("%s: the run began in another way, hit %v, exit code %d\nrequests: %q\ninstead of: %q\n%s\njournal: %v", w.name, hit, code, began, want, out, w.journalLines())
 	}
 	stopped := w.stopFile() != ""
 	if code, out := w.step(pageTool, "check"); code == 0 && w.wrong() {
@@ -532,7 +624,7 @@ func TestStates(t *testing.T) {
 					t.Run(fmt.Sprintf("%d %s", at, f.name), func(t *testing.T) {
 						t.Parallel()
 						w, args := newStateWorld(t, s, fmt.Sprintf("%d %s: %s", at, m.request, f.name))
-						w.hit(s, args, at, f)
+						w.hit(s, args, all, at, f)
 					})
 				}
 			}
@@ -648,14 +740,28 @@ func TestDoubtBlocks(t *testing.T) {
 			w.expects(1, "is in doubt since a "+map[string]string{"release": "publish", "rollback": "rollback"}[name]+" of sitepub", pageTool, "check")
 			w.expects(3, "is in doubt", pageTool, watchArgs...)
 			w.expects(1, "is in doubt", overlayTool, append(w.publishOverlay(), "--despite-stop")...)
-			w.expects(1, "resolve it there", overlayTool, "resolve", "--live", w.netlify.live)
+			if w.netlify.live == w.other { // nobody knows what this deploy should be
+				w.expects(1, "resolve it there", overlayTool, "resolve", "--live", w.netlify.live)
+			}
 			w.netlify.live = w.before[w.other] // the same when the good deploy is back
 		}
 		if len(w.writes()) != count {
 			t.Errorf("%s: a blocked run wrote: %v", name, w.writes()[count:])
 		}
-		w.expects(0, "Accepted", pageTool, "resolve", "--live", w.netlify.live)
-		w.mustRun(pageTool, watchArgs...)
+		// The good deploy has a kept state, so each program can close the entry of the other one, and the journal names both.
+		if name == "release" {
+			w.expects(0, "Accepted", pageTool, "resolve", "--live", w.netlify.live)
+		} else {
+			w.expects(0, "accepted", overlayTool, "resolve", "--live", w.netlify.live)
+			if last := w.lastState(); last.Tool != overlayTool || last.Also != pageTool || !strings.Contains(last.Note, "it also closes the rollback of sitepub") {
+				t.Errorf("journal %+v", last)
+			}
+		}
+		if name == "release" {
+			w.byAPerson()
+		} else { // the rollback had no effect, so everything of the branch is live
+			w.mustRun(pageTool, watchArgs...)
+		}
 	}
 }
 
@@ -669,7 +775,7 @@ func TestLostID(t *testing.T) {
 	w.calm()
 	w.wait = "1h" // nothing is left to wait for
 	w.expects(0, "", overlayTool, w.publishOverlay()...)
-	w.expects(0, "Live: ", pageTool, watchArgs...)
+	w.byAPerson()
 
 	w, _ = newStateWorld(t, bad, "lost way back")
 	w.answer("/deploys", 2, true)
@@ -717,7 +823,9 @@ func TestOverlayRollbackAgain(t *testing.T) {
 		w.netlify.hook = nil
 		count := len(w.writes())
 		if effect {
-			w.expects(0, "the earlier rollback worked", overlayTool, back...)
+			if code, out := w.step(overlayTool, back...); code != 0 || !strings.Contains(out, "the earlier rollback worked") || !strings.Contains(out, fromNowOn) {
+				t.Errorf("%d %s", code, out)
+			}
 		} else {
 			w.expects(1, "can still have an effect", overlayTool, back...)
 		}
@@ -731,7 +839,7 @@ func TestOverlayRollbackAgain(t *testing.T) {
 		if w.netlify.live != first || slices.ContainsFunc(w.journalLines(), func(line map[string]any) bool { return line["state"] == "accepted" }) {
 			t.Errorf("%s: live %s, journal %v", w.name, w.netlify.live, w.journalLines())
 		}
-		w.expects(0, "Live: ", pageTool, watchArgs...)
+		w.byAPerson()
 	}
 }
 
@@ -744,18 +852,26 @@ func TestRollbackWorkedLater(t *testing.T) {
 	w.netlify.hook = nil
 	w.netlify.live = first
 	count := len(w.writes())
-	w.expects(0, "The earlier rollback worked", pageTool, "rollback")
+	if out := w.expect(0, "The earlier rollback worked", "rollback"); !strings.Contains(out, fromNowOn) {
+		t.Errorf("nobody says what follows: %s", out)
+	}
 	lines := w.journalLines()
 	if last := lines[len(lines)-1]; last["state"] != "rolled-back" || len(w.writes()) != count {
 		t.Errorf("closed as %v, sent %v", last["state"], w.writes()[count:])
 	}
 }
 
-// A wrong release gets live, and the program ends before it knows the ID. The next rollback must know that this deploy
-// is its own, or nobody could take it back.
+// A release gets live, and the program ends before it knows the ID. If the deploy is exactly the planned one, the next
+// rollback knows that it is its own. If something in it is other, nobody knows who made it: no program takes it back. A
+// person puts the good deploy live at Netlify, and the way out works.
 func TestLostIDAfterAnEnd(t *testing.T) {
-	for tool, request := range map[string]int{pageTool: 1, overlayTool: 0} { // sitepub makes its draft first
-		w, _ := newStateWorld(t, scenario{tool: tool, damage: "list", complete: true, prepare: func(w *stateWorld) []string { w.commit(finished()); return nil }}, "rollback after the end")
+	for _, one := range []struct {
+		tool    string
+		request int
+		damage  string
+	}{{pageTool, 1, "list"}, {pageTool, 1, "pages"}, {overlayTool, 0, "list"}, {overlayTool, 0, ""}} { // sitepub makes its draft first
+		tool, request := one.tool, one.request
+		w, _ := newStateWorld(t, scenario{tool: tool, damage: one.damage, complete: true, prepare: func(w *stateWorld) []string { w.commit(finished()); return nil }}, "rollback after the end")
 		args := watchArgs
 		if tool == overlayTool {
 			args = w.publishOverlay()
@@ -773,6 +889,19 @@ func TestLostIDAfterAnEnd(t *testing.T) {
 		}
 		w.start(tool, back, false)
 		lines := w.journalLines()
+		if one.damage == "list" {
+			if w.netlify.live != made || slices.ContainsFunc(lines, func(line map[string]any) bool { return line["deploy"] == made }) {
+				t.Errorf("%s: live %s, journal %v", w.name, w.netlify.live, lines)
+			}
+			w.netlify.live = first
+			w.calm()
+			if w.stopFile() != "" {
+				w.lift()
+			}
+			w.expects(0, "ccepted", tool, "resolve", "--live", first)
+			w.byAPerson()
+			continue
+		}
 		own := slices.ContainsFunc(lines, func(line map[string]any) bool { return line["state"] == "created" && line["deploy"] == made })
 		if !own || w.netlify.live != first || lines[len(lines)-1]["state"] != "rolled-back" {
 			t.Errorf("%s: live %s, journal %v", w.name, w.netlify.live, lines)
@@ -819,11 +948,14 @@ func TestCreatedNotWritten(t *testing.T) {
 				t.Errorf("%s: %s", w.name, out)
 			}
 			w.lift()
-			if made := w.netlify.live; complete { // it is live and wrong, and its program can take it back
-				w.expects(0, "", tool, map[string][]string{pageTool: {"rollback"}, overlayTool: {"rollback", "--expect", made, "--to", first}}[tool]...)
-				if w.netlify.live != first || made == first {
-					t.Errorf("%s: %s is live after the rollback of %s", w.name, w.netlify.live, made)
+			if made := w.netlify.live; complete { // it is live and other than planned, so no program calls it its own
+				if code, out := w.start(tool, map[string][]string{pageTool: {"rollback"}, overlayTool: {"rollback", "--expect", made, "--to", first}}[tool], false); code == 0 || w.netlify.live != made || made == first {
+					t.Errorf("%s: %s is live after the rollback of %s: %s", w.name, w.netlify.live, made, out)
 				}
+				w.netlify.live = first // at Netlify
+				w.calm()
+				once(w.state(settings.State.Stop))
+				w.expects(0, "ccepted", tool, "resolve", "--live", first)
 			}
 		}
 	}
@@ -881,8 +1013,7 @@ func TestDoubtAndOlderRelease(t *testing.T) {
 	w.appear()
 	w.expects(1, "has no good result", overlayTool, back...)
 	w.expects(0, "accepted", overlayTool, "resolve", "--live", w.netlify.live)
-	journal := filepath.Join(w.dir, "state", settings.State.Journal)
-	check(os.WriteFile(journal, append(must(os.ReadFile(journal)), `{"tool":"tools/deploy.py","action":"rollback","state":"unclear","deploy":"`+bad+`","previous":"`+first+`"}`+"\n"...), 0o600))
+	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionRollback, State: unclear, Deploy: bad, Previous: first})
 	for live, hint := range map[string]string{w.netlify.live: "resolve", bad: "rollback or resolve"} {
 		w.netlify.live = live
 		w.expects(1, live+" is live; look at the site, then use "+hint+" of tools/deploy.py", pageTool, "check")

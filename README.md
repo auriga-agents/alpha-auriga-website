@@ -44,7 +44,7 @@ npm ci --ignore-scripts --prefix functions   # once for each lock file: fills th
 python3 -m tools.pack_functions configuration/functions.json --host HOST_FILE --commit SHA --output DIRECTORY
 ```
 
-The packer needs macOS, because it works in the sandbox of `cmd/sitepub`. A new version of a package in `functions/` gives every function a new digest, so it is a release of the functions.
+The packer needs macOS, because it works in the sandbox of `cmd/sitepub`. A new version of a package in `functions/` gives every function a new digest, so it is a release of the functions. Before it, the new digest has to stand first in `approved` in `configuration/publisher.json`, and the package has to lie in the approved directory of the host file.
 
 Never commit credentials. Run `bash tools/make-site-dump.sh` and review the chat context before packaging functions.
 
@@ -70,8 +70,10 @@ Ingo Giebel decides every change to a central function of the site **before** it
 Two programs publish to the same site. They share one lock and one journal, and neither changes anything without a confirmed plan.
 
 - `cmd/sitepub` publishes named pages (`--page en/about.qmd`, or a finished file such as `--page releases/NAME/events.html`) and new market reports (`--scope mip`). Every other file stays byte for byte.
-- `python3 -I tools/deploy.py plan --overlay DIR` is for reviewed overlays, `--source build --expect DEPLOY` for a complete website replacement of the deploy that it was reviewed for. It keeps the market reports that are live. It will be retired after two real releases with `sitepub`.
+- `python3 -I tools/deploy.py plan --host HOST_FILE --overlay DIR` is for reviewed overlays, `--source build --expect DEPLOY` for a complete website replacement of the deploy that it was reviewed for. It keeps the market reports that are live. It will be retired after two real releases with `sitepub`.
 
-Never publish `_site` alone or deploy a preview. New code has no settings in the source: addresses, IDs, paths, names, times and limits stand in `configuration/publisher.json`, and a test finds them in the source of `cmd/sitepub`.
+Every release sends the live functions again. A new or changed function goes live only with `sitepub plan --functions`, and only with its digest in `configuration/publisher.json`. After an alarm, start with the table **At the keyboard** in [the release procedure](DEPLOYER-DESIGN.md).
+
+Never publish `_site` alone or deploy a preview. New code has no settings in the source: addresses, IDs, paths, names, times and limits stand in `configuration/publisher.json`, and tests find them in the sources of both programs.
 
 See [the one-site release procedure](DEPLOYER-DESIGN.md) for configuration, prerequisites, draft approval, read-back and rollback.

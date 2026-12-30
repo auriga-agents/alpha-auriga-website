@@ -24,6 +24,9 @@ var exceptions = map[string]string{
 	"figure": "HTML element", "img": "HTML element", "a": "HTML element", "li": "HTML element", "link": "HTML element", "meta": "HTML element", "button": "HTML element", "svg": "SVG element", "object": "HTML element and JSON Schema type",
 	"d": "field of a function in the Netlify API", "g": "field of a function in the Netlify API", "m": "field of a function in the Netlify API", "n": "field of a function in the Netlify API",
 	"r": "field of a function in the Netlify API", "bd": "field of a function in the Netlify API", "dn": "field of a function in the Netlify API", "rg": "field of a function in the Netlify API",
+	"p": "field of a function in the Netlify API", "tr": "field of a function in the Netlify API",
+	"application/json": "media type of the Netlify API",
+	"packed":           "name of a form that the code implements", "binary": "name of a form that the code implements",
 	"text": "HTML token", "-": "separator of a date", "/": "separator of paths", "header": "HTML element", "{name}": "placeholder of the configuration",
 	"/sites/": "Netlify API", "/deploys": "Netlify API", "/deploys/": "Netlify API", "/files": "Netlify API", "/functions/": "Netlify API", "/restore": "Netlify API",
 	"^sha256:[0-9a-f]{64}$": "form of a digest", `^\d{4}-\d{2}-\d{2}$`: "form of a date", "http://www.w3.org/2000/svg": "XML namespace of SVG",
@@ -32,8 +35,10 @@ var exceptions = map[string]string{
 }
 
 var numberExceptions = map[string]string{
-	"0o600": "file mode", "0o077": "file mode", "0o700": "file mode", "100": "HTTP status classes", "75": "exit code of the command line, EX_TEMPFAIL", "3": "exit code of the command line; fields of git ls-tree; groups of a match",
+	"0o600": "file mode", "0o077": "file mode", "0o022": "file mode", "0o700": "file mode", "100": "HTTP status classes", "75": "exit code of the command line, EX_TEMPFAIL", "3": "exit code of the command line; fields of git ls-tree; groups of a match",
 	"4": "groups of a match", "5": "groups of a match", "6": "groups of a match", "7": "groups of a match", "16": "base of a hexadecimal number", "32": "bits of a character",
+	"20": "version 2.0 in a zip header", "0x21": "the first of January 1980 in a zip header", "0x0314": "made on Unix, in a zip header", "0o100644": "file mode in a zip", "0o755": "file mode in a zip",
+	"18": "place of the size in a zip header", "26": "place of the length of the name in a zip header", "30": "length of a zip header", "22": "length of the end of a zip",
 }
 
 var suspicious = []*regexp.Regexp{
@@ -68,6 +73,11 @@ func settingsIn(t *testing.T, dir string) (found []string) {
 		for _, key := range []string{"scopes", "styles", "scripts"} {
 			names, _ := all[key].(map[string]any)
 			for name := range names {
+				values[name] = true
+			}
+		}
+		if functions, ok := all["functions"].(map[string]any); ok {
+			for name := range functions["approved"].(map[string]any) {
 				values[name] = true
 			}
 		}
@@ -170,6 +180,11 @@ func TestSettingsAreFound(t *testing.T) {
 // Every field of both files is required and named in the refusal, and an unknown one is refused.
 func TestNoDefaults(t *testing.T) {
 	w := newWorld(t)
+	version := w.config["functions"].(map[string]any)["approved"].(map[string]any)["version"].([]any)
+	version[0].(map[string]any)["routes"] = []any{"/api/version"}
+	version[0].(map[string]any)["probe"] = []any{map[string]any{"address": "/api/version", "status": 200, "headers": map[string]any{"content-type": "text/plain"}, "bodies": []any{"x"}}}
+	w.set("functions", "removed", map[string]any{"version": []any{strings.Repeat("0", 64)}})
+	version[0].(map[string]any)["limit"] = []any{map[string]any{"windowLimit": 1, "windowSize": 60, "aggregateBy": []any{"ip"}}}
 	for file, original := range map[string]map[string]any{"publisher.json": w.config, "host.json": w.host} {
 		var visit func(value any, at string)
 		count := 0
@@ -182,11 +197,16 @@ func TestNoDefaults(t *testing.T) {
 			count++
 		}
 		visit = func(value any, at string) {
+			if list, ok := value.([]any); ok {
+				for i, one := range list {
+					visit(one, fmt.Sprintf("%s[%d]", at, i))
+				}
+			}
 			fields, ok := value.(map[string]any)
 			if !ok {
 				return
 			}
-			free := strings.Count(at, ".") == 1 && regexp.MustCompile(`\.(?:scopes|rules|styles|scripts)$`).MatchString(at) || strings.HasSuffix(at, ".attributes") || strings.HasSuffix(at, ".pageMetadata")
+			free := strings.Count(at, ".") == 1 && regexp.MustCompile(`\.(?:scopes|rules|styles|scripts)$`).MatchString(at) || strings.HasSuffix(at, ".attributes") || strings.HasSuffix(at, ".headers") || at == "configuration.functions.removed" || strings.HasSuffix(at, ".pageMetadata") || at == "configuration.functions.approved" || at == "configuration.functions.kinds"
 			for _, name := range slices.Sorted(maps.Keys(fields)) {
 				old := fields[name]
 				if !free && name != "$schema" {

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"maps"
 	"net/http"
 	"os"
@@ -9,7 +8,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 )
@@ -152,7 +150,7 @@ func TestGuard(t *testing.T) {
 	}
 	for reason, want := range map[string]inventory{
 		"/b would disappear": {map[string]string{"/a": "1"}, live.Functions, nil}, "/b would change": {map[string]string{"/a": "1", "/b": "9"}, live.Functions, nil},
-		"/c would be added": {map[string]string{"/a": "1", "/b": "2", "/c": "3"}, live.Functions, nil}, "functions": {live.Files, map[string]string{"chat": "y"}, nil},
+		"/c would be added": {map[string]string{"/a": "1", "/b": "2", "/c": "3"}, live.Functions, nil}, "functions": {live.Files, map[string]string{"chat": "y"}, nil}, "the functions": {live.Files, live.Functions, map[string]function{"chat": {Schedule: "@hourly"}}},
 		"/New has capital letters": {map[string]string{"/a": "1", "/b": "2", "/New": "3"}, live.Functions, nil},
 	} {
 		if err := guard(live, want, only); err == nil || !strings.Contains(err.Error(), reason) {
@@ -165,10 +163,14 @@ func TestGuard(t *testing.T) {
 func TestPackages(t *testing.T) {
 	w := newWorld(t)
 	commit := w.commit(example(""))
-	file := filepath.Join(w.dir, "packages/chat.zip")
+	file := filepath.Join(w.dir, "packages", goFunction("chat").Package+".zip")
+	check(os.RemoveAll(w.state("packages"))) // otherwise the own copy counts, see TestBrokenApprovedPackage
 	put(file, "other")
 	w.expect(1, "not the published one", "plan", "--commit", commit, "--scope", "mip")
 	check(os.Remove(file))
+	w.expect(1, "no approved package", "plan", "--commit", commit, "--scope", "mip")
+	put(file+".other", string(goPackage("chat")))
+	check(os.Symlink(file+".other", file)) // the right bytes, but a link
 	w.expect(1, "no approved package", "plan", "--commit", commit, "--scope", "mip")
 	w.host["packages"] = filepath.Join(w.work, "packages")
 	w.expect(1, "outside the repository", "plan", "--commit", commit, "--scope", "mip")
@@ -366,7 +368,7 @@ func TestLock(t *testing.T) {
 		t.Errorf("tools/deploy.py got the lock: %v %s", err, out)
 	}
 	release()
-	cmd := python("with d.site_lock(state):\n d.note(state, 'publish', 'live', deploy='x'); print('held', flush=True); sys.stdin.read()")
+	cmd := python("with d.site_lock(state):\n d.note(state, 'publish', 'live', deploy='c' * 24); print('held', flush=True); sys.stdin.read()")
 	stdin, stdout := must(cmd.StdinPipe()), must(cmd.StdoutPipe())
 	check(cmd.Start())
 	must(stdout.Read(make([]byte, 4)))
@@ -404,6 +406,7 @@ func TestMovedProduction(t *testing.T) {
 	moved.Files["/about.html"] = strings.Repeat("a", 40)
 	w.netlify.deploys[other] = &moved
 	w.netlify.live = other
+	w.keep(other, goFunctions())
 	w.expect(1, "not the confirmed one", append([]string{"publish", "--confirm", confirm}, args...)...)
 	if w.creates() != 0 {
 		t.Error("a run with an old plan wrote something")
@@ -465,7 +468,7 @@ func TestUnclearAnswers(t *testing.T) {
 // The answer to the last upload is lost, but the release is live: the run goes on with its checks.
 func TestLostLastUpload(t *testing.T) {
 	w := newWorld(t)
-	posts := 0
+	posts, lost := 0, false
 	w.netlify.hook = func(_ http.ResponseWriter, r *http.Request, done func()) bool {
 		if isCreate(r) {
 			posts++
@@ -473,16 +476,19 @@ func TestLostLastUpload(t *testing.T) {
 		if r.Method == http.MethodPut && posts == 2 {
 			done()
 			if w.netlify.live != first {
+				lost = true
 				panic(http.ErrAbortHandler)
 			}
-			w.netlify.requests = append(w.netlify.requests, "done")
-			return false
+			return true // done has read the body, so nobody else can answer
 		}
 		return false
 	}
 	w.commit(example(""))
 	w.expect(0, "Live: ", "watch", "--scope", "mip", "--publish")
 	w.expect(0, "are correct", "check")
+	if !lost {
+		t.Error("no answer was lost")
+	}
 }
 
 // The program dies after the request. The next run reads the live deploy first.
@@ -491,14 +497,12 @@ func TestOpenRelease(t *testing.T) {
 	commit := w.commit(example(""))
 	w.release("--commit", commit, "--scope", "mip")
 	journal := filepath.Join(w.dir, "state", settings.State.Journal)
-	var last record
-	lines := strings.Split(strings.TrimSpace(string(must(os.ReadFile(journal)))), "\n")
-	check(json.Unmarshal([]byte(lines[len(lines)-1]), &last))
+	_, set := w.journalRecord()
 	open := func(change func(*record)) {
-		r := last
-		r.State, r.Deploy = started, ""
-		change(&r)
-		put(journal, string(must(json.Marshal(r)))+"\n")
+		set(func(r *record) {
+			r.State, r.Deploy = started, ""
+			change(r)
+		})
 	}
 	// It is live: the run only completes the journal.
 	open(func(*record) {})
@@ -518,7 +522,8 @@ func TestOpenRelease(t *testing.T) {
 	open(func(r *record) { r.Time = time.Now().Add(-time.Hour) })
 	w.expect(0, "Live: ", "watch", "--scope", "mip", "--publish")
 	put(journal, "{damaged\n")
-	w.expect(1, "journal is damaged", "watch", "--scope", "mip", "--publish")
+	w.expect(3, "journal is damaged", "watch", "--scope", "mip", "--publish")
+	w.lift()
 }
 
 // Rule 8: the stop file, and the way back after a failed public read-back.
@@ -569,7 +574,9 @@ func TestStopAndWayBack(t *testing.T) {
 		}
 		return data
 	}
-	w.expect(3, "was not rolled back", "watch", "--scope", "mip", "--publish")
+	selected := []string{"--commit", w.git("rev-parse", "HEAD"), "--scope", "mip"} // after the way back it is one of a person
+	print := printRule.FindStringSubmatch(w.expect(0, "Fingerprint", append([]string{"plan"}, selected...)...))[1]
+	w.expect(3, "was not rolled back", append([]string{"publish", "--confirm", print}, selected...)...)
 	if w.netlify.live != other {
 		t.Error("a foreign release was replaced")
 	}
@@ -583,8 +590,7 @@ func TestRollback(t *testing.T) {
 	w.netlify.live = strings.Repeat("b", 24)
 	w.netlify.deploys[w.netlify.live] = w.netlify.deploys[first]
 	w.expect(1, "does not name the program", "rollback")
-	journal := w.dir + "/state/" + settings.State.Journal
-	put(journal, string(must(os.ReadFile(journal)))+`{"tool":"tools/deploy.py","action":"publish","state":"live","deploy":"`+w.netlify.live+`"}`+"\n")
+	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionPublish, State: live, Deploy: w.netlify.live})
 	w.expect(1, "it belongs to tools/deploy.py; use the rollback of tools/deploy.py", "rollback")
 	w.netlify.live = own
 	w.expect(0, "Live again: "+first, "rollback")
@@ -598,10 +604,8 @@ func TestReleaseComesBackFromTheOtherProgram(t *testing.T) {
 	w := newWorld(t)
 	w.release("--commit", w.commit(example("")), "--scope", "mip")
 	own, other := w.netlify.live, strings.Repeat("b", 24)
-	journal := w.dir + "/state/" + settings.State.Journal
 	add := func(action, state string) {
-		line := `{"tool":"tools/deploy.py","action":"` + action + `","state":"` + state + `","deploy":"` + other + `","previous":"` + own + `"}`
-		put(journal, string(must(os.ReadFile(journal)))+line+"\n")
+		w.line(record{Time: time.Now(), Tool: overlayTool, Action: action, State: state, Deploy: other, Previous: own})
 	}
 	w.netlify.deploys[other], w.netlify.live = w.netlify.deploys[own], other
 	for _, state := range []string{"started", "created", "live"} {
@@ -626,6 +630,10 @@ func TestReleaseComesBackFromTheOtherProgram(t *testing.T) {
 func TestLimits(t *testing.T) {
 	w := newWorld(t)
 	commit := w.commit(example(""))
+	// The answers of the hosting service are larger than the kept state.
+	w.set("limits", "file", len(must(os.ReadFile(w.state("good/"+first+".json"))))+50)
+	w.expect(1, "incomplete answer", "plan", "--commit", commit, "--scope", "mip")
+	w.set("limits", "file", settings.Limits.File)
 	for key, c := range map[string]struct {
 		value  any
 		reason string
@@ -655,6 +663,7 @@ func TestSettingsOfTheSite(t *testing.T) {
 
 func TestCommandLine(t *testing.T) {
 	w := newWorld(t)
+	before := string(must(os.ReadFile(w.state(settings.State.Journal))))
 	for _, args := range [][]string{{"plan", "extra"}, {"publish", "--commit", "a"}, {"watch"}, {"unknown"}, {"plan", "--confirm", "x"}} {
 		if code, _ := w.run(args...); code != exitUsage {
 			t.Errorf("%v: code %d", args, code)
@@ -663,7 +672,7 @@ func TestCommandLine(t *testing.T) {
 	w.expect(1, "name pages or a scope", "plan", "--commit", w.shell)
 	w.expect(1, `no scope "all"`, "watch", "--scope", "all")
 	w.expect(1, "name pages or a scope", "plan", "--commit", w.shell, "--scope", "mip", "--page", "en/about.qmd")
-	if err := syscall.Access(filepath.Join(w.dir, "state", settings.State.Journal), 0); err == nil {
+	if string(must(os.ReadFile(w.state(settings.State.Journal)))) != before {
 		t.Error("a plan wrote a journal")
 	}
 }

@@ -128,7 +128,12 @@ func (r repository) pushed(remote, branch string) (string, error) {
 	return strings.TrimSpace(string(out)), err
 }
 
+// contains says whether a commit is in the history of another one. Its ID comes out of the journal: Git would take a value like
+// --help for an option, and end well.
 func (r repository) contains(head, commit string) (bool, error) {
+	if !commitRule.MatchString(commit) {
+		return false, refuse("the journal does not name a commit by its ID: %q", commit)
+	}
 	_, err := r.git("merge-base", "--is-ancestor", commit, head)
 	var no refusal
 	if errors.As(err, &no) && strings.HasPrefix(no.reason, "git failed: exit status 1\n") {
