@@ -552,8 +552,8 @@ func TestFullDiskAtAState(t *testing.T) {
 		d := *w.netlify.deploys[w.netlify.live]
 		w.netlify.deploys[other], w.netlify.live = &d, other
 		w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: first})
-		full(exitRefused, "resolve", "--live", other)
-		o.expects(0, "ccepted", tool, "resolve", "--live", other)
+		full(exitRefused, "resolve", "--live", other, "--as-served")
+		o.expects(0, "ccepted", tool, "resolve", "--live", other, "--as-served")
 		w.sound("resolve after the full disk")
 	})
 }

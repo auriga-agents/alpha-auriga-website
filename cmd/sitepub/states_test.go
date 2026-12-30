@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -15,7 +16,9 @@ const bothTools = pageTool + " and " + overlayTool
 
 // A situation is a state of the site and of this computer in which a refusal can name a command.
 type situation struct {
-	live  string // the state of the live deploy: kept, lost, damaged; unknown: no line names the deploy; unfinished: its release has no result yet
+	live string // the state of the live deploy: kept, lost, damaged; unknown: no line names the deploy; unfinished: its release has no result yet
+	// lost result: another release stands on it, the line with its result and its state are gone, and it is live again. twice: the same with the
+	// line of the result, but the line before it stands behind it once more
 	open  string // the program with an operation that is open or in doubt, or none, or both of them
 	state string // of this operation
 	older string // of a deploy before: kept or damaged. pending: the pending state of the release without a result is damaged
@@ -31,7 +34,7 @@ func (s situation) String() string {
 func situations() (all []situation) {
 	for _, other := range []bool{false, true} {
 		for _, older := range []string{"kept", "damaged"} {
-			for _, live := range []string{"kept", "lost", "damaged", "unknown"} {
+			for _, live := range []string{"kept", "lost", "damaged", "unknown", "lost result", "twice"} {
 				all = append(all, situation{live, "", "", older, other, ""})
 				for _, open := range []string{pageTool, overlayTool, bothTools} {
 					for _, state := range []string{created, unclear} {
@@ -51,6 +54,25 @@ func situations() (all []situation) {
 			for _, older := range []string{"kept", "damaged"} {
 				all = append(all, situation{"kept", "", "", older, other, lines})
 			}
+		}
+	}
+	return all
+}
+
+// asRepeated puts the line of a release without its result behind the one with it once more, or takes the one with the result away. The
+// next release follows, so in both cases nobody knows with what the last operation of this deploy ended.
+func asRepeated(lines []record, deploy string, repeated bool) (all []record) {
+	var before record
+	for _, r := range lines {
+		result := r.Deploy == deploy && r.Action == actionPublish && r.State == live
+		if r.Deploy == deploy && r.State == created {
+			before = r
+		}
+		if !result || repeated {
+			all = append(all, r)
+		}
+		if result && repeated {
+			all = append(all, before)
 		}
 	}
 	return all
@@ -76,6 +98,11 @@ func (s situation) build(t *testing.T) (w *rulesWorld, o *stateWorld) {
 		d := *w.netlify.deploys[live]
 		d.Files = maps.Clone(d.Files)
 		w.netlify.deploys[other], w.netlify.live = &d, other
+	case "lost result", "twice":
+		w.releasedBy(o, overlayTool)
+		check(os.Remove(file))
+		w.netlify.live = live
+		w.lines(func(lines []record) []record { return asRepeated(lines, live, s.live == "twice") })
 	case "unfinished":
 		_, set := w.journalRecord()
 		set(func(r *record) { r.State = s.state })
@@ -152,7 +179,7 @@ func TestEverySituation(t *testing.T) {
 				older = r.Previous
 			}
 		}
-		described := s.live != "unknown" && s.lines != "all"
+		described := !slices.Contains([]string{"unknown", "lost result", "twice"}, s.live) && s.lines != "all"
 		rows := map[string]string{}
 		held := func() map[string]string { // without what each command may write
 			files := tree(w.state(""))

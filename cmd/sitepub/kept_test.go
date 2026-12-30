@@ -783,9 +783,54 @@ func TestRollbackDescribesNothing(t *testing.T) {
 		w.netlify.deploys[other], w.netlify.live = &d, other
 		w.line(record{Time: time.Now(), Tool: tool, Action: actionRollback, State: unclear, Deploy: other, Previous: first})
 		o := w.asOverlay("only a rollback names it")
-		o.expects(1, "no line of the journal describes deploy "+other, tool, "resolve", "--live", other)
+		o.expects(1, "there is no reliable record of what deploy "+other, tool, "resolve", "--live", other)
 		o.expects(0, "ccepted", tool, "resolve", "--live", other, "--as-served")
 		w.sound("only a rollback names it")
+	})
+}
+
+// Only the last operation of a deploy says what it should serve, and only with both digests. If it says less, nobody falls back to what an
+// earlier one planned: the result can have been another one.
+func TestLastOperationDecides(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for name, change := range map[string]struct {
+			reason string
+			lines  func(lines []record, deploy string) []record
+		}{
+			"as it was": {"is not the one that was released", func(lines []record, deploy string) []record { return lines }},
+			"a rollback behind it": {"is not the one that was released", func(lines []record, deploy string) []record { // it says nothing about what the deploy should be
+				return append(lines, record{Time: time.Now().UTC(), Tool: overlayTool, Action: actionRollback, State: unclear, Deploy: deploy, Previous: first})
+			}},
+			"twice":     {"nobody can compare it", func(lines []record, deploy string) []record { return asRepeated(lines, deploy, true) }},
+			"no result": {"nobody can compare it", func(lines []record, deploy string) []record { return asRepeated(lines, deploy, false) }},
+			"no settings": {"nobody can compare it", func(lines []record, deploy string) []record { // a line of the first program
+				for i := range lines {
+					if lines[i].Deploy == deploy {
+						lines[i].Good, lines[i].Settings = "", ""
+					}
+				}
+				return lines
+			}},
+		} {
+			w := newRulesWorld(t)
+			o := w.asOverlay(name)
+			deploy := w.releasedBy(o, overlayTool)
+			w.releasedBy(o, overlayTool)
+			w.netlify.live = deploy
+			check(os.Remove(w.state("good/" + deploy + ".json")))
+			if name != "no settings" { // there the files can be compared, and the functions cannot
+				w.netlify.deploys[deploy].Files["/another.html"] = fileDigest([]byte("Not planned"))
+			}
+			w.lines(func(lines []record) []record { return change.lines(lines, deploy) })
+			w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: deploy})
+			before := string(must(os.ReadFile(w.state(settings.State.Journal))))
+			o.expects(1, change.reason, tool, "resolve", "--live", deploy)
+			if after := string(must(os.ReadFile(w.state(settings.State.Journal)))); after != before {
+				t.Errorf("%s: a refusal wrote something", name)
+			}
+			o.expects(0, "ccepted", tool, "resolve", "--live", deploy, "--as-served")
+			w.sound(name)
+		}
 	})
 }
 
@@ -796,11 +841,11 @@ func TestAdoptWithAWrongState(t *testing.T) {
 	check(os.Truncate(w.state("good/"+first+".json"), 50))
 	before := tree(w.state(""))
 	for _, args := range [][]string{{"adopt"}, {"resolve"}} { // nobody can compare it, and both say so instead of accepting it
-		w.expect(1, "no line of the journal describes deploy "+other+", so nobody can compare it", append(args, "--live", other)...)
+		w.expect(1, "there is no reliable record of what deploy "+other+" should serve", append(args, "--live", other)...)
 		w.expect(1, "If the site is good as it is: sitepub resolve --live "+other+" --as-served", append(args, "--live", other)...)
 	}
 	o := w.asOverlay("damaged") // the other program says the same at once
-	o.expects(1, "is damaged; no line of the journal describes deploy "+other, overlayTool, "plan", "--source", "live")
+	o.expects(1, "is damaged; there is no reliable record of what deploy "+other, overlayTool, "plan", "--source", "live")
 	after := tree(w.state(""))
 	delete(after, settings.State.Lock) // the first command makes it
 	if !maps.Equal(before, after) {

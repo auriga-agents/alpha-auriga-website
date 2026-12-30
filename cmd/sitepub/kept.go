@@ -480,19 +480,27 @@ func (a *app) sound(current string) error {
 	if err != nil {
 		return err
 	}
-	if _, found := a.netlify.kept[current]; !found && !described(journal, current) {
+	if _, found := a.netlify.kept[current]; !found && !lastOperation(journal, current).described() {
 		return concern{refuse("%v; %s", a.wrong[0].err, a.blind(current))}
 	}
 	return concern{refuse("%v; look at the site, then use %s", a.wrong[0].err, a.command(actionResolve, current))}
 }
 
-// described says whether an operation of the journal has a digest of what a deploy should have. Without one, and without a kept state,
-// nobody can compare it.
-func described(journal []record, deploy string) bool {
-	return slices.ContainsFunc(operations(journal), func(r record) bool {
-		return r.Deploy == deploy && r.Action != actionRollback && r.Manifest+r.Settings != ""
-	})
+// lastOperation returns the operation that says what a deploy should serve now, or an empty record. This is the last one that is no
+// rollback: a rollback only names the deploy that it takes back. If this one says less than an earlier one, nobody falls back to the
+// earlier one, because the lost result can have been another one than the plan.
+func lastOperation(journal []record, deploy string) record {
+	for _, r := range slices.Backward(operations(journal)) {
+		if r.Deploy == deploy && r.Action != actionRollback {
+			return r
+		}
+	}
+	return record{}
 }
+
+// described says whether an operation has both digests of what its deploy should serve: of the files with the packages, and of the
+// settings of the functions. Without them, and without a kept state, nobody can compare it.
+func (r record) described() bool { return r.Manifest != "" && r.Settings != "" }
 
 // known returns what the live deploy serves, after a comparison with its kept state. Without the state nobody knows
 // whether a function is missing.
@@ -750,7 +758,7 @@ func (c *config) freeName(name string) (string, error) {
 }
 
 // accept makes the state of the live deploy with the word of a person, for adopt and for resolve. What is served must be
-// what the kept state or the journal says about this deploy; asServed lifts this, and then difference says what is other. unseen says
+// what the kept state or the last operation of the journal says about this deploy; asServed lifts this, and then difference says what is other. unseen says
 // that a person knows that nothing describes it. Every function is approved. keepUntil and probe come from the state of the release or, for a function
 // that it does not have like this, from the configuration. Rule 4 holds, but not for releases that never got a result.
 func (a *app) accept(journal []record, current string, asServed, unseen bool) (one kept, difference string, err error) {
@@ -767,7 +775,8 @@ func (a *app) accept(journal []record, current string, asServed, unseen bool) (o
 		return one, "", a.withWay(err, current, found && !asServed)
 	}
 	one = kept{Format: keptFormat, Deploy: current, Time: now.UTC(), Tool: a.config.State.PageTool, Files: served.Files, Functions: served.Entries}
-	if !found && !unseen && !described(journal, current) {
+	r := lastOperation(journal, current)
+	if !found && !unseen && !r.described() {
 		return one, "", refuse("%s", a.blind(current))
 	}
 	planned, differs := last, false
@@ -775,13 +784,10 @@ func (a *app) accept(journal []record, current string, asServed, unseen bool) (o
 		one.Previous, one.Commit = last.Previous, last.Commit
 		differs = served.digest() != last.inventory().digest() || settingsDigest(served.Entries) != settingsDigest(last.Functions)
 	} else {
-		for _, r := range operations(journal) {
-			if r.Deploy != current || r.Action == actionRollback {
-				continue
-			}
-			differs = r.Manifest != "" && r.Manifest != served.digest() || r.Settings != "" && r.Settings != settingsDigest(served.Entries)
-			one.Previous, one.Commit = r.Previous, r.Commit
-			if pending, err := a.config.stateOf(r); err == nil && r.inDoubt() {
+		differs = r.Manifest != "" && r.Manifest != served.digest() || r.Settings != "" && r.Settings != settingsDigest(served.Entries)
+		one.Previous, one.Commit = r.Previous, r.Commit
+		if r.inDoubt() {
+			if pending, err := a.config.stateOf(r); err == nil {
 				planned = pending
 			}
 		}
@@ -851,9 +857,9 @@ func (a *app) command(way, current string) string {
 	return tool + " " + way + " --live " + current
 }
 
-// blind says that nothing describes the live deploy. The command that it names accepts it as it is, and only here nobody can say more.
+// blind says that nothing describes the live deploy: no line names it, or the last operation of it has no result that counts. The command that it names accepts it as it is, and only here nobody can say more.
 func (a *app) blind(current string) string {
-	return "no line of the journal describes deploy " + current + ", so nobody can compare it. Find out who made it, and look at its files and functions. If the site is good as it is: " +
+	return "there is no reliable record of what deploy " + current + " should serve: no line of the journal describes it in full, or its result is missing. So nobody can compare it. Find out who made it, and look at its files and functions. If the site is good as it is: " +
 		a.command(actionResolve, current) + a.given() + " --as-served"
 }
 

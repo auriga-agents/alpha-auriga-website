@@ -1,6 +1,7 @@
 """Offline controls: no credentials, deployment or function invocations."""
 
 import contextlib
+import errno
 import io
 import json
 import os
@@ -936,6 +937,25 @@ class PlanTest(unittest.TestCase):
                             d.resolve(None, {'state': tmp}, NEW, NEW, False, (), False, False, False, False)
                     self.entry(state, tool, NEW, 'accepted', 'resolve')
                     d.check_state({'state': str(state)}, despite, NEW, mode)
+
+    def test_a_text_does_not_hide_the_doubt(self):
+        """Only a rollback reads the kept states for its words, and if it cannot, the doubt is still the message."""
+        computer = Computer(self)
+        computer.keep(FILES)
+        host = {'state': str(computer.state)}
+        self.entry(computer.state, 'pageTool', NEW, 'started')
+        self.entry(computer.state, 'pageTool', NEW, 'unclear')
+        for mode, live in (('plan', DEPLOY), ('plan', ''), ('publish', DEPLOY), ('draft', DEPLOY)):
+            with self.subTest(mode=mode, live=live), patch.object(d, 'knowledge', side_effect=AssertionError), self.assertRaisesRegex(d.Refusal, 'is in doubt since a publish of sitepub') as caught:
+                d.check_state(host, True, live, mode)
+            self.assertEqual(f'{live} is live; ' in str(caught.exception), bool(live))
+            self.assertNotIn(';  is', str(caught.exception))
+        for error in (OSError(errno.EIO, 'Input/output error'), PermissionError(errno.EPERM, 'Operation not permitted')):
+            with self.subTest(error=error), patch.object(kept.Known, 'read', side_effect=error), self.assertRaisesRegex(d.Refusal, 'is in doubt since a publish of sitepub.* cannot be read') as caught:
+                d.check_state(host, True, DEPLOY, 'rollback')
+            self.assertNotIn('--live', str(caught.exception))
+        with self.assertRaisesRegex(d.Refusal, f'then use sitepub resolve --live {DEPLOY}$'):
+            d.check_state(host, True, DEPLOY, 'rollback')
 
     def test_an_open_rollback_is_settled_first(self):
         for live, wait, result, message in ((NEW, '1h', None, 'can still have an effect'), (NEW, '0s', 'abandoned', None),

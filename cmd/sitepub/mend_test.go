@@ -22,6 +22,15 @@ import (
 // time in the future.
 
 // breakLine damages a line of the journal; the first one has the number 1.
+// lines writes the journal anew, each line with its check.
+func (w *world) lines(change func([]record) []record) {
+	var data []byte
+	for _, r := range change(w.records()) {
+		data = append(append(data, must(r.line())...), '\n')
+	}
+	w.own(settings.State.Journal, data)
+}
+
 func (w *world) breakLine(number int) {
 	lines := bytes.Split(must(os.ReadFile(w.state(settings.State.Journal))), []byte("\n"))
 	lines[number-1] = append([]byte("\x00\xff"), lines[number-1][2:]...)
@@ -898,7 +907,8 @@ func TestInferredReleaseHasNoContent(t *testing.T) {
 				// It is live again, by hand: a person accepts it, and from then on its content is known.
 				w.netlify.live = own
 				w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: later})
-				o.expects(0, "ccepted", tool, "resolve", "--live", own)
+				o.expects(1, "its result is missing. So nobody can compare it", tool, "resolve", "--live", own)
+				o.expects(0, "ccepted", tool, "resolve", "--live", own, "--as-served")
 				w.sound("accepted again")
 				for _, r := range operations(w.records()) {
 					if r.Deploy == own && r.Files[strings.TrimPrefix(name, "/")] == "" && r.Files[name] == "" {

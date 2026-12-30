@@ -75,15 +75,16 @@ state = Path(host['state'])
 try:
     deploy.check_journal(state)
     deploy.check_state(host, True, '', 'plan')
-    last = [entry for entry in deploy.operations(deploy.journal(state)) if entry['state'] == 'live'][-1]
-    print('Nothing is open or in doubt. Last good release:', last['deploy'], 'of', last['tool'])
-except deploy.Refusal as error:
+    live = [entry for entry in deploy.operations(deploy.journal(state)) if entry['state'] == 'live']
+    deploy.require(live, 'nothing is open or in doubt, but the journal names no release that is live')
+    print('Nothing is open or in doubt. Last good release:', live[-1]['deploy'], 'of', live[-1]['tool'])
+except (deploy.Refusal, OSError) as error:
     print('Wrong:', error)
 END
 )
 ```
 
-Right: the first text, with the release that `releases/README.md` names last. If something is open or in doubt, close it with the **old** program first and begin again. **Way back:** nothing changed.
+Right: the first text, with the release that `releases/README.md` names last. If something is open or in doubt, close it with the **old** program first and begin again. If the journal is missing, or names no release that is live, stop: the host file probably names another state directory than the one of this site. **Way back:** nothing changed.
 
 ### 4. The packages of the live functions are there (reads)
 
@@ -171,7 +172,7 @@ Without `--publish`, `watch` changes nothing on the site. But with `STOP` gone, 
 
 ### If a step after 6 ends in the middle
 
-Nothing is lost: every message names its way out, and `sitepub resolve --live DEPLOY` is the one that always works, see "At the keyboard" in `DEPLOYER-DESIGN.md`. It takes further options only when a message names them: `--as-served` if the live deploy is good, but other than planned, or if nobody can compare it, `--back-despite FUNCTION` if a function is not approved any more or missing before its time, `--mend-journal` for a damaged line of the journal, `--new-journal` for a journal that is too large, and `--clock-is-right` for a line with a time in the future.
+Nothing is lost: every message names its way out, and the way out is `resolve --live DEPLOY` with the program that the message names, `sitepub` or `tools/deploy.py`, see "At the keyboard" in `DEPLOYER-DESIGN.md`. It takes further options only when a message names them: `--as-served` if the live deploy is good, but other than planned, or if nobody can compare it, `--back-despite FUNCTION` if a function is not approved any more or missing before its time, `--mend-journal` for a damaged line of the journal, `--new-journal` for a journal that is too large, and `--clock-is-right` for a line with a time in the future.
 
 ### 10. The first new publication: `version` (writes, needs its own approval)
 

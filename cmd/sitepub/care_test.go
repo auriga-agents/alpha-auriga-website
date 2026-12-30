@@ -42,7 +42,8 @@ func TestClaimOnlyItsOwn(t *testing.T) {
 			t.Errorf("a foreign deploy was taken back: %d %s", code, out)
 		}
 		w, o = begin(false)
-		o.expects(0, "ccepted", tool, "resolve", "--live", other)
+		o.expects(1, "nobody can compare it", tool, "resolve", "--live", other)
+		o.expects(0, "ccepted", tool, "resolve", "--live", other, "--as-served")
 		if claimed(w) {
 			t.Error("the journal says that this program made a foreign deploy")
 		}

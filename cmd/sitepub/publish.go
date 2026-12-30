@@ -943,13 +943,11 @@ func (a *app) resolve(named string, options word) error {
 		fmt.Fprintf(a.out, "Accepted as it is served: %s\n", difference)
 		word.Note += " as it is served: " + difference
 	}
-	for _, r := range operations(journal) { // from now on the files of the release are the served ones
-		if r.Deploy == current && r.Action == actionPublish && (difference != "" || r.inferred) {
-			word.Files = map[string]string{}
-			for name := range r.Files {
-				if digest, there := one.Files[name]; there {
-					word.Files[name] = digest
-				}
+	if r := lastOperation(journal, current); r.Action == actionPublish && (difference != "" || r.inferred) { // from now on the files of the release are the served ones
+		word.Files = map[string]string{}
+		for name := range r.Files {
+			if digest, there := one.Files[name]; there {
+				word.Files[name] = digest
 			}
 		}
 	}

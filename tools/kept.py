@@ -831,9 +831,17 @@ class Known:
         require(not self.wrong or live in self.kept or self.described(live), f'{reason}; {self.blind(live, "")}')
         require(not self.wrong, f'{reason}; look at the site, then use {self.command("resolve", live)}')
 
+    def last_operation(self, deploy):
+        """The operation that says what a deploy should serve now, or an empty one: the last one that is no rollback.
+
+        If it says less than an earlier one, nobody falls back to the earlier one, because the lost result can have been another one than the plan.
+        """
+        return next((entry for entry in reversed(self.changes) if entry.get('deploy') == deploy and entry['action'] != 'rollback'), {})
+
     def described(self, deploy):
-        """Whether an operation of the journal has a digest of what a deploy should have. Without one, and without a kept state, nobody can compare it."""
-        return any(entry.get('deploy') == deploy and entry['action'] != 'rollback' and (entry.get('manifest') or entry.get('settings')) for entry in self.changes)
+        """Whether the last operation of a deploy has both digests of what it should serve. Without them, and without a kept state, nobody can compare it."""
+        entry = self.last_operation(deploy)
+        return bool(entry.get('manifest') and entry.get('settings'))
 
     def command(self, way, live):
         """The way out that a refusal names, with its program. cmd/sitepub decides it in the same way.
@@ -846,7 +854,7 @@ class Known:
 
     def blind(self, live, given):
         """Words for a live deploy that nothing describes. The command in them accepts it as it is, and only here nobody can say more."""
-        return (f'no line of the journal describes deploy {live}, so nobody can compare it. Find out who made it, and look at its files and functions. '
+        return (f'there is no reliable record of what deploy {live} should serve: no line of the journal describes it in full, or its result is missing. So nobody can compare it. Find out who made it, and look at its files and functions. '
                 f'If the site is good as it is: {self.command("resolve", live)}{given} --as-served')
 
     def check_live(self, deploy):
@@ -893,7 +901,7 @@ class Known:
     def accept(self, tool, deploy, files, functions, last, as_served, given):
         """The state of the live deploy with the word of a person, and in words what is other than planned.
 
-        What is served must be what its kept state (last) or the journal says about this deploy; as_served lifts this. given has the
+        What is served must be what its kept state (last) or the last operation of the journal says about this deploy; as_served lifts this. given has the
         other options of this command, so that the next one that it names is complete. keepUntil and probe come from the state of the release or, for a function that it does not have
         like this, from the configuration. Rule 4 holds, but not for releases that never got a result.
         """
@@ -904,12 +912,12 @@ class Known:
         if last:
             state |= {'previous': last['previous'], 'commit': last['commit']}
             differs = (manifest(last), settings_digest(last['functions'])) != (manifest(state), settings_digest(functions))
-        for entry in () if last else self.changes:
-            if entry.get('deploy') == deploy and entry['action'] != 'rollback':
-                differs = entry.get('manifest') not in (None, '', manifest(state)) or entry.get('settings') not in (None, '', settings_digest(functions))
-                state['previous'] = entry.get('previous') or ''
-                if entry['state'] in IN_DOUBT and entry.get('fingerprint') in self.pending:
-                    planned = self.pending[entry['fingerprint']]
+        entry = self.last_operation(deploy)
+        if entry and not last:
+            differs = entry.get('manifest') not in (None, '', manifest(state)) or entry.get('settings') not in (None, '', settings_digest(functions))
+            state['previous'] = entry.get('previous') or ''
+            if entry['state'] in IN_DOUBT:
+                planned = self.pending.get(entry.get('fingerprint'))
         difference = difference_of(planned, state) if differs else ''
         require(as_served or not differs, f'{deploy} is not the one that was released: {difference}; use rollback, or resolve --live {deploy}{given} --as-served if the site is good as it is')
         old = planned['functions'] if planned else {}
