@@ -347,6 +347,11 @@ func (w *stateWorld) recover() {
 		}
 		code, out = w.step(tool, args...)
 		history += fmt.Sprintf("%s %v: %d %s\n", tool, args, code, out)
+		if named := "If the site is good as it is: " + tool + " resolve --live " + live + " --as-served"; code != 0 && args[0] == "resolve" && w.before[live] != "" && strings.Contains(out, named) {
+			// Neither program made it, so nothing says what it should serve. For an own release the short form has to do.
+			code, out = w.step(tool, append(args, "--as-served")...)
+			history += fmt.Sprintf("%s %v, as served: %d %s\n", tool, args, code, out)
+		}
 		if strings.Contains(out, "belongs to "+pageTool) { // the deploy before is one of the other program
 			w.netlify.bad[live] = false // a person accepts it and publishes a corrected overlay next
 			code, out = w.step(overlayTool, "resolve", "--live", live)
