@@ -21,6 +21,15 @@ import (
 // Two damages that only a person can lift, each with an option of resolve: a damaged line of the journal, and a line with a
 // time in the future.
 
+// lines writes the journal anew, each line with its check.
+func (w *world) lines(change func([]record) []record) {
+	var data []byte
+	for _, r := range change(w.records()) {
+		data = append(append(data, must(r.line())...), '\n')
+	}
+	w.own(settings.State.Journal, data)
+}
+
 // breakLine damages a line of the journal; the first one has the number 1.
 func (w *world) breakLine(number int) {
 	lines := bytes.Split(must(os.ReadFile(w.state(settings.State.Journal))), []byte("\n"))
@@ -138,7 +147,8 @@ func TestMendJournal(t *testing.T) {
 			w.breakLine(number + 1)
 		}
 		o := w.asOverlay("nothing left")
-		o.expects(0, "ccepted", tool, "resolve", "--live", first, "--mend-journal")
+		o.expects(1, "--live "+first+" --mend-journal --as-served", tool, "resolve", "--live", first, "--mend-journal") // no line is left to compare with
+		o.expects(0, "ccepted", tool, "resolve", "--live", first, "--mend-journal", "--as-served")
 		w.sound("nothing left")
 		if got := w.names(settings.State.WrongStates); !slices.Equal(got, []string{first + ".json.1", settings.State.Journal + ".1"}) {
 			t.Errorf("set aside: %v", got)
@@ -897,7 +907,8 @@ func TestInferredReleaseHasNoContent(t *testing.T) {
 				// It is live again, by hand: a person accepts it, and from then on its content is known.
 				w.netlify.live = own
 				w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: later})
-				o.expects(0, "ccepted", tool, "resolve", "--live", own)
+				o.expects(1, "its result is missing. So nobody can compare it", tool, "resolve", "--live", own)
+				o.expects(0, "ccepted", tool, "resolve", "--live", own, "--as-served")
 				w.sound("accepted again")
 				for _, r := range operations(w.records()) {
 					if r.Deploy == own && r.Files[strings.TrimPrefix(name, "/")] == "" && r.Files[name] == "" {

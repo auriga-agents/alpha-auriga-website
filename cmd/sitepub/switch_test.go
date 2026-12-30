@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The guide for the switch, docs/PUBLISHER-SWITCH.md: its commands run here as they are written, against the test server and
@@ -132,9 +133,14 @@ sitepub() { one=$1; shift; "$DIRECTORY/sitepub" "$one" --config "$DIRECTORY/conf
 	}
 	shell(0, next, blocks("2")[0], "The host file is right")
 	shell(0, next, blocks("3")[0], "Nothing is open or in doubt. Last good release: "+live+" of sitepub")
+	journal := must(os.ReadFile(w.state(settings.State.Journal)))
+	w.own(settings.State.Journal, nil)
+	w.line(record{Time: time.Now(), Tool: pageTool, Action: actionDraft, State: started})
+	shell(0, next, blocks("3")[0], "Wrong: nothing is open or in doubt, but the journal names no release that is live")
+	w.own(settings.State.Journal, journal)
 	shell(0, next, blocks("4")[0], "version provided.al2 "+entries["version"].Package+" is there", "chat provided.al2 "+entries["chat"].Package+" is there")
 	for _, command := range strings.Split(strings.TrimSpace(blocks("5")[0]), "\n") { // both refuse
-		shell(1, next, command, "no kept state of deploy "+live+"; look at the site, then use adopt --live "+live)
+		shell(1, next, command, "no kept state of deploy "+live+"; look at the site, then use sitepub adopt --live "+live)
 	}
 	shell(0, next, blocks("6")[0], "")
 	shell(0, programs, "sitepub 2>&1 | grep adopt", "adopt")

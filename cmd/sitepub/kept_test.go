@@ -292,7 +292,7 @@ func TestWrongStates(t *testing.T) {
 				w.expect(1, "Refused", "rollback")
 				return
 			}
-			w.expect(1, "use resolve", "adopt", "--live", own)
+			w.expect(1, "use sitepub resolve --live "+own, "adopt", "--live", own)
 			w.expect(0, "Accepted: "+own, "resolve", "--live", own)
 			w.sound("after resolve")
 			w.expect(0, "are correct", "check")
@@ -340,7 +340,7 @@ func TestUnknownLiveDeploy(t *testing.T) {
 			w.expect(0, "Live: ", watchArgs...)
 		}
 		id := swap(w)
-		reason := "no kept state of deploy " + id + "; look at the site, then use adopt --live " + id
+		reason := "no kept state of deploy " + id + "; look at the site, then use sitepub adopt --live " + id
 		w.expect(1, reason, "check")
 		w.expect(3, reason, "watch", "--scope", "mip")
 		w.expect(3, reason, watchArgs...)
@@ -416,9 +416,9 @@ func TestAdopt(t *testing.T) {
 	own := w.netlify.live
 	w.approves("cleaner", w.changed("cleaner", func(e *function) { e.KeepUntil = future }))
 	for _, args := range [][]string{{"check"}, general} {
-		w.expect(1, "then use adopt --live "+own, args...)
+		w.expect(1, "then use sitepub adopt --live "+own, args...)
 	}
-	w.expect(3, "then use adopt --live "+own, "watch", "--scope", "mip")
+	w.expect(3, "then use sitepub adopt --live "+own, "watch", "--scope", "mip")
 	w.expect(1, "nothing is open or in doubt", "resolve", "--live", own)
 	w.expect(1, own+" is live, not "+first, "adopt", "--live", first)
 	w.expect(2, "Usage", "adopt")
@@ -747,7 +747,8 @@ func TestResolveForgetsARelease(t *testing.T) {
 	d := *w.netlify.deploys[first]
 	w.netlify.deploys[other], w.netlify.live = &d, other
 	w.approves("cleaner", w.entries["cleaner"])
-	w.expect(0, "Accepted: "+other, "resolve", "--live", other)
+	w.expect(1, "nobody can compare it", "resolve", "--live", other)
+	w.expect(0, "Accepted: "+other, "resolve", "--live", other, "--as-served")
 	w.sound("another deploy")
 	w.expect(0, "Fingerprint", general...)
 }
@@ -774,13 +775,83 @@ func TestWayBackNeedsItsPackages(t *testing.T) {
 	w.expect(1, "no approved package for function taker", "rollback")
 }
 
+// A rollback names the deploy that it takes back, but its line does not say what this deploy should be.
+func TestRollbackDescribesNothing(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		d := *w.netlify.deploys[first]
+		w.netlify.deploys[other], w.netlify.live = &d, other
+		w.line(record{Time: time.Now(), Tool: tool, Action: actionRollback, State: unclear, Deploy: other, Previous: first})
+		o := w.asOverlay("only a rollback names it")
+		o.expects(1, "there is no reliable record of what deploy "+other, tool, "resolve", "--live", other)
+		o.expects(0, "ccepted", tool, "resolve", "--live", other, "--as-served")
+		w.sound("only a rollback names it")
+	})
+}
+
+// Only the last operation of a deploy says what it should serve, and only with both digests. If it says less, nobody falls back to what an
+// earlier one planned: the result can have been another one.
+func TestLastOperationDecides(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for name, change := range map[string]struct {
+			reason string
+			lines  func(lines []record, deploy string) []record
+		}{
+			"as it was": {"is not the one that was released", func(lines []record, deploy string) []record { return lines }},
+			"a rollback behind it": {"is not the one that was released", func(lines []record, deploy string) []record { // it says nothing about what the deploy should be
+				return append(lines, record{Time: time.Now().UTC(), Tool: overlayTool, Action: actionRollback, State: unclear, Deploy: deploy, Previous: first})
+			}},
+			"twice":     {"nobody can compare it", func(lines []record, deploy string) []record { return asRepeated(lines, deploy, true) }},
+			"no result": {"nobody can compare it", func(lines []record, deploy string) []record { return asRepeated(lines, deploy, false) }},
+			"no settings": {"nobody can compare it", func(lines []record, deploy string) []record { // a line of the first program
+				for i := range lines {
+					if lines[i].Deploy == deploy {
+						lines[i].Good, lines[i].Settings = "", ""
+					}
+				}
+				return lines
+			}},
+		} {
+			w := newRulesWorld(t)
+			o := w.asOverlay(name)
+			deploy := w.releasedBy(o, overlayTool)
+			w.releasedBy(o, overlayTool)
+			w.netlify.live = deploy
+			check(os.Remove(w.state("good/" + deploy + ".json")))
+			if name != "no settings" { // there the files can be compared, and the functions cannot
+				w.netlify.deploys[deploy].Files["/another.html"] = fileDigest([]byte("Not planned"))
+			}
+			w.lines(func(lines []record) []record { return change.lines(lines, deploy) })
+			w.line(record{Time: time.Now(), Tool: tool, Action: actionPublish, State: unclear, Deploy: strings.Repeat("c", 24), Previous: deploy})
+			before := string(must(os.ReadFile(w.state(settings.State.Journal))))
+			o.expects(1, change.reason, tool, "resolve", "--live", deploy)
+			if after := string(must(os.ReadFile(w.state(settings.State.Journal)))); after != before {
+				t.Errorf("%s: a refusal wrote something", name)
+			}
+			o.expects(0, "ccepted", tool, "resolve", "--live", deploy, "--as-served")
+			w.sound(name)
+		}
+	})
+}
+
 func TestAdoptWithAWrongState(t *testing.T) {
 	w := newRulesWorld(t)
 	d := *w.netlify.deploys[first]
 	w.netlify.deploys[other], w.netlify.live = &d, other
 	check(os.Truncate(w.state("good/"+first+".json"), 50))
-	w.expect(1, "is damaged; look at the site, then use resolve", "adopt", "--live", other)
-	w.expect(0, "Accepted: "+other, "resolve", "--live", other)
+	before := tree(w.state(""))
+	for _, args := range [][]string{{"adopt"}, {"resolve"}} { // nobody can compare it, and both say so instead of accepting it
+		w.expect(1, "there is no reliable record of what deploy "+other+" should serve", append(args, "--live", other)...)
+		w.expect(1, "If the site is good as it is: sitepub resolve --live "+other+" --as-served", append(args, "--live", other)...)
+	}
+	o := w.asOverlay("damaged") // the other program says the same at once
+	o.expects(1, "is damaged; there is no reliable record of what deploy "+other, overlayTool, "plan", "--source", "live")
+	after := tree(w.state(""))
+	delete(after, settings.State.Lock) // the first command makes it
+	if !maps.Equal(before, after) {
+		t.Errorf("a refusal wrote something: %q instead of %q", slices.Sorted(maps.Keys(after)), slices.Sorted(maps.Keys(before)))
+	}
+	w.expect(0, "Accepted: "+other, "resolve", "--live", other, "--as-served")
 	w.sound("resolve")
 }
 
@@ -1176,7 +1247,8 @@ func TestOldProgram(t *testing.T) {
 	}
 	w.expect(1, "of the journal are damaged", general...)
 	w.set("times", "unclearWait", "0s")
-	w.expect(0, "Accepted: "+w.netlify.live, "resolve", "--live", w.netlify.live, "--mend-journal")
+	w.expect(1, "nobody can compare it", "resolve", "--live", w.netlify.live, "--mend-journal") // its line was a damaged one
+	w.expect(0, "Accepted: "+w.netlify.live, "resolve", "--live", w.netlify.live, "--mend-journal", "--as-served")
 	w.expect(0, "Fingerprint", general...)
 	w.sound("after the old program")
 	w.netlify.live = first
@@ -1184,7 +1256,7 @@ func TestOldProgram(t *testing.T) {
 	check(os.Remove(w.state(settings.State.Journal)))
 	check(os.RemoveAll(w.state("good")))
 	old(0, "Live: ", watchArgs...)
-	w.expect(1, "then use adopt --live "+w.netlify.live, "check")
+	w.expect(1, "then use sitepub adopt --live "+w.netlify.live, "check")
 	w.expect(0, "Accepted: ", "adopt", "--live", w.netlify.live)
 	w.sound("adopted")
 	w.expect(0, "are correct", "check")

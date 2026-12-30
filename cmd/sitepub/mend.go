@@ -580,7 +580,7 @@ func (a *app) readAgain(data []byte, current string, closes bool) error {
 	if err := next.know(); err != nil {
 		return err
 	}
-	if err := next.sound(); err != nil {
+	if err := next.sound(current); err != nil {
 		return err
 	}
 	if _, found := service.kept[current]; !found {

@@ -221,11 +221,11 @@ func TestOverlayRules(t *testing.T) {
 		"damaged older state": {func(w *rulesWorld) {
 			w.keep(other, w.entries)
 			check(os.Truncate(w.state("good/"+other+".json"), 60))
-		}, "the kept state of deploy " + other + " is damaged; look at the site, then use resolve of sitepub"},
+		}, "the kept state of deploy " + other + " is damaged; look at the site, then use sitepub resolve --live " + first},
 		"unknown deploy": {func(w *rulesWorld) {
 			d := *w.netlify.deploys[first]
 			w.netlify.deploys[other], w.netlify.live = &d, other
-		}, "no kept state of deploy " + other + "; look at the site, then use adopt --live " + other + " of sitepub"},
+		}, "no kept state of deploy " + other + "; look at the site, then use sitepub adopt --live " + other},
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := newRulesWorld(t)
@@ -296,7 +296,7 @@ func TestOverlayWayBack(t *testing.T) {
 		reason string
 	}{
 		"no state": {func(w *rulesWorld) { once(w.state("good/" + first + ".json")) }, "no kept state of deploy " + first + ", so there is no way back to it"},
-		"damaged":  {func(w *rulesWorld) { check(os.Truncate(w.state("good/"+first+".json"), 60)) }, "the kept state of deploy " + first + " is damaged; look at the site, then use resolve of sitepub"},
+		"damaged":  {func(w *rulesWorld) { check(os.Truncate(w.state("good/"+first+".json"), 60)) }, "the kept state of deploy " + first + " is damaged; look at the site, then use sitepub resolve --live "},
 		"1: not approved": {func(w *rulesWorld) {
 			w.approves("taker", w.changed("taker", func(e *function) { e.Priority = 11 }))
 		}, "no way back to " + first + ": function taker is not approved any more"},
@@ -516,7 +516,7 @@ func TestOverlayWithAnOldJournal(t *testing.T) {
 	check(os.RemoveAll(w.state("good")))
 	check(os.RemoveAll(w.state("packages")))
 	before, count := tree(w.state("")), len(w.writes())
-	reason := "no kept state of deploy " + own + "; look at the site, then use adopt --live " + own + " of sitepub"
+	reason := "no kept state of deploy " + own + "; look at the site, then use sitepub adopt --live " + own
 	o.expects(1, reason, overlayTool, "plan", "--source", "live")
 	o.expects(1, reason, overlayTool, next...)
 	o.expects(1, "no kept state of deploy "+first, overlayTool, "rollback", "--expect", own, "--to", first)

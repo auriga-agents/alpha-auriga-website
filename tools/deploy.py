@@ -1,7 +1,7 @@
 """One site, one complete Netlify digest manifest: plan, draft, publish, roll back."""
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 import datetime
 from email.utils import parsedate_to_datetime
 import fcntl
@@ -291,6 +291,12 @@ def sealed(line):
     return data + sum_of(data)
 
 
+def tell(text):
+    """Words for a person, if anybody can hear them. Only for places where a stream that is closed must not change what the program does."""
+    with suppress(OSError, ValueError):
+        print(text, file=sys.stderr, flush=True)
+
+
 def note(state, action, result, **fields):
     """Add one line to the journal of the site. The caller holds the site lock."""
     append(state, new_line(action, result, **fields))
@@ -304,11 +310,11 @@ def append(state, line):
             data = file.read()
         whole, end = data.rfind(b'\n') + 1, b''
         if WHOLE.match(data, whole):  # since this run has read it. Nothing takes it away, and the run can still write how it ends
-            print('The last line of the journal had lost its end, and gets it back', file=sys.stderr)
+            tell('The last line of the journal had lost its end, and gets it back')
             whole, end = len(data), b'\n'
         elif whole < len(data):  # it was never written: every step comes only after its line is on the disk
             os.ftruncate(handle, whole)
-            print(f'The journal ended in the middle of a line; these {len(data) - whole} bytes were never valid and are gone now', file=sys.stderr)
+            tell(f'The journal ended in the middle of a line; these {len(data) - whole} bytes were never valid and are gone now')
         try:
             kept.fill(handle, end + sealed(line) + b'\n')
         except OSError:  # for example a full disk: the line is there as a whole or not at all
@@ -365,9 +371,19 @@ def recorded(state, action, **fields):
     except NotAsKept as error:
         doubt_back(state, entry.fields, error)
         raise
-    except BaseException:
+    except BaseException as error:
         if action == 'draft' or not entry.sent:  # the live site is as it was
-            entry.note('failed')
+            back = action == 'rollback'
+            try:  # the result comes first, and then the words
+                entry.note('failed')
+            except Exception as unwritten:
+                if back:
+                    tell('This rollback sent no restore request, but its result could not be recorded: the journal may still show an open rollback. '
+                         f'The first error was: {error if isinstance(error, Refusal) else type(error).__name__}')
+                raise unwritten from error
+            if back:
+                tell('This rollback sent no restore request. The attempt is recorded and counts as a decision.')
+                tell(FROM_NOW_ON)
         else:
             stop(state, f'{SETTINGS["state"]["overlayTool"]}: {action} without a clear result')
         raise
@@ -707,22 +723,28 @@ def way_out(entry, commands, resolve):
     return f'look at the site, then {commands}'
 
 
-def check_state(state, despite_stop, live, mode):
+def check_state(host, despite_stop, live, mode):
     """No release while another one has no result or is in doubt, or while watch is stopped and nobody has looked."""
-    names, entries = SETTINGS['state'], journal(state)
+    state, names = Path(host['state']), SETTINGS['state']
+    entries = journal(state)
     other = open_entry(entries, names['pageTool'])
     require(not other, other and f'The last {other["action"]} of {names["pageTool"]} has no result yet; let a run of it that may publish '
             'read the result, or ' + way_out(other, 'use its rollback or resolve', 'use its resolve'))
     own, doubt = open_entry(entries, names['overlayTool']), doubtful(entries)
     theirs = doubtful(entries, names['pageTool'])
-    require(mode != 'rollback' or not theirs, theirs and f'The site is in doubt since a {theirs["action"]} of {theirs["tool"]}; look at the site, '
-            f'put a good deploy live if this one is wrong, then use resolve --live {live}')
+    if mode == 'rollback' and theirs:
+        reason = f'The site is in doubt since a {theirs["action"]} of {theirs["tool"]}'
+        try:  # only for the words, so an error here must not hide the reason
+            way = knowledge(host, (), entries).command('resolve', live)
+        except (Refusal, OSError) as error:
+            raise Refusal(f'{reason}. The kept states on this computer cannot be read ({error}), so nobody can say here which program settles it: look into this first') from None
+        raise Refusal(f'{reason}; look at the site, put a good deploy live if this one is wrong, then use {way}')
     # The way back from an own release stays open. A request is never sent before the result of the last one is clear.
     back = mode == 'rollback' and own and own['action'] == 'publish' and own.get('deploy') == live
     require(not own or back, own and f'The last {own["action"]} of this tool has no result yet; ' +
             way_out(own, 'run resolve, or rollback if it is live', 'run resolve'))
     require(not doubt or mode == 'rollback', doubt and
-            f'The site is in doubt since a {doubt["action"]} of {doubt["tool"]}; {live} is live; look at the site, then use '
+            f'The site is in doubt since a {doubt["action"]} of {doubt["tool"]}; {f"{live} is live; " if live else ""}look at the site, then use '
             f'{"rollback or resolve" if doubt.get("deploy") == live else "resolve"} of {doubt["tool"]}')
     require(despite_stop or not os.path.lexists(state / names['stop']),
             f'{names["stop"]} is set; look into the cause first, then remove it or add --despite-stop')
@@ -747,8 +769,7 @@ def running(api, known, deploy):
         files, functions = served(api, deploy, known)
         return {'files': files, 'functions': functions}
     except (Refusal, OSError, http.client.HTTPException, LookupError, ValueError, TypeError):
-        planned = [known.pending[entry['fingerprint']] for entry in known.changes if entry.get('deploy') == deploy and entry.get('fingerprint') in known.pending]
-        return known.kept.get(deploy) or (planned[-1] if planned else None)
+        return known.kept.get(deploy) or known.pending.get(known.last_operation(deploy).get('fingerprint'))
 
 
 def look_back(api, known, deploy):
@@ -830,7 +851,7 @@ def read_again(host, data, live, closes):
     entries, _lines, lost = read_journal(data)
     require(not lost, damaged_lines(lost or [0]))
     known = knowledge(host, (), entries)
-    known.sound()
+    known.sound(live)
     require(live in known.kept, f'no kept state of deploy {live}')
     known.check_clock()
     for tool in (SETTINGS['state']['pageTool'], SETTINGS['state']['overlayTool']) if closes else ():  # otherwise the other one still has to
@@ -880,7 +901,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
     last = known.kept.get(live)
     if as_served:
         known.unplanned = live  # otherwise reading it would refuse the difference
-    hint = f'use resolve --live {live} --as-served if the site is good as it is'
+    given = ''.join([*(' ' + option for option, used in (('--mend-journal', lost), ('--new-journal', anew), ('--clock-is-right', confirmed)) if used), *(f' --back-despite {name}' for name in despite)])
     try:
         files, functions = served(api, live, known)
     except kept.TooOld:  # no option helps
@@ -889,8 +910,8 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
         name = getattr(error, 'name', None)
         if name not in despite and any(name in one['functions'] and not known.allows(name, one['functions'][name]) for one in known.states()):
             raise Refusal(f'{error}; if function {name} may stay although it is not approved any more: resolve --live {live} --back-despite {name}') from None
-        raise Refusal(f'{error}; {hint}' if last and not as_served else str(error)) from None
-    accepted, difference = known.accept(own, live, files, functions, last, as_served, hint)
+        raise Refusal(f'{error}; use resolve --live {live}{given} --as-served if the site is good as it is' if last and not as_served else str(error)) from None
+    accepted, difference = known.accept(own, live, files, functions, last, as_served, given)
     text, fields = 'a person looked at the site and accepted this deploy', {}
     needed = known.breaks(accepted['functions'])
     for name in despite:
@@ -906,9 +927,9 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
         text, fields['clockIsRight'] = f'{text}; the clock is right, and the times before this line do not count', True
     if difference:
         text = f'{text} as it is served: {difference}'
-    made = [entry for entry in known.changes if entry.get('deploy') == live and entry['action'] == 'publish']
-    if difference or made and made[-1].get('inferred'):  # from now on the files of the release are the served ones
-        fields['files'] = {file: files[file] for file in (made[-1].get('files') or {} if made else {}) if file in files}
+    made = known.last_operation(live)
+    if made.get('action') == 'publish' and (difference or made.get('inferred')):  # from now on the files of the release are the served ones
+        fields['files'] = {file: files[file] for file in made.get('files') or {} if file in files}
     copy, place, former, archived = known.plan_aside(old, bool(lost)) if lost or anew else (None, None, [], [])
     words = '; '.join([*([damage_in(old, lost)] if lost else []), *(['the journal begins anew with the lines that still count'] if anew else []),
                        *([f'the whole old journal is {place}'] if place else [])])
@@ -1772,7 +1793,7 @@ def change(api, args, host, anew):
         line = claimed(api, host, journal(state), live)
         if line:
             append(state, line)
-    check_state(state, args.despite_stop, live, args.mode)
+    check_state(host, args.despite_stop, live, args.mode)
     if args.mode == 'rollback':
         return take_back(api, args, host, live)
     known = knowledge(host)
@@ -1799,7 +1820,7 @@ def take_back(api, args, host, live):
     require(live == args.expect, 'Another deploy is live; stop')
     known = knowledge(host, [args.back_despite] if args.back_despite else ())
     now = running(api, known, live)
-    known.check_way_back(args.to, now['functions'] if now else {})
+    known.check_way_back(args.to, now['functions'] if now else {}, live)
     served(api, args.to, known)
     api.back = args.to
     despite = {'despite': args.back_despite} if args.back_despite else {}
@@ -1818,7 +1839,7 @@ def main():
     api = Netlify(args.mode, host['secret'])
     anew = measure(state, args.mode == 'resolve' and args.new_journal, args.mode == 'rollback')
     if args.mode == 'plan':
-        check_state(state, True, published(api), args.mode)
+        check_state(host, True, published(api), args.mode)
         result = plan(api, knowledge(host), args.source, args.overlay, args.for_publish, args.expect)[0]
     else:
         if args.mode == 'rollback':

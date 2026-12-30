@@ -1,6 +1,7 @@
 """Offline controls: no credentials, deployment or function invocations."""
 
 import contextlib
+import errno
 import io
 import json
 import os
@@ -84,6 +85,13 @@ class Computer:
         known = self.known(files, deploy, functions)
         good = known.save_good(known.kept[deploy])
         d.note(self.state, 'resolve', 'accepted', deploy=deploy, good=good, manifest=kept.manifest(known.kept[deploy]), settings=kept.settings_digest(functions))
+
+
+class Closed(io.StringIO):
+    """A stream that nobody reads any more."""
+
+    def write(self, _text):
+        raise BrokenPipeError
 
 
 class ReadOnlyAPI:
@@ -674,12 +682,12 @@ class PlanTest(unittest.TestCase):
                     with self.assertRaisesRegex(d.Refusal, 'would remove releases of sitepub'):
                         d.check_owner(state, NEW, other)
                     continue
-                d.check_state(state, False, NEW, 'rollback')
+                d.check_state({'state': str(state)}, False, NEW, 'rollback')
                 d.check_owner(state, NEW, other)
                 d.note(state, 'rollback', 'rolled-back', deploy=NEW, previous=other)
                 states = {(entry['tool'], entry.get('deploy')): entry['state'] for entry in d.operations(d.journal(state)) if entry['action'] == 'publish'}
                 self.assertEqual(states, {(names['pageTool'], other): 'live', (names['overlayTool'], NEW): 'rolled-back'})
-                d.check_state(state, False, other, 'publish')
+                d.check_state({'state': str(state)}, False, other, 'publish')
                 with self.assertRaisesRegex(d.Refusal, 'belongs to sitepub'):  # never the release of the other tool itself
                     d.check_owner(state, other, NEW)
 
@@ -831,21 +839,21 @@ class PlanTest(unittest.TestCase):
     def test_an_open_entry_or_the_stop_file_blocks_every_change(self):
         with tempfile.TemporaryDirectory() as tmp:
             state = Path(tmp)
-            d.check_state(state, False, DEPLOY, 'publish')
+            d.check_state({'state': str(state)}, False, DEPLOY, 'publish')
             for tool, hint in (('pageTool', 'The last publish of sitepub .* let a run of it .* use its rollback or resolve'), ('overlayTool', 'The last publish of this tool .* run resolve, or rollback')):
                 for result in ('started', 'created'):
                     self.entry(state, tool, None, result)
                     for despite in (False, True):
                         with self.subTest(tool=tool, result=result), self.assertRaisesRegex(d.Refusal, hint):
-                            d.check_state(state, despite, DEPLOY, 'publish')
+                            d.check_state({'state': str(state)}, despite, DEPLOY, 'publish')
                     self.entry(state, tool, NEW, 'live')
-                    d.check_state(state, False, DEPLOY, 'publish')
+                    d.check_state({'state': str(state)}, False, DEPLOY, 'publish')
             self.entry(state, 'pageTool', None, 'started', 'draft')  # a draft changes nothing
-            d.check_state(state, False, DEPLOY, 'publish')
+            d.check_state({'state': str(state)}, False, DEPLOY, 'publish')
             (state / d.SETTINGS['state']['stop']).symlink_to(state / 'nowhere')
             with self.assertRaisesRegex(d.Refusal, 'STOP is set'):
-                d.check_state(state, False, DEPLOY, 'publish')
-            d.check_state(state, True, DEPLOY, 'publish')
+                d.check_state({'state': str(state)}, False, DEPLOY, 'publish')
+            d.check_state({'state': str(state)}, True, DEPLOY, 'publish')
 
     def test_commands_respect_the_state(self):
         computer = Computer(self)
@@ -918,17 +926,36 @@ class PlanTest(unittest.TestCase):
                     self.entry(state, tool, NEW, 'unclear')
                     if not allowed:  # it does not matter which deploy is live
                         with self.assertRaisesRegex(d.Refusal, 'is in doubt'):
-                            d.check_state(state, despite, DEPLOY, mode)
+                            d.check_state({'state': str(state)}, despite, DEPLOY, mode)
                     if allowed:
-                        d.check_state(state, despite, NEW, mode)
+                        d.check_state({'state': str(state)}, despite, NEW, mode)
                         continue
                     with self.assertRaisesRegex(d.Refusal, 'is in doubt since a publish of ' + d.SETTINGS['state'][tool]):
-                        d.check_state(state, despite, NEW, mode)
+                        d.check_state({'state': str(state)}, despite, NEW, mode)
                     if tool == 'pageTool':
                         with self.assertRaisesRegex(d.Refusal, 'since a publish of sitepub; resolve it there'):
                             d.resolve(None, {'state': tmp}, NEW, NEW, False, (), False, False, False, False)
                     self.entry(state, tool, NEW, 'accepted', 'resolve')
-                    d.check_state(state, despite, NEW, mode)
+                    d.check_state({'state': str(state)}, despite, NEW, mode)
+
+    def test_a_text_does_not_hide_the_doubt(self):
+        """Only a rollback reads the kept states for its words, and if it cannot, the doubt is still the message."""
+        computer = Computer(self)
+        computer.keep(FILES)
+        host = {'state': str(computer.state)}
+        self.entry(computer.state, 'pageTool', NEW, 'started')
+        self.entry(computer.state, 'pageTool', NEW, 'unclear')
+        for mode, live in (('plan', DEPLOY), ('plan', ''), ('publish', DEPLOY), ('draft', DEPLOY)):
+            with self.subTest(mode=mode, live=live), patch.object(d, 'knowledge', side_effect=AssertionError), self.assertRaisesRegex(d.Refusal, 'is in doubt since a publish of sitepub') as caught:
+                d.check_state(host, True, live, mode)
+            self.assertEqual(f'{live} is live; ' in str(caught.exception), bool(live))
+            self.assertNotIn(';  is', str(caught.exception))
+        for error in (OSError(errno.EIO, 'Input/output error'), PermissionError(errno.EPERM, 'Operation not permitted')):
+            with self.subTest(error=error), patch.object(kept.Known, 'read', side_effect=error), self.assertRaisesRegex(d.Refusal, 'is in doubt since a publish of sitepub.* cannot be read') as caught:
+                d.check_state(host, True, DEPLOY, 'rollback')
+            self.assertNotIn('--live', str(caught.exception))
+        with self.assertRaisesRegex(d.Refusal, f'then use sitepub resolve --live {DEPLOY}$'):
+            d.check_state(host, True, DEPLOY, 'rollback')
 
     def test_an_open_rollback_is_settled_first(self):
         for live, wait, result, message in ((NEW, '1h', None, 'can still have an effect'), (NEW, '0s', 'abandoned', None),
@@ -1080,6 +1107,56 @@ class PlanTest(unittest.TestCase):
             return True
         except OSError:
             return False
+
+    def test_no_stream_keeps_the_result_of_a_rollback_out_of_the_journal(self):
+        """It ends before its request. The journal gets the result first, and the first error stays the one that everybody sees."""
+        gone = io.StringIO()
+        gone.close()
+        for name, stream in (('open', io.StringIO()), ('nobody reads it', Closed()), ('closed', gone)):
+            with self.subTest(name):
+                computer = Computer(self)
+                computer.state.mkdir(mode=0o700)
+                with redirect_stderr(stream), self.assertRaisesRegex(d.Refusal, 'the first error'), d.recorded(computer.state, 'rollback', deploy=NEW, previous=DEPLOY):
+                    raise d.Refusal('the first error')
+                self.assertEqual([entry['state'] for entry in d.journal(computer.state)], ['started', 'failed'])
+                self.assertIsNone(d.open_entry(d.journal(computer.state), d.SETTINGS['state']['overlayTool']))
+                if name == 'open':
+                    self.assertEqual(stream.getvalue().splitlines(), ['This rollback sent no restore request. The attempt is recorded and counts as a decision.', d.FROM_NOW_ON])
+
+    def test_a_result_that_cannot_be_recorded(self):
+        """The journal still shows an open rollback, and the program says so. The error of the storage has the first one as its cause."""
+        real = d.append
+
+        def full(state, line):
+            if line['state'] == 'failed':
+                raise OSError('no space')
+            real(state, line)
+        for name, stream in (('open', io.StringIO()), ('nobody reads it', Closed())):
+            with self.subTest(name):
+                computer = Computer(self)
+                computer.state.mkdir(mode=0o700)
+                with redirect_stderr(stream), patch.object(d, 'append', full), self.assertRaisesRegex(OSError, 'no space') as caught:
+                    with d.recorded(computer.state, 'rollback', deploy=NEW, previous=DEPLOY):
+                        raise d.Refusal('the first error')
+                self.assertEqual(str(caught.exception.__cause__), 'the first error')
+                self.assertEqual([entry['state'] for entry in d.journal(computer.state)], ['started'])
+                if name == 'open':
+                    self.assertEqual(stream.getvalue().splitlines(), ['This rollback sent no restore request, but its result could not be recorded: the journal may still show an open rollback. '
+                                                                      'The first error was: the first error'])
+
+    def test_a_line_of_the_journal_does_not_wait_for_a_stream(self):
+        """The last line has lost its end, or is only half there. A run that writes its result repairs that and says so, if anybody can hear it."""
+        for cut in (1, 9):
+            with self.subTest(cut):
+                computer = Computer(self)
+                computer.state.mkdir(mode=0o700)
+                d.note(computer.state, 'draft', 'started')
+                d.note(computer.state, 'draft', 'done')
+                journal = computer.state / d.SETTINGS['state']['journal']
+                journal.write_bytes(journal.read_bytes()[:-cut])
+                with redirect_stderr(Closed()):
+                    d.note(computer.state, 'draft', 'failed')
+                self.assertEqual([entry['state'] for entry in d.journal(computer.state)], ['started', *(['done'] if cut == 1 else []), 'failed'])
 
     def test_every_change_takes_the_lock_and_the_journal(self):
         computer = Computer(self)

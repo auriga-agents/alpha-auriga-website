@@ -825,15 +825,43 @@ class Known:
     def check_files(self, files, deploy):
         require(deploy == self.unplanned or deploy not in self.kept or files == self.kept[deploy]['files'], f'deploy {deploy} has other files than its kept state')
 
-    def sound(self):
-        """A state that cannot be trusted could hide a time that rule 4 needs."""
-        require(not self.wrong, f'{self.wrong and self.wrong[0][-1]}; look at the site, then use resolve of {self.names["pageTool"]}')
+    def sound(self, live):
+        """A state that cannot be trusted could hide a time that rule 4 needs. live is the deploy that is live now."""
+        reason = self.wrong and self.wrong[0][-1]
+        require(not self.wrong or live in self.kept or self.described(live), f'{reason}; {self.blind(live, "")}')
+        require(not self.wrong, f'{reason}; look at the site, then use {self.command("resolve", live)}')
+
+    def last_operation(self, deploy):
+        """The operation that says what a deploy should serve now, or an empty one: the last one that is no rollback.
+
+        If it says less than an earlier one, nobody falls back to the earlier one, because the lost result can have been another one than the plan.
+        """
+        return next((entry for entry in reversed(self.changes) if entry.get('deploy') == deploy and entry['action'] != 'rollback'), {})
+
+    def described(self, deploy):
+        """Whether the last operation of a deploy has both digests of what it should serve. Without them, and without a kept state, nobody can compare it."""
+        entry = self.last_operation(deploy)
+        return bool(entry.get('manifest') and entry.get('settings'))
+
+    def command(self, way, live):
+        """The way out that a refusal names, with its program. cmd/sitepub decides it in the same way.
+
+        It leads out, or it says what is other, or that nobody can compare the deploy; it accepts nothing in silence. Only the program
+        that made an operation without a result can settle it, as long as the live deploy has no kept state.
+        """
+        own = way == 'resolve' and live not in self.kept and any(entry['tool'] == self.names['overlayTool'] and entry['state'] in IN_DOUBT for entry in self.changes)
+        return f'{self.names["overlayTool" if own else "pageTool"]} {way} --live {live}'
+
+    def blind(self, live, given):
+        """Words for a live deploy that nothing describes. The command in them accepts it as it is, and only here nobody can say more."""
+        return (f'there is no reliable record of what deploy {live} should serve: no line of the journal describes it in full, or its result is missing. So nobody can compare it. Find out who made it, and look at its files and functions. '
+                f'If the site is good as it is: {self.command("resolve", live)}{given} --as-served')
 
     def check_live(self, deploy):
         """Without the state of the live deploy nobody knows whether a function is missing."""
-        self.sound()
+        self.sound(deploy)
         way = 'resolve' if deploy in self.lines else 'adopt'
-        require(deploy in self.kept, f'no kept state of deploy {deploy}; look at the site, then use {way} --live {deploy} of {self.names["pageTool"]}')
+        require(deploy in self.kept, f'no kept state of deploy {deploy}; look at the site, then use {self.command(way, deploy)}')
 
     def check_release(self, files, functions):
         """The rules for a release, which sends the live functions again. The live deploy has the same ones, so it is a way back."""
@@ -841,9 +869,9 @@ class Known:
         self.check_routes(files, functions)
         self.check_functions(functions, None)
 
-    def check_way_back(self, deploy, running):
-        """The rules for a deploy that comes back, on its kept state. Rule 8 is a part of reading it. running has the live functions."""
-        self.sound()
+    def check_way_back(self, deploy, running, live):
+        """The rules for a deploy that comes back, on its kept state. Rule 8 is a part of reading it. running has the functions of live."""
+        self.sound(live)
         self.check_clock()
         require(deploy in self.kept, f'no kept state of deploy {deploy}, so there is no way back to it')
         functions = self.kept[deploy]['functions']
@@ -870,27 +898,28 @@ class Known:
         """The state of a release that is live and good, before the journal says so."""
         return self.save_good({**state, 'deploy': deploy})
 
-    def accept(self, tool, deploy, files, functions, last, as_served, hint):
+    def accept(self, tool, deploy, files, functions, last, as_served, given):
         """The state of the live deploy with the word of a person, and in words what is other than planned.
 
-        What is served must be what its kept state (last) or the journal says about this deploy, if they say anything;
-        as_served lifts this. keepUntil and probe come from the state of the release or, for a function that it does not have
+        What is served must be what its kept state (last) or the last operation of the journal says about this deploy; as_served lifts this. given has the
+        other options of this command, so that the next one that it names is complete. keepUntil and probe come from the state of the release or, for a function that it does not have
         like this, from the configuration. Rule 4 holds, but not for releases that never got a result.
         """
         self.check_clock()
+        require(as_served or last or self.described(deploy), self.blind(deploy, given))
         state = {**self.new(tool, '', files, functions), 'deploy': deploy}
         planned, differs = last, False
         if last:
             state |= {'previous': last['previous'], 'commit': last['commit']}
             differs = (manifest(last), settings_digest(last['functions'])) != (manifest(state), settings_digest(functions))
-        for entry in () if last else self.changes:
-            if entry.get('deploy') == deploy and entry['action'] != 'rollback':
-                differs = entry.get('manifest') not in (None, '', manifest(state)) or entry.get('settings') not in (None, '', settings_digest(functions))
-                state['previous'] = entry.get('previous') or ''
-                if entry['state'] in IN_DOUBT and entry.get('fingerprint') in self.pending:
-                    planned = self.pending[entry['fingerprint']]
+        entry = self.last_operation(deploy)
+        if entry and not last:
+            differs = entry.get('manifest') not in (None, '', manifest(state)) or entry.get('settings') not in (None, '', settings_digest(functions))
+            state['previous'] = entry.get('previous') or ''
+            if entry['state'] in IN_DOUBT:
+                planned = self.pending.get(entry.get('fingerprint'))
         difference = difference_of(planned, state) if differs else ''
-        require(as_served or not differs, f'{deploy} is not the one that was released: {difference}; use rollback, or {hint}')
+        require(as_served or not differs, f'{deploy} is not the one that was released: {difference}; use rollback, or resolve --live {deploy}{given} --as-served if the site is good as it is')
         old = planned['functions'] if planned else {}
         state['functions'] = {name: old[name] if name in old and same(old[name], f) else f for name, f in functions.items()}
         for name, reason in self.unguarded(self.good_states(), state['functions']):
@@ -912,7 +941,7 @@ class Known:
         one of the deploy that was live at the last decision, the pending ones of releases without a result, all with a keepUntil that is still to come, and every package that one of
         them or the configuration names. If a state cannot be read, everything stays.
         """
-        self.sound()
+        self.sound(current)
         before = [entry.get('previous') for entry in self.changes if entry.get('deploy') == current and entry['action'] != 'rollback' and entry.get('previous')]
         # A release that was taken back does not count: otherwise some of them would push the way back of the live one out.
         gone, newest, counted = {entry['deploy'] for entry in self.changes if entry['action'] == 'publish' and entry['state'] == 'rolled-back'}, set(), 0

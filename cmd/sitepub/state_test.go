@@ -347,6 +347,11 @@ func (w *stateWorld) recover() {
 		}
 		code, out = w.step(tool, args...)
 		history += fmt.Sprintf("%s %v: %d %s\n", tool, args, code, out)
+		if named := "If the site is good as it is: " + tool + " resolve --live " + live + " --as-served"; code != 0 && args[0] == "resolve" && w.before[live] != "" && strings.Contains(out, named) {
+			// Neither program made it, so nothing says what it should serve. For an own release the short form has to do.
+			code, out = w.step(tool, append(args, "--as-served")...)
+			history += fmt.Sprintf("%s %v, as served: %d %s\n", tool, args, code, out)
+		}
 		if strings.Contains(out, "belongs to "+pageTool) { // the deploy before is one of the other program
 			w.netlify.bad[live] = false // a person accepts it and publishes a corrected overlay next
 			code, out = w.step(overlayTool, "resolve", "--live", live)
@@ -982,7 +987,7 @@ func TestDoubtAndOlderRelease(t *testing.T) {
 		w.netlify.live = live
 		both("resolve")
 		count, lines := len(w.writes()), len(w.journalLines())
-		w.expects(1, "nothing was taken back; look at the site, then use resolve --live "+live, pageTool, "rollback")
+		w.expects(1, "nothing was taken back; look at the site, then use sitepub resolve --live "+live, pageTool, "rollback")
 		if w.netlify.live != live || len(w.writes()) != count || len(w.journalLines()) != lines {
 			t.Errorf("rollback with %s live: now %s, sent %v", live, w.netlify.live, w.writes()[count:])
 		}
@@ -1012,7 +1017,8 @@ func TestDoubtAndOlderRelease(t *testing.T) {
 	w.netlify.hook = nil
 	w.appear()
 	w.expects(1, "has no good result", overlayTool, back...)
-	w.expects(0, "accepted", overlayTool, "resolve", "--live", w.netlify.live)
+	w.expects(1, "nobody can compare it", overlayTool, "resolve", "--live", w.netlify.live) // the journal names it only as the one before
+	w.expects(0, "accepted", overlayTool, "resolve", "--live", w.netlify.live, "--as-served")
 	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionRollback, State: unclear, Deploy: bad, Previous: first})
 	for live, hint := range map[string]string{w.netlify.live: "resolve", bad: "rollback or resolve"} {
 		w.netlify.live = live

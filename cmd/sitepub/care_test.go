@@ -42,7 +42,8 @@ func TestClaimOnlyItsOwn(t *testing.T) {
 			t.Errorf("a foreign deploy was taken back: %d %s", code, out)
 		}
 		w, o = begin(false)
-		o.expects(0, "ccepted", tool, "resolve", "--live", other)
+		o.expects(1, "nobody can compare it", tool, "resolve", "--live", other)
+		o.expects(0, "ccepted", tool, "resolve", "--live", other, "--as-served")
 		if claimed(w) {
 			t.Error("the journal says that this program made a foreign deploy")
 		}
@@ -458,8 +459,8 @@ func TestMendingKeepsAnEarlierState(t *testing.T) {
 		w.expect(1, reason, general...)
 		o.expects(1, reason, overlayTool, "plan", "--source", "live")
 		check(os.Truncate(earlier, 60))
-		w.expect(1, "is damaged; look at the site, then use resolve", general...)
-		o.expects(1, "is damaged; look at the site, then use resolve", overlayTool, "plan", "--source", "live")
+		w.expect(1, "is damaged; look at the site, then use sitepub resolve --live "+first, general...)
+		o.expects(1, "is damaged; look at the site, then use sitepub resolve --live "+first, overlayTool, "plan", "--source", "live")
 		o.expects(0, "ccepted", tool, "resolve", "--live", first, "--as-served")
 		w.expect(0, "Fingerprint", general...)
 		o.expects(0, "planSha256", overlayTool, "plan", "--source", "live")
