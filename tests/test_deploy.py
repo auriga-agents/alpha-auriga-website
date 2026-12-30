@@ -681,12 +681,12 @@ class PlanTest(unittest.TestCase):
                     with self.assertRaisesRegex(d.Refusal, 'would remove releases of sitepub'):
                         d.check_owner(state, NEW, other)
                     continue
-                d.check_state(state, False, NEW, 'rollback')
+                d.check_state({'state': str(state)}, False, NEW, 'rollback')
                 d.check_owner(state, NEW, other)
                 d.note(state, 'rollback', 'rolled-back', deploy=NEW, previous=other)
                 states = {(entry['tool'], entry.get('deploy')): entry['state'] for entry in d.operations(d.journal(state)) if entry['action'] == 'publish'}
                 self.assertEqual(states, {(names['pageTool'], other): 'live', (names['overlayTool'], NEW): 'rolled-back'})
-                d.check_state(state, False, other, 'publish')
+                d.check_state({'state': str(state)}, False, other, 'publish')
                 with self.assertRaisesRegex(d.Refusal, 'belongs to sitepub'):  # never the release of the other tool itself
                     d.check_owner(state, other, NEW)
 
@@ -838,21 +838,21 @@ class PlanTest(unittest.TestCase):
     def test_an_open_entry_or_the_stop_file_blocks_every_change(self):
         with tempfile.TemporaryDirectory() as tmp:
             state = Path(tmp)
-            d.check_state(state, False, DEPLOY, 'publish')
+            d.check_state({'state': str(state)}, False, DEPLOY, 'publish')
             for tool, hint in (('pageTool', 'The last publish of sitepub .* let a run of it .* use its rollback or resolve'), ('overlayTool', 'The last publish of this tool .* run resolve, or rollback')):
                 for result in ('started', 'created'):
                     self.entry(state, tool, None, result)
                     for despite in (False, True):
                         with self.subTest(tool=tool, result=result), self.assertRaisesRegex(d.Refusal, hint):
-                            d.check_state(state, despite, DEPLOY, 'publish')
+                            d.check_state({'state': str(state)}, despite, DEPLOY, 'publish')
                     self.entry(state, tool, NEW, 'live')
-                    d.check_state(state, False, DEPLOY, 'publish')
+                    d.check_state({'state': str(state)}, False, DEPLOY, 'publish')
             self.entry(state, 'pageTool', None, 'started', 'draft')  # a draft changes nothing
-            d.check_state(state, False, DEPLOY, 'publish')
+            d.check_state({'state': str(state)}, False, DEPLOY, 'publish')
             (state / d.SETTINGS['state']['stop']).symlink_to(state / 'nowhere')
             with self.assertRaisesRegex(d.Refusal, 'STOP is set'):
-                d.check_state(state, False, DEPLOY, 'publish')
-            d.check_state(state, True, DEPLOY, 'publish')
+                d.check_state({'state': str(state)}, False, DEPLOY, 'publish')
+            d.check_state({'state': str(state)}, True, DEPLOY, 'publish')
 
     def test_commands_respect_the_state(self):
         computer = Computer(self)
@@ -925,17 +925,17 @@ class PlanTest(unittest.TestCase):
                     self.entry(state, tool, NEW, 'unclear')
                     if not allowed:  # it does not matter which deploy is live
                         with self.assertRaisesRegex(d.Refusal, 'is in doubt'):
-                            d.check_state(state, despite, DEPLOY, mode)
+                            d.check_state({'state': str(state)}, despite, DEPLOY, mode)
                     if allowed:
-                        d.check_state(state, despite, NEW, mode)
+                        d.check_state({'state': str(state)}, despite, NEW, mode)
                         continue
                     with self.assertRaisesRegex(d.Refusal, 'is in doubt since a publish of ' + d.SETTINGS['state'][tool]):
-                        d.check_state(state, despite, NEW, mode)
+                        d.check_state({'state': str(state)}, despite, NEW, mode)
                     if tool == 'pageTool':
                         with self.assertRaisesRegex(d.Refusal, 'since a publish of sitepub; resolve it there'):
                             d.resolve(None, {'state': tmp}, NEW, NEW, False, (), False, False, False, False)
                     self.entry(state, tool, NEW, 'accepted', 'resolve')
-                    d.check_state(state, despite, NEW, mode)
+                    d.check_state({'state': str(state)}, despite, NEW, mode)
 
     def test_an_open_rollback_is_settled_first(self):
         for live, wait, result, message in ((NEW, '1h', None, 'can still have an effect'), (NEW, '0s', 'abandoned', None),

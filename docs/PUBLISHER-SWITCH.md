@@ -70,10 +70,11 @@ Right: `The host file is right`. Otherwise it names the field and never its valu
 import sys
 from pathlib import Path
 from tools import deploy
-state = Path(deploy.host_file(sys.argv[1])['state'])
+host = deploy.host_file(sys.argv[1])
+state = Path(host['state'])
 try:
     deploy.check_journal(state)
-    deploy.check_state(state, True, '', 'plan')
+    deploy.check_state(host, True, '', 'plan')
     last = [entry for entry in deploy.operations(deploy.journal(state)) if entry['state'] == 'live'][-1]
     print('Nothing is open or in doubt. Last good release:', last['deploy'], 'of', last['tool'])
 except deploy.Refusal as error:
@@ -170,7 +171,7 @@ Without `--publish`, `watch` changes nothing on the site. But with `STOP` gone, 
 
 ### If a step after 6 ends in the middle
 
-Nothing is lost: every message names its way out, and `sitepub resolve --live DEPLOY` is the one that always works, see "At the keyboard" in `DEPLOYER-DESIGN.md`. It takes further options only when a message names them: `--as-served` if the live deploy is other than planned and good, `--back-despite FUNCTION` if a function is not approved any more or missing before its time, `--mend-journal` for a damaged line of the journal, `--new-journal` for a journal that is too large, and `--clock-is-right` for a line with a time in the future.
+Nothing is lost: every message names its way out, and `sitepub resolve --live DEPLOY` is the one that always works, see "At the keyboard" in `DEPLOYER-DESIGN.md`. It takes further options only when a message names them: `--as-served` if the live deploy is good, but other than planned, or if nobody can compare it, `--back-despite FUNCTION` if a function is not approved any more or missing before its time, `--mend-journal` for a damaged line of the journal, `--new-journal` for a journal that is too large, and `--clock-is-right` for a line with a time in the future.
 
 ### 10. The first new publication: `version` (writes, needs its own approval)
 

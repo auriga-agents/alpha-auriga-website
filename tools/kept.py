@@ -827,14 +827,27 @@ class Known:
 
     def sound(self, live):
         """A state that cannot be trusted could hide a time that rule 4 needs. live is the deploy that is live now."""
-        require(not self.wrong, f'{self.wrong and self.wrong[0][-1]}; look at the site, then use {self.command("resolve", live)}')
+        reason = self.wrong and self.wrong[0][-1]
+        require(not self.wrong or live in self.kept or self.described(live), f'{reason}; {self.blind(live, "")}')
+        require(not self.wrong, f'{reason}; look at the site, then use {self.command("resolve", live)}')
+
+    def described(self, deploy):
+        """Whether an operation of the journal has a digest of what a deploy should have. Without one, and without a kept state, nobody can compare it."""
+        return any(entry.get('deploy') == deploy and entry['action'] != 'rollback' and (entry.get('manifest') or entry.get('settings')) for entry in self.changes)
 
     def command(self, way, live):
-        """The way out if a kept state is lost or damaged: the command of cmd/sitepub, which names the same one.
+        """The way out that a refusal names, with its program. cmd/sitepub decides it in the same way.
 
-        It accepts only what the journal says, and it refuses a difference first. So a person hears of it before they accept it.
+        It leads out, or it says what is other, or that nobody can compare the deploy; it accepts nothing in silence. Only the program
+        that made an operation without a result can settle it, as long as the live deploy has no kept state.
         """
-        return f'{self.names["pageTool"]} {way} --live {live}'
+        own = way == 'resolve' and live not in self.kept and any(entry['tool'] == self.names['overlayTool'] and entry['state'] in IN_DOUBT for entry in self.changes)
+        return f'{self.names["overlayTool" if own else "pageTool"]} {way} --live {live}'
+
+    def blind(self, live, given):
+        """Words for a live deploy that nothing describes. The command in them accepts it as it is, and only here nobody can say more."""
+        return (f'no line of the journal describes deploy {live}, so nobody can compare it. Find out who made it, and look at its files and functions. '
+                f'If the site is good as it is: {self.command("resolve", live)}{given} --as-served')
 
     def check_live(self, deploy):
         """Without the state of the live deploy nobody knows whether a function is missing."""
@@ -877,14 +890,15 @@ class Known:
         """The state of a release that is live and good, before the journal says so."""
         return self.save_good({**state, 'deploy': deploy})
 
-    def accept(self, tool, deploy, files, functions, last, as_served, hint):
+    def accept(self, tool, deploy, files, functions, last, as_served, given):
         """The state of the live deploy with the word of a person, and in words what is other than planned.
 
-        What is served must be what its kept state (last) or the journal says about this deploy, if they say anything;
-        as_served lifts this. keepUntil and probe come from the state of the release or, for a function that it does not have
+        What is served must be what its kept state (last) or the journal says about this deploy; as_served lifts this. given has the
+        other options of this command, so that the next one that it names is complete. keepUntil and probe come from the state of the release or, for a function that it does not have
         like this, from the configuration. Rule 4 holds, but not for releases that never got a result.
         """
         self.check_clock()
+        require(as_served or last or self.described(deploy), self.blind(deploy, given))
         state = {**self.new(tool, '', files, functions), 'deploy': deploy}
         planned, differs = last, False
         if last:
@@ -897,7 +911,7 @@ class Known:
                 if entry['state'] in IN_DOUBT and entry.get('fingerprint') in self.pending:
                     planned = self.pending[entry['fingerprint']]
         difference = difference_of(planned, state) if differs else ''
-        require(as_served or not differs, f'{deploy} is not the one that was released: {difference}; use rollback, or {hint}')
+        require(as_served or not differs, f'{deploy} is not the one that was released: {difference}; use rollback, or resolve --live {deploy}{given} --as-served if the site is good as it is')
         old = planned['functions'] if planned else {}
         state['functions'] = {name: old[name] if name in old and same(old[name], f) else f for name, f in functions.items()}
         for name, reason in self.unguarded(self.good_states(), state['functions']):

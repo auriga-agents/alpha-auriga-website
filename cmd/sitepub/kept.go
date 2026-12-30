@@ -473,10 +473,25 @@ func (a *app) know() error {
 
 // sound refuses if a state cannot be trusted: it could hide a time that rule 4 needs.
 func (a *app) sound(current string) error {
-	if len(a.wrong) > 0 {
-		return concern{refuse("%v; look at the site, then use %s", a.wrong[0].err, a.command(actionResolve, current))}
+	if len(a.wrong) == 0 {
+		return nil
 	}
-	return nil
+	journal, err := a.journal()
+	if err != nil {
+		return err
+	}
+	if _, found := a.netlify.kept[current]; !found && !described(journal, current) {
+		return concern{refuse("%v; %s", a.wrong[0].err, a.blind(current))}
+	}
+	return concern{refuse("%v; look at the site, then use %s", a.wrong[0].err, a.command(actionResolve, current))}
+}
+
+// described says whether an operation of the journal has a digest of what a deploy should have. Without one, and without a kept state,
+// nobody can compare it.
+func described(journal []record, deploy string) bool {
+	return slices.ContainsFunc(operations(journal), func(r record) bool {
+		return r.Deploy == deploy && r.Action != actionRollback && r.Manifest+r.Settings != ""
+	})
 }
 
 // known returns what the live deploy serves, after a comparison with its kept state. Without the state nobody knows
@@ -735,10 +750,10 @@ func (c *config) freeName(name string) (string, error) {
 }
 
 // accept makes the state of the live deploy with the word of a person, for adopt and for resolve. What is served must be
-// what the kept state or the journal says about this deploy, if they say anything; asServed lifts this, and then difference
-// says what is other. Every function is approved. keepUntil and probe come from the state of the release or, for a function
+// what the kept state or the journal says about this deploy; asServed lifts this, and then difference says what is other. unseen says
+// that a person knows that nothing describes it. Every function is approved. keepUntil and probe come from the state of the release or, for a function
 // that it does not have like this, from the configuration. Rule 4 holds, but not for releases that never got a result.
-func (a *app) accept(journal []record, current string, asServed bool) (one kept, difference string, err error) {
+func (a *app) accept(journal []record, current string, asServed, unseen bool) (one kept, difference string, err error) {
 	now := time.Now()
 	if err := a.checkClock(journal, now); err != nil {
 		return one, "", err
@@ -752,6 +767,9 @@ func (a *app) accept(journal []record, current string, asServed bool) (one kept,
 		return one, "", a.withWay(err, current, found && !asServed)
 	}
 	one = kept{Format: keptFormat, Deploy: current, Time: now.UTC(), Tool: a.config.State.PageTool, Files: served.Files, Functions: served.Entries}
+	if !found && !unseen && !described(journal, current) {
+		return one, "", refuse("%s", a.blind(current))
+	}
 	planned, differs := last, false
 	if found {
 		one.Previous, one.Commit = last.Previous, last.Commit
@@ -820,14 +838,44 @@ func (a *app) withWay(err error, current string, asServed bool) error {
 	return err
 }
 
-// command is the way out if a kept state is lost or damaged, with the name of this program: tools/deploy.py names it, too. It accepts
-// only what the journal says, and it refuses a difference first. So a person hears of it before they can accept it with asServed.
+// command is the way out that a refusal names, with its program. It leads out, or it says what is other, or that nobody can compare the
+// deploy; it accepts nothing in silence. Only the program that made an operation without a result can settle it, as long as the live
+// deploy has no kept state: so this is tools/deploy.py for an operation of its own. That program decides it in the same way.
 func (a *app) command(way, current string) string {
-	return a.config.State.PageTool + " " + way + " --live " + current
+	tool := a.config.State.PageTool
+	if _, found := a.netlify.kept[current]; !found && way == actionResolve {
+		if journal, err := a.journal(); err == nil && slices.ContainsFunc(operations(journal), func(r record) bool { return r.Tool == a.config.State.OverlayTool && r.inDoubt() }) {
+			tool = a.config.State.OverlayTool
+		}
+	}
+	return tool + " " + way + " --live " + current
+}
+
+// blind says that nothing describes the live deploy. The command that it names accepts it as it is, and only here nobody can say more.
+func (a *app) blind(current string) string {
+	return "no line of the journal describes deploy " + current + ", so nobody can compare it. Find out who made it, and look at its files and functions. If the site is good as it is: " +
+		a.command(actionResolve, current) + a.given() + " --as-served"
 }
 
 func (a *app) asServed(current string) string {
-	return "resolve --live " + current + " --as-served if the site is good as it is"
+	return "resolve --live " + current + a.given() + " --as-served if the site is good as it is"
+}
+
+// given has the other options of this resolve, so that the command that it names next is complete.
+func (a *app) given() (options string) {
+	if a.mends() {
+		options += " --mend-journal"
+	}
+	if a.held != nil && a.held.anew {
+		options += " --new-journal"
+	}
+	if a.clockIsRight {
+		options += " --clock-is-right"
+	}
+	for _, name := range a.despite {
+		options += " --back-despite " + name
+	}
+	return options
 }
 
 // differenceOf says in words what a served deploy has other than planned. An empty plan means that nobody knows it any more.
@@ -918,7 +966,7 @@ func (a *app) adopt(named string) error {
 	if err := a.sound(current); err != nil {
 		return err
 	}
-	one, _, err := a.accept(journal, current, false)
+	one, _, err := a.accept(journal, current, false, true) // adopt is the word for a deploy that nothing describes
 	if err != nil {
 		return err
 	}

@@ -797,7 +797,7 @@ func (a *app) rollback() error {
 		return err
 	}
 	if r := doubtful(journal, a.config.State.OverlayTool); r != nil {
-		return refuse("the site is in doubt since a %s of %s (%s); look at the site, put a good deploy live if this one is wrong, then use resolve --live %s", r.Action, r.Tool, r.Note, current)
+		return refuse("the site is in doubt since a %s of %s (%s); look at the site, put a good deploy live if this one is wrong, then use %s", r.Action, r.Tool, r.Note, a.command(actionResolve, current))
 	}
 	// Never send a request before the result of the last one is clear. Below a closed rollback, its release can be open.
 	for open := openEntry(journal, a.config.State.PageTool); open != nil; open = openEntry(journal, a.config.State.PageTool) {
@@ -823,8 +823,8 @@ func (a *app) rollback() error {
 	// Never go on to an older release by itself: a person first says what the live deploy is.
 	for _, r := range operations(journal) {
 		if r.Tool == a.config.State.PageTool && r.State == unclear && r.Deploy != current {
-			return refuse("the %s of %s is in doubt (%s), and %s is live, so nothing was taken back; look at the site, then use resolve --live %s",
-				r.Action, cmp.Or(r.Deploy, "a deploy without an ID"), r.Note, current, current)
+			return refuse("the %s of %s is in doubt (%s), and %s is live, so nothing was taken back; look at the site, then use %s",
+				r.Action, cmp.Or(r.Deploy, "a deploy without an ID"), r.Note, current, a.command(actionResolve, current))
 		}
 	}
 	for _, r := range slices.Backward(operations(journal)) {
@@ -914,7 +914,7 @@ func (a *app) resolve(named string, options word) error {
 			return err
 		}
 	}
-	one, difference, err := a.accept(journal, current, options.asServed)
+	one, difference, err := a.accept(journal, current, options.asServed, options.asServed)
 	if err != nil {
 		return err
 	}

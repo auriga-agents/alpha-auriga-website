@@ -982,7 +982,7 @@ func TestDoubtAndOlderRelease(t *testing.T) {
 		w.netlify.live = live
 		both("resolve")
 		count, lines := len(w.writes()), len(w.journalLines())
-		w.expects(1, "nothing was taken back; look at the site, then use resolve --live "+live, pageTool, "rollback")
+		w.expects(1, "nothing was taken back; look at the site, then use sitepub resolve --live "+live, pageTool, "rollback")
 		if w.netlify.live != live || len(w.writes()) != count || len(w.journalLines()) != lines {
 			t.Errorf("rollback with %s live: now %s, sent %v", live, w.netlify.live, w.writes()[count:])
 		}
@@ -1012,7 +1012,8 @@ func TestDoubtAndOlderRelease(t *testing.T) {
 	w.netlify.hook = nil
 	w.appear()
 	w.expects(1, "has no good result", overlayTool, back...)
-	w.expects(0, "accepted", overlayTool, "resolve", "--live", w.netlify.live)
+	w.expects(1, "nobody can compare it", overlayTool, "resolve", "--live", w.netlify.live) // the journal names it only as the one before
+	w.expects(0, "accepted", overlayTool, "resolve", "--live", w.netlify.live, "--as-served")
 	w.line(record{Time: time.Now(), Tool: overlayTool, Action: actionRollback, State: unclear, Deploy: bad, Previous: first})
 	for live, hint := range map[string]string{w.netlify.live: "resolve", bad: "rollback or resolve"} {
 		w.netlify.live = live

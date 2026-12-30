@@ -723,16 +723,17 @@ def way_out(entry, commands, resolve):
     return f'look at the site, then {commands}'
 
 
-def check_state(state, despite_stop, live, mode):
+def check_state(host, despite_stop, live, mode):
     """No release while another one has no result or is in doubt, or while watch is stopped and nobody has looked."""
-    names, entries = SETTINGS['state'], journal(state)
+    state, names = Path(host['state']), SETTINGS['state']
+    entries = journal(state)
     other = open_entry(entries, names['pageTool'])
     require(not other, other and f'The last {other["action"]} of {names["pageTool"]} has no result yet; let a run of it that may publish '
             'read the result, or ' + way_out(other, 'use its rollback or resolve', 'use its resolve'))
     own, doubt = open_entry(entries, names['overlayTool']), doubtful(entries)
     theirs = doubtful(entries, names['pageTool'])
     require(mode != 'rollback' or not theirs, theirs and f'The site is in doubt since a {theirs["action"]} of {theirs["tool"]}; look at the site, '
-            f'put a good deploy live if this one is wrong, then use resolve --live {live}')
+            f'put a good deploy live if this one is wrong, then use {knowledge(host, (), entries).command("resolve", live)}')
     # The way back from an own release stays open. A request is never sent before the result of the last one is clear.
     back = mode == 'rollback' and own and own['action'] == 'publish' and own.get('deploy') == live
     require(not own or back, own and f'The last {own["action"]} of this tool has no result yet; ' +
@@ -896,7 +897,7 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
     last = known.kept.get(live)
     if as_served:
         known.unplanned = live  # otherwise reading it would refuse the difference
-    hint = f'use resolve --live {live} --as-served if the site is good as it is'
+    given = ''.join([*(' ' + option for option, used in (('--mend-journal', lost), ('--new-journal', anew), ('--clock-is-right', confirmed)) if used), *(f' --back-despite {name}' for name in despite)])
     try:
         files, functions = served(api, live, known)
     except kept.TooOld:  # no option helps
@@ -905,8 +906,8 @@ def resolve(api, host, live, named, as_served, despite, mends, clock, full, anew
         name = getattr(error, 'name', None)
         if name not in despite and any(name in one['functions'] and not known.allows(name, one['functions'][name]) for one in known.states()):
             raise Refusal(f'{error}; if function {name} may stay although it is not approved any more: resolve --live {live} --back-despite {name}') from None
-        raise Refusal(f'{error}; {hint}' if last and not as_served else str(error)) from None
-    accepted, difference = known.accept(own, live, files, functions, last, as_served, hint)
+        raise Refusal(f'{error}; use resolve --live {live}{given} --as-served if the site is good as it is' if last and not as_served else str(error)) from None
+    accepted, difference = known.accept(own, live, files, functions, last, as_served, given)
     text, fields = 'a person looked at the site and accepted this deploy', {}
     needed = known.breaks(accepted['functions'])
     for name in despite:
@@ -1788,7 +1789,7 @@ def change(api, args, host, anew):
         line = claimed(api, host, journal(state), live)
         if line:
             append(state, line)
-    check_state(state, args.despite_stop, live, args.mode)
+    check_state(host, args.despite_stop, live, args.mode)
     if args.mode == 'rollback':
         return take_back(api, args, host, live)
     known = knowledge(host)
@@ -1834,7 +1835,7 @@ def main():
     api = Netlify(args.mode, host['secret'])
     anew = measure(state, args.mode == 'resolve' and args.new_journal, args.mode == 'rollback')
     if args.mode == 'plan':
-        check_state(state, True, published(api), args.mode)
+        check_state(host, True, published(api), args.mode)
         result = plan(api, knowledge(host), args.source, args.overlay, args.for_publish, args.expect)[0]
     else:
         if args.mode == 'rollback':

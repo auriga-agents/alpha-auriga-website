@@ -138,7 +138,8 @@ func TestMendJournal(t *testing.T) {
 			w.breakLine(number + 1)
 		}
 		o := w.asOverlay("nothing left")
-		o.expects(0, "ccepted", tool, "resolve", "--live", first, "--mend-journal")
+		o.expects(1, "--live "+first+" --mend-journal --as-served", tool, "resolve", "--live", first, "--mend-journal") // no line is left to compare with
+		o.expects(0, "ccepted", tool, "resolve", "--live", first, "--mend-journal", "--as-served")
 		w.sound("nothing left")
 		if got := w.names(settings.State.WrongStates); !slices.Equal(got, []string{first + ".json.1", settings.State.Journal + ".1"}) {
 			t.Errorf("set aside: %v", got)
