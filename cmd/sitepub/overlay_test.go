@@ -78,7 +78,7 @@ func TestSameBytes(t *testing.T) {
 		check(os.WriteFile(filepath.Join(dir, name), data, 0o600))
 	}
 	program := `import json, sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); from tools import deploy, kept
-known, found = kept.Known(deploy.SETTINGS, deploy.SCHEMA, {}, [], [], ()), {}
+known, found = kept.Known(deploy.SETTINGS, deploy.SCHEMA, {}, [], [], None, ()), {}
 for file in Path(sys.argv[2]).iterdir():
     try:
         state = known.decoded(file.read_bytes())
