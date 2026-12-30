@@ -21,7 +21,6 @@ import (
 // Two damages that only a person can lift, each with an option of resolve: a damaged line of the journal, and a line with a
 // time in the future.
 
-// breakLine damages a line of the journal; the first one has the number 1.
 // lines writes the journal anew, each line with its check.
 func (w *world) lines(change func([]record) []record) {
 	var data []byte
@@ -31,6 +30,7 @@ func (w *world) lines(change func([]record) []record) {
 	w.own(settings.State.Journal, data)
 }
 
+// breakLine damages a line of the journal; the first one has the number 1.
 func (w *world) breakLine(number int) {
 	lines := bytes.Split(must(os.ReadFile(w.state(settings.State.Journal))), []byte("\n"))
 	lines[number-1] = append([]byte("\x00\xff"), lines[number-1][2:]...)
