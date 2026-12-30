@@ -832,8 +832,8 @@ class Known:
     def check_live(self, deploy):
         """Without the state of the live deploy nobody knows whether a function is missing."""
         self.sound()
-        way = 'resolve' if deploy in self.lines else 'adopt'
-        require(deploy in self.kept, f'no kept state of deploy {deploy}; look at the site, then use {way} --live {deploy} of {self.names["pageTool"]}')
+        way = f'resolve --live {deploy} --as-served if the site is good as it is' if deploy in self.lines else f'adopt --live {deploy} of {self.names["pageTool"]}'
+        require(deploy in self.kept, f'no kept state of deploy {deploy}; look at the site, then use {way}')
 
     def check_release(self, files, functions):
         """The rules for a release, which sends the live functions again. The live deploy has the same ones, so it is a way back."""

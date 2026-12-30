@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"fmt"
 	"maps"
+	"net/http"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -344,6 +346,72 @@ func TestRollbackWithoutAnEffect(t *testing.T) {
 		w.reports("2026/12/30")
 		w.held("mip")
 	})
+}
+
+// The kept state of the live deploy is lost. Every refusal names one command, and exactly this one leads out with either program.
+func TestNamedCommandLeadsOut(t *testing.T) {
+	both(t, func(t *testing.T, tool string) {
+		for _, one := range [][]string{{pageTool, "check"}, {pageTool, "adopt", "--live", ""}, {pageTool, "watch", "--scope", "mip"}, append([]string{pageTool}, general...), {overlayTool, "plan", "--source", "live"}} {
+			w := newRulesWorld(t)
+			o := w.asOverlay(strings.Join(one, " "))
+			live := w.releasedBy(o, overlayTool)
+			check(os.Remove(w.state("good/" + live + ".json")))
+			args := slices.Clone(one[1:])
+			if args[0] == "adopt" {
+				args[2] = live
+			}
+			code, out := o.start(one[0], args, false)
+			named := regexp.MustCompile(`resolve --live [0-9a-f]{24}(?: --[a-z-]+)*`).FindString(out)
+			if code == 0 || named == "" {
+				t.Fatalf("%v: %d, no command in %s", one, code, out)
+			}
+			o.expects(0, "ccepted", tool, strings.Fields(named)...)
+			w.sound(named)
+			w.expect(0, "Fingerprint", general...)
+		}
+	})
+}
+
+// A rollback of tools/deploy.py ends before its first request. The site is as it was, and the program says so. The line in the journal
+// is a decision all the same. sitepub checks everything before it writes a line, so it only refuses, and nothing follows.
+func TestRollbackBeforeItsFirstRequest(t *testing.T) {
+	const words = "The rollback ended before its first request, so nothing was changed"
+	both(t, func(t *testing.T, tool string) {
+		w := newRulesWorld(t)
+		o := w.asOverlay("before the first request")
+		w.reports()
+		w.expect(0, "Live: ", watchArgs...)
+		before := w.netlify.live
+		own, lines, sent, asked := w.releasedBy(o, tool), len(w.records()), len(w.writes()), 0
+		w.netlify.hook = func(rw http.ResponseWriter, r *http.Request, _ func()) bool {
+			if r.Method != http.MethodGet || !strings.HasSuffix(r.URL.Path, "/deploys/"+before) {
+				return false
+			}
+			if asked++; asked == 1 && tool == overlayTool { // the comparison with the kept state comes first
+				return false
+			}
+			rw.WriteHeader(http.StatusBadGateway)
+			return true
+		}
+		code, out := o.start(tool, w.backBy(tool, before), false)
+		w.netlify.hook = nil
+		theirs := tool == overlayTool
+		if code != 1 || strings.Contains(out, words) != theirs || strings.Contains(out, fromNowOn) != theirs || !strings.Contains(out, "Refused: ") {
+			t.Errorf("%d %s", code, out)
+		}
+		if w.netlify.live != own || len(w.writes()) != sent || w.stopFile() != "" || (len(w.records()) == lines) == theirs || theirs && w.lastState().State != failed {
+			t.Errorf("live %s, stop %q, sent %v, journal %+v", w.netlify.live, w.stopFile(), w.writes()[sent:], w.lastState())
+		}
+		o.expects(0, fromNowOn, tool, w.backBy(tool, before)...)
+	})
+	// Its request went out, and the answer is lost: then nobody says that nothing was changed.
+	w := newRulesWorld(t)
+	o := w.asOverlay("after the first request")
+	w.releasedBy(o, overlayTool)
+	o.answer("/restore", 1, true)
+	if code, out := o.start(overlayTool, w.backBy(overlayTool, first), false); code != 1 || strings.Contains(out, words) {
+		t.Errorf("%d %s", code, out)
+	}
 }
 
 // What must be live: the files of the baseline, and what sitepub has published since. TestSameLines has the cases of the baseline itself.

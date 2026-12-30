@@ -367,6 +367,9 @@ def recorded(state, action, **fields):
         raise
     except BaseException:
         if action == 'draft' or not entry.sent:  # the live site is as it was
+            if action == 'rollback':  # its line is a decision all the same
+                print('The rollback ended before its first request, so nothing was changed', file=sys.stderr)
+                print(FROM_NOW_ON, file=sys.stderr)
             entry.note('failed')
         else:
             stop(state, f'{SETTINGS["state"]["overlayTool"]}: {action} without a clear result')

@@ -487,11 +487,11 @@ func (a *app) known(current string) (inventory, error) {
 	}
 	one, found := a.netlify.kept[current]
 	if !found {
-		way := actionResolve
+		way := a.asServed(current) // tools/deploy.py takes only this longer form
 		if _, described := a.lines[current]; !described {
-			way = "adopt"
+			way = "adopt --live " + current
 		}
-		return inventory{}, concern{refuse("no kept state of deploy %s; look at the site, then use %s --live %s", current, way, current)}
+		return inventory{}, concern{refuse("no kept state of deploy %s; look at the site, then use %s", current, way)}
 	}
 	if _, err := a.packages(one.Functions); err != nil {
 		return inventory{}, concern{err}
@@ -907,7 +907,7 @@ func (a *app) adopt(named string) error {
 		return refuse("%s has a kept state", current)
 	}
 	if _, described := a.lines[current]; described {
-		return refuse("the kept state of %s is lost or damaged; look at the site, then use resolve --live %s", current, current)
+		return refuse("the kept state of %s is lost or damaged; look at the site, then use %s", current, a.asServed(current))
 	}
 	if err := a.sound(); err != nil {
 		return err
