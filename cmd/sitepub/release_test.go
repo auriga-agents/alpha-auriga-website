@@ -168,6 +168,22 @@ func TestTheLostSourceOfAWholeScopeIsNamed(t *testing.T) {
 	}
 }
 
+// A single report goes live with --page, and then its source goes. The directory is again the one of the last release of the scope,
+// and the report is still live: that is not "Nothing new" either.
+func TestTheLostSourceOfASinglePageIsNamed(t *testing.T) {
+	w := newWorld(t)
+	w.release("--commit", w.commit(example("")), "--scope", "mip")
+	w.release("--commit", w.commit(second()), "--page", mipSource+"reports/2026/12/28/security-stock-isin-x/index.qmd", "--page", landingFile)
+	live, count := w.netlify.live, len(w.writes())
+	w.expect(0, "New 0, replaced 0", watchArgs...)
+	w.git("revert", "--no-edit", "HEAD")
+	w.push()
+	w.expect(1, "the source of the published file", watchArgs...)
+	if w.netlify.live != live || len(w.writes()) != count {
+		t.Errorf("watch has sent %v", w.writes()[count:])
+	}
+}
+
 func TestGuard(t *testing.T) {
 	live := inventory{map[string]string{"/a": "1", "/b": "2"}, map[string]string{"chat": "x"}, nil}
 	only := func(c change) bool { return c.Path == "/a" || c.Path == "/new" }

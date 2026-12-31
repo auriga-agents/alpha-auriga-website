@@ -1297,6 +1297,7 @@ func (a *app) pass(name string, send bool) error {
 		if ok, err := repo.contains(head, r.Commit); err != nil || !ok {
 			return errors.Join(refuse("the branch %s no longer has the published commit %s", scope.Branch, r.Commit), err)
 		}
+		last = "" // a release of single pages: the directory of the scope before it says nothing about what is live now
 		if r.Scope == name {
 			last = r.Tree
 		}
