@@ -1314,7 +1314,13 @@ func (a *app) pass(name string, send bool) error {
 	}
 	held := waits(journal, a.config.State.PageTool, name)
 	why := "a person has decided what is live, or the journal has lost it, and no release of scope " + name + " has followed"
-	if tree == "" || last == tree && !held {
+	// A branch without the directory of the scope is only empty as long as nothing of the scope is live. Behind that, the plan below
+	// names what is missing, also if no release of the whole scope has put it there.
+	empty := tree == ""
+	for file := range now.Files {
+		empty = empty && !strings.HasPrefix(file, scope.Prefix)
+	}
+	if empty || tree != "" && last == tree && !held {
 		fmt.Fprintln(a.out, "Nothing new.")
 		return nil
 	}

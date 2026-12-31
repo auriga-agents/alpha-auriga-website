@@ -141,6 +141,33 @@ func TestPublishedReportsStay(t *testing.T) {
 	w.expect(0, "Nothing new", "watch", "--scope", "mip", "--publish")
 }
 
+// The whole source of a scope can go, for example with a wrong merge. As long as files of the scope are live, no pass calls that
+// "Nothing new": it says the same as for one missing report. Before the first release, an empty branch is only empty.
+func TestTheLostSourceOfAWholeScopeIsNamed(t *testing.T) {
+	for way, selection := range map[string][]string{"scope": {"--scope", "mip"}, "pages": {"--page", reportQMD, "--page", landingFile}} {
+		t.Run(way, func(t *testing.T) {
+			w := newWorld(t)
+			w.expect(0, "Nothing new", watchArgs...)
+			w.release(append([]string{"--commit", w.commit(example(""))}, selection...)...)
+			live, count := w.netlify.live, len(w.writes())
+			const gone = "the source of the published file"
+			check(os.RemoveAll(filepath.Join(w.work, mipSource)))
+			w.push()
+			w.expect(1, gone, watchArgs...)
+			w.expect(1, gone, "watch", "--scope", "mip")
+			w.expect(0, "Accepted: "+live, "resolve", "--live", live, "--as-served")
+			w.expect(3, gone, watchArgs...) // behind a decision of a person it is an alarm
+			w.lift()
+			w.git("revert", "--no-edit", "HEAD")
+			w.push()
+			w.expect(0, "Nothing new", watchArgs...)
+			if w.netlify.live != live || len(w.writes()) != count {
+				t.Errorf("watch has sent %v", w.writes()[count:])
+			}
+		})
+	}
+}
+
 func TestGuard(t *testing.T) {
 	live := inventory{map[string]string{"/a": "1", "/b": "2"}, map[string]string{"chat": "x"}, nil}
 	only := func(c change) bool { return c.Path == "/a" || c.Path == "/new" }
